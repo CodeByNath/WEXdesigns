@@ -1,4 +1,5 @@
 import { fieldRepeaterValues, setFieldRepeaterValues } from './admin-station-field-repeater.js';
+import { checkboxListValues, setCheckboxListValues } from './admin-station-checkbox-field.js';
 import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { setAdminDrawerActionState } from './admin-station-drawer-footer.js';
 import { keepFieldStatus, syncContentFieldStatus } from './admin-station-field-status.js';
@@ -12,14 +13,25 @@ const SINGLE = 'single';
  * @param {string} field @param {string} key */
 export const comboFieldName = (field, key) => (key === SINGLE ? field : `${field}-combo-${key}`);
 
-/** A field's value: a list's items, or the one text. @param {Element} field */
-const read = (field) => (field.classList.contains('wex-admin-field-repeater')
-  ? fieldRepeaterValues(field)
-  : field.querySelector('textarea')?.value ?? '');
+/** @typedef {string | string[] | Record<string, string>[]} FieldValue */
 
-/** @param {Element} field @param {string | Record<string, string>[]} value */
+/** A field's value: the ticked choices, a list's items, a chooser's choice or the one text. @param {Element} field
+ * @returns {FieldValue} */
+const read = (field) => {
+  if (field.classList.contains('wex-admin-checkbox-list')) return checkboxListValues(field);
+  if (field.classList.contains('wex-admin-field-repeater')) return fieldRepeaterValues(field);
+  return field.getAttribute('data-choice') ?? field.querySelector('textarea')?.value ?? '';
+};
+
+/** @param {Element} field @param {FieldValue} value */
 const write = (field, value) => {
-  if (Array.isArray(value)) { setFieldRepeaterValues(field, value); return; }
+  if (field.classList.contains('wex-admin-checkbox-list')) { setCheckboxListValues(field, /** @type {string[]} */ (value)); return; }
+  if (Array.isArray(value)) { setFieldRepeaterValues(field, /** @type {Record<string, string>[]} */ (value)); return; }
+  if (field.hasAttribute('data-choice')) {
+    /* The chooser draws itself when its item is chosen. */
+    if (field.getAttribute('data-choice') !== value) /** @type {HTMLElement | null} */ (field.querySelector(`[data-choice="${value}"]`))?.click();
+    return;
+  }
   const input = field.querySelector('textarea');
   if (!input) return;
   input.value = value;
@@ -48,11 +60,11 @@ export function createComboSectionEditor(shell, { id, label, tabsLabel, scopeId,
 
   /** @type {Map<string, HTMLElement[]>} */
   const sets = new Map();
-  /** @type {Map<Element, string | Record<string, string>[]>} */
+  /** @type {Map<Element, FieldValue>} */
   const initial = new Map();
   const common = shared?.() ?? [];
-  for (const field of common) {
-    field.setAttribute('data-field-shared', '');
+  for (const [index, field] of common.entries()) {
+    field.setAttribute('data-field-shared', index === 0 ? 'first' : '');
     initial.set(field, read(field));
   }
   /** Builds a combo's (or the product's) fields once, ahead of the shared ones. @param {string} key */

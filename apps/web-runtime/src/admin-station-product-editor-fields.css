@@ -18,7 +18,7 @@
  * label and below a repeater that more fields follow, with the editor's 24px on both sides, stretched to the
  * content shell's side lines (spacing 16 past the fields). Between two repeaters the closing line is the one
  * above the next label, so lines never double. */
-.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared],
+.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared="first"],
 .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater {
   padding-block-start: var(--wex-space-24);
 }
@@ -27,7 +27,7 @@
   padding-block-end: var(--wex-space-24);
 }
 
-.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared]::before,
+.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared="first"]::before,
 .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before,
 .wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]:not([hidden]))::after {
   position: absolute;
@@ -40,7 +40,7 @@
 
 /* A shared list (one for every combo) always follows a combo's fields, though hidden ones may stand between. */
 .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before,
-.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared]::before {
+.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared="first"]::before {
   inset-block-start: 0;
 }
 
@@ -50,7 +50,7 @@
 
 /* Equal space on both sides of a divider (Owner-directed): a label's own line leading sits above its letters,
  * so a label under a divider is pulled up by spacing 4. */
-.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared] > .wex-admin-field-repeater__title,
+.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared="first"] > .wex-admin-field-repeater__title,
 .wex-admin-product-editor > [data-field-name]:not([hidden]) + .wex-admin-field-repeater > .wex-admin-field-repeater__title {
   margin-block-start: calc(-1 * var(--wex-space-4));
 }
@@ -77,7 +77,7 @@
 /* Side by side the shell's end padding also holds half the chevron, so a column narrower than the content
  * maximum reaches that much further; the line never passes the content maximum's side line. */
 @container wex-admin-drawer (width >= 840px) {
-  .wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared]::before,
+  .wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared="first"]::before,
   .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before,
   .wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]:not([hidden]))::after {
     inline-size: min(calc(100% + var(--wex-space-16) * 2 + var(--wex-action-button-icon-only-small-target-size) / 2), var(--wex-admin-shell-drawer-column-max-inline-size));
@@ -179,7 +179,7 @@
 
 /* Meeting point card (Owner reference): Time beside Label, then Address and Map URL full width. Itinerary step card:
  * Step title, Step description and Image, each full width. */
-[data-repeater-layout="card"] > :is([data-repeater-part="address"], [data-repeater-part="mapUrl"], [data-repeater-part="title"], [data-repeater-part="description"], [data-repeater-part="image"]) {
+[data-repeater-layout="card"] > :is([data-repeater-part="address"], [data-repeater-part="mapUrl"], [data-repeater-part="title"], [data-repeater-part="description"], [data-repeater-part="image"], [data-repeater-part="question"], [data-repeater-part="answer"]) {
   grid-column: 1 / -1;
 }
 
@@ -348,5 +348,24 @@
 /* The choices are values: the Form Editor shows none. */
 .wex-admin-keyword-field__choices[hidden],
 .wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-keyword-field__choices {
+  display: none;
+}
+
+/* A shared field that opens the shared ones below a combo's lists: the combo's closing divider stands above it,
+ * though hidden fields may stand between, so its label pill takes the same spacing 12 as under any divider. */
+.wex-admin-product-editor > [hidden] + .wex-admin-outlined-field[data-field-shared="first"],
+.wex-admin-product-editor > [hidden] + .wex-admin-outlined-field[data-field-shared="first"][data-field-row="first"] + .wex-admin-outlined-field[data-field-row="second"] {
+  margin-block-start: var(--wex-space-12);
+}
+
+/* Checkbox list (Related Tours): the existing checkboxes at the existing 8px rows. */
+.wex-admin-checkbox-list__choices {
+  display: grid;
+  justify-items: start;
+  gap: var(--wex-space-8);
+}
+
+/* Form Editor: a group shows one item, as a list does. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-checkbox-list__choices > :not(:first-child) {
   display: none;
 }

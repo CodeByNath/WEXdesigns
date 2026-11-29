@@ -20,7 +20,7 @@ test('Meeting editor values are the presentation\'s: every point for the first a
 });
 
 test('Meeting editor is wired, its card places Address and Map URL full width, and Off mutes the presentation rows', () => {
-  assert.match(read('admin-station-add-new-sections.js'), /createProductMeetingEditor\(shell\), createProductItineraryEditor\(shell\), createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\)\];/);
+  assert.match(read('admin-station-add-new-sections.js'), /createProductMeetingEditor\(shell\), createProductItineraryEditor\(shell\), createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\), faqBooking\];/);
   assert.match(read('admin-station-drawer-editor.css'), /\[data-admin-product-section="meeting"\] \.wex-admin-product-editor\[data-admin-product-editor="meeting"\]/);
   assert.match(read('admin-station-product-editor-fields.css'), /:is\(\[data-repeater-part="address"\], \[data-repeater-part="mapUrl"\],[^{]*\) \{\s*grid-column: 1 \/ -1;/);
   assert.match(read('admin-station-product-meeting.js'), /row\.setAttribute\('data-presentation-field', `meeting-points\$\{suffix\}`\)/);
@@ -29,6 +29,6 @@ test('Meeting editor is wired, its card places Address and Map URL full width, a
 
 test('shared combo section editor keeps a list\'s whole items, so a multi-field list compares, discards and publishes', () => {
   const shared = read('admin-station-product-combo-editor.js');
-  assert.match(shared, /\? fieldRepeaterValues\(field\)\s*: field\.querySelector\('textarea'\)\?\.value \?\? ''\);/);
-  assert.match(shared, /if \(Array\.isArray\(value\)\) \{ setFieldRepeaterValues\(field, value\); return; \}/);
+  assert.match(shared, /if \(field\.classList\.contains\('wex-admin-field-repeater'\)\) return fieldRepeaterValues\(field\);/);
+  assert.match(shared, /if \(Array\.isArray\(value\)\) \{ setFieldRepeaterValues\(field, [^)]*\)[^)]*\); return; \}/);
 });

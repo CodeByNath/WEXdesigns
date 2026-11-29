@@ -496,3 +496,25 @@ Owner-directed: the ninth section editor; the Owner's image is a reference only.
 Sources: `admin-station-keyword-field.js`,
 `admin-station-product-keywords-editor.js`; test in
 `admin-station-product-keywords-editor.test.mjs`.
+
+## FAQ / Booking editor (30 November 2026)
+
+Owner-directed: the tenth and last section editor; the Owner's images are a
+reference only.
+
+- Per combo, the **FAQ** list: numbered, movable "Q&A" cards (Question,
+  Answer, "+ FAQ"), both required.
+- Once for the product, as in the presentation (shared fields): Booking system
+  (chooser) beside Primary product code (required), Alt product code, Reviews
+  embed / shortcode (kept as typed, never executed), **Catalogue destinations**
+  ("+ Catalogue destination") and **Related Tours**, a checkbox per tour.
+- Overview's read only Booking ID follows the primary product code.
+- The booking system chooser offers only the supplied system, and the tours
+  only the preview ones, until a host supplies lists.
+- Related Tours is one field; the Form Editor shows its first item.
+- The shared editor now also keeps a chooser's choice and a checkbox group's
+  ticks.
+
+Sources: `admin-station-product-faq-booking-editor.js`,
+`admin-station-checkbox-field.js`, `admin-station-product-combo-editor.js`;
+test in `admin-station-product-faq-booking-editor.test.mjs`.

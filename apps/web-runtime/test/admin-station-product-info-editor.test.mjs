@@ -17,15 +17,15 @@ test('Info editor: three lists then six policy texts per combo, only the Tour di
 
 test('shared combo section editor: a section\'s shared fields follow every combo\'s, always show and count', () => {
   const shared = read('admin-station-product-combo-editor.js');
-  assert.match(shared, /field\.setAttribute\('data-field-shared', ''\);/);
+  assert.match(shared, /field\.setAttribute\('data-field-shared', index === 0 \? 'first' : ''\);/);
   assert.match(shared, /ensure\(SINGLE\);\s*section\.append\(\.\.\.common\);/);
   assert.match(shared, /const all = \(\) => \[\.\.\.sets\.values\(\), common\]\.flat\(\);/);
   assert.match(shared, /publishable: \[\.\.\.active\.flatMap\(\(key\) => sets\.get\(key\) \?\? \[\]\), \.\.\.common\]\.every/);
-  assert.match(read('admin-station-product-editor-fields.css'), /> \.wex-admin-field-repeater\[data-field-shared\]::before,/);
+  assert.match(read('admin-station-product-editor-fields.css'), /> \.wex-admin-field-repeater\[data-field-shared="first"\]::before,/);
 });
 
 test('Info editor is wired, and Off mutes the matching presentation rows', () => {
-  assert.match(read('admin-station-add-new-sections.js'), /createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\)\];/);
+  assert.match(read('admin-station-add-new-sections.js'), /createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\), faqBooking\];/);
   assert.match(read('admin-station-drawer-editor.css'), /\[data-admin-product-section="info"\] \.wex-admin-product-editor\[data-admin-product-editor="info"\]/);
   assert.match(read('admin-station-product-info.js'), /name === 'info-why-book-direct' \? name : `\$\{name\}\$\{suffix\}`/);
   assert.match(read('admin-station-field-status.css'), /\.wex-admin-product-info \[data-presentation-field\]\[data-field-status="off"\]/);

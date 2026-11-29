@@ -14,7 +14,7 @@ test('Keywords editor: three keyword lists, Browse or select with checkboxes, an
 });
 
 test('Keywords editor is wired, Off mutes its rows and the Form Editor shows no choices', () => {
-  assert.match(read('admin-station-add-new-sections.js'), /createProductKeywordsEditor\(shell\)\];/);
+  assert.match(read('admin-station-add-new-sections.js'), /createProductKeywordsEditor\(shell\), faqBooking\];/);
   assert.match(read('admin-station-field-status.css'), /\.wex-admin-product-keywords \[data-presentation-field\]\[data-field-status="off"\]/);
   assert.match(read('admin-station-product-editor-fields.css'), /\[aria-pressed="true"\]\) \.wex-admin-keyword-field__choices \{\s*display: none;/);
 });
