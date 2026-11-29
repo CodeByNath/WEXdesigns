@@ -28,7 +28,7 @@
   padding-block-end: var(--wex-space-24);
 }
 
-/* The editor shows only in the editor view, for the section the navigation holds. Overview, Pricing, Description, Media, Snapshot, Meeting, Itinerary and Info are built. */
+/* The editor shows only in the editor view, for the section the navigation holds. Overview, Pricing, Description, Media, Snapshot, Meeting, Itinerary, Info and Keywords are built. */
 .wex-admin-product-editor {
   display: none;
 }
@@ -40,7 +40,8 @@
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="snapshot"] .wex-admin-product-editor[data-admin-product-editor="snapshot"],
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="meeting"] .wex-admin-product-editor[data-admin-product-editor="meeting"],
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="itinerary"] .wex-admin-product-editor[data-admin-product-editor="itinerary"],
-.wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="info"] .wex-admin-product-editor[data-admin-product-editor="info"] {
+.wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="info"] .wex-admin-product-editor[data-admin-product-editor="info"],
+.wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="product-keywords"] .wex-admin-product-editor[data-admin-product-editor="product-keywords"] {
   display: grid;
   gap: var(--wex-space-24);
   /* More room under the section heading, for the first field's label pill (editor only). */

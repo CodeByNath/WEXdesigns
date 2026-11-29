@@ -182,7 +182,7 @@ function createRepeaterChoice(document, item, options, part, name, value) {
 
 /** The existing Button Small Neutral with a system icon before its text.
  * @param {Document} document @param {import('./admin-station-system-icons.js').SystemIconName} icon @param {string} text @param {string} label */
-function textButton(document, icon, text, label) {
+export function textButton(document, icon, text, label) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'wex-button wex-button--small wex-button--neutral wex-admin-field-repeater__action';

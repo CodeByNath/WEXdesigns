@@ -316,6 +316,7 @@
   inline-size: calc(var(--wex-space-64) * 2);
 }
 
+.wex-admin-keyword-field__actions,
 .wex-admin-image-field__actions {
   display: flex;
   flex-wrap: wrap;
@@ -335,4 +336,17 @@
 
 .wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-image-field[data-image-filled] > .wex-admin-image-field__actions {
   display: flex;
+}
+
+/* Keyword field (Keywords editor): Browse or select shows a checkbox per keyword at the existing 8px rows. */
+.wex-admin-keyword-field__choices {
+  display: grid;
+  justify-items: start;
+  gap: var(--wex-space-8);
+}
+
+/* The choices are values: the Form Editor shows none. */
+.wex-admin-keyword-field__choices[hidden],
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-keyword-field__choices {
+  display: none;
 }

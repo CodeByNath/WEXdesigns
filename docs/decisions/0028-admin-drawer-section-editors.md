@@ -479,3 +479,20 @@ Owner's images are a reference only.
 Sources: `admin-station-product-info-editor.js`,
 `admin-station-product-combo-editor.js`; test in
 `admin-station-product-info-editor.test.mjs`.
+
+## Keywords editor (30 November 2026)
+
+Owner-directed: the ninth section editor; the Owner's image is a reference only.
+
+- No combo tabs, as the presentation has none. Three lists: Activity Type,
+  Audience Level and Experience Group, each keyword one field with Remove.
+- **Browse or select** shows a checkbox per known keyword; ticking adds it to
+  the list, unticking removes it. **+ Keyword** adds a new one, which joins the
+  choices while it is in the list.
+- The lists start with the presentation's values. A list may be empty; a
+  keyword in it may not. The choices are the preview vocabulary.
+- The Form Editor treats each list as one field and shows no choices.
+
+Sources: `admin-station-keyword-field.js`,
+`admin-station-product-keywords-editor.js`; test in
+`admin-station-product-keywords-editor.test.mjs`.

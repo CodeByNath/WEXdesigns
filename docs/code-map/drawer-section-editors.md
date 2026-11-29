@@ -18,6 +18,7 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Meeting editor (Meeting points cards, per combo) | `admin-station-product-meeting-editor.js` | `admin-station-product-meeting-editor.test.mjs` |
 | Itinerary editor (numbered, movable step cards with an image, per combo) | `admin-station-product-itinerary-editor.js` | `admin-station-product-itinerary-editor.test.mjs` |
 | Info editor (three lists and six policy texts per combo, shared Why Book Direct) | `admin-station-product-info-editor.js` | `admin-station-product-info-editor.test.mjs` |
+| Keywords editor (three keyword lists, Browse or select) | `admin-station-product-keywords-editor.js`, `admin-station-keyword-field.js` | `admin-station-product-keywords-editor.test.mjs` |
 | Shared combo section editor (new combo sections build on it) | `admin-station-product-combo-editor.js` | same |
 | Repeater field | `admin-station-field-repeater.js` | same |
 | Combo activity tabs (all six combo sections) | `admin-station-product-combo-tabs.js` | `admin-station-product-combo-tabs.test.mjs`, and each section's test |
