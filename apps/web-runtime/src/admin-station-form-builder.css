@@ -258,7 +258,8 @@
   border-radius: var(--wex-pill-notification-status-radius);
 }
 
-/* The builder disables the footer as well as the form and the navigation (the footer is inert in script). */
-.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-admin-drawer-compartment="footer"] {
-  opacity: var(--wex-opacity-disabled);
+/* While the builder is active the Drawer footer's content is hidden (Owner-directed): the Editor footer is the
+ * one in use. The footer keeps its place and lines, and is inert in script. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-admin-drawer-compartment="footer"] > * {
+  visibility: hidden;
 }

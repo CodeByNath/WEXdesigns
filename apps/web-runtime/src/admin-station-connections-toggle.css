@@ -130,4 +130,10 @@
     background-size: var(--wex-border-width-default) 100%;
     background-position: var(--wex-admin-shell-drawer-column-max-inline-size) 0;
   }
+
+  /* Form Editor active (Owner-directed): the editor shell's start line is the one divider, down past its footer;
+   * the main content shell and the Drawer footer beside it drop their end line so it is not doubled. */
+  .wex-admin-shell[data-admin-drawer-mode="full"]:has([data-admin-drawer-section="presentation"]) .wex-admin-shell__drawer[data-admin-drawer-editing][data-admin-connections-open]:has([data-editor-active]) :is(.wex-admin-drawer-main, .wex-admin-shell__drawer-footer) {
+    border-inline-end: 0;
+  }
 }

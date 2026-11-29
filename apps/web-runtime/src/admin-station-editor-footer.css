@@ -1,6 +1,7 @@
 /* Editor footer: the last row of the connections shell in the editor view, shown while the Editor is
  * open. It follows the Drawer footer look: Cancel at the start, the split button at the end, a line
- * above, the same padding, on the Drawer layer. Its menu reuses the Drawer action menu classes. */
+ * above, the same padding, on the Drawer layer. It draws no side line of its own: side by side the connections
+ * shell's start line runs down beside it. Its menu reuses the Drawer action menu classes. */
 .wex-admin-editor-footer {
   display: none;
   position: sticky;
@@ -11,7 +12,6 @@
   gap: var(--wex-space-8);
   padding: var(--wex-space-12) var(--wex-space-16);
   border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
-  border-inline-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
   background: var(--wex-color-layer-02);
 }
 
@@ -46,4 +46,33 @@
 
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-drawer-section[data-editor-active] {
   padding-block-end: 0;
+}
+
+/* Below 1024px (Owner-directed) the Editor footer replaces the Drawer footer while the Editor is open: it sits at
+ * the Drawer's bottom, stretched across the shell, over the Drawer footer's row (its content is hidden while the
+ * builder is active), so nothing scrolls under the Editor footer. */
+@media (width < 1024px) {
+  /* Stacked: the connections shell scrolls with the body, so the footer is placed on the frame itself. */
+  @container wex-admin-drawer (width < 840px) {
+    .wex-admin-shell__drawer[data-admin-drawer-editing]:has([data-editor-active]) .wex-admin-shell__drawer-frame {
+      position: relative;
+    }
+
+    .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) > .wex-admin-editor-footer {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      border-end-start-radius: calc(var(--wex-radius-large) - var(--wex-border-width-default));
+      border-end-end-radius: calc(var(--wex-radius-large) - var(--wex-border-width-default));
+    }
+  }
+
+  /* Side by side: the connections shell ends at the Drawer end, so the footer reaches back across the shell. */
+  @container wex-admin-drawer (width >= 840px) {
+    .wex-admin-shell__drawer[data-admin-drawer-editing][data-admin-connections-open] .wex-admin-drawer-connections:has([data-editor-active]) > .wex-admin-editor-footer {
+      margin-inline-start: calc(100% - 100cqi + var(--wex-border-width-default) * 2);
+      border-end-start-radius: calc(var(--wex-radius-large) - var(--wex-border-width-default));
+      border-end-end-radius: calc(var(--wex-radius-large) - var(--wex-border-width-default));
+    }
+  }
 }

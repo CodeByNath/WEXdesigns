@@ -182,7 +182,7 @@ test('the Editor opens only once a field is selected; its General tab holds the 
   const css = read('admin-station-form-builder.css');
   assert.match(css, /\.wex-admin-accordion \{\s*border-block-end: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(read('admin-station-connections-toggle.css'), /\[data-admin-drawer-editing\] \.wex-admin-shell__drawer-footer \{\s*position: relative;/);
-  assert.match(css, /\[data-admin-drawer-compartment="footer"\] \{\s*opacity: var\(--wex-opacity-disabled\);/);
+  assert.match(css, /\[data-admin-drawer-compartment="footer"\] > \* \{\s*visibility: hidden;/);
 });
 
 test('the Editor footer: Cancel at the start, one split button of Publish, Save and Discard at the end, disabled until edited, Drawer footer logic', () => {
@@ -196,12 +196,20 @@ test('the Editor footer: Cancel at the start, one split button of Publish, Save 
   assert.doesNotMatch(js, /data-admin-drawer-(action-menu|action-toggle|footer-close|close|publish|save|discard)\b/);
   const css = read('admin-station-editor-footer.css');
   assert.match(css, /\[data-admin-drawer-editing\] \.wex-admin-drawer-connections:has\(\[data-editor-active\]\) > \.wex-admin-editor-footer \{\s*display: flex;/);
-  assert.match(css, /border-inline-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.doesNotMatch(css, /border-inline-start/);
+  assert.match(read('admin-station-connections-toggle.css'), /:is\(\.wex-admin-drawer-main, \.wex-admin-shell__drawer-footer\) \{\s*border-inline-end: 0;/);
   assert.match(css, /grid-template-rows: minmax\(0, 1fr\) auto;/);
-  assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\/|@(media|container)[^{]*/g, ''), /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-editor-footer\.css";/);
 });
 
+
+test('below 1024px the Editor footer takes the Drawer bottom across the shell', () => {
+  const css = read('admin-station-editor-footer.css');
+  const narrow = css.slice(css.indexOf('@media (width < 1024px)'));
+  assert.match(narrow, /@container wex-admin-drawer \(width < 840px\) \{[\s\S]*> \.wex-admin-editor-footer \{\s*position: absolute;\s*inset-inline: 0;\s*inset-block-end: 0;/);
+  assert.match(narrow, /@container wex-admin-drawer \(width >= 840px\) \{[\s\S]*margin-inline-start: calc\(100% - 100cqi \+ var\(--wex-border-width-default\) \* 2\);/);
+});
 
 test('the content editor footer actions stay within the content width, side by side and stacked', () => {
   assert.match(read('admin-station-connections-toggle.css'), /\.wex-admin-shell__drawer-footer \{\s*padding-inline-end: max\([^;]*100% - var\(--wex-admin-shell-drawer-column-max-inline-size\)/);

@@ -176,6 +176,25 @@ Owner rules, global for every field:
 Sources: `admin-station-form-builder.js`, `admin-station-form-builder.css`, the
 three field builders; tests in `admin-station-drawer-editor.test.mjs`.
 
+## One footer while the Form Editor is active (29 November 2026)
+
+Owner-directed: while the Form Editor is active the Drawer footer's content is
+hidden at every width; the footer keeps its place and lines and stays inert,
+and is no longer dimmed. Source: `admin-station-form-builder.css`.
+
+Below a 1024px screen width the Editor footer also takes the Drawer's bottom,
+stretched across the shell, over the Drawer footer's row, so nothing scrolls
+under it. Stacked (Drawer under 840px) it is placed on the frame, so it stays
+there while the body scrolls; side by side it reaches back from the connections
+shell across the Drawer. Source: `admin-station-editor-footer.css`.
+
+Beside the content, the editor (connections) shell's start line is the one
+divider and runs down past the Editor footer, which draws no side line of its
+own; the main content shell and the Drawer footer drop their end line in this
+state (Owner: the editor's left border must show as its shell's). Source:
+`admin-station-connections-toggle.css`; tests in
+`admin-station-drawer-editor.test.mjs`.
+
 ## Content editor footer width (29 November 2026)
 
 Owner-directed: in the content editor the Drawer footer's actions do not pass
