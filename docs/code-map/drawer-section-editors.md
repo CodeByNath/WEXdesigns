@@ -34,6 +34,9 @@ Content editor:
   heading-to-first-field gap in every section.
 - A repeater has no box: a heading like the section's, its items, then Add
   (Button Small Neutral, plus icon and what it adds, e.g. "+ Badges").
+- A repeater has a divider above its label and, when more fields follow, after
+  it (one line between two repeaters), stretched to the content shell's side
+  lines, in the content and Form editors.
 - A single-field item has Remove beside it. A multi-field item is a card: the
   item name in the label pill, its fields, Remove at the bottom end. Field
   placement inside a card comes from the Owner (today's grid is keyed to the

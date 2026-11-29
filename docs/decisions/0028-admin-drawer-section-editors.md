@@ -225,3 +225,20 @@ Fix (29 November 2026): in the edit view side by side, the positioned Drawer
 body painted over the Drawer footer's lines since the side-drawer change; the
 footer is positioned too, so its top and side lines show again. Source:
 `admin-station-connections-toggle.css`.
+
+## Repeater dividers (29 November 2026)
+
+Owner-directed, content and Form editors: a repeater's label (the sub section
+label) has a divider above it, except after another repeater whose closing line
+already serves, so lines never double. A repeater that has more fields after
+it ends with a divider (existing subtle line, the editor's 24px above and
+below), stretched to the content shell's side lines, spacing 16 past the
+fields on each side, and never past the content maximum's side line. In the
+Form Editor the line stays as drawn while the repeater's content takes the locked look; an
+Off repeater is muted whole. A repeater that is last has no divider. Source:
+`admin-station-product-editor-fields.css`; test in
+`admin-station-product-pricing-editor.test.mjs`.
+
+The space reads equal on both sides of a divider (Owner-directed): the line
+sits 24px under what precedes it, and a sub section label under a line is pulled
+up spacing 4 to take back its line leading.

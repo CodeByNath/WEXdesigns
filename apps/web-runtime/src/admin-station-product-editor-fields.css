@@ -14,6 +14,61 @@
   min-inline-size: 0;
 }
 
+/* Repeater dividers (Owner-directed, content and Form editors): the existing subtle line above a repeater's
+ * label and below a repeater that more fields follow, with the editor's 24px on both sides, stretched to the
+ * content shell's side lines (spacing 16 past the fields). Between two repeaters the closing line is the one
+ * above the next label, so lines never double. */
+.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater) + .wex-admin-field-repeater {
+  padding-block-start: var(--wex-space-24);
+}
+
+.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]) {
+  padding-block-end: var(--wex-space-24);
+}
+
+.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater) + .wex-admin-field-repeater::before,
+.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name])::after {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--wex-space-16));
+  inline-size: calc(100% + var(--wex-space-16) * 2);
+  border-block-end: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  pointer-events: none;
+  content: '';
+}
+
+.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater) + .wex-admin-field-repeater::before {
+  inset-block-start: 0;
+}
+
+.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name])::after {
+  inset-block-end: calc(-1 * var(--wex-border-width-default));
+}
+
+/* Equal space on both sides of a divider (Owner-directed): a label's own line leading sits above its letters,
+ * so a label under a divider is pulled up by spacing 4. */
+.wex-admin-product-editor > [data-field-name] + .wex-admin-field-repeater > .wex-admin-field-repeater__title {
+  margin-block-start: calc(-1 * var(--wex-space-4));
+}
+
+/* Side by side the shell's end padding also holds half the chevron, so a column narrower than the content
+ * maximum reaches that much further; the line never passes the content maximum's side line. */
+@container wex-admin-drawer (width >= 840px) {
+  .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater) + .wex-admin-field-repeater::before,
+  .wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name])::after {
+    inline-size: min(calc(100% + var(--wex-space-16) * 2 + var(--wex-action-button-icon-only-small-target-size) / 2), var(--wex-admin-shell-drawer-column-max-inline-size));
+  }
+}
+
+/* Form Editor: the dividers are not part of the field, so they stay as drawn; the repeater's content takes the
+ * locked look instead of the whole box. An Off repeater keeps its own muted rule. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > .wex-admin-field-repeater:not([data-field-status="off"]) {
+  opacity: 1;
+}
+
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > .wex-admin-field-repeater:not(:hover, [data-form-builder-selected], [data-field-status="off"]) > * {
+  opacity: var(--wex-opacity-disabled);
+}
+
 .wex-admin-field-repeater__title {
   margin: 0;
 }

@@ -72,6 +72,16 @@ test('repeater: section-style heading without a box, Remove per item and Add at 
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-product-editor-fields\.css";/);
 });
 
+test('repeater dividers: above its label and after it when fields follow, never doubled, stretched to the content shell side lines', () => {
+  const css = read('admin-station-product-editor-fields.css');
+  assert.match(css, /> \[data-field-name\]:not\(\.wex-admin-field-repeater\) \+ \.wex-admin-field-repeater \{\s*padding-block-start: var\(--wex-space-24\);/);
+  assert.match(css, /\+ \.wex-admin-field-repeater::before,\s*\.wex-admin-product-editor > \.wex-admin-field-repeater:has\(~ \[data-field-name\]\)::after \{[^}]*inset-inline-start: calc\(-1 \* var\(--wex-space-16\)\);\s*inline-size: calc\(100% \+ var\(--wex-space-16\) \* 2\);\s*border-block-end: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.match(css, /@container wex-admin-drawer \(width >= 840px\) \{[^}]*inline-size: min\(calc\(100% \+ var\(--wex-space-16\) \* 2 \+ var\(--wex-action-button-icon-only-small-target-size\) \/ 2\), var\(--wex-admin-shell-drawer-column-max-inline-size\)\);/);
+  assert.match(css, /::after \{\s*inset-block-end: calc\(-1 \* var\(--wex-border-width-default\)\);/);
+  assert.match(css, /> \[data-field-name\] \+ \.wex-admin-field-repeater > \.wex-admin-field-repeater__title \{\s*margin-block-start: calc\(-1 \* var\(--wex-space-4\)\);/);
+  assert.match(css, /\.wex-admin-field-repeater:not\(:hover, \[data-form-builder-selected\], \[data-field-status="off"\]\) > \* \{\s*opacity: var\(--wex-opacity-disabled\);/);
+});
+
 test('every section editor shares the Form Editor, footer, state and Discard; the active one is the selected section', () => {
   const editors = read('admin-station-product-editors.js');
   assert.match(editors, /data-admin-product-selected/);
