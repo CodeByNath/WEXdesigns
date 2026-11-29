@@ -52,6 +52,7 @@ export function createProductPricingEditor(shell, pricing = productPricingFixtur
       name: 'badges',
       label: 'Badges',
       itemLabel: 'badge',
+      addText: 'Badges',
       parts: [{ key: 'text', label: 'Badge', required: true }],
       values: pricing.badges.map((badge) => ({ text: badge.value })),
     }),

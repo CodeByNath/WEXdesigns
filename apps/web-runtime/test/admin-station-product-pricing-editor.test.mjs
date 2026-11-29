@@ -30,6 +30,7 @@ test('the Pricing editor fields, in order: Currency, Advertised price, Price lis
   assert.match(js, /itemTitle: 'Price option'/);
   assert.match(js, /label: 'Price options',/);
   assert.match(js, /addText: 'Price option',/);
+  assert.match(js, /addText: 'Badges',/);
   assert.match(js, /parts: \[\{ key: 'text', label: 'Badge', required: true \}\]/);
   assert.match(js, /section\.dataset\.formId = 'pricing';/);
   assert.match(js, /\[data-field-name="currency"\]'\)\?\.setAttribute\('data-field-row', 'first'\);\s*section\.querySelector\(':scope > \[data-field-name="advertised-price"\]'\)\?\.setAttribute\('data-field-row', 'second'\);/);

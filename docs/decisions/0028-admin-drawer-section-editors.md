@@ -68,9 +68,10 @@ Currency and Advertised price share the first row (the existing Row share,
 Repeater: no box of its own; the field's label is a heading like the section's
 (Navigation Small Semibold, 29 November 2026, Owner design, replacing the boxed
 wrapper), 24px between heading, items and Add for the label pills; items'
-fields side by side, one column below 768px. A Remove button per item and Add
-at the end: existing Action Button Icon Only Small with the system x and plus
-icons. Add/Remove and typing are content changes, not Form configuration.
+fields side by side, one column below 768px. A Remove button per item (existing
+Action Button Icon Only Small, system x) and Add at the end (existing Button
+Small Neutral, system plus icon and what it adds: "+ Price option", "+
+Badges"). Add/Remove and typing are content changes, not Form configuration.
 Required: Currency, Advertised price, each Price, the Custom label when Type is
 Other, each Badge. Values are preview content (Save only emits its event; no
 value persistence).
@@ -95,7 +96,7 @@ Button Icon Only Small (x); Price option is Button Small Neutral with the plus
 icon. The card uses the subtle border, Large radius, space-24 top and space-16
 side and bottom padding, space-24 between rows (label pills) and space-16
 between columns. Currency and Type share `createChoiceField`
-(`admin-station-choice-field.js`). Badges keeps its icon-only Add.
+(`admin-station-choice-field.js`). Badges Add reads "+ Badges".
 
 ## Evidence
 
