@@ -6,6 +6,7 @@ import { createProductSummary, productSummaryFixture } from './admin-station-pro
 import { createProductOverviewEditor, pullOverviewPrice } from './admin-station-product-overview-editor.js';
 import { formatPrice } from './admin-station-currency-field.js';
 import { createProductPricingEditor } from './admin-station-product-pricing-editor.js';
+import { createProductDescriptionEditor } from './admin-station-product-description-editor.js';
 import { createConnectionsToggle } from './admin-station-connections-toggle.js';
 import { discardProductEditors, productEditorsState, publishProductEditors, showEditorFromTop } from './admin-station-product-editors.js';
 import { createProductPricing, productPricingFixture } from './admin-station-product-pricing.js';
@@ -68,12 +69,12 @@ function overviewProduct() {
   };
 }
 
-/** The Overview and Pricing editors, with Overview's Price following Pricing. @param {HTMLElement} shell @param {ReturnType<typeof overviewProduct>} product */
+/** The section editors, with Overview's Price following Pricing. @param {HTMLElement} shell @param {ReturnType<typeof overviewProduct>} product */
 function productEditors(shell, product) {
   const overview = createProductOverviewEditor(shell, product);
   const pricing = createProductPricingEditor(shell);
   pullOverviewPrice(overview, pricing);
-  return [overview, pricing];
+  return [overview, pricing, createProductDescriptionEditor(shell)];
 }
 
 /** The connections shell: holds the Promotions and Activity units so Full mode can scroll them together. @param {Document} document @param {ReadonlyArray<Node>} units */

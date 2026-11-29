@@ -1,14 +1,15 @@
 import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { chips, labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
+import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 import { comboDescriptionGroups } from './admin-station-product-description-combo.js';
 
 /** @typedef {{ description: string, highlights: ReadonlyArray<string> }} DescriptionContent */
 /** @typedef {DescriptionContent & { isCombo?: boolean, groups?: ReadonlyArray<DescriptionContent & { label: string }> }} ProductDescription */
 
-/* Presentation-only preview copy from the Owner's Description reference. */
+/* Preview copy from the Owner's Description reference, shown here and edited in the Description editor. */
 /** @type {ProductDescription} */
-const productDescriptionFixture = Object.freeze({
+export const productDescriptionFixture = Object.freeze({
   isCombo: productSummaryFixture.isCombo,
   groups: comboDescriptionGroups,
   description: 'Experience the best of the Gold Coast on a full-day tour from Brisbane, combining wildlife, coastal views and rainforest landscapes in one seamless journey. Begin your day at Coombabah Lakelands Conservation Park, where you’ll have the chance to spot kangaroos and koalas in their natural habitat.',
@@ -24,12 +25,21 @@ const productDescriptionFixture = Object.freeze({
   ]),
 });
 
-/** @param {Document} document @param {DescriptionContent} product */
-function descriptionRows(document, product) {
-  return labelledRows(document, [
+/** Each row is its Description editor field, so an Off field reads "(inactive)" here. A combo's rows follow that
+ * combo's own fields (`-combo-<place>`), the one product's rows the plain ones.
+ * @param {Document} document @param {DescriptionContent} product @param {string} [suffix] */
+function descriptionRows(document, product, suffix = '') {
+  const rows = labelledRows(document, [
     ['Product description', node(document, 'p', 'wex-admin-product-description__copy wex-type-navigation-small-semibold', product.description)],
     ['Quick Highlights', chips(document, product.highlights)],
   ]);
+  const fieldNames = new Map([['Product description', 'product-description'], ['Quick Highlights', 'quick-highlights']]);
+  for (const row of rows.children) {
+    const name = fieldNames.get(row.children[0]?.textContent ?? '');
+    if (name) row.setAttribute('data-presentation-field', `${name}${suffix}`);
+  }
+  syncPresentationFieldStatus(rows, productSummaryFixture.id);
+  return rows;
 }
 
 /**
@@ -58,7 +68,7 @@ export function createProductDescription(shell, product = productDescriptionFixt
     label: 'Combo description groups',
     panelClass: 'wex-admin-product-description__group',
     groups,
-    content: (group) => [descriptionRows(document, group)],
+    content: (group, index) => [descriptionRows(document, group, `-combo-${index}`)],
   });
   section.append(tabs, panel);
   return section;

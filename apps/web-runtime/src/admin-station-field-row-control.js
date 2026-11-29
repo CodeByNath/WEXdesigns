@@ -3,7 +3,8 @@ import { trackFieldChange } from './admin-station-field-history.js';
 /** @typedef {import('./admin-station-field-rows.js').RowItem} RowItem */
 import { canMoveField, moveField, needsShareChoice, rowsOf, setRowReverse } from './admin-station-field-rows.js';
 
-const FIELD = ':scope > [data-field-name]';
+/* Rows are made of the fields now shown; another combo's hidden fields take no part. */
+const FIELD = ':scope > [data-field-name]:not([hidden])';
 
 /** Reads the form's fields and their row state from closed data attributes. @param {Element} editor @returns {RowItem[]} */
 function readItems(editor) {

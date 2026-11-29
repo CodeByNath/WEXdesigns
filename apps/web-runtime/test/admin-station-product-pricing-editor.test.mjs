@@ -74,8 +74,8 @@ test('repeater: section-style heading without a box, Remove per item and Add at 
 
 test('repeater dividers: above its label and after it when fields follow, never doubled, stretched to the content shell side lines', () => {
   const css = read('admin-station-product-editor-fields.css');
-  assert.match(css, /> \[data-field-name\]:not\(\.wex-admin-field-repeater\) \+ \.wex-admin-field-repeater \{\s*padding-block-start: var\(--wex-space-24\);/);
-  assert.match(css, /\+ \.wex-admin-field-repeater::before,\s*\.wex-admin-product-editor > \.wex-admin-field-repeater:has\(~ \[data-field-name\]\)::after \{[^}]*inset-inline-start: calc\(-1 \* var\(--wex-space-16\)\);\s*inline-size: calc\(100% \+ var\(--wex-space-16\) \* 2\);\s*border-block-end: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.match(css, /> \[data-field-name\]:not\(\.wex-admin-field-repeater, \[hidden\]\) \+ \.wex-admin-field-repeater \{\s*padding-block-start: var\(--wex-space-24\);/);
+  assert.match(css, /\+ \.wex-admin-field-repeater::before,\s*\.wex-admin-product-editor > \.wex-admin-field-repeater:has\(~ \[data-field-name\]:not\(\[hidden\]\)\)::after \{[^}]*inset-inline-start: calc\(-1 \* var\(--wex-space-16\)\);\s*inline-size: calc\(100% \+ var\(--wex-space-16\) \* 2\);\s*border-block-end: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(css, /@container wex-admin-drawer \(width >= 840px\) \{[^}]*inline-size: min\(calc\(100% \+ var\(--wex-space-16\) \* 2 \+ var\(--wex-action-button-icon-only-small-target-size\) \/ 2\), var\(--wex-admin-shell-drawer-column-max-inline-size\)\);/);
   assert.match(css, /::after \{\s*inset-block-end: calc\(-1 \* var\(--wex-border-width-default\)\);/);
   assert.match(css, /> \[data-field-name\] \+ \.wex-admin-field-repeater > \.wex-admin-field-repeater__title \{\s*margin-block-start: calc\(-1 \* var\(--wex-space-4\)\);/);
@@ -103,7 +103,7 @@ test('every section editor shares the Form Editor, footer, state and Discard; th
   assert.match(editors, /data-admin-product-selected/);
   assert.match(editors, /dirty: states\.some\(\(state\) => state\.dirty\), publishable: states\.every\(\(state\) => state\.publishable\)/);
   assert.match(read('admin-station-product-sections.js'), /body\.dataset\.adminProductSelected = id;/);
-  assert.match(read('admin-station-form-builder.js'), /closest\('\.wex-admin-product-sections__tab'\)[\s\S]*firstField\(drawer\)/);
+  assert.match(read('admin-station-form-builder.js'), /closest\('\.wex-admin-product-sections__tab, \.wex-admin-product-editor > \.wex-admin-product-combo-tabs button'\)[\s\S]*firstField\(drawer\)/);
   assert.match(read('admin-station-editor-footer.js'), /return drawer \? activeProductEditor\(drawer\) : null;/);
   assert.match(read('admin-station-add-new-sections.js'), /discardProductEditors\(shell\);/);
   assert.match(read('admin-station-drawer-editor.css'), /\[data-admin-product-section="pricing"\] \.wex-admin-product-editor\[data-admin-product-editor="pricing"\]/);
@@ -113,7 +113,7 @@ test('one editor gap for every section: the heading ends with the Drawer heading
   const css = read('admin-station-drawer-editor.css');
   assert.match(css, /\[data-admin-drawer-editing\] \.wex-admin-drawer-main > :not\(\.wex-admin-product-editor\) \{\s*margin-block: 0;\s*padding-block: 0;\s*\}/);
   assert.match(css, /\[data-admin-drawer-editing\] \.wex-admin-drawer-main > :not\(\.wex-admin-product-editor\) > \.wex-admin-product-section-head \{\s*margin-block: 0 var\(--wex-admin-shell-drawer-heading-gap\);\s*\}/);
-  assert.match(css, /\.wex-admin-product-editor\[data-admin-product-editor="pricing"\] \{\s*display: grid;\s*gap: var\(--wex-space-24\);\s*(?:\/\*[^*]*\*\/\s*)?margin-block-start: var\(--wex-space-12\);/);
+  assert.match(css, /\.wex-admin-product-editor\[data-admin-product-editor="description"\] \{\s*display: grid;\s*gap: var\(--wex-space-24\);\s*(?:\/\*[^*]*\*\/\s*)?margin-block-start: var\(--wex-space-12\);/);
   /* No section may set its own editor gap. */
   assert.doesNotMatch(css, /\[data-admin-product-editor="[a-z-]+"\] \{[^}]*margin-block-start[^}]*\}[\s\S]*\[data-admin-product-editor="[a-z-]+"\] \{[^}]*margin-block-start/);
 });

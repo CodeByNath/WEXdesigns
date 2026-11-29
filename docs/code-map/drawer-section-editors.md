@@ -11,6 +11,7 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Overview editor (Type, text fields, pulled Booking ID and Price, Labels) | `admin-station-product-overview-editor.js`; pulled values composed in `admin-station-add-new-sections.js` | `admin-station-drawer-editor.test.mjs` |
 | Checkbox field (Type) | `admin-station-checkbox-field.js` | same |
 | Pricing editor (Currency, Advertised price, Price list, Badges, Featured) | `admin-station-product-pricing-editor.js` | `admin-station-product-pricing-editor.test.mjs` |
+| Description editor (Product description, Quick Highlights, per combo) | `admin-station-product-description-editor.js` | `admin-station-product-description-editor.test.mjs` |
 | Repeater field | `admin-station-field-repeater.js` | same |
 | Combo activity tabs (all six combo sections) | `admin-station-product-combo-tabs.js` | `admin-station-product-combo-tabs.test.mjs`, and each section's test |
 | Currency field, symbols, `formatPrice` | `admin-station-currency-field.js` | same |
@@ -49,6 +50,12 @@ Content editor:
 - Side by side, one line runs 16px past the content maximum from the top of the
   content down the Drawer footer, whose top line stops there; footer actions
   stay within the content width.
+
+Combo sections: the editor shows the presentation's activity tabs (hidden while
+Overview's Type is unticked) and gives every combo its own fields, named with
+`-combo-<place>`, never shared (`createComboTabs` `onChange`), as in
+Description. Hidden fields stay out of Form Editor selection, Row moves and
+dividers.
 
 Form Editor:
 

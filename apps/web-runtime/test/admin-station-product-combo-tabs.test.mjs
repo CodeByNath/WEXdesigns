@@ -29,3 +29,18 @@ test('combo tabs are produced from the names: renamed, added and removed, each c
   assert.deepEqual(names(), ['Balloon']);
   assert.deepEqual(panel.children, [{ of: 'B' }], 'the remaining combo keeps its own content');
 });
+
+test('an editor follows the chosen combo, the combos and Type', async () => {
+  const { createComboTabs, setComboTabs } = await import('../src/admin-station-product-combo-tabs.js');
+  class Element {
+    constructor() { this.children = []; this.attributes = {}; this.events = {}; }
+    replaceChildren(...children) { this.children = children; }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    addEventListener(name, handler) { this.events[name] = handler; }
+  }
+  const changes = [];
+  const { tabs } = createComboTabs({ createElement: () => new Element() }, { tabsClass: 't', label: 'Combo test groups', panelClass: 'p', groups: [{ label: 'A' }, { label: 'B' }], content: () => [], onChange: ({ selected, combos, isCombo }) => changes.push([selected, combos.length, isCombo]) });
+  tabs.children[1].events.click();
+  setComboTabs({ querySelectorAll: () => [tabs] }, [{ key: '0', name: 'A' }], ['A', 'B'], false);
+  assert.deepEqual(changes, [['0', 2, true], ['1', 2, true], ['0', 1, false]]);
+});

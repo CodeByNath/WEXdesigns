@@ -91,7 +91,7 @@ const presentationValues = new WeakMap();
  * @param {Element} root @param {string} serviceId
  */
 export function syncPresentationFieldStatus(root, serviceId) {
-  for (const field of root.querySelectorAll('[data-presentation-field]')) {
+  for (const field of root.querySelectorAll?.('[data-presentation-field]') ?? []) {
     const off = isOff(serviceId, field.getAttribute('data-presentation-field') ?? '');
     field.setAttribute('data-field-status', off ? 'off' : 'on');
     field.setAttribute('aria-disabled', String(off));

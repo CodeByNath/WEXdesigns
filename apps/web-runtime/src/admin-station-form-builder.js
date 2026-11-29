@@ -210,8 +210,8 @@ function listenForSelection(drawer) {
   });
   drawer.addEventListener('click', (event) => {
     if (!drawer.querySelector('[data-admin-form-builder][aria-pressed="true"]')) return;
-    /* Another section selected: the Editor moves to the first field of that section's form. */
-    if (event.target instanceof Element && event.target.closest('.wex-admin-product-sections__tab')) {
+    /* Another section, or another combo's tab, selected: the Editor moves to the first field now shown. */
+    if (event.target instanceof Element && event.target.closest('.wex-admin-product-sections__tab, .wex-admin-product-editor > .wex-admin-product-combo-tabs button')) {
       clearSelection(drawer);
       firstField(drawer)?.setAttribute('data-form-builder-selected', '');
       syncEditor(drawer);
@@ -253,9 +253,9 @@ function setFormBuilder(card, active) {
   for (const editor of drawer.querySelectorAll('.wex-admin-product-editor')) syncContentFieldStatus(editor);
 }
 
-/** The first field of the selected section's form. @param {Element} drawer */
+/** The first field shown by the selected section's form. @param {Element} drawer */
 function firstField(drawer) {
-  return activeProductEditor(drawer)?.querySelector(':scope > [data-field-name]') ?? null;
+  return activeProductEditor(drawer)?.querySelector(':scope > [data-field-name]:not([hidden])') ?? null;
 }
 
 /** The builder is off whenever the editor is left. @param {HTMLElement} drawer */

@@ -80,7 +80,8 @@
 /* Off content fields remain visible and disabled. Presentation uses the same muted state. */
 .wex-admin-product-editor > [data-field-status="off"],
 .wex-admin-product-summary [data-presentation-field][data-field-status="off"],
-.wex-admin-product-pricing [data-presentation-field][data-field-status="off"] {
+.wex-admin-product-pricing [data-presentation-field][data-field-status="off"],
+.wex-admin-product-description [data-presentation-field][data-field-status="off"] {
   opacity: var(--wex-opacity-disabled);
 }
 

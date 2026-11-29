@@ -90,7 +90,8 @@ export function createProductOverviewEditor(shell, product = productSummaryFixtu
   syncCombo();
   const sync = () => {
     const combos = syncCombo();
-    if (section.parentElement) setComboTabs(section.parentElement, combos, comboNames);
+    const type = section.querySelector(':scope > [data-field-name="type"] input');
+    if (section.parentElement) setComboTabs(section.parentElement, combos, comboNames, type instanceof HTMLInputElement && type.checked);
     syncContentFieldStatus(section);
     for (const input of section.querySelectorAll('textarea')) input.setAttribute('aria-invalid', String(input.required && input.value.trim() === ''));
     setAdminDrawerActionState(shell, productEditorsState(shell));

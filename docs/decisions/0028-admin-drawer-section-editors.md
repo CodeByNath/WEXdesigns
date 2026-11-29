@@ -302,6 +302,32 @@ footer (before, the content shell's 16px side by side). Source:
 `admin-station-drawer-editor.css`; test in
 `admin-station-product-pricing-editor.test.mjs`.
 
+## Description editor (29 November 2026)
+
+Owner-directed: the third section editor, built like Overview and Pricing with
+the same builders, gaps, labels, dividers and Form Editor behaviour.
+
+- Fields, the presentation's two values: **Product description** (outlined
+  field, plain text) and the **Quick Highlights** repeater (item "Highlight",
+  "+ Highlight"). Both are required; each presentation row follows its field's
+  Off status.
+- **Combos (Owner correction, 30 November 2026):** every combo has its own two
+  fields (`product-description-combo-<place>`, `quick-highlights-combo-<place>`),
+  and the one product its own plain pair; fields are never shared, so the Form
+  Editor can switch one combo's field off or lay it out alone. The
+  presentation's activity tabs, named by Overview's Combo short names, choose
+  which pair shows; a new combo's pair starts empty and every combo is required.
+  While Type is unticked the tabs are hidden and the product's pair shows. The
+  Form Editor, Row moves and dividers work on the shown fields only.
+- Under combo tabs there is spacing 12 more, for the first field's label pill.
+- Not built: a rich text toolbar (Visual / Code) on Product description; no WEX
+  component exists for it. Edits stay in the editor; presentation copy does not
+  change.
+
+Sources: `admin-station-product-description-editor.js`,
+`admin-station-product-combo-tabs.js` (`onChange`); tests in
+`admin-station-product-description-editor.test.mjs`.
+
 ## No edit padding in the Form Editor (29 November 2026)
 
 Owner-directed: the extra top and bottom padding a field takes while it is

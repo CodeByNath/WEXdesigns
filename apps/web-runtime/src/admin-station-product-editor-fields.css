@@ -18,16 +18,16 @@
  * label and below a repeater that more fields follow, with the editor's 24px on both sides, stretched to the
  * content shell's side lines (spacing 16 past the fields). Between two repeaters the closing line is the one
  * above the next label, so lines never double. */
-.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater) + .wex-admin-field-repeater {
+.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater {
   padding-block-start: var(--wex-space-24);
 }
 
-.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]) {
+.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]:not([hidden])) {
   padding-block-end: var(--wex-space-24);
 }
 
-.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater) + .wex-admin-field-repeater::before,
-.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name])::after {
+.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before,
+.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]:not([hidden]))::after {
   position: absolute;
   inset-inline-start: calc(-1 * var(--wex-space-16));
   inline-size: calc(100% + var(--wex-space-16) * 2);
@@ -36,11 +36,11 @@
   content: '';
 }
 
-.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater) + .wex-admin-field-repeater::before {
+.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before {
   inset-block-start: 0;
 }
 
-.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name])::after {
+.wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]:not([hidden]))::after {
   inset-block-end: calc(-1 * var(--wex-border-width-default));
 }
 
@@ -60,8 +60,8 @@
 /* Side by side the shell's end padding also holds half the chevron, so a column narrower than the content
  * maximum reaches that much further; the line never passes the content maximum's side line. */
 @container wex-admin-drawer (width >= 840px) {
-  .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater) + .wex-admin-field-repeater::before,
-  .wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name])::after {
+  .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before,
+  .wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]:not([hidden]))::after {
     inline-size: min(calc(100% + var(--wex-space-16) * 2 + var(--wex-action-button-icon-only-small-target-size) / 2), var(--wex-admin-shell-drawer-column-max-inline-size));
   }
 }
@@ -238,3 +238,16 @@
   margin: 0;
   accent-color: var(--wex-color-background-accent);
 }
+
+/* Combo tabs in an editor (the presentation's Toggle / Small Horizontal), across the whole form, with room for
+ * the label pill of whichever field shows first below, as under a divider. Hidden while the product is not a combo. */
+.wex-admin-product-editor > .wex-admin-product-combo-tabs {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  margin-block: 0 var(--wex-space-12);
+}
+
+.wex-admin-product-editor > .wex-admin-product-combo-tabs[hidden] {
+  display: none;
+}
+

@@ -40,7 +40,7 @@ test('combo names: a keyed repeater shown only while Type is ticked, producing t
   const editor = read('admin-station-product-overview-editor.js');
   assert.match(editor, /name: 'combo-names',\s*label: 'Combo short names',\s*itemLabel: 'combo',\s*addText: 'Combo',\s*keyed: true,\s*parts: \[\{ key: 'text', label: 'Combo short name', required: true \}\],/);
   assert.match(editor, /box\.hidden = !combo;\s*for \(const input of box\.querySelectorAll\('textarea'\)\) input\.required = combo;/);
-  assert.match(editor, /setComboTabs\(section\.parentElement, combos, comboNames\)/);
+  assert.match(editor, /setComboTabs\(section\.parentElement, combos, comboNames, type instanceof HTMLInputElement && type\.checked\)/);
   assert.match(read('admin-station-product-editor-fields.css'), /\.wex-admin-field-repeater\[hidden\] \{\s*display: none;/);
   assert.match(read('admin-station-field-repeater.js'), /if \(options\.keyed\) item\.dataset\.repeaterKey = value\.key \?\? `new-\$\{id\}`;/);
   for (const part of ['description', 'snapshot', 'meeting', 'itinerary', 'info', 'faq-booking']) {
@@ -95,7 +95,7 @@ test('the Overview editor is one outlined field per value, label on the border, 
   assert.doesNotMatch(css.replace(/@container[^{]*/g, ''), /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
   const editorCss = read('admin-station-drawer-editor.css');
   assert.match(editorCss, /\.wex-admin-product-editor \{\s*display: none;/);
-  assert.match(editorCss, /\[data-admin-product-section="overview"\] \.wex-admin-product-editor\[data-admin-product-editor="overview"\],\s*[^{]*\[data-admin-product-section="pricing"\] \.wex-admin-product-editor\[data-admin-product-editor="pricing"\] \{\s*display: grid;\s*gap: var\(--wex-space-24\);\s*(?:\/\*[^*]*\*\/\s*)?margin-block-start: var\(--wex-space-12\);/);
+  assert.match(editorCss, /\[data-admin-product-section="overview"\] \.wex-admin-product-editor\[data-admin-product-editor="overview"\],\s*[^{]*\[data-admin-product-section="pricing"\] \.wex-admin-product-editor\[data-admin-product-editor="pricing"\],\s*[^{]*\[data-admin-product-section="description"\] \.wex-admin-product-editor\[data-admin-product-editor="description"\] \{\s*display: grid;\s*gap: var\(--wex-space-24\);\s*(?:\/\*[^*]*\*\/\s*)?margin-block-start: var\(--wex-space-12\);/);
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-outlined-field\.css";/);
 });
 
