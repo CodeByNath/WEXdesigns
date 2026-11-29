@@ -4,10 +4,10 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 
 /**
  * Repeater field: one field (`data-field-name`) holding a list of items, each item a group of outlined fields
- * (Price list: Price, Label and Note; Badges: one text field). The box and its label pill are the outlined
- * field's; an item ends with a Remove button and the list ends with an Add button (existing Action Button Icon
- * Only Small, system x and plus icons). With an `itemTitle` each item is a card instead (Price list,
- * Owner design): the title and the Remove icon button, then its fields. With `addText` the Add button shows the
+ * (Price options: Type, Custom label, Price and Note; Badges: one text field). The list has no box and its
+ * label is a heading like the section's (Owner design); an item ends with a Remove button and the list ends with an Add button (existing Action Button Icon
+ * Only Small, system x and plus icons). With an `itemTitle` each item is a card instead (Price options,
+ * Owner design): the outlined label pill with the `itemTitle`, the Remove icon button, then its fields. With `addText` the Add button shows the
  * plus icon and that text (existing Button Small Neutral). A part with `choices` is a chooser field; `requiredWhen` makes a part required only
  * while another part has that value. Add, Remove, choosing and typing are content changes (input events), never
  * Form configuration changes. Built only from existing tokens; not a registered Global Component.
@@ -27,8 +27,8 @@ export function createFieldRepeater(document, options) {
   box.dataset.fieldName = options.name;
   box.dataset.fieldLabel = options.label;
   box.setAttribute('role', 'group');
-  const label = document.createElement('span');
-  label.className = 'wex-admin-outlined-field__label wex-type-body-small-regular';
+  const label = document.createElement('h4');
+  label.className = 'wex-admin-field-repeater__title wex-type-navigation-small-semibold';
   label.textContent = options.label;
   label.id = `wex-admin-field-${options.name}-label`;
   box.setAttribute('aria-labelledby', label.id);
@@ -76,11 +76,14 @@ function createItem(document, options, value) {
     item.dataset.repeaterLayout = 'card';
     const head = document.createElement('div');
     head.className = 'wex-admin-field-repeater__head';
+    head.append(remove);
     const title = document.createElement('span');
-    title.className = 'wex-component-title';
+    title.className = 'wex-admin-outlined-field__label wex-type-body-small-regular';
     title.textContent = options.itemTitle;
-    head.append(title, remove);
-    item.prepend(head);
+    title.id = `wex-admin-field-${options.name}-${id}-title`;
+    item.setAttribute('role', 'group');
+    item.setAttribute('aria-labelledby', title.id);
+    item.prepend(title, head);
   } else item.append(remove);
   return item;
 }

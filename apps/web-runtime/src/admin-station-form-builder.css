@@ -246,9 +246,16 @@
   visibility: hidden;
 }
 
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] > .wex-admin-field-repeater__title,
 .wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] > .wex-admin-outlined-field__label {
   background: var(--wex-color-background-accent);
   color: var(--wex-color-text-inverse);
+}
+
+/* A repeater's heading is not a pill; selected, it takes the label pill's ends and inline padding. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] > .wex-admin-field-repeater__title {
+  padding-inline: var(--wex-pill-notification-status-padding-inline);
+  border-radius: var(--wex-pill-notification-status-radius);
 }
 
 /* The builder disables the footer as well as the form and the navigation (the footer is inert in script). */

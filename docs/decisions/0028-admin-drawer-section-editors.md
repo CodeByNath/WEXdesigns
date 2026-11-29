@@ -65,15 +65,15 @@ Fields, in order (Owner-directed):
 Currency and Advertised price share the first row (the existing Row share,
 50% / 50%; Owner-directed 27 November 2026).
 
-Repeater: the outlined field's box and label pill around its items (24px
-between items for their label pills; the top padding adds the same 12px so the
-first items' fields and label pills never touch the wrapper label, 28 November
-2026, Owner-directed; items' fields side by side, one column
-below 768px), a Remove button per item and Add at the end: existing Action
-Button Icon Only Small with the system x and plus icons. Add/Remove and typing
-are content changes, not Form configuration. Required: Currency, Advertised
-price, each Price, the Custom label when Type is Other, each Badge. Values are preview content (Save only
-emits its event; no value persistence).
+Repeater: no box of its own; the field's label is a heading like the section's
+(Navigation Small Semibold, 29 November 2026, Owner design, replacing the boxed
+wrapper), 24px between heading, items and Add for the label pills; items'
+fields side by side, one column below 768px. A Remove button per item and Add
+at the end: existing Action Button Icon Only Small with the system x and plus
+icons. Add/Remove and typing are content changes, not Form configuration.
+Required: Currency, Advertised price, each Price, the Custom label when Type is
+Other, each Badge. Values are preview content (Save only emits its event; no
+value persistence).
 
 Presentation output is unchanged: the fixture now holds the currency (AUD)
 and amounts, and the presentation writes the symbol before each price.
@@ -81,18 +81,21 @@ and amounts, and the presentation writes the symbol before each price.
 ## Price rows (29 November 2026)
 
 Owner design, value editor only (the Form Editor follows later). Each Price
-list item is a card: "Price row" (Component Title) with the Remove icon button;
-Type with Custom label under it; Price beside Type; Note full width. The plus
-"Price option" button sits at the end. The editor field is labelled "Price
-options" (field name `price-list` unchanged; presentation still reads "Price
-list"). Every repeater has space-16 inline padding. One column below 768px. Type is a chooser in the existing
-Dropdown Menu Default: Adult, Child, Concession / Senior, Infant, Other; a new
-row starts at Adult. Custom label is always shown and required only for Other.
-Price holds the amount only. Remove is Action Button Icon Only Small (x); Price
-option is Button Small Neutral with the plus icon. The card uses the subtle border, Large radius, space-12 padding,
-space-24 between rows (label pills) and space-16 between columns. Currency and
-Type share `createChoiceField` (`admin-station-choice-field.js`). Badges keeps
-its icon-only Add.
+list item is a card: its outlined label pill reads "Price option", with the
+Remove icon button; Type with Custom label under it; Price beside Type; Note
+full width. The plus "Price option" button sits at the end. The editor field is
+labelled "Price options" (field name `price-list` unchanged; presentation still
+reads "Price list"). Every repeater, Badges included, has no box: its label
+("Price options", "Badges") is a heading, and selected in the Form Editor it
+takes the accent label colours and pill ends. One column below 768px. Type is a
+chooser in the existing Dropdown Menu Default: Adult, Child, Concession /
+Senior, Infant, Other; a new row starts at Adult. Custom label is always shown
+and required only for Other. Price holds the amount only. Remove is Action
+Button Icon Only Small (x); Price option is Button Small Neutral with the plus
+icon. The card uses the subtle border, Large radius, space-24 top and space-16
+side and bottom padding, space-24 between rows (label pills) and space-16
+between columns. Currency and Type share `createChoiceField`
+(`admin-station-choice-field.js`). Badges keeps its icon-only Add.
 
 ## Evidence
 
@@ -102,6 +105,10 @@ its icon-only Add.
   Editor on Pricing selects Currency first, selects the Price list, Off shows
   "(inactive)" in Pricing presentation; Publish then refresh restores Off and
   Center; switching Overview/Pricing moves the Editor to each first field.
+- Browser (fixture, 29 November 2026): Price options and Badges are headed
+  lists with no box; each price card's pill reads "Price option"; add and remove
+  work; the Form Editor selects Price options with the accent heading; at 375px
+  the card is one column with no horizontal overflow.
 
 ## Form Editor active field (28 November 2026)
 

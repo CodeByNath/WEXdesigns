@@ -27,7 +27,7 @@ test('the Pricing editor fields, in order: Currency, Advertised price, Price lis
   assert.deepEqual([...js.matchAll(/\{ key: '(type|customLabel|price|note)', label:/g)].map((match) => match[1]), ['type', 'customLabel', 'price', 'note']);
   assert.match(js, /PRICE_TYPES = Object\.freeze\(\['Adult', 'Child', 'Concession \/ Senior', 'Infant', 'Other'\]\)/);
   assert.match(js, /requiredWhen: \{ key: 'type', value: 'Other' \}/);
-  assert.match(js, /itemTitle: 'Price row'/);
+  assert.match(js, /itemTitle: 'Price option'/);
   assert.match(js, /label: 'Price options',/);
   assert.match(js, /addText: 'Price option',/);
   assert.match(js, /parts: \[\{ key: 'text', label: 'Badge', required: true \}\]/);
@@ -52,7 +52,7 @@ test('Currency is not presented; presentation writes the symbol before each pric
   assert.match(read('admin-station-field-status.css'), /\.wex-admin-product-pricing \[data-presentation-field\]\[data-field-status="off"\]/);
 });
 
-test('repeater: outlined box and label pill, Remove per item and Add at the end, existing tokens only', () => {
+test('repeater: section-style heading without a box, Remove per item and Add at the end, existing tokens only', () => {
   const js = read('admin-station-field-repeater.js');
   assert.match(js, /wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small/);
   assert.match(js, /iconButton\(document, 'plus', `Add \$\{options\.itemLabel\}`\)/);
@@ -63,8 +63,11 @@ test('repeater: outlined box and label pill, Remove per item and Add at the end,
   assert.match(js, /textButton\(document, 'plus', options\.addText,/);
   assert.match(css, /\[data-repeater-part="type"\] \{\s*grid-area: 2 \/ 1;/);
   assert.match(css, /\[data-repeater-part="price"\] \{\s*grid-area: 2 \/ 2;/);
-  assert.match(css, /\.wex-admin-field-repeater \{[^}]*border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);[^}]*border-radius: var\(--wex-radius-large\);/);
-  assert.match(css, /\.wex-admin-field-repeater \{[^}]*padding: calc\(var\(--wex-space-24\) \+ var\(--wex-space-12\)\) var\(--wex-space-16\) var\(--wex-space-12\);/);
+  assert.match(css, /\.wex-admin-field-repeater \{[^}]*gap: var\(--wex-space-24\);[^}]*\}/);
+  assert.doesNotMatch(css.match(/\.wex-admin-field-repeater \{[^}]*\}/)?.[0] ?? '', /^\s*(?:border|padding)[\w-]*:/m);
+  assert.match(js, /'wex-admin-field-repeater__title wex-type-navigation-small-semibold'/);
+  assert.match(js, /item\.prepend\(title, head\);/);
+  assert.match(css, /padding: var\(--wex-space-24\) var\(--wex-space-16\) var\(--wex-space-16\);/);
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-product-editor-fields\.css";/);
 });
 

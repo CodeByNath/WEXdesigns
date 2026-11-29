@@ -41,6 +41,6 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
    `createCurrencyField`, `createChoiceField`, `createFieldRepeater`); the global field rules then
    apply with no per-section work (Owner rule, 28 November 2026): Form Editor
    names a field by its form label (`data-field-label`), never a value; a click
-   anywhere on any field selects it, alone or in a row; a repeater's wrapper
-   label keeps clear of its fields' label pills. Never re-solve these per
+   anywhere on any field selects it, alone or in a row; a repeater is a
+   heading and its items, with no box. Never re-solve these per
    section; fix the shared rule instead.

@@ -38,7 +38,7 @@ export function createProductPricingEditor(shell, pricing = productPricingFixtur
       name: 'price-list',
       label: 'Price options',
       itemLabel: 'price',
-      itemTitle: 'Price row',
+      itemTitle: 'Price option',
       addText: 'Price option',
       parts: [
         { key: 'type', label: 'Type', choices: PRICE_TYPES },
