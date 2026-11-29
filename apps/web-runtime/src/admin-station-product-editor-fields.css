@@ -51,7 +51,7 @@
 }
 
 /* Price option card (Owner design): label pill, Type with Custom label under it, Price beside Type, Note
- * full width. Rows keep the editor's 24px for the label pills; columns 16px. */
+ * full width, Remove at the bottom. Rows keep the editor's 24px for the label pills; columns 16px. */
 .wex-admin-field-repeater__item[data-repeater-layout="card"] {
   position: relative;
   grid-template-columns: repeat(2, minmax(0, 1fr));
