@@ -251,3 +251,51 @@
   display: none;
 }
 
+
+/* Image field (Media editor): the presentation's frames, 96px each and 128px for a single image, an icon only
+ * Remove beside each at the existing 8px, images and actions wrapping. */
+.wex-admin-image-field__images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wex-space-16);
+  justify-self: stretch;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-image-field__images[hidden] {
+  display: none;
+}
+
+.wex-admin-image-field__item {
+  display: flex;
+  align-items: center;
+  gap: var(--wex-space-8);
+}
+
+.wex-admin-image-field--single .wex-admin-product-media__image {
+  inline-size: calc(var(--wex-space-64) * 2);
+}
+
+.wex-admin-image-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wex-space-8);
+}
+
+/* One hero image: the add action shows only while there is none. */
+.wex-admin-image-field[data-image-filled] > .wex-admin-image-field__actions,
+.wex-admin-image-field > input[hidden] {
+  display: none;
+}
+
+/* Form Editor: the images are values, so none shows; the field keeps its heading and actions, as when empty. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-image-field__images {
+  display: none;
+}
+
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-image-field[data-image-filled] > .wex-admin-image-field__actions {
+  display: flex;
+}

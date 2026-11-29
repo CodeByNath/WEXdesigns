@@ -343,3 +343,28 @@ content editor still sizes each field to its content. This replaces "the field
 keeps its height" for the selected field. Source:
 `admin-station-form-builder.css`; test in
 `admin-station-product-pricing-editor.test.mjs`.
+
+## Media editor (30 November 2026)
+
+Owner-directed: the fourth section editor, following the same rules; the
+Owner's reference was an idea only.
+
+- Fields, the presentation's three values: **Video URL** (outlined field),
+  **Hero image** and **Gallery images** (the image field,
+  `createImageField`). No combo tabs, as the presentation has none.
+- The image field is built like a list: a heading, each image in the
+  presentation's frame (hero 128px, gallery 96px) with an icon only Remove
+  beside it, then icon and label actions: "+ Hero image", "+ Gallery images"
+  and "x Clear gallery". Dividers and gaps are the shared ones.
+- Video URL and Hero image are required; the gallery may be empty. Each
+  presentation row follows its field's Off status. In the Form Editor no image
+  shows.
+- The add actions open the device's image chooser (several files for the
+  gallery, one for the hero) and show what is chosen; "+ Hero image" shows only
+  while there is no hero (Form Editor shows it as the empty field). A host with
+  its own library may cancel `wex:admin-media-pick`; chosen files are announced
+  as `wex:admin-media-files`. WEX uploads and stores nothing.
+
+Sources: `admin-station-product-media-editor.js`,
+`admin-station-image-field.js`; test in
+`admin-station-product-media-editor.test.mjs`.

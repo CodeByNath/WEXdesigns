@@ -28,14 +28,15 @@
   padding-block-end: var(--wex-space-24);
 }
 
-/* The editor shows only in the editor view, for the section the navigation holds. Overview, Pricing and Description are built. */
+/* The editor shows only in the editor view, for the section the navigation holds. Overview, Pricing, Description and Media are built. */
 .wex-admin-product-editor {
   display: none;
 }
 
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="overview"] .wex-admin-product-editor[data-admin-product-editor="overview"],
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="pricing"] .wex-admin-product-editor[data-admin-product-editor="pricing"],
-.wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="description"] .wex-admin-product-editor[data-admin-product-editor="description"] {
+.wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="description"] .wex-admin-product-editor[data-admin-product-editor="description"],
+.wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="media"] .wex-admin-product-editor[data-admin-product-editor="media"] {
   display: grid;
   gap: var(--wex-space-24);
   /* More room under the section heading, for the first field's label pill (editor only). */

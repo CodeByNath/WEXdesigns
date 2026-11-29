@@ -12,6 +12,8 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Checkbox field (Type) | `admin-station-checkbox-field.js` | same |
 | Pricing editor (Currency, Advertised price, Price list, Badges, Featured) | `admin-station-product-pricing-editor.js` | `admin-station-product-pricing-editor.test.mjs` |
 | Description editor (Product description, Quick Highlights, per combo) | `admin-station-product-description-editor.js` | `admin-station-product-description-editor.test.mjs` |
+| Media editor (Video URL, Hero image, Gallery images) | `admin-station-product-media-editor.js` | `admin-station-product-media-editor.test.mjs` |
+| Image field (heading, framed images, Remove, add and clear actions) | `admin-station-image-field.js` | same |
 | Repeater field | `admin-station-field-repeater.js` | same |
 | Combo activity tabs (all six combo sections) | `admin-station-product-combo-tabs.js` | `admin-station-product-combo-tabs.test.mjs`, and each section's test |
 | Currency field, symbols, `formatPrice` | `admin-station-currency-field.js` | same |
@@ -68,6 +70,11 @@ Form Editor:
 
 ## Safe change route for the next section
 
+The ordered steps every section follows are also in the Drive handover ("How to
+build a section editor"). In short: read the presentation, shared builders only,
+field breakdown follows the presentation, shared spacing and Form Editor rules,
+verify both editors, record, release only on "Release now".
+
 1. Build `createProduct<Section>Editor(shell)` like Pricing: a
    `.wex-admin-product-editor` with `data-admin-product-editor`, `data-form-id`
    and `data-form-scope`, fields with `data-field-name`, `registerProductEditor`,
@@ -82,7 +89,7 @@ Form Editor:
    `admin-station-drawer-editor.css` already gives every section the same
    heading-to-first-field gap.
 6. Build every field with the shared builders (`createOutlinedField`,
-   `createCurrencyField`, `createChoiceField`, `createCheckboxField`, `createFieldRepeater`); the global field rules then
+   `createCurrencyField`, `createChoiceField`, `createCheckboxField`, `createFieldRepeater`, `createImageField`); the global field rules then
    apply with no per-section work (Owner rule, 28 November 2026): Form Editor
    names a field by its form label (`data-field-label`), never a value; a click
    anywhere on any field selects it, alone or in a row; a repeater is a
