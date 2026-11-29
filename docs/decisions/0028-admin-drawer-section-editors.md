@@ -82,21 +82,23 @@ and amounts, and the presentation writes the symbol before each price.
 ## Price rows (29 November 2026)
 
 Owner design, value editor only (the Form Editor follows later). Each Price
-list item is a card: its outlined label pill reads "Price option", with the
-Remove icon button; Type with Custom label under it; Price beside Type; Note
-full width. The plus "Price option" button sits at the end. The editor field is
-labelled "Price options" (field name `price-list` unchanged; presentation still
-reads "Price list"). Every repeater, Badges included, has no box: its label
-("Price options", "Badges") is a heading, and selected in the Form Editor it
-takes the accent label colours and pill ends. One column below 768px. Type is a
-chooser in the existing Dropdown Menu Default: Adult, Child, Concession /
-Senior, Infant, Other; a new row starts at Adult. Custom label is always shown
-and required only for Other. Price holds the amount only. Remove is Action
-Button Icon Only Small (x); Price option is Button Small Neutral with the plus
-icon. The card uses the subtle border, Large radius, space-24 top and space-16
-side and bottom padding, space-24 between rows (label pills) and space-16
-between columns. Currency and Type share `createChoiceField`
-(`admin-station-choice-field.js`). Badges Add reads "+ Badges".
+list item is a card: its outlined label pill reads "Price option", with Type,
+Custom label under it; Price beside Type; Note full width; the Remove icon
+button at the bottom end of the card (29 November 2026, Owner-directed). The
+plus "Price option" button sits at the end. The editor field is labelled "Price
+options" (field name `price-list` unchanged; presentation still reads "Price
+list"). Every repeater, Badges included, has no box: its label ("Price
+options", "Badges") is a heading, and selected in the Form Editor it takes the
+accent label colours and pill ends. One column below 768px. Type is a chooser
+in the existing Dropdown Menu Default: Adult, Child, Concession / Senior,
+Infant, Other; a new row starts at Adult. Custom label is always shown and
+required only for Other. Price holds the amount only. Remove is Action Button
+Icon Only Small (x); Price option is Button Small Neutral with the plus icon.
+The card uses the subtle border, Large radius, space-24 plus space-12 top (12px
+between the pills) and space-16 side and bottom padding, space-24 between rows
+(label pills) and space-16 between columns. Currency and Type share
+`createChoiceField` (`admin-station-choice-field.js`). Badges Add reads "+
+Badges".
 
 ## Evidence
 

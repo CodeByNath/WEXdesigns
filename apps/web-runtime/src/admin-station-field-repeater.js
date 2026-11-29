@@ -7,7 +7,7 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  * (Price options: Type, Custom label, Price and Note; Badges: one text field). The list has no box and its
  * label is a heading like the section's (Owner design); an item ends with a Remove button and the list ends with an Add button (existing Action Button Icon
  * Only Small, system x and plus icons). With an `itemTitle` each item is a card instead (Price options,
- * Owner design): the outlined label pill with the `itemTitle`, the Remove icon button, then its fields. With `addText` the Add button shows the
+ * Owner design): the outlined label pill with the `itemTitle`, its fields, then the Remove icon button at the bottom. With `addText` the Add button shows the
  * plus icon and that text (existing Button Small Neutral). A part with `choices` is a chooser field; `requiredWhen` makes a part required only
  * while another part has that value. Add, Remove, choosing and typing are content changes (input events), never
  * Form configuration changes. Built only from existing tokens; not a registered Global Component.
@@ -74,16 +74,17 @@ function createItem(document, options, value) {
   });
   if (options.itemTitle) {
     item.dataset.repeaterLayout = 'card';
-    const head = document.createElement('div');
-    head.className = 'wex-admin-field-repeater__head';
-    head.append(remove);
+    const foot = document.createElement('div');
+    foot.className = 'wex-admin-field-repeater__foot';
+    foot.append(remove);
     const title = document.createElement('span');
     title.className = 'wex-admin-outlined-field__label wex-type-body-small-regular';
     title.textContent = options.itemTitle;
     title.id = `wex-admin-field-${options.name}-${id}-title`;
     item.setAttribute('role', 'group');
     item.setAttribute('aria-labelledby', title.id);
-    item.prepend(title, head);
+    item.prepend(title);
+    item.append(foot);
   } else item.append(remove);
   return item;
 }

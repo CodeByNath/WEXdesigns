@@ -62,13 +62,13 @@ test('repeater: section-style heading without a box, Remove per item and Add at 
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b\d+(?:px|rem)\b(?![^@]*\{)/i);
   assert.match(js, /iconButton\(document, 'x', `Remove \$\{options\.itemTitle\?\.toLowerCase\(\) \?\? options\.itemLabel\}`\)/);
   assert.match(js, /textButton\(document, 'plus', options\.addText,/);
-  assert.match(css, /\[data-repeater-part="type"\] \{\s*grid-area: 2 \/ 1;/);
-  assert.match(css, /\[data-repeater-part="price"\] \{\s*grid-area: 2 \/ 2;/);
+  assert.match(css, /\[data-repeater-part="type"\] \{\s*grid-area: 1 \/ 1;/);
+  assert.match(css, /\[data-repeater-part="price"\] \{\s*grid-area: 1 \/ 2;/);
   assert.match(css, /\.wex-admin-field-repeater \{[^}]*gap: var\(--wex-space-24\);[^}]*\}/);
   assert.doesNotMatch(css.match(/\.wex-admin-field-repeater \{[^}]*\}/)?.[0] ?? '', /^\s*(?:border|padding)[\w-]*:/m);
   assert.match(js, /'wex-admin-field-repeater__title wex-type-navigation-small-semibold'/);
-  assert.match(js, /item\.prepend\(title, head\);/);
-  assert.match(css, /padding: var\(--wex-space-24\) var\(--wex-space-16\) var\(--wex-space-16\);/);
+  assert.match(js, /item\.prepend\(title\);\s*item\.append\(foot\);/);
+  assert.match(css, /padding: calc\(var\(--wex-space-24\) \+ var\(--wex-space-12\)\) var\(--wex-space-16\) var\(--wex-space-16\);/);
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-product-editor-fields\.css";/);
 });
 

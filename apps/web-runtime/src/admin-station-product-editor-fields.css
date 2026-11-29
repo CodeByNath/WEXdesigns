@@ -50,38 +50,40 @@
   }
 }
 
-/* Price option card (Owner design): label pill, Remove, Type with Custom label under it, Price beside Type, Note
+/* Price option card (Owner design): label pill, Type with Custom label under it, Price beside Type, Note
  * full width. Rows keep the editor's 24px for the label pills; columns 16px. */
 .wex-admin-field-repeater__item[data-repeater-layout="card"] {
   position: relative;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: var(--wex-space-24) var(--wex-space-16);
-  padding: var(--wex-space-24) var(--wex-space-16) var(--wex-space-16);
+  /* The top keeps spacing 12 between the card's label pill and the first fields' pills. */
+  padding: calc(var(--wex-space-24) + var(--wex-space-12)) var(--wex-space-16) var(--wex-space-16);
   border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
   border-radius: var(--wex-radius-large);
 }
 
-.wex-admin-field-repeater__head {
+/* Remove closes the card, at its bottom end (Owner-directed). */
+.wex-admin-field-repeater__foot {
   display: flex;
   grid-column: 1 / -1;
   justify-content: flex-end;
 }
 
 [data-repeater-layout="card"] > [data-repeater-part="type"] {
-  grid-area: 2 / 1;
+  grid-area: 1 / 1;
 }
 
 [data-repeater-layout="card"] > [data-repeater-part="customLabel"] {
-  grid-area: 3 / 1;
+  grid-area: 2 / 1;
 }
 
 [data-repeater-layout="card"] > [data-repeater-part="price"] {
-  grid-area: 2 / 2;
+  grid-area: 1 / 2;
 }
 
 [data-repeater-layout="card"] > [data-repeater-part="note"] {
-  grid-area: 4 / 1 / auto / -1;
+  grid-area: 3 / 1 / auto / -1;
 }
 
 @media (max-width: 767px) {
