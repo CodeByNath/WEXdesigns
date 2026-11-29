@@ -2,7 +2,7 @@ import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { allServicesPreviewSnapshot } from './admin-station-services.js';
 
-/** @typedef {{ id: string, productCode: string, marketingTitle?: string, tagline?: string, isCombo?: boolean, name: string, imageUrl: string, category: string, labels: ReadonlyArray<string>, ratings: string, reviews: number, price: string, duration: string, language: string }} ProductSummary */
+/** @typedef {{ id: string, productCode: string, marketingTitle?: string, tagline?: string, isCombo?: boolean, comboNames?: ReadonlyArray<string>, name: string, imageUrl: string, category: string, labels: ReadonlyArray<string>, ratings: string, reviews: number, price: string, duration: string, language: string }} ProductSummary */
 
 const previewService = allServicesPreviewSnapshot.services[0];
 
@@ -14,6 +14,7 @@ export const productSummaryFixture = Object.freeze({
   marketingTitle: previewService?.name ?? '',
   tagline: 'Become a certified PADI scuba diver in just one weekend.',
   isCombo: true,
+  comboNames: Object.freeze(['Natural Bridge Tour', 'Hot Air Balloon Flight']),
   name: previewService?.name ?? '',
   imageUrl: previewService?.imageUrl ?? '',
   category: previewService?.category ?? '',
@@ -129,7 +130,8 @@ export function createProductSummary(shell, product = productSummaryFixture) {
   identity.querySelector('h3')?.setAttribute('data-presentation-field', 'name');
   const fieldNames = new Map([
     ['Platform ID', 'platform-id'], ['Booking ID', 'booking-id'], ['Marketing Title', 'marketing-title'],
-    ['Tagline', 'tagline'], ['Price', 'price'], ['Duration', 'duration'], ['Language', 'language'], ['Category', 'category'],
+    ['Tagline', 'tagline'], ['Rating', 'rating'], ['Price', 'price'], ['Duration', 'duration'], ['Language', 'language'], ['Type', 'type'],
+    ['Category', 'category'], ['Labels', 'labels'],
   ]);
   for (const row of facts.children) {
     const name = fieldNames.get(row.querySelector('dt')?.textContent ?? '');

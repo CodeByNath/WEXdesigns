@@ -266,18 +266,20 @@
 
 /* The selected field is not shown disabled, and its value is hidden (Owner-directed): the Editor edits the
  * field, not its value. The field keeps its height. */
-.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > [data-form-builder-selected] :is(.wex-admin-outlined-field__input, .wex-admin-choice-field__control) {
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > [data-form-builder-selected] :is(.wex-admin-outlined-field__input, .wex-admin-choice-field__control, .wex-admin-checkbox-field__input) {
   visibility: hidden;
 }
 
 .wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] > .wex-admin-field-repeater__title,
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] .wex-admin-checkbox-field__label,
 .wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] > .wex-admin-outlined-field__label {
   background: var(--wex-color-background-accent);
   color: var(--wex-color-text-inverse);
 }
 
-/* A repeater's heading is not a pill; selected, it takes the label pill's ends and inline padding. */
-.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] > .wex-admin-field-repeater__title {
+/* A repeater's heading and a checkbox's sentence are not pills; selected, they take the label pill's ends and inline padding. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] > .wex-admin-field-repeater__title,
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) [data-form-builder-selected] .wex-admin-checkbox-field__label {
   padding-inline: var(--wex-pill-notification-status-padding-inline);
   border-radius: var(--wex-pill-notification-status-radius);
 }

@@ -75,7 +75,7 @@ export function createFieldStatus(document, selected) {
 export function syncContentFieldStatus(editor) {
   const active = !!editor.closest?.('[data-admin-drawer-shell]')?.querySelector('.wex-admin-form-builder[aria-pressed="true"]');
   for (const field of editor.querySelectorAll(':scope > [data-field-name]')) {
-    for (const control of field.querySelectorAll('textarea, button')) {
+    for (const control of field.querySelectorAll('textarea, button, input')) {
       if ('disabled' in control) control.disabled = active || field.getAttribute('data-field-status') === 'off';
     }
   }

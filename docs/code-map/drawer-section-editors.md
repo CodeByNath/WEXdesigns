@@ -8,7 +8,8 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Part | Source | Tests |
 | --- | --- | --- |
 | Editor registry: active editor, combined state, Discard all | `apps/web-runtime/src/admin-station-product-editors.js` | `admin-station-product-pricing-editor.test.mjs` |
-| Overview editor | `admin-station-product-overview-editor.js` | `admin-station-drawer-editor.test.mjs` |
+| Overview editor (Type, text fields, pulled Booking ID and Price, Labels) | `admin-station-product-overview-editor.js`; pulled values composed in `admin-station-add-new-sections.js` | `admin-station-drawer-editor.test.mjs` |
+| Checkbox field (Type) | `admin-station-checkbox-field.js` | same |
 | Pricing editor (Currency, Advertised price, Price list, Badges, Featured) | `admin-station-product-pricing-editor.js` | `admin-station-product-pricing-editor.test.mjs` |
 | Repeater field | `admin-station-field-repeater.js` | same |
 | Combo activity tabs (all six combo sections) | `admin-station-product-combo-tabs.js` | `admin-station-product-combo-tabs.test.mjs`, and each section's test |
@@ -70,7 +71,7 @@ Form Editor:
    `admin-station-drawer-editor.css` already gives every section the same
    heading-to-first-field gap.
 6. Build every field with the shared builders (`createOutlinedField`,
-   `createCurrencyField`, `createChoiceField`, `createFieldRepeater`); the global field rules then
+   `createCurrencyField`, `createChoiceField`, `createCheckboxField`, `createFieldRepeater`); the global field rules then
    apply with no per-section work (Owner rule, 28 November 2026): Form Editor
    names a field by its form label (`data-field-label`), never a value; a click
    anywhere on any field selects it, alone or in a row; a repeater is a

@@ -252,3 +252,35 @@ a combo without content has an empty panel; an emptied starting name keeps its
 tab. Tabs that do not fit scroll sideways. Source:
 `admin-station-product-combo-tabs.js`; test in
 `admin-station-product-combo-tabs.test.mjs`.
+
+## Overview fields and pulled values (29 November 2026)
+
+Owner-directed. Fields, in order: **Type**, Name, Platform ID, Booking ID,
+Marketing Title, Tagline, Rating, Review count, Price, Duration, Language,
+Category, then the **Labels** repeater ("+ Labels").
+
+- **Type** is a checkbox above Name with "This is a Combo", with no box,
+  background or description text. Checked means Combo; unchecked is the regular
+  (Single) product. It is one field (`createCheckboxField`): the browser's own
+  checkbox with the accent colour, because no WEX checkbox family exists. It
+  shows and hides the combo field group.
+- **Combo field group:** the "Combo short names" repeater right under Type (item
+  "Combo short name", "+ Combo"), shown and required only while Type is ticked.
+  Any number of combos. Each name produces one activity tab in Description,
+  Snapshot, Meeting, Itinerary, Info and FAQ / Booking, as it is typed;
+  removing a name removes its tab. A combo keeps its own content when others are
+  removed (the repeater is `keyed`); an added combo has no content yet, so its
+  panel is empty. An emptied starting name keeps its tab. Tabs that do not fit
+  scroll sideways. The six sections build their tabs with the one
+  `createComboTabs`. Unticking Type does not yet change the presentation's tabs.
+- **Read only:** Platform ID (system), Booking ID (FAQ / Booking's primary
+  product code) and Price (Pricing's Advertised price with its currency, as
+  presented; the editor value follows as it is typed). A pulled value is never
+  an Overview change. The presentation shows the same two sources.
+- Rating, Review count and each Label are required. Presentation rows Rating,
+  Type and Labels now follow those fields' Off status.
+
+Sources: `admin-station-product-overview-editor.js`,
+`admin-station-checkbox-field.js`, `admin-station-product-combo-tabs.js`,
+`admin-station-add-new-sections.js`; tests in
+`admin-station-drawer-editor.test.mjs`.

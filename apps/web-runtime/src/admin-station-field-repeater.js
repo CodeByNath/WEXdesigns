@@ -10,10 +10,11 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  * Owner design): the outlined label pill with the `itemTitle`, its fields, then the Remove icon button at the bottom. With `addText` the Add button shows the
  * plus icon and that text (existing Button Small Neutral). A part with `choices` is a chooser field; `requiredWhen` makes a part required only
  * while another part has that value. Add, Remove, choosing and typing are content changes (input events), never
- * Form configuration changes. Built only from existing tokens; not a registered Global Component.
+ * Form configuration changes. A `keyed` repeater keeps each item's `key` with its values, so what belongs to an item
+ * follows it when others are removed. Built only from existing tokens; not a registered Global Component.
  * @typedef {{ key: string, label: string, required?: boolean, choices?: ReadonlyArray<string>, requiredWhen?: { key: string, value: string } }} RepeaterPart
  * @typedef {Record<string, string>} RepeaterValue
- * @typedef {{ name: string, label: string, itemLabel: string, itemTitle?: string, addText?: string, parts: RepeaterPart[], values: RepeaterValue[] }} RepeaterOptions
+ * @typedef {{ name: string, label: string, itemLabel: string, itemTitle?: string, addText?: string, keyed?: boolean, parts: RepeaterPart[], values: RepeaterValue[] }} RepeaterOptions
  */
 
 /** @type {WeakMap<Element, { options: RepeaterOptions, build: (values: RepeaterValue[]) => void }>} */
@@ -58,6 +59,7 @@ function createItem(document, options, value) {
   const item = document.createElement('div');
   item.className = 'wex-admin-field-repeater__item';
   item.dataset.repeaterParts = String(options.parts.length);
+  if (options.keyed) item.dataset.repeaterKey = value.key ?? `new-${id}`;
   for (const part of options.parts) {
     const name = `${options.name}-${id}-${part.key}`;
     const field = part.choices
@@ -139,9 +141,11 @@ function iconButton(document, icon, label) {
 
 /** The repeater's current values, item by item. @param {Element} box @returns {RepeaterValue[]} */
 export function fieldRepeaterValues(box) {
-  return [...box.querySelectorAll('.wex-admin-field-repeater__item')].map((item) => Object.fromEntries(
-    [...item.querySelectorAll('[data-repeater-part]')].map((field) => [field.getAttribute('data-repeater-part') ?? '', field.getAttribute('data-choice') ?? field.querySelector('textarea')?.value ?? '']),
-  ));
+  return [...box.querySelectorAll('.wex-admin-field-repeater__item')].map((item) => {
+    const values = Object.fromEntries([...item.querySelectorAll('[data-repeater-part]')].map((field) => [field.getAttribute('data-repeater-part') ?? '', field.getAttribute('data-choice') ?? field.querySelector('textarea')?.value ?? '']));
+    const key = item.getAttribute('data-repeater-key');
+    return key === null ? values : { key, ...values };
+  });
 }
 
 /** Rebuilds the items from values (Discard). @param {Element} box @param {RepeaterValue[]} values */

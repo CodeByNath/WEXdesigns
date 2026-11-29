@@ -12,13 +12,48 @@ test('Edit opens the editor view: Full, Publish as the main action, owner-checke
 
 test('the Overview editor reports dirty and publishable to the footer: every editable field is required, Discard restores the starting values', () => {
   const editor = read('admin-station-product-overview-editor.js');
-  assert.equal((editor.match(/required: true/g) ?? []).length, 8);
-  assert.doesNotMatch(editor, /name: 'platform-id'[^}]*required/);
-  assert.match(editor, /dirty: inputs\.some\(\(input\) => input\.value !== input\.defaultValue\)/);
-  assert.match(editor, /publishable: inputs\.every\(\(input\) => !input\.required \|\| input\.value\.trim\(\) !== ''\)/);
+  assert.equal((editor.match(/key: '[A-Za-z]+', required: true/g) ?? []).length, 8);
+  for (const name of ['platform-id', 'booking-id', 'price']) assert.match(editor, new RegExp(`name: '${name}', label: '[A-Za-z ]+', key: '[A-Za-z]+', readOnly: true`));
+  assert.match(editor, /dirty: JSON\.stringify\(overviewEditorValues\(editor\)\) !== JSON\.stringify\(initial\)/);
+  assert.match(editor, /filter\(\(input\) => !input\.readOnly\)/);
+  assert.match(editor, /publishable: \[\.\.\.editor\.querySelectorAll\('textarea'\)\]\.every\(\(input\) => !input\.required \|\| input\.value\.trim\(\) !== ''\)/);
   assert.match(editor, /section\.addEventListener\('input', sync\)/);
+  assert.match(editor, /if \(type\) setCheckboxFieldValue\(type, initial\.type\);/);
   assert.match(editor, /input\.value = input\.defaultValue;/);
   assert.match(read('admin-station-outlined-field.js'), /input\.defaultValue = value;\s*input\.required = required;/);
+});
+
+test('Overview fields: Type checkbox first, then the text fields in presentation order, then the Labels list', () => {
+  const editor = read('admin-station-product-overview-editor.js');
+  assert.match(editor, /section\.append\(createCheckboxField\(document, \{ name: 'type', label: 'Type', text: 'This is a Combo', checked: product\.isCombo === true \}\)\);\s*const comboNames = product\.comboNames \?\? \[\];[\s\S]{0,200}section\.append\(createFieldRepeater\(document, \{\s*name: 'combo-names',/);
+  const names = [...editor.matchAll(/\{ name: '([a-z-]+)', label: '[A-Za-z ]+', key:/g)].map((match) => match[1]);
+  assert.deepEqual(names, ['name', 'platform-id', 'booking-id', 'marketing-title', 'tagline', 'rating', 'review-count', 'price', 'duration', 'language', 'category']);
+  assert.match(editor, /createFieldRepeater\(document, \{\s*name: 'labels',\s*label: 'Labels',/);
+  const css = read('admin-station-product-editor-fields.css');
+  assert.doesNotMatch(css.match(/\.wex-admin-checkbox-field \{[^}]*\}/)?.[0] ?? '', /background|padding|border/);
+  assert.match(css, /accent-color: var\(--wex-color-background-accent\);/);
+  assert.match(read('admin-station-checkbox-field.js'), /box\.className = 'wex-admin-checkbox-field';/);
+  assert.match(read('admin-station-field-status.js'), /querySelectorAll\('textarea, button, input'\)/);
+});
+
+test('combo names: a keyed repeater shown only while Type is ticked, producing the tabs of every combo section', () => {
+  const editor = read('admin-station-product-overview-editor.js');
+  assert.match(editor, /name: 'combo-names',\s*label: 'Combo short names',\s*itemLabel: 'combo',\s*addText: 'Combo',\s*keyed: true,\s*parts: \[\{ key: 'text', label: 'Combo short name', required: true \}\],/);
+  assert.match(editor, /box\.hidden = !combo;\s*for \(const input of box\.querySelectorAll\('textarea'\)\) input\.required = combo;/);
+  assert.match(editor, /setComboTabs\(section\.parentElement, combos, comboNames\)/);
+  assert.match(read('admin-station-product-editor-fields.css'), /\.wex-admin-field-repeater\[hidden\] \{\s*display: none;/);
+  assert.match(read('admin-station-field-repeater.js'), /if \(options\.keyed\) item\.dataset\.repeaterKey = value\.key \?\? `new-\$\{id\}`;/);
+  for (const part of ['description', 'snapshot', 'meeting', 'itinerary', 'info', 'faq-booking']) {
+    assert.match(read(`admin-station-product-${part}.js`), /const \{ tabs, panel \} = createComboTabs\(document, \{[\s\S]*?label: 'Combo [A-Za-z]+ groups',/);
+  }
+});
+
+test('Booking ID and Price are pulled: from FAQ / Booking and from Pricing Advertised price', () => {
+  const sections = read('admin-station-add-new-sections.js');
+  assert.match(sections, /productCode: faqBookingFixture\.primaryCode,\s*price: formatPrice\(productPricingFixture\.currency, productPricingFixture\.priceFrom\),/);
+  assert.match(sections, /createProductSummary\(shell, product\)/);
+  assert.match(sections, /pullOverviewPrice\(overview, pricing\);/);
+  assert.match(read('admin-station-product-overview-editor.js'), /input\.value = formatPrice\(currency, amount\.value\);\s*input\.defaultValue = input\.value;/);
 });
 
 test('editor view empties the connections shell and keeps the navigation and each section heading', () => {
@@ -36,9 +71,9 @@ test('the Overview editor is one outlined field per value, label on the border, 
   assert.match(js, /wex-admin-outlined-field__control wex-type-navigation-small-semibold/);
   assert.match(js, /text\.htmlFor = `wex-admin-field-\$\{name\}`/);
   const editor = read('admin-station-product-overview-editor.js');
-  for (const label of ['Name', 'Platform ID', 'Booking ID', 'Marketing Title', 'Tagline', 'Price', 'Duration', 'Language', 'Category']) assert.match(editor, new RegExp(`label: '${label}'`));
+  for (const label of ['Name', 'Platform ID', 'Booking ID', 'Marketing Title', 'Tagline', 'Rating', 'Review count', 'Price', 'Duration', 'Language', 'Category']) assert.match(editor, new RegExp(`label: '${label}'`));
   assert.match(editor, /name: 'platform-id', label: 'Platform ID', key: 'id', readOnly: true/);
-  assert.match(read('admin-station-add-new-sections.js'), /createProductFaqBooking\(shell\), createProductOverviewEditor\(shell\), createProductPricingEditor\(shell\)\]/);
+  assert.match(read('admin-station-add-new-sections.js'), /createProductFaqBooking\(shell\), \.\.\.productEditors\(shell, product\)\]/);
   const css = read('admin-station-outlined-field.css');
   assert.match(css, /border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);\s*border-radius: var\(--wex-radius-large\);/);
   assert.doesNotMatch(css, /:hover/);
@@ -136,7 +171,7 @@ test('Form Editor names a field by its form label (never a value) and a click on
   assert.doesNotMatch(read('admin-station-form-builder.js'), /outlined-field__label'\)\?\.textContent/);
   const css = read('admin-station-form-builder.css');
   assert.match(css, /\.wex-admin-product-editor > \[data-field-name\] :is\(textarea, button, input, select\) \{\s*pointer-events: none;/);
-  assert.match(css, /\[data-form-builder-selected\] :is\(\.wex-admin-outlined-field__input, \.wex-admin-choice-field__control\) \{\s*visibility: hidden;/);
+  assert.match(css, /\[data-form-builder-selected\] :is\(\.wex-admin-outlined-field__input, \.wex-admin-choice-field__control, \.wex-admin-checkbox-field__input\) \{\s*visibility: hidden;/);
 });
 
 test('while the Form Builder is active a pressed field never shows the selected padding', () => {

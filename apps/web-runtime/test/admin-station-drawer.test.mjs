@@ -259,7 +259,7 @@ test('Add New Sidebar tabs print each section label straight into the Drawer Bod
   assert.match(sections, /sectionUnit\(document, 'promotions', 'Promotions', \[/);
   assert.match(sections, /sectionUnit\(document, 'activity', 'Activity', \[/);
   assert.match(sections, /setAdminDrawerHeaderLocation\(shell, label\)/);
-  assert.match(sections, /createProductSummary\(shell\)/);
+  assert.match(sections, /createProductSummary\(shell, product\)/);
   assert.match(sections, /body\.replaceChildren\(\.\.\.\(id === 'presentation'/);
   assert.doesNotMatch(sections, /createNotificationModule|createPromotionsModule|wex-admin-add-new-section/);
 });

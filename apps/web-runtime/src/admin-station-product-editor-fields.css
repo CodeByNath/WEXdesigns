@@ -73,6 +73,11 @@
   margin: 0;
 }
 
+/* A repeater switched out (Combo short names while Type is unticked) takes no room. */
+.wex-admin-field-repeater[hidden] {
+  display: none;
+}
+
 .wex-admin-field-repeater__items {
   display: grid;
   gap: var(--wex-space-24);
@@ -207,4 +212,22 @@
   z-index: 2;
   inset-block-start: calc(100% + var(--wex-space-4));
   inset-inline-start: 0;
+}
+
+/* Checkbox (Overview Type): only the checkbox and its sentence, with no box of its own. */
+.wex-admin-checkbox-field {
+  min-inline-size: 0;
+}
+
+.wex-admin-checkbox-field__control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wex-space-8);
+  color: var(--wex-color-text-secondary);
+  cursor: pointer;
+}
+
+.wex-admin-checkbox-field__input {
+  margin: 0;
+  accent-color: var(--wex-color-background-accent);
 }
