@@ -239,7 +239,7 @@
   accent-color: var(--wex-color-background-accent);
 }
 
-/* Combo tabs in an editor (the presentation's Toggle / Small Horizontal), across the whole form, with room for
+/* Combo tabs in a section editor (the presentation's Toggle / Small Horizontal), across the whole form, with room for
  * the label pill of whichever field shows first below, as under a divider. Hidden while the product is not a combo. */
 .wex-admin-product-editor > .wex-admin-product-combo-tabs {
   grid-column: 1 / -1;
