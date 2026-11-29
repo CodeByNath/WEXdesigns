@@ -1,13 +1,14 @@
 import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { chips, labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
+import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 
 /** @typedef {{ duration: string, walking: string, departureTime: string, returnTime: string, fitness: string, groupSize: string, minAge: string, pickup: string, operatedBy: string, languages: ReadonlyArray<string> }} SnapshotContent */
 /** @typedef {SnapshotContent & { isCombo?: boolean, groups?: ReadonlyArray<SnapshotContent & { label: string }> }} ProductSnapshot */
 
-/* Presentation-only preview values from the Owner's Snapshot reference. */
+/* Preview values from the Owner's Snapshot reference, shown here and edited in the Snapshot editor. */
 /** @type {ProductSnapshot} */
-const productSnapshotFixture = Object.freeze({
+export const productSnapshotFixture = Object.freeze({
   isCombo: productSummaryFixture.isCombo,
   groups: Object.freeze([
     Object.freeze({
@@ -35,11 +36,19 @@ const productSnapshotFixture = Object.freeze({
   languages: Object.freeze(['English']),
 });
 
-/** @param {Document} document @param {SnapshotContent} product */
-function snapshotRows(document, product) {
+/* Each row's Snapshot editor field. */
+const fieldNames = new Map([
+  ['Duration', 'snapshot-duration'], ['Walking', 'snapshot-walking'], ['Departure time', 'snapshot-departure-time'],
+  ['Return time', 'snapshot-return-time'], ['Fitness', 'snapshot-fitness'], ['Group size', 'snapshot-group-size'],
+  ['Min age', 'snapshot-min-age'], ['Pickup', 'snapshot-pickup'], ['Operated by', 'snapshot-operated-by'], ['Languages', 'snapshot-languages'],
+]);
+
+/** Each row follows its field's Off status; a combo's rows follow that combo's own fields (`-combo-<place>`).
+ * @param {Document} document @param {SnapshotContent} product @param {string} [suffix] */
+function snapshotRows(document, product, suffix = '') {
   /** @param {string} value */
   const valuePill = (value) => chips(document, value ? [value] : []);
-  return labelledRows(document, [
+  const rows = labelledRows(document, [
     ['Duration', valuePill(product.duration)],
     ['Walking', valuePill(product.walking)],
     ['Departure time', valuePill(product.departureTime)],
@@ -51,6 +60,12 @@ function snapshotRows(document, product) {
     ['Operated by', valuePill(product.operatedBy)],
     ['Languages', chips(document, product.languages)],
   ]);
+  for (const row of rows.children) {
+    const name = fieldNames.get(row.children[0]?.textContent ?? '');
+    if (name) row.setAttribute('data-presentation-field', `${name}${suffix}`);
+  }
+  syncPresentationFieldStatus(rows, productSummaryFixture.id);
+  return rows;
 }
 
 /**
@@ -76,7 +91,7 @@ export function createProductSnapshot(shell, product = productSnapshotFixture) {
     label: 'Combo snapshot groups',
     panelClass: 'wex-admin-product-snapshot__group',
     groups,
-    content: (group) => [snapshotRows(document, group)],
+    content: (group, index) => [snapshotRows(document, group, `-combo-${index}`)],
   });
   section.append(tabs, panel);
   return section;

@@ -14,6 +14,8 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Description editor (Product description, Quick Highlights, per combo) | `admin-station-product-description-editor.js` | `admin-station-product-description-editor.test.mjs` |
 | Media editor (Video URL, Hero image, Gallery images) | `admin-station-product-media-editor.js` | `admin-station-product-media-editor.test.mjs` |
 | Image field (heading, framed images, Remove, add and clear actions) | `admin-station-image-field.js` | same |
+| Snapshot editor (nine paired text fields and Languages, per combo) | `admin-station-product-snapshot-editor.js` | `admin-station-product-snapshot-editor.test.mjs` |
+| Shared combo section editor (new combo sections build on it) | `admin-station-product-combo-editor.js` | same |
 | Repeater field | `admin-station-field-repeater.js` | same |
 | Combo activity tabs (all six combo sections) | `admin-station-product-combo-tabs.js` | `admin-station-product-combo-tabs.test.mjs`, and each section's test |
 | Currency field, symbols, `formatPrice` | `admin-station-currency-field.js` | same |
@@ -55,8 +57,8 @@ Content editor:
 
 Combo sections: the editor shows the presentation's activity tabs (hidden while
 Overview's Type is unticked) and gives every combo its own fields, named with
-`-combo-<place>`, never shared (`createComboTabs` `onChange`), as in
-Description. Hidden fields stay out of Form Editor selection, Row moves and
+`-combo-<place>`, never shared. Build a combo section with
+`createComboSectionEditor`, as Snapshot does. Hidden fields stay out of Form Editor selection, Row moves and
 dividers.
 
 Form Editor:
@@ -69,6 +71,9 @@ Form Editor:
   separates the Editor from the form and its tabs and section lines stretch.
 
 ## Safe change route for the next section
+
+Field names are unique across sections (prefix the section, as `snapshot-`):
+Off status is matched by name.
 
 The ordered steps every section follows are also in the Drive handover ("How to
 build a section editor"). In short: read the presentation, shared builders only,

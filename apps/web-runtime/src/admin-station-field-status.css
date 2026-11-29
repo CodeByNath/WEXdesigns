@@ -82,7 +82,8 @@
 .wex-admin-product-summary [data-presentation-field][data-field-status="off"],
 .wex-admin-product-pricing [data-presentation-field][data-field-status="off"],
 .wex-admin-product-description [data-presentation-field][data-field-status="off"],
-.wex-admin-product-media [data-presentation-field][data-field-status="off"] {
+.wex-admin-product-media [data-presentation-field][data-field-status="off"],
+.wex-admin-product-snapshot [data-presentation-field][data-field-status="off"] {
   opacity: var(--wex-opacity-disabled);
 }
 

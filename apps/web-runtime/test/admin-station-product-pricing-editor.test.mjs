@@ -113,7 +113,7 @@ test('one editor gap for every section: the heading ends with the Drawer heading
   const css = read('admin-station-drawer-editor.css');
   assert.match(css, /\[data-admin-drawer-editing\] \.wex-admin-drawer-main > :not\(\.wex-admin-product-editor\) \{\s*margin-block: 0;\s*padding-block: 0;\s*\}/);
   assert.match(css, /\[data-admin-drawer-editing\] \.wex-admin-drawer-main > :not\(\.wex-admin-product-editor\) > \.wex-admin-product-section-head \{\s*margin-block: 0 var\(--wex-admin-shell-drawer-heading-gap\);\s*\}/);
-  assert.match(css, /\.wex-admin-product-editor\[data-admin-product-editor="media"\] \{\s*display: grid;\s*gap: var\(--wex-space-24\);\s*(?:\/\*[^*]*\*\/\s*)?margin-block-start: var\(--wex-space-12\);/);
+  assert.match(css, /\.wex-admin-product-editor\[data-admin-product-editor="snapshot"\] \{\s*display: grid;\s*gap: var\(--wex-space-24\);\s*(?:\/\*[^*]*\*\/\s*)?margin-block-start: var\(--wex-space-12\);/);
   /* No section may set its own editor gap. */
   assert.doesNotMatch(css, /\[data-admin-product-editor="[a-z-]+"\] \{[^}]*margin-block-start[^}]*\}[\s\S]*\[data-admin-product-editor="[a-z-]+"\] \{[^}]*margin-block-start/);
 });

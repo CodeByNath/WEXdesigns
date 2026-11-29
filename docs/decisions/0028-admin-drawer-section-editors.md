@@ -368,3 +368,25 @@ Owner's reference was an idea only.
 Sources: `admin-station-product-media-editor.js`,
 `admin-station-image-field.js`; test in
 `admin-station-product-media-editor.test.mjs`.
+
+## Snapshot editor (30 November 2026)
+
+Owner-directed: the fifth section editor, built by the handover steps.
+
+- Per combo (own fields behind the activity tabs; the product's own when Type
+  is unticked), the presentation's ten values: Duration, Walking, Departure
+  time, Return time, Fitness, Group size, Min age, Pickup, Operated by, then
+  the **Languages** list ("+ Language").
+- The nine text fields share rows as in the Owner's reference (Duration with
+  Walking, Departure with Return, Fitness with Group size, Min age with
+  Pickup; Operated by alone), the existing Row share, changeable in the Form
+  Editor.
+- Walking and Return time may be empty (the presentation omits empty rows);
+  everything else is required.
+- Field names start `snapshot-`, so Off here never mutes another section's
+  field of the same label.
+- New combo sections build on `createComboSectionEditor`.
+
+Sources: `admin-station-product-snapshot-editor.js`,
+`admin-station-product-combo-editor.js`; test in
+`admin-station-product-snapshot-editor.test.mjs`.
