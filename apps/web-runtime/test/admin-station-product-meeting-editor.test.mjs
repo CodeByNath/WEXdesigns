@@ -20,9 +20,9 @@ test('Meeting editor values are the presentation\'s: every point for the first a
 });
 
 test('Meeting editor is wired, its card places Address and Map URL full width, and Off mutes the presentation rows', () => {
-  assert.match(read('admin-station-add-new-sections.js'), /createProductMeetingEditor\(shell\)\];/);
+  assert.match(read('admin-station-add-new-sections.js'), /createProductMeetingEditor\(shell\), createProductItineraryEditor\(shell\)\];/);
   assert.match(read('admin-station-drawer-editor.css'), /\[data-admin-product-section="meeting"\] \.wex-admin-product-editor\[data-admin-product-editor="meeting"\]/);
-  assert.match(read('admin-station-product-editor-fields.css'), /:is\(\[data-repeater-part="address"\], \[data-repeater-part="mapUrl"\]\) \{\s*grid-column: 1 \/ -1;/);
+  assert.match(read('admin-station-product-editor-fields.css'), /:is\(\[data-repeater-part="address"\], \[data-repeater-part="mapUrl"\],[^{]*\) \{\s*grid-column: 1 \/ -1;/);
   assert.match(read('admin-station-product-meeting.js'), /row\.setAttribute\('data-presentation-field', `meeting-points\$\{suffix\}`\)/);
   assert.match(read('admin-station-field-status.css'), /\.wex-admin-product-meeting \[data-presentation-field\]\[data-field-status="off"\]/);
 });

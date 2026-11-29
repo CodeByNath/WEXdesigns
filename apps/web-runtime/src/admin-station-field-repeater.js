@@ -1,4 +1,5 @@
 import { createChoiceField } from './admin-station-choice-field.js';
+import { createImageField, imageFieldImages } from './admin-station-image-field.js';
 import { createOutlinedField } from './admin-station-outlined-field.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
@@ -11,10 +12,13 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  * plus icon and that text (existing Button Small Neutral). A part with `choices` is a chooser field; `requiredWhen` makes a part required only
  * while another part has that value. Add, Remove, choosing and typing are content changes (input events), never
  * Form configuration changes. A `keyed` repeater keeps each item's `key` with its values, so what belongs to an item
- * follows it when others are removed. Built only from existing tokens; not a registered Global Component.
- * @typedef {{ key: string, label: string, required?: boolean, choices?: ReadonlyArray<string>, requiredWhen?: { key: string, value: string } }} RepeaterPart
+ * follows it when others are removed. A `movable` card also has icon only Move up and Move down actions (existing row
+ * arrow icons; unavailable at the ends), and a `numbered` card counts itself in its label pill ("Step 2"). An `image`
+ * part is the Media editor's single image field; its value is the image address, with its text under `<key>Alt`.
+ * Built only from existing tokens; not a registered Global Component.
+ * @typedef {{ key: string, label: string, required?: boolean, image?: boolean, choices?: ReadonlyArray<string>, requiredWhen?: { key: string, value: string } }} RepeaterPart
  * @typedef {Record<string, string>} RepeaterValue
- * @typedef {{ name: string, label: string, itemLabel: string, itemTitle?: string, addText?: string, keyed?: boolean, parts: RepeaterPart[], values: RepeaterValue[] }} RepeaterOptions
+ * @typedef {{ name: string, label: string, itemLabel: string, itemTitle?: string, addText?: string, keyed?: boolean, movable?: boolean, numbered?: boolean, parts: RepeaterPart[], values: RepeaterValue[] }} RepeaterOptions
  */
 
 /** @type {WeakMap<Element, { options: RepeaterOptions, build: (values: RepeaterValue[]) => void }>} */
@@ -42,11 +46,15 @@ export function createFieldRepeater(document, options) {
   add.addEventListener('click', () => {
     const item = createItem(document, options, Object.fromEntries(options.parts.map((part) => [part.key, part.choices?.[0] ?? ''])));
     items.append(item);
+    markOrder(items, options);
     /** @type {HTMLElement | null} */ (item.querySelector('.wex-admin-choice-field__trigger, textarea'))?.focus();
     box.dispatchEvent(new Event('input', { bubbles: true }));
   });
   /** @param {RepeaterValue[]} values */
-  const build = (values) => items.replaceChildren(...values.map((value) => createItem(document, options, value)));
+  const build = (values) => {
+    items.replaceChildren(...values.map((value) => createItem(document, options, value)));
+    markOrder(items, options);
+  };
   build(options.values);
   repeaters.set(box, { options, build });
   box.append(label, items, add);
@@ -62,22 +70,28 @@ function createItem(document, options, value) {
   if (options.keyed) item.dataset.repeaterKey = value.key ?? `new-${id}`;
   for (const part of options.parts) {
     const name = `${options.name}-${id}-${part.key}`;
-    const field = part.choices
-      ? createRepeaterChoice(document, item, options, part, name, value[part.key] ?? '')
-      : createOutlinedField(document, { name, label: part.label, value: value[part.key] ?? '', required: isRequired(part, value) });
+    const field = part.image
+      ? createImageField(document, { name, label: part.label, images: value[part.key] ? [{ src: value[part.key] ?? '', alt: value[`${part.key}Alt`] ?? '' }] : [], addText: part.label })
+      : part.choices
+        ? createRepeaterChoice(document, item, options, part, name, value[part.key] ?? '')
+        : createOutlinedField(document, { name, label: part.label, value: value[part.key] ?? '', required: isRequired(part, value) });
     field.dataset.repeaterPart = part.key;
     item.append(field);
   }
   const remove = iconButton(document, 'x', `Remove ${options.itemTitle?.toLowerCase() ?? options.itemLabel}`);
+  remove.dataset.repeaterRemove = '';
   remove.addEventListener('click', () => {
     const box = item.closest('.wex-admin-field-repeater');
+    const items = item.parentElement;
     item.remove();
+    if (items) markOrder(items, options);
     box?.dispatchEvent(new Event('input', { bubbles: true }));
   });
   if (options.itemTitle) {
     item.dataset.repeaterLayout = 'card';
     const foot = document.createElement('div');
     foot.className = 'wex-admin-field-repeater__foot';
+    if (options.movable) foot.append(moveActions(document, item, options));
     foot.append(remove);
     const title = document.createElement('span');
     title.className = 'wex-admin-outlined-field__label wex-type-body-small-regular';
@@ -89,6 +103,55 @@ function createItem(document, options, value) {
     item.append(foot);
   } else item.append(remove);
   return item;
+}
+
+/** Move up and Move down for a movable card: the item changes places with its neighbour.
+ * @param {Document} document @param {HTMLElement} item @param {RepeaterOptions} options */
+function moveActions(document, item, options) {
+  const moves = document.createElement('div');
+  moves.className = 'wex-admin-field-repeater__moves';
+  for (const direction of /** @type {const} */ (['up', 'down'])) {
+    const button = iconButton(document, `row-${direction}`, `Move ${direction}`);
+    button.dataset.repeaterMove = direction;
+    button.addEventListener('click', () => {
+      const items = item.parentElement;
+      const neighbour = direction === 'up' ? item.previousElementSibling : item.nextElementSibling;
+      if (!items || !neighbour) return;
+      if (direction === 'up') items.insertBefore(item, neighbour);
+      else items.insertBefore(neighbour, item);
+      markOrder(items, options);
+      /* Moving drops focus: keep it on the same action, or on the other one at an end. */
+      (button.disabled ? /** @type {HTMLButtonElement | null} */ (moves.querySelector('button:not(:disabled)')) : button)?.focus();
+      item.closest('.wex-admin-field-repeater')?.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    moves.append(button);
+  }
+  return moves;
+}
+
+/** After any change of order: a numbered card's pill and action names follow its place, and the first Move up and
+ * the last Move down are unavailable (`data-repeater-end`, which the field status keeps disabled).
+ * @param {Element} items @param {RepeaterOptions} options */
+function markOrder(items, options) {
+  if (!options.movable && !options.numbered) return;
+  const all = [...items.children];
+  all.forEach((item, index) => {
+    const name = options.numbered ? `${options.itemTitle ?? options.itemLabel} ${index + 1}` : '';
+    if (name) {
+      const title = item.querySelector(':scope > .wex-admin-outlined-field__label');
+      if (title) title.textContent = name;
+    }
+    for (const button of item.querySelectorAll(':scope > .wex-admin-field-repeater__foot button')) {
+      const direction = button.getAttribute('data-repeater-move');
+      const label = `${direction ? 'Move' : 'Remove'} ${(name || options.itemLabel).toLowerCase()}${direction ? ` ${direction}` : ''}`;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+      if (!direction || !(button instanceof HTMLButtonElement)) continue;
+      const end = direction === 'up' ? index === 0 : index === all.length - 1;
+      button.toggleAttribute('data-repeater-end', end);
+      button.disabled = end;
+    }
+  });
 }
 
 /** @param {RepeaterPart} part @param {RepeaterValue} value */
@@ -142,7 +205,14 @@ function iconButton(document, icon, label) {
 /** The repeater's current values, item by item. @param {Element} box @returns {RepeaterValue[]} */
 export function fieldRepeaterValues(box) {
   return [...box.querySelectorAll('.wex-admin-field-repeater__item')].map((item) => {
-    const values = Object.fromEntries([...item.querySelectorAll('[data-repeater-part]')].map((field) => [field.getAttribute('data-repeater-part') ?? '', field.getAttribute('data-choice') ?? field.querySelector('textarea')?.value ?? '']));
+    const values = Object.fromEntries([...item.querySelectorAll('[data-repeater-part]')].flatMap((field) => {
+      const key = field.getAttribute('data-repeater-part') ?? '';
+      if (field.classList.contains('wex-admin-image-field')) {
+        const [picture] = imageFieldImages(field);
+        return [[key, picture?.src ?? ''], [`${key}Alt`, picture?.alt ?? '']];
+      }
+      return [[key, field.getAttribute('data-choice') ?? field.querySelector('textarea')?.value ?? '']];
+    }));
     const key = item.getAttribute('data-repeater-key');
     return key === null ? values : { key, ...values };
   });

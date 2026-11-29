@@ -159,9 +159,17 @@
   grid-area: 3 / 1 / auto / -1;
 }
 
-/* Meeting point card (Owner reference): Time beside Label, then Address and Map URL full width. */
-[data-repeater-layout="card"] > :is([data-repeater-part="address"], [data-repeater-part="mapUrl"]) {
+/* Meeting point card (Owner reference): Time beside Label, then Address and Map URL full width. Itinerary step card:
+ * Step title, Step description and Image, each full width. */
+[data-repeater-layout="card"] > :is([data-repeater-part="address"], [data-repeater-part="mapUrl"], [data-repeater-part="title"], [data-repeater-part="description"], [data-repeater-part="image"]) {
   grid-column: 1 / -1;
+}
+
+/* A movable card's Move up and Move down stand at the bottom start, Remove stays at the bottom end. */
+.wex-admin-field-repeater__moves {
+  display: flex;
+  gap: var(--wex-space-8);
+  margin-inline-end: auto;
 }
 
 @media (max-width: 767px) {

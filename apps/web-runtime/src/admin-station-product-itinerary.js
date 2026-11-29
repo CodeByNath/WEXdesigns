@@ -3,6 +3,7 @@ import { comboItineraryGroups } from './admin-station-product-itinerary-combo.js
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
 import { allServicesPreviewSnapshot } from './admin-station-services.js';
+import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 
 /** @typedef {{ number: number, title: string, description: string, image?: { src: string, alt: string } }} ItineraryStep */
 
@@ -37,21 +38,32 @@ function picture(document, value) {
 }
 
 /** @typedef {{ isCombo?: boolean, groups?: ReadonlyArray<{ label: string, steps: ReadonlyArray<ItineraryStep> }> }} ItineraryOptions */
+/** @typedef {ItineraryOptions & { steps: ReadonlyArray<ItineraryStep> }} ProductItinerary */
 
-/** @param {Document} document @param {ReadonlyArray<ItineraryStep>} steps */
-function itineraryList(document, steps) {
+/* The same preview values, as the Itinerary editor edits them: the one product's steps, and each activity's. */
+/** @type {ProductItinerary} */
+export const productItineraryFixture = Object.freeze({
+  isCombo: productSummaryFixture.isCombo === true,
+  steps: itineraryFixture,
+  groups: comboItineraryGroups,
+});
+
+/** Steps are one editor field (a list), so every row follows its Off status; a combo's rows follow that combo's own
+ * field (`-combo-<place>`).
+ * @param {Document} document @param {ReadonlyArray<ItineraryStep>} steps @param {string} [suffix] */
+function itineraryList(document, steps, suffix = '') {
   const list = node(document, 'ol', 'wex-admin-product-itinerary__steps');
   steps.forEach((step) => {
     const item = node(document, 'li', 'wex-admin-product-itinerary__step');
     item.setAttribute('value', String(step.number));
-    item.append(
-      node(document, 'h4', 'wex-admin-product-itinerary__text wex-type-navigation-small-semibold', `Step ${step.number}`),
-      labelledRows(document, [
-        ['Step title', node(document, 'p', 'wex-admin-product-itinerary__text wex-type-navigation-small-semibold', step.title)],
-        ['Step description', node(document, 'p', 'wex-admin-product-itinerary__text wex-type-navigation-small-semibold', step.description)],
-        ...(step.image ? [/** @type {readonly [string, Node]} */ (['Image', picture(document, step.image)])] : []),
-      ]),
-    );
+    const rows = labelledRows(document, [
+      ['Step title', node(document, 'p', 'wex-admin-product-itinerary__text wex-type-navigation-small-semibold', step.title)],
+      ['Step description', node(document, 'p', 'wex-admin-product-itinerary__text wex-type-navigation-small-semibold', step.description)],
+      ...(step.image ? [/** @type {readonly [string, Node]} */ (['Image', picture(document, step.image)])] : []),
+    ]);
+    for (const row of rows.children) row.setAttribute('data-presentation-field', `itinerary-steps${suffix}`);
+    syncPresentationFieldStatus(rows, productSummaryFixture.id);
+    item.append(node(document, 'h4', 'wex-admin-product-itinerary__text wex-type-navigation-small-semibold', `Step ${step.number}`), rows);
     list.append(item);
   });
   return list;
@@ -75,7 +87,7 @@ export function createProductItinerary(shell, steps = itineraryFixture, options 
     label: 'Combo itinerary groups',
     panelClass: 'wex-admin-product-itinerary__group',
     groups,
-    content: (group) => [itineraryList(document, group.steps)],
+    content: (group, index) => [itineraryList(document, group.steps, `-combo-${index}`)],
   });
   section.append(tabs, panel);
   return section;

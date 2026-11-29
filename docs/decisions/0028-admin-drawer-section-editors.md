@@ -429,3 +429,26 @@ view, so values, state and the content editor are unchanged.
 
 Source: `admin-station-product-editor-fields.css`; test in
 `admin-station-product-pricing-editor.test.mjs`.
+
+## Itinerary editor (30 November 2026)
+
+Owner-directed: the seventh section editor, built by the handover steps; the
+Owner's images are a reference only.
+
+- Per combo (own field behind the activity tabs; the product's own when Type is
+  unticked), the presentation's steps: the **What You’ll Experience / Itinerary**
+  list.
+- Each step is a card: its pill counts it ("Step 1"), then Step title, Step
+  description and Image, each full width. At the bottom, icon only Move up and
+  Move down at the start (unavailable at the ends) and Remove at the end.
+  "+ Step" adds an empty card.
+- Image is the Media editor's image field: "+ Image" opens the device chooser
+  while there is none; the framed image has an icon only Remove beside it.
+- Title and description are required; the image may be empty (the presentation
+  omits it). Combo steps start without images, as in the presentation.
+- The list is one field in the Form Editor (one item shown); Off keeps step
+  headings and labels and replaces each value with "(inactive)".
+
+Sources: `admin-station-product-itinerary-editor.js`,
+`admin-station-field-repeater.js`; test in
+`admin-station-product-itinerary-editor.test.mjs`.
