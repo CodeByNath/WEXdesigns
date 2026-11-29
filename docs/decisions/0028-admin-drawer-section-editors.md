@@ -175,3 +175,26 @@ Owner rules, global for every field:
 
 Sources: `admin-station-form-builder.js`, `admin-station-form-builder.css`, the
 three field builders; tests in `admin-station-drawer-editor.test.mjs`.
+
+## Content editor footer width (29 November 2026)
+
+Owner-directed: in the content editor the Drawer footer's actions do not pass
+the content's width. Side by side they end where the fields end; stacked they
+follow the centred content. The footer's own box keeps its place. Sources:
+`admin-station-connections-toggle.css`, `admin-station-drawer-full.css`; test
+in `admin-station-drawer-editor.test.mjs`.
+
+Side by side (Owner-directed, replacing the full-width top line above): the
+footer's top line stops at the content shell, spacing 16 past the last action
+as before Cancel, and a side line closes it there. The column's own side lines
+stay. A column narrower than the content maximum, the Form Editor state and the
+stacked layout are unchanged.
+
+The content shell carries the same side line (Owner-directed), so one line runs
+from the top of the content down the footer, spacing 16 past the fields. It is
+drawn as the shell's background and stays put while the content scrolls.
+
+Fix (29 November 2026): in the edit view side by side, the positioned Drawer
+body painted over the Drawer footer's lines since the side-drawer change; the
+footer is positioned too, so its top and side lines show again. Source:
+`admin-station-connections-toggle.css`.

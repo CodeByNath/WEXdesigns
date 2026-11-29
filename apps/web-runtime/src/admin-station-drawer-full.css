@@ -257,4 +257,9 @@
     /* Nothing follows the editor's main content shell (the connections shell is empty), so it closes without the stacked line. */
     border-block-end: 0;
   }
+
+  /* The editor's content is centred at the content maximum; the footer's actions stay within it (Owner-directed). */
+  .wex-admin-shell[data-admin-drawer-mode="full"]:has([data-admin-drawer-section="presentation"]) .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-footer {
+    padding-inline: max(var(--wex-space-16), calc((100% - var(--wex-admin-shell-drawer-column-max-inline-size)) / 2 + var(--wex-space-16)));
+  }
 }

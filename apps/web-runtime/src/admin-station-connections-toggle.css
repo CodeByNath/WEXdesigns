@@ -32,6 +32,18 @@
     position: relative;
   }
 
+  /* The positioned body shares the Drawer footer's row; the footer is positioned too, so the body never paints over
+   * its lines. */
+  .wex-admin-shell[data-admin-drawer-mode="full"] .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-footer {
+    position: relative;
+  }
+
+  /* The footer's actions end where the editor's content ends (Owner-directed): its end padding takes whatever the
+   * content maximum leaves of the main content shell, never less than that shell's own end padding. */
+  .wex-admin-shell[data-admin-drawer-mode="full"]:has([data-admin-drawer-section="presentation"]) .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-footer {
+    padding-inline-end: max(calc(var(--wex-action-button-icon-only-small-target-size) / 2 + var(--wex-space-16)), calc(100% - var(--wex-admin-shell-drawer-column-max-inline-size) + var(--wex-space-16) - var(--wex-border-width-default) * 2));
+  }
+
   .wex-admin-shell[data-admin-drawer-mode="full"] .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-drawer-connections {
     position: relative;
   }
@@ -89,5 +101,33 @@
     position: relative;
     inset: auto;
     inline-size: auto;
+  }
+
+  /* Content editor (Owner-directed): the footer's top line stops at the content shell, spacing 16 past the last
+   * action (the same as before Cancel), and a side line closes it there. A column narrower than the content
+   * maximum ends on its own side line. The footer's box and its other lines are unchanged. */
+  .wex-admin-shell[data-admin-drawer-mode="full"]:has([data-admin-drawer-section="presentation"]) .wex-admin-shell__drawer[data-admin-drawer-editing]:not(:has([data-editor-active])) .wex-admin-shell__drawer-footer {
+    border-block-start-color: transparent;
+  }
+
+  .wex-admin-shell[data-admin-drawer-mode="full"]:has([data-admin-drawer-section="presentation"]) .wex-admin-shell__drawer[data-admin-drawer-editing]:not(:has([data-editor-active])) .wex-admin-shell__drawer-footer::before {
+    position: absolute;
+    inset-block: calc(-1 * var(--wex-border-width-default)) 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: min(calc(100% + var(--wex-border-width-default)), calc(var(--wex-admin-shell-drawer-column-max-inline-size) + var(--wex-border-width-default)));
+    border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+    border-inline-end: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+    pointer-events: none;
+    content: '';
+  }
+
+  /* The same side line runs up the content shell (Owner-directed), in line with the footer's. It is a background of
+   * the shell, so it stays put while the content scrolls; a narrower column never shows it. */
+  .wex-admin-shell[data-admin-drawer-mode="full"]:has([data-admin-drawer-section="presentation"]) .wex-admin-shell__drawer[data-admin-drawer-editing]:not(:has([data-editor-active])) .wex-admin-drawer-main {
+    background-image: linear-gradient(var(--wex-color-border-subtle), var(--wex-color-border-subtle));
+    background-repeat: no-repeat;
+    background-size: var(--wex-border-width-default) 100%;
+    background-position: var(--wex-admin-shell-drawer-column-max-inline-size) 0;
   }
 }

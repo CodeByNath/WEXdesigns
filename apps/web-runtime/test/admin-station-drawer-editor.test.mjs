@@ -181,6 +181,7 @@ test('the Editor opens only once a field is selected; its General tab holds the 
   assert.match(js, /footer\.inert = active/);
   const css = read('admin-station-form-builder.css');
   assert.match(css, /\.wex-admin-accordion \{\s*border-block-end: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.match(read('admin-station-connections-toggle.css'), /\[data-admin-drawer-editing\] \.wex-admin-shell__drawer-footer \{\s*position: relative;/);
   assert.match(css, /\[data-admin-drawer-compartment="footer"\] \{\s*opacity: var\(--wex-opacity-disabled\);/);
 });
 
@@ -201,6 +202,21 @@ test('the Editor footer: Cancel at the start, one split button of Publish, Save 
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-editor-footer\.css";/);
 });
 
+
+test('the content editor footer actions stay within the content width, side by side and stacked', () => {
+  assert.match(read('admin-station-connections-toggle.css'), /\.wex-admin-shell__drawer-footer \{\s*padding-inline-end: max\([^;]*100% - var\(--wex-admin-shell-drawer-column-max-inline-size\)/);
+  assert.match(read('admin-station-drawer-full.css'), /\.wex-admin-shell__drawer-footer \{\s*padding-inline: max\(var\(--wex-space-16\), calc\(\(100% - var\(--wex-admin-shell-drawer-column-max-inline-size\)\) \/ 2 \+ var\(--wex-space-16\)\)\);/);
+});
+
+test('the content editor footer top line stops at the content shell with a side line', () => {
+  const css = read('admin-station-connections-toggle.css');
+  assert.match(css, /:not\(:has\(\[data-editor-active\]\)\) \.wex-admin-shell__drawer-footer \{\s*border-block-start-color: transparent;/);
+  assert.match(css, /\.wex-admin-shell__drawer-footer::before \{[^}]*inline-size: min\([^;]*var\(--wex-admin-shell-drawer-column-max-inline-size\)[^}]*border-inline-end: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+});
+
+test('the content editor side line runs up the content shell in line with the footer', () => {
+  assert.match(read('admin-station-connections-toggle.css'), /\.wex-admin-drawer-main \{\s*background-image: linear-gradient\(var\(--wex-color-border-subtle\), var\(--wex-color-border-subtle\)\);\s*background-repeat: no-repeat;\s*background-size: var\(--wex-border-width-default\) 100%;\s*background-position: var\(--wex-admin-shell-drawer-column-max-inline-size\) 0;/);
+});
 
 test('the Editor unit keeps its heading and tabs at full height and scrolls only the panel, so an open accordion never squeezes the tabs', () => {
   const css = read('admin-station-form-builder.css');
