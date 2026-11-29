@@ -85,7 +85,8 @@
 .wex-admin-product-media [data-presentation-field][data-field-status="off"],
 .wex-admin-product-snapshot [data-presentation-field][data-field-status="off"],
 .wex-admin-product-meeting [data-presentation-field][data-field-status="off"],
-.wex-admin-product-itinerary [data-presentation-field][data-field-status="off"] {
+.wex-admin-product-itinerary [data-presentation-field][data-field-status="off"],
+.wex-admin-product-info [data-presentation-field][data-field-status="off"] {
   opacity: var(--wex-opacity-disabled);
 }
 

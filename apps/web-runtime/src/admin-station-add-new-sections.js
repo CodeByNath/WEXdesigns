@@ -11,6 +11,7 @@ import { createProductMediaEditor } from './admin-station-product-media-editor.j
 import { createProductSnapshotEditor } from './admin-station-product-snapshot-editor.js';
 import { createProductMeetingEditor } from './admin-station-product-meeting-editor.js';
 import { createProductItineraryEditor } from './admin-station-product-itinerary-editor.js';
+import { createProductInfoEditor } from './admin-station-product-info-editor.js';
 import { createConnectionsToggle } from './admin-station-connections-toggle.js';
 import { discardProductEditors, productEditorsState, publishProductEditors, showEditorFromTop } from './admin-station-product-editors.js';
 import { createProductPricing, productPricingFixture } from './admin-station-product-pricing.js';
@@ -78,7 +79,7 @@ function productEditors(shell, product) {
   const overview = createProductOverviewEditor(shell, product);
   const pricing = createProductPricingEditor(shell);
   pullOverviewPrice(overview, pricing);
-  return [overview, pricing, createProductDescriptionEditor(shell), createProductMediaEditor(shell), createProductSnapshotEditor(shell), createProductMeetingEditor(shell), createProductItineraryEditor(shell)];
+  return [overview, pricing, createProductDescriptionEditor(shell), createProductMediaEditor(shell), createProductSnapshotEditor(shell), createProductMeetingEditor(shell), createProductItineraryEditor(shell), createProductInfoEditor(shell)];
 }
 
 /** The connections shell: holds the Promotions and Activity units so Full mode can scroll them together. @param {Document} document @param {ReadonlyArray<Node>} units */

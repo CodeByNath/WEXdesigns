@@ -2,13 +2,14 @@ import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { comboInfoGroups } from './admin-station-product-info-combo.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { chips, labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
+import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 
 /** @typedef {{ included: ReadonlyArray<string>, notIncluded: ReadonlyArray<string>, bring: ReadonlyArray<string>, details: ReadonlyArray<readonly [string, ReadonlyArray<string>]> }} InfoContent */
 /** @typedef {InfoContent & { isCombo?: boolean, groups?: ReadonlyArray<InfoContent & { label: string }> }} ProductInfo */
 
 /* Presentation-only reference copy, including Owner-supplied complete list entries. */
 /** @type {ProductInfo} */
-const productInfoFixture = {
+export const productInfoFixture = {
   isCombo: productSummaryFixture.isCombo,
   groups: comboInfoGroups,
   included: [
@@ -57,6 +58,26 @@ const productInfoFixture = {
   ],
 };
 
+/* Each row's Info editor field. */
+const fieldNames = new Map([
+  ['What’s Included', 'info-included'], ['What’s Not Included', 'info-not-included'], ['What to bring', 'info-bring'],
+  ['Fitness & accessibility', 'info-fitness'], ['Weather policy', 'info-weather'], ['Cancellation', 'info-cancellation'],
+  ['Child / Infant info', 'info-child'], ['Safety', 'info-safety'], ['Tour disclaimer', 'info-disclaimer'],
+  ['Why Book Direct', 'info-why-book-direct'],
+]);
+
+/** Each row follows its field's Off status; a combo's rows follow that combo's own fields (`-combo-<place>`). Why Book
+ * Direct is one field for every combo, so it takes no suffix.
+ * @param {ReturnType<typeof labelledRows>} rows @param {string} [suffix] */
+function followFields(rows, suffix = '') {
+  for (const row of rows.children) {
+    const name = fieldNames.get(row.children[0]?.textContent ?? '');
+    if (name) row.setAttribute('data-presentation-field', name === 'info-why-book-direct' ? name : `${name}${suffix}`);
+  }
+  syncPresentationFieldStatus(rows, productSummaryFixture.id);
+  return rows;
+}
+
 /** @param {Document} document @param {InfoContent['details']} entries */
 function infoDetails(document, entries) {
   return entries.map(([label, paragraphs]) => {
@@ -70,14 +91,14 @@ function infoDetails(document, entries) {
   });
 }
 
-/** @param {Document} document @param {InfoContent} product */
-function infoRows(document, product) {
-  return labelledRows(document, [
+/** @param {Document} document @param {InfoContent} product @param {string} [suffix] */
+function infoRows(document, product, suffix = '') {
+  return followFields(labelledRows(document, [
     ['What’s Included', chips(document, product.included)],
     ['What’s Not Included', chips(document, product.notIncluded)],
     ['What to bring', chips(document, product.bring)],
     ...infoDetails(document, product.details),
-  ]);
+  ]), suffix);
 }
 
 /** Read-only Info with shared list chips and readable policy paragraphs.
@@ -98,10 +119,10 @@ export function createProductInfo(shell, product = productInfoFixture) {
     label: 'Combo info groups',
     panelClass: 'wex-admin-product-info__group',
     groups,
-    content: (group) => [infoRows(document, group)],
+    content: (group, index) => [infoRows(document, group, `-combo-${index}`)],
   });
   section.append(tabs, panel);
   const sharedDetails = product.details.filter(([label]) => label === 'Why Book Direct');
-  if (sharedDetails.length) section.append(labelledRows(document, infoDetails(document, sharedDetails)));
+  if (sharedDetails.length) section.append(followFields(labelledRows(document, infoDetails(document, sharedDetails))));
   return section;
 }

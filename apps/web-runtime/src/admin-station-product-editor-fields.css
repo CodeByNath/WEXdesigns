@@ -18,6 +18,7 @@
  * label and below a repeater that more fields follow, with the editor's 24px on both sides, stretched to the
  * content shell's side lines (spacing 16 past the fields). Between two repeaters the closing line is the one
  * above the next label, so lines never double. */
+.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared],
 .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater {
   padding-block-start: var(--wex-space-24);
 }
@@ -26,6 +27,7 @@
   padding-block-end: var(--wex-space-24);
 }
 
+.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared]::before,
 .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before,
 .wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]:not([hidden]))::after {
   position: absolute;
@@ -36,7 +38,9 @@
   content: '';
 }
 
-.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before {
+/* A shared list (one for every combo) always follows a combo's fields, though hidden ones may stand between. */
+.wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before,
+.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared]::before {
   inset-block-start: 0;
 }
 
@@ -46,6 +50,7 @@
 
 /* Equal space on both sides of a divider (Owner-directed): a label's own line leading sits above its letters,
  * so a label under a divider is pulled up by spacing 4. */
+.wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared] > .wex-admin-field-repeater__title,
 .wex-admin-product-editor > [data-field-name]:not([hidden]) + .wex-admin-field-repeater > .wex-admin-field-repeater__title {
   margin-block-start: calc(-1 * var(--wex-space-4));
 }
@@ -57,9 +62,22 @@
   margin-block-start: var(--wex-space-12);
 }
 
+/* A shared row of long texts (`data-field-row-stack`) stacks on mobile, one full width field under the other with
+ * the editor's one gap, so no label pill covers a value. */
+@media (max-width: 767px) {
+  .wex-admin-product-editor > [data-field-row][data-field-row-stack] {
+    grid-column: 1 / -1;
+  }
+
+  .wex-admin-product-editor > .wex-admin-field-repeater:not([hidden]) + .wex-admin-outlined-field[data-field-row="first"] + .wex-admin-outlined-field[data-field-row="second"][data-field-row-stack] {
+    margin-block-start: 0;
+  }
+}
+
 /* Side by side the shell's end padding also holds half the chevron, so a column narrower than the content
  * maximum reaches that much further; the line never passes the content maximum's side line. */
 @container wex-admin-drawer (width >= 840px) {
+  .wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared]::before,
   .wex-admin-product-editor > [data-field-name]:not(.wex-admin-field-repeater, [hidden]) + .wex-admin-field-repeater::before,
   .wex-admin-product-editor > .wex-admin-field-repeater:has(~ [data-field-name]:not([hidden]))::after {
     inline-size: min(calc(100% + var(--wex-space-16) * 2 + var(--wex-action-button-icon-only-small-target-size) / 2), var(--wex-admin-shell-drawer-column-max-inline-size));

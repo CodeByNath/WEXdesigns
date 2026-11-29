@@ -452,3 +452,30 @@ Owner's images are a reference only.
 Sources: `admin-station-product-itinerary-editor.js`,
 `admin-station-field-repeater.js`; test in
 `admin-station-product-itinerary-editor.test.mjs`.
+
+## Info editor (30 November 2026)
+
+Owner-directed: the eighth section editor, built by the handover steps; the
+Owner's images are a reference only.
+
+- Per combo (own fields behind the activity tabs; the product's own when Type
+  is unticked), in the presentation's order: the lists **What’s Included**
+  ("+ Included"), **What’s Not Included** ("+ Not included") and **What to
+  bring** ("+ Bring item"), each item one field with Remove beside it; then
+  Fitness & accessibility, Weather policy, Cancellation, Child / Infant info,
+  Safety and Tour disclaimer.
+- Policy texts keep their paragraphs, separated by an empty line. Fitness with
+  Weather and Cancellation with Child share rows, as in the reference; on
+  mobile those pairs stack (`data-field-row-stack`), as half width left the
+  long label pills over the text.
+- **Why Book Direct** ("+ Benefit") is one list for the product, outside the
+  combos, as in the presentation: `createComboSectionEditor` takes `shared`
+  fields, which follow the combo's fields below a divider.
+- Everything is required except the Tour disclaimer (the presentation omits an
+  empty one).
+- Field names start `info-`; Off replaces the matching presentation value with
+  "(inactive)".
+
+Sources: `admin-station-product-info-editor.js`,
+`admin-station-product-combo-editor.js`; test in
+`admin-station-product-info-editor.test.mjs`.

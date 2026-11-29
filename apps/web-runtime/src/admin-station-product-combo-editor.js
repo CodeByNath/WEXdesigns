@@ -29,14 +29,15 @@ const write = (field, value) => {
 /**
  * A section editor for a combo section (the shared rule): every combo has its own fields, never shared, and the one
  * product its own when Overview's Type is unticked. The presentation's activity tabs, named by the Combo short names,
- * choose which fields show; a combo added in Overview starts empty. Every required value of the fields in use keeps
+ * choose which fields show; a combo added in Overview starts empty. A section's `shared` fields, one for the whole
+ * product as in its presentation, follow them and always show. Every required value of the fields in use keeps
  * Publish disabled while empty. Values are preview content: nothing is persisted.
  * @template {{ label: string }} Group
  * @param {HTMLElement} shell
  * @param {{ id: string, label: string, tabsLabel: string, scopeId: string, groups: ReadonlyArray<Group>, isCombo: boolean,
- *   product: object, fields: (source: any, name: (field: string) => string) => HTMLElement[] }} options
+ *   product: object, fields: (source: any, name: (field: string) => string) => HTMLElement[], shared?: () => HTMLElement[] }} options
  */
-export function createComboSectionEditor(shell, { id, label, tabsLabel, scopeId, groups, isCombo, product, fields }) {
+export function createComboSectionEditor(shell, { id, label, tabsLabel, scopeId, groups, isCombo, product, fields, shared }) {
   const document = shell.ownerDocument;
   const section = document.createElement('section');
   section.className = 'wex-admin-product-editor';
@@ -49,17 +50,25 @@ export function createComboSectionEditor(shell, { id, label, tabsLabel, scopeId,
   const sets = new Map();
   /** @type {Map<Element, string | Record<string, string>[]>} */
   const initial = new Map();
-  /** Builds a combo's (or the product's) fields once. @param {string} key */
+  const common = shared?.() ?? [];
+  for (const field of common) {
+    field.setAttribute('data-field-shared', '');
+    initial.set(field, read(field));
+  }
+  /** Builds a combo's (or the product's) fields once, ahead of the shared ones. @param {string} key */
   const ensure = (key) => {
     if (sets.has(key)) return;
     const built = fields(key === SINGLE ? product : groups[Number(key)], (field) => comboFieldName(field, key));
     for (const field of built) field.hidden = true;
-    section.append(...built);
+    const after = common[0];
+    if (after?.parentNode === section) for (const field of built) section.insertBefore(field, after);
+    else section.append(...built);
     sets.set(key, built);
     for (const field of built) initial.set(field, read(field));
   };
   groups.forEach((_, index) => ensure(String(index)));
   ensure(SINGLE);
+  section.append(...common);
 
   /** @type {string[]} */
   let active = [SINGLE];
@@ -91,11 +100,11 @@ export function createComboSectionEditor(shell, { id, label, tabsLabel, scopeId,
   });
   section.prepend(tabs);
 
-  const all = () => [...sets.values()].flat();
+  const all = () => [...sets.values(), common].flat();
   registerProductEditor(section, {
     state: () => ({
       dirty: all().some((field) => JSON.stringify(read(field)) !== JSON.stringify(initial.get(field))),
-      publishable: active.every((key) => (sets.get(key) ?? []).every((field) => [...field.querySelectorAll('textarea')].every((input) => !input.required || input.value.trim() !== ''))),
+      publishable: [...active.flatMap((key) => sets.get(key) ?? []), ...common].every((field) => [...field.querySelectorAll('textarea')].every((input) => !input.required || input.value.trim() !== '')),
     }),
     discard: () => {
       for (const field of all()) write(field, initial.get(field) ?? '');
