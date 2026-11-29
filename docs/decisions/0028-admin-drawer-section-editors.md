@@ -390,3 +390,11 @@ Owner-directed: the fifth section editor, built by the handover steps.
 Sources: `admin-station-product-snapshot-editor.js`,
 `admin-station-product-combo-editor.js`; test in
 `admin-station-product-snapshot-editor.test.mjs`.
+
+## Form Editor opens on the first combo (30 November 2026)
+
+Owner rule: turning the Form Editor on, or choosing another section while it is
+on, starts on the first combo tab with its first field selected, whichever tab
+was being edited. Choosing a combo tab afterwards moves to that combo's first
+field. Source: `admin-station-form-builder.js`; test in
+`admin-station-product-snapshot-editor.test.mjs`.

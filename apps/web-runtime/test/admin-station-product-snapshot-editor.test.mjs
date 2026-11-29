@@ -25,3 +25,10 @@ test('shared combo section editor: own fields per combo, the product\'s own when
   assert.match(shared, /section\.dispatchEvent\(new Event\('input', \{ bubbles: true \}\)\);/);
   assert.match(shared, /keepFieldStatus\(section, scopeId\);\s*void restoreFormConfiguration/);
 });
+
+test('the Form Editor opens on the first combo and its first field, on activation and on a section change', () => {
+  const builder = read('admin-station-form-builder.js');
+  assert.match(builder, /if \(active\) \{\s*showFirstCombo\(drawer\);\s*clearSelection\(drawer\);\s*firstField\(drawer\)\?\.setAttribute\('data-form-builder-selected', ''\);\s*\}/);
+  assert.match(builder, /if \(event\.target\.closest\('\.wex-admin-product-sections__tab'\)\) showFirstCombo\(drawer\);/);
+  assert.match(builder, /':scope > \.wex-admin-product-combo-tabs:not\(\[hidden\]\) button'/);
+});

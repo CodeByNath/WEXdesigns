@@ -183,7 +183,7 @@ test('activating the Form Builder selects the first field (no hover step) and a 
   const js = read('admin-station-form-builder.js');
   assert.match(js, /closest\('\.wex-admin-product-editor > \[data-field-name\]'\)/);
   assert.match(js, /field\.setAttribute\('data-form-builder-selected', ''\)/);
-  assert.match(js, /clearSelection\(drawer\);\n\s*\/\*[^\n]*\*\/\n\s*if \(active\) firstField\(drawer\)\?\.setAttribute\('data-form-builder-selected', ''\)/);
+  assert.match(js, /if \(active\) \{\s*showFirstCombo\(drawer\);\s*clearSelection\(drawer\);\s*firstField\(drawer\)\?\.setAttribute\('data-form-builder-selected', ''\);/);
   const css = read('admin-station-form-builder.css');
   assert.doesNotMatch(css, /:first-child/);
   assert.match(css, /\[data-form-builder-selected\] > \.wex-admin-outlined-field__label \{\s*background: var\(--wex-color-background-accent\);\s*color: var\(--wex-color-text-inverse\);/);

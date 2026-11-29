@@ -212,6 +212,7 @@ function listenForSelection(drawer) {
     if (!drawer.querySelector('[data-admin-form-builder][aria-pressed="true"]')) return;
     /* Another section, or another combo's tab, selected: the Editor moves to the first field now shown. */
     if (event.target instanceof Element && event.target.closest('.wex-admin-product-sections__tab, .wex-admin-product-editor > .wex-admin-product-combo-tabs button')) {
+      if (event.target.closest('.wex-admin-product-sections__tab')) showFirstCombo(drawer);
       clearSelection(drawer);
       firstField(drawer)?.setAttribute('data-form-builder-selected', '');
       syncEditor(drawer);
@@ -237,8 +238,13 @@ function setFormBuilder(card, active) {
   if (!drawer) return;
   listenForSelection(drawer);
   clearSelection(drawer);
-  /* Activating skips the hover step: the first field is selected and the Editor opens on it. */
-  if (active) firstField(drawer)?.setAttribute('data-form-builder-selected', '');
+  /* Activating skips the hover step: the first field is selected and the Editor opens on it. A combo section
+   * always opens on its first combo (Owner rule), whichever tab was being edited. */
+  if (active) {
+    showFirstCombo(drawer);
+    clearSelection(drawer);
+    firstField(drawer)?.setAttribute('data-form-builder-selected', '');
+  }
   /* Either way the editor opens from the top (Owner rule): the Form Editor on that first field, and the value
    * editor when the Form Editor closes. */
   showEditorFromTop(drawer);
@@ -251,6 +257,12 @@ function setFormBuilder(card, active) {
     input.disabled = active;
   }
   for (const editor of drawer.querySelectorAll('.wex-admin-product-editor')) syncContentFieldStatus(editor);
+}
+
+/** Chooses the first combo of the selected section's editor, if it has combo tabs. @param {Element} drawer */
+function showFirstCombo(drawer) {
+  const tab = activeProductEditor(drawer)?.querySelector(':scope > .wex-admin-product-combo-tabs:not([hidden]) button');
+  if (tab instanceof HTMLElement && tab.getAttribute('aria-pressed') !== 'true') tab.click();
 }
 
 /** The first field shown by the selected section's form. @param {Element} drawer */

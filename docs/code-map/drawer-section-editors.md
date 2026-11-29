@@ -64,6 +64,7 @@ dividers.
 Form Editor:
 
 - Fields show no values and are all their empty, one line size.
+- It opens on the first combo tab and first field, also after a section change.
 - Any field can be selected and is named by its label; a repeater is one field.
 - The Drawer footer's content is hidden; the Editor footer is the one in use,
   and below 1024px it takes the Drawer's bottom across the shell.
