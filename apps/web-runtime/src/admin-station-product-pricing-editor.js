@@ -8,13 +8,16 @@ import { productEditorsState, registerProductEditor } from './admin-station-prod
 import { productPricingFixture } from './admin-station-product-pricing.js';
 import { productSummaryFixture } from './admin-station-product-summary.js';
 
+/** The fare types of a price row; Other uses the row's Custom label. */
+export const PRICE_TYPES = Object.freeze(['Adult', 'Child', 'Concession / Senior', 'Infant', 'Other']);
+
 /**
  * The Pricing editor (Owner-directed, 27 November 2026), the same as Overview: one field per Pricing value,
  * in the main content shell, shown only in the editor view of the Pricing section.
  * Currency (editor and form only, not in presentation) comes first. Labels never carry values (Owner rule):
  * the currency symbol is written only in presentation, before each price. Advertised price and Featured are single fields; the Price list is a repeater of
- * Price, Label and Note; Badges is a text repeater. Required: Currency, Advertised price, each Price and Label,
- * each Badge. Values are preview content: Save only emits its event (no value persistence).
+ * price rows (Type, Custom label, Price, Note); Badges is a text repeater. Required: Currency, Advertised price,
+ * each Price, the Custom label when Type is Other, each Badge. Values are preview content: Save only emits its event (no value persistence).
  * @param {HTMLElement} shell
  * @param {import('./admin-station-product-pricing.js').ProductPricing} [pricing]
  * @param {string} [scopeId]
@@ -33,10 +36,17 @@ export function createProductPricingEditor(shell, pricing = productPricingFixtur
     createOutlinedField(document, { name: 'advertised-price', label: 'Advertised price', value: pricing.priceFrom, required: true }),
     createFieldRepeater(document, {
       name: 'price-list',
-      label: 'Price list',
+      label: 'Price options',
       itemLabel: 'price',
-      parts: [{ key: 'price', label: 'Price', required: true }, { key: 'label', label: 'Label', required: true }, { key: 'note', label: 'Note' }],
-      values: pricing.prices.map((row) => ({ price: row.price, label: row.type === 'Other' && row.customLabel !== '' ? row.customLabel : row.type, note: row.note })),
+      itemTitle: 'Price row',
+      addText: 'Price option',
+      parts: [
+        { key: 'type', label: 'Type', choices: PRICE_TYPES },
+        { key: 'customLabel', label: 'Custom label', requiredWhen: { key: 'type', value: 'Other' } },
+        { key: 'price', label: 'Price', required: true },
+        { key: 'note', label: 'Note' },
+      ],
+      values: pricing.prices.map((row) => ({ type: row.type, customLabel: row.customLabel, price: row.price, note: row.note })),
     }),
     createFieldRepeater(document, {
       name: 'badges',

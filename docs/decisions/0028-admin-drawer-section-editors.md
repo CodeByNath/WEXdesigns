@@ -58,8 +58,7 @@ Fields, in order (Owner-directed):
    names only ("Advertised price", "Price"); the earlier "(A$)" label suffix is
    removed.
 2. **Advertised price** — single field (amount).
-3. **Price list** — repeater; each item is Price, Label and Note (Label is the
-   fare type, or the custom label for Other).
+3. **Price list** — repeater of price rows (see Price rows below).
 4. **Badges** — text repeater; one Badge per item.
 5. **Featured** — single field.
 
@@ -73,11 +72,27 @@ first items' fields and label pills never touch the wrapper label, 28 November
 below 768px), a Remove button per item and Add at the end: existing Action
 Button Icon Only Small with the system x and plus icons. Add/Remove and typing
 are content changes, not Form configuration. Required: Currency, Advertised
-price, each Price and Label, each Badge. Values are preview content (Save only
+price, each Price, the Custom label when Type is Other, each Badge. Values are preview content (Save only
 emits its event; no value persistence).
 
 Presentation output is unchanged: the fixture now holds the currency (AUD)
 and amounts, and the presentation writes the symbol before each price.
+
+## Price rows (29 November 2026)
+
+Owner design, value editor only (the Form Editor follows later). Each Price
+list item is a card: "Price row" (Component Title) with the Remove icon button;
+Type with Custom label under it; Price beside Type; Note full width. The plus
+"Price option" button sits at the end. The editor field is labelled "Price
+options" (field name `price-list` unchanged; presentation still reads "Price
+list"). Every repeater has space-16 inline padding. One column below 768px. Type is a chooser in the existing
+Dropdown Menu Default: Adult, Child, Concession / Senior, Infant, Other; a new
+row starts at Adult. Custom label is always shown and required only for Other.
+Price holds the amount only. Remove is Action Button Icon Only Small (x); Price
+option is Button Small Neutral with the plus icon. The card uses the subtle border, Large radius, space-12 padding,
+space-24 between rows (label pills) and space-16 between columns. Currency and
+Type share `createChoiceField` (`admin-station-choice-field.js`). Badges keeps
+its icon-only Add.
 
 ## Evidence
 

@@ -12,10 +12,11 @@ test('Currency: the Owner-approved list with AUD first, Custom typed as given, s
   assert.equal(formatPrice({ mode: 'list', value: 'GBP' }, '12'), '£12');
   assert.equal(formatPrice({ mode: 'custom', value: 'CHF ' }, '40'), 'CHF 40');
   assert.equal(currencySymbol({ mode: 'list', value: 'EUR' }), '€');
-  const js = read('admin-station-currency-field.js');
-  assert.match(js, /wex-dropdown-menu--default wex-admin-currency-field__menu/);
+  assert.match(read('admin-station-currency-field.js'), /createChoiceField\(document,/);
+  const js = read('admin-station-choice-field.js');
+  assert.match(js, /wex-dropdown-menu--default wex-admin-choice-field__menu/);
   assert.match(js, /item\.className = 'wex-dropdown-menu__item--default';/);
-  assert.match(js, /\['custom', ''\]/);
+  assert.match(read('admin-station-currency-field.js'), /\['custom', 'Custom'\]/);
 });
 
 test('the Pricing editor fields, in order: Currency, Advertised price, Price list, Badges, Featured', () => {
@@ -23,7 +24,12 @@ test('the Pricing editor fields, in order: Currency, Advertised price, Price lis
   const order = ["name: 'currency'", "name: 'advertised-price'", "name: 'price-list'", "name: 'badges'", "name: 'featured'"].map((text) => js.indexOf(text));
   assert.ok(order.every((index) => index > 0));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.match(js, /parts: \[\{ key: 'price', label: 'Price', required: true \}, \{ key: 'label', label: 'Label', required: true \}, \{ key: 'note', label: 'Note' \}\]/);
+  assert.deepEqual([...js.matchAll(/\{ key: '(type|customLabel|price|note)', label:/g)].map((match) => match[1]), ['type', 'customLabel', 'price', 'note']);
+  assert.match(js, /PRICE_TYPES = Object\.freeze\(\['Adult', 'Child', 'Concession \/ Senior', 'Infant', 'Other'\]\)/);
+  assert.match(js, /requiredWhen: \{ key: 'type', value: 'Other' \}/);
+  assert.match(js, /itemTitle: 'Price row'/);
+  assert.match(js, /label: 'Price options',/);
+  assert.match(js, /addText: 'Price option',/);
   assert.match(js, /parts: \[\{ key: 'text', label: 'Badge', required: true \}\]/);
   assert.match(js, /section\.dataset\.formId = 'pricing';/);
   assert.match(js, /\[data-field-name="currency"\]'\)\?\.setAttribute\('data-field-row', 'first'\);\s*section\.querySelector\(':scope > \[data-field-name="advertised-price"\]'\)\?\.setAttribute\('data-field-row', 'second'\);/);
@@ -31,7 +37,7 @@ test('the Pricing editor fields, in order: Currency, Advertised price, Price lis
   assert.match(js, /keepFieldStatus\(section, scopeId\);\s*void restoreFormConfiguration\(section, formConfigurationAdapterFor\(shell\)\);/);
   /* Labels never carry values (Owner rule): no currency symbol, nor any value, is written into a label. */
   assert.doesNotMatch(js, /currencySymbol|label\.textContent =/);
-  for (const name of ['admin-station-outlined-field.js', 'admin-station-currency-field.js', 'admin-station-field-repeater.js']) {
+  for (const name of ['admin-station-outlined-field.js', 'admin-station-choice-field.js', 'admin-station-field-repeater.js']) {
     assert.match(read(name), /(text|label)\.textContent = (options\.)?label;/);
   }
 });
@@ -50,12 +56,15 @@ test('repeater: outlined box and label pill, Remove per item and Add at the end,
   const js = read('admin-station-field-repeater.js');
   assert.match(js, /wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small/);
   assert.match(js, /iconButton\(document, 'plus', `Add \$\{options\.itemLabel\}`\)/);
-  assert.match(js, /iconButton\(document, 'x', `Remove \$\{options\.itemLabel\}`\)/);
   assert.match(js, /box\.dataset\.fieldName = options\.name;/);
   const css = read('admin-station-product-editor-fields.css');
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b\d+(?:px|rem)\b(?![^@]*\{)/i);
+  assert.match(js, /iconButton\(document, 'x', `Remove \$\{options\.itemTitle\?\.toLowerCase\(\) \?\? options\.itemLabel\}`\)/);
+  assert.match(js, /textButton\(document, 'plus', options\.addText,/);
+  assert.match(css, /\[data-repeater-part="type"\] \{\s*grid-area: 2 \/ 1;/);
+  assert.match(css, /\[data-repeater-part="price"\] \{\s*grid-area: 2 \/ 2;/);
   assert.match(css, /\.wex-admin-field-repeater \{[^}]*border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);[^}]*border-radius: var\(--wex-radius-large\);/);
-  assert.match(css, /\.wex-admin-field-repeater \{[^}]*padding: calc\(var\(--wex-space-24\) \+ var\(--wex-space-12\)\) var\(--wex-space-12\) var\(--wex-space-12\);/);
+  assert.match(css, /\.wex-admin-field-repeater \{[^}]*padding: calc\(var\(--wex-space-24\) \+ var\(--wex-space-12\)\) var\(--wex-space-16\) var\(--wex-space-12\);/);
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-product-editor-fields\.css";/);
 });
 

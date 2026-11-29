@@ -1,4 +1,4 @@
-/* Repeater and Currency fields of the product section editors. Existing tokens only, the outlined field's own
+/* Repeater and chooser fields of the product section editors. Existing tokens only, the outlined field's own
  * values (border, Large radius, space-12 value padding, the label pill) and the Drawer's established spacing
  * (8px inner rows, 16px groups, the editor's 24px between fields for the label pills). */
 
@@ -13,7 +13,7 @@
   min-inline-size: 0;
   /* The top adds the label pill room the items keep between them (spacing 12 under the wrapper's label to the first
    * items' label pills; Owner-directed), so the wrapped fields and their labels never touch the wrapper label. */
-  padding: calc(var(--wex-space-24) + var(--wex-space-12)) var(--wex-space-12) var(--wex-space-12);
+  padding: calc(var(--wex-space-24) + var(--wex-space-12)) var(--wex-space-16) var(--wex-space-12);
   border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
   border-radius: var(--wex-radius-large);
 }
@@ -50,13 +50,58 @@
   }
 }
 
-/* Currency: the chosen currency is a button laid out like the outlined value; Custom adds the typed value. */
-.wex-admin-currency-field__control {
+/* Price row card (Owner design): title and Remove, Type with Custom label under it, Price beside Type, Note
+ * full width. Rows keep the editor's 24px for the label pills; columns 16px. */
+.wex-admin-field-repeater__item[data-repeater-layout="card"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--wex-space-24) var(--wex-space-16);
+  padding: var(--wex-space-12);
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+}
+
+.wex-admin-field-repeater__head {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wex-space-8);
+}
+
+[data-repeater-layout="card"] > [data-repeater-part="type"] {
+  grid-area: 2 / 1;
+}
+
+[data-repeater-layout="card"] > [data-repeater-part="customLabel"] {
+  grid-area: 3 / 1;
+}
+
+[data-repeater-layout="card"] > [data-repeater-part="price"] {
+  grid-area: 2 / 2;
+}
+
+[data-repeater-layout="card"] > [data-repeater-part="note"] {
+  grid-area: 4 / 1 / auto / -1;
+}
+
+@media (max-width: 767px) {
+  .wex-admin-field-repeater__item[data-repeater-layout="card"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-repeater-layout="card"] > [data-repeater-part] {
+    grid-area: auto;
+  }
+}
+
+/* Chooser (Currency, Type): the chosen value is a button laid out like the outlined value; Custom currency adds the typed value. */
+.wex-admin-choice-field__control {
   position: relative;
   display: grid;
 }
 
-.wex-admin-currency-field__trigger {
+.wex-admin-choice-field__trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -74,32 +119,34 @@
   cursor: pointer;
 }
 
-.wex-admin-currency-field__trigger:focus-visible {
+.wex-admin-choice-field__trigger:focus-visible {
   outline: none;
 }
 
-.wex-admin-currency-field:focus-within .wex-admin-currency-field__trigger {
+.wex-admin-choice-field:focus-within .wex-admin-choice-field__trigger {
   color: var(--wex-color-text-primary);
 }
 
-.wex-admin-currency-field__trigger > svg {
+.wex-admin-choice-field__trigger > svg {
   flex: 0 0 auto;
   inline-size: var(--wex-icon-size-14);
   block-size: var(--wex-icon-size-14);
 }
 
-.wex-admin-currency-field__control > .wex-admin-outlined-field__input[hidden],
-.wex-admin-currency-field__menu[hidden] {
+.wex-admin-choice-field__control > .wex-admin-outlined-field__input[hidden],
+.wex-admin-choice-field__menu[hidden] {
   display: none;
 }
 
 /* Every field is its own stacking context (outlined field), so the later fields' borders and label pills
- * would paint over the open menu; the Currency field rises above its siblings while its menu is open. */
-.wex-admin-currency-field:has(> .wex-admin-currency-field__control > .wex-admin-currency-field__menu:not([hidden])) {
+ * would paint over the open menu; the chooser field, and the repeater holding it, rise above their siblings
+ * while its menu is open. */
+.wex-admin-field-repeater:has(.wex-admin-choice-field__menu:not([hidden])),
+.wex-admin-choice-field:has(> .wex-admin-choice-field__control > .wex-admin-choice-field__menu:not([hidden])) {
   z-index: 2;
 }
 
-.wex-admin-currency-field__menu {
+.wex-admin-choice-field__menu {
   position: absolute;
   z-index: 2;
   inset-block-start: calc(100% + var(--wex-space-4));

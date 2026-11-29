@@ -129,14 +129,14 @@ test('Publish makes the published values every editor\'s starting values, so Pub
 });
 
 test('Form Editor names a field by its form label (never a value) and a click on any field selects it', () => {
-  for (const name of ['admin-station-outlined-field.js', 'admin-station-currency-field.js', 'admin-station-field-repeater.js']) {
+  for (const name of ['admin-station-outlined-field.js', 'admin-station-choice-field.js', 'admin-station-field-repeater.js']) {
     assert.match(read(name), /box\.dataset\.fieldLabel = (options\.)?label;/);
   }
   assert.match(read('admin-station-form-builder.js'), /name\.textContent = `\$\{selected\.getAttribute\('data-field-label'\) \?\? ''\} \(Field\)`;/);
   assert.doesNotMatch(read('admin-station-form-builder.js'), /outlined-field__label'\)\?\.textContent/);
   const css = read('admin-station-form-builder.css');
   assert.match(css, /\.wex-admin-product-editor > \[data-field-name\] :is\(textarea, button, input, select\) \{\s*pointer-events: none;/);
-  assert.match(css, /\[data-form-builder-selected\] :is\(\.wex-admin-outlined-field__input, \.wex-admin-currency-field__control\) \{\s*visibility: hidden;/);
+  assert.match(css, /\[data-form-builder-selected\] :is\(\.wex-admin-outlined-field__input, \.wex-admin-choice-field__control\) \{\s*visibility: hidden;/);
 });
 
 test('while the Form Builder is active a pressed field never shows the selected padding', () => {
