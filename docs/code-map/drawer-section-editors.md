@@ -22,6 +22,34 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Connections shell side drawer (editor view, desktop Full) | `admin-station-connections-toggle.js`, `admin-station-connections-toggle.css` | `admin-station-connections-toggle.test.mjs` |
 | Off status per record and form, presentation mute | `admin-station-field-status.js`, `admin-station-field-status.css` | `admin-station-field-status.test.mjs` |
 
+## Defined editor behaviour (Owner rule, 29 November 2026)
+
+Every section added from now keeps the content editor and the Form Editor as
+defined so far. Change any item below only on the Owner's instruction, and then
+in the shared rule, for every section. Detail: ADR 0028 companion.
+
+Content editor:
+
+- Shared field builders only; the editor's 24px between fields and the same
+  heading-to-first-field gap in every section.
+- A repeater has no box: a heading like the section's, its items, then Add
+  (Button Small Neutral, plus icon and what it adds, e.g. "+ Badges").
+- A single-field item has Remove beside it. A multi-field item is a card: the
+  item name in the label pill, its fields, Remove at the bottom end. Field
+  placement inside a card comes from the Owner (today's grid is keyed to the
+  price option parts).
+- Side by side, one line runs 16px past the content maximum from the top of the
+  content down the Drawer footer, whose top line stops there; footer actions
+  stay within the content width.
+
+Form Editor:
+
+- Any field can be selected and is named by its label; a repeater is one field.
+- The Drawer footer's content is hidden; the Editor footer is the one in use,
+  and below 1024px it takes the Drawer's bottom across the shell.
+- Side by side the Editor panel's start line is the divider. Stacked, a divider
+  separates the Editor from the form and its tabs and section lines stretch.
+
 ## Safe change route for the next section
 
 1. Build `createProduct<Section>Editor(shell)` like Pricing: a
