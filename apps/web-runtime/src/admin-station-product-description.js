@@ -1,3 +1,4 @@
+import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { chips, labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
 import { comboDescriptionGroups } from './admin-station-product-description-combo.js';
@@ -52,24 +53,13 @@ export function createProductDescription(shell, product = productDescriptionFixt
   }
 
   // The exact Toggle / Small Horizontal classes used by Notification filters.
-  const tabs = node(document, 'nav', 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-product-description__groups');
-  tabs.setAttribute('aria-label', 'Combo description groups');
-  const panel = node(document, 'div', 'wex-admin-product-description__group');
-  panel.setAttribute('role', 'region');
-  const buttons = groups.map((group, index) => {
-    const button = node(document, 'button', 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal', group.label);
-    button.setAttribute('type', 'button');
-    button.setAttribute('aria-pressed', String(index === 0));
-    button.addEventListener('click', () => {
-      buttons.forEach((tab, selected) => tab.setAttribute('aria-pressed', String(index === selected)));
-      panel.setAttribute('aria-label', group.label);
-      panel.replaceChildren(descriptionRows(document, group));
-    });
-    return button;
+  const { tabs, panel } = createComboTabs(document, {
+    tabsClass: 'wex-admin-product-description__groups',
+    label: 'Combo description groups',
+    panelClass: 'wex-admin-product-description__group',
+    groups,
+    content: (group) => [descriptionRows(document, group)],
   });
-  tabs.append(...buttons);
-  panel.setAttribute('aria-label', firstGroup.label);
-  panel.append(descriptionRows(document, firstGroup));
   section.append(tabs, panel);
   return section;
 }

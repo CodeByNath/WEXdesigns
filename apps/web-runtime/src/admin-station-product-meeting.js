@@ -1,3 +1,4 @@
+import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
 
@@ -58,26 +59,15 @@ export function createProductMeeting(shell, points = meetingPointsFixture, optio
     section.append(...points.map(meetingPoint));
     return section;
   }
-  const tabs = node(document, 'nav', 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-product-meeting__groups');
-  tabs.setAttribute('aria-label', 'Combo meeting groups');
-  const panel = node(document, 'div', 'wex-admin-product-meeting__group');
   /** @param {MeetingPoint} point @param {number} index */
   const activityPoints = (point, index) => index === 0 ? points : [point];
-  panel.setAttribute('role', 'region');
-  const buttons = groups.map((group, index) => {
-    const button = node(document, 'button', 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal', group.label);
-    button.setAttribute('type', 'button');
-    button.setAttribute('aria-pressed', String(index === 0));
-    button.addEventListener('click', () => {
-      buttons.forEach((tab, selected) => tab.setAttribute('aria-pressed', String(index === selected)));
-      panel.setAttribute('aria-label', group.label);
-      panel.replaceChildren(...activityPoints(group.point, index).map(meetingPoint));
-    });
-    return button;
+  const { tabs, panel } = createComboTabs(document, {
+    tabsClass: 'wex-admin-product-meeting__groups',
+    label: 'Combo meeting groups',
+    panelClass: 'wex-admin-product-meeting__group',
+    groups,
+    content: (group, index) => activityPoints(group.point, index).map(meetingPoint),
   });
-  tabs.append(...buttons);
-  panel.setAttribute('aria-label', firstGroup.label);
-  panel.append(...activityPoints(firstGroup.point, 0).map(meetingPoint));
   section.append(tabs, panel);
   return section;
 }

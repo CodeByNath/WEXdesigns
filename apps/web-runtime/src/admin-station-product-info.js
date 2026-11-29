@@ -1,3 +1,4 @@
+import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { comboInfoGroups } from './admin-station-product-info-combo.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { chips, labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
@@ -92,24 +93,13 @@ export function createProductInfo(shell, product = productInfoFixture) {
     section.append(infoRows(document, product));
     return section;
   }
-  const tabs = node(document, 'nav', 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-product-info__groups');
-  tabs.setAttribute('aria-label', 'Combo info groups');
-  const panel = node(document, 'div', 'wex-admin-product-info__group');
-  panel.setAttribute('role', 'region');
-  const buttons = groups.map((group, index) => {
-    const button = node(document, 'button', 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal', group.label);
-    button.setAttribute('type', 'button');
-    button.setAttribute('aria-pressed', String(index === 0));
-    button.addEventListener('click', () => {
-      buttons.forEach((tab, selected) => tab.setAttribute('aria-pressed', String(index === selected)));
-      panel.setAttribute('aria-label', group.label);
-      panel.replaceChildren(infoRows(document, group));
-    });
-    return button;
+  const { tabs, panel } = createComboTabs(document, {
+    tabsClass: 'wex-admin-product-info__groups',
+    label: 'Combo info groups',
+    panelClass: 'wex-admin-product-info__group',
+    groups,
+    content: (group) => [infoRows(document, group)],
   });
-  tabs.append(...buttons);
-  panel.setAttribute('aria-label', firstGroup.label);
-  panel.append(infoRows(document, firstGroup));
   section.append(tabs, panel);
   const sharedDetails = product.details.filter(([label]) => label === 'Why Book Direct');
   if (sharedDetails.length) section.append(labelledRows(document, infoDetails(document, sharedDetails)));

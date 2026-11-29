@@ -242,3 +242,13 @@ Off repeater is muted whole. A repeater that is last has no divider. Source:
 The space reads equal on both sides of a divider (Owner-directed): the line
 sits 24px under what precedes it, and a sub section label under a line is pulled
 up spacing 4 to take back its line leading.
+
+## Combo activity tabs share one builder (29 November 2026)
+
+Description, Snapshot, Meeting, Itinerary, Info and FAQ / Booking build their
+activity tabs with the one `createComboTabs`, so the tabs can be renamed, added
+and removed together (`setComboTabs`). A combo keeps its own content by its key;
+a combo without content has an empty panel; an emptied starting name keeps its
+tab. Tabs that do not fit scroll sideways. Source:
+`admin-station-product-combo-tabs.js`; test in
+`admin-station-product-combo-tabs.test.mjs`.

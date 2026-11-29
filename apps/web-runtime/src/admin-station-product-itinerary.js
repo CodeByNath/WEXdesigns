@@ -1,3 +1,4 @@
+import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { comboItineraryGroups } from './admin-station-product-itinerary-combo.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
@@ -69,27 +70,13 @@ export function createProductItinerary(shell, steps = itineraryFixture, options 
     section.append(itineraryList(document, steps));
     return section;
   }
-  const activities = groups;
-  const firstGroup = activities[0];
-  if (!firstGroup) return section;
-  const tabs = node(document, 'nav', 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-product-itinerary__groups');
-  tabs.setAttribute('aria-label', 'Combo itinerary groups');
-  const panel = node(document, 'div', 'wex-admin-product-itinerary__group');
-  panel.setAttribute('role', 'region');
-  const buttons = activities.map((group, index) => {
-    const button = node(document, 'button', 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal', group.label);
-    button.setAttribute('type', 'button');
-    button.setAttribute('aria-pressed', String(index === 0));
-    button.addEventListener('click', () => {
-      buttons.forEach((tab, selected) => tab.setAttribute('aria-pressed', String(index === selected)));
-      panel.setAttribute('aria-label', group.label);
-      panel.replaceChildren(itineraryList(document, group.steps));
-    });
-    return button;
+  const { tabs, panel } = createComboTabs(document, {
+    tabsClass: 'wex-admin-product-itinerary__groups',
+    label: 'Combo itinerary groups',
+    panelClass: 'wex-admin-product-itinerary__group',
+    groups,
+    content: (group) => [itineraryList(document, group.steps)],
   });
-  tabs.append(...buttons);
-  panel.setAttribute('aria-label', firstGroup.label);
-  panel.append(itineraryList(document, firstGroup.steps));
   section.append(tabs, panel);
   return section;
 }

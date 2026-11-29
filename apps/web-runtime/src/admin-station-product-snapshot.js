@@ -1,3 +1,4 @@
+import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { chips, labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
 
@@ -70,24 +71,13 @@ export function createProductSnapshot(shell, product = productSnapshotFixture) {
     return section;
   }
   // Match Description's existing Toggle / Small Horizontal presentation.
-  const tabs = node(document, 'nav', 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-product-snapshot__groups');
-  tabs.setAttribute('aria-label', 'Combo snapshot groups');
-  const panel = node(document, 'div', 'wex-admin-product-snapshot__group');
-  panel.setAttribute('role', 'region');
-  const buttons = groups.map((group, index) => {
-    const button = node(document, 'button', 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal', group.label);
-    button.setAttribute('type', 'button');
-    button.setAttribute('aria-pressed', String(index === 0));
-    button.addEventListener('click', () => {
-      buttons.forEach((tab, selected) => tab.setAttribute('aria-pressed', String(index === selected)));
-      panel.setAttribute('aria-label', group.label);
-      panel.replaceChildren(snapshotRows(document, group));
-    });
-    return button;
+  const { tabs, panel } = createComboTabs(document, {
+    tabsClass: 'wex-admin-product-snapshot__groups',
+    label: 'Combo snapshot groups',
+    panelClass: 'wex-admin-product-snapshot__group',
+    groups,
+    content: (group) => [snapshotRows(document, group)],
   });
-  tabs.append(...buttons);
-  panel.setAttribute('aria-label', firstGroup.label);
-  panel.append(snapshotRows(document, firstGroup));
   section.append(tabs, panel);
   return section;
 }

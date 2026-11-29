@@ -1,3 +1,4 @@
+import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { comboFaqGroups } from './admin-station-product-faq-booking-combo.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { chips, labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
@@ -8,7 +9,7 @@ import { chips, labelledRows, node, productSummaryFixture } from './admin-statio
 /* Read-only preview copy: combo FAQs switch by activity; booking details stay shared.
  * Related-tour choices are not persisted selections. */
 /** @type {ProductFaqBooking} */
-const faqBookingFixture = {
+export const faqBookingFixture = {
   isCombo: productSummaryFixture.isCombo,
   groups: comboFaqGroups,
   faqs: [
@@ -62,24 +63,13 @@ export function createProductFaqBooking(shell, product = faqBookingFixture) {
   if (!firstGroup) {
     section.append(...faqSections(document, product.faqs));
   } else {
-    const tabs = node(document, 'nav', 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-product-faq-booking__groups');
-    tabs.setAttribute('aria-label', 'Combo FAQ groups');
-    const panel = node(document, 'div', 'wex-admin-product-faq-booking__activity');
-    panel.setAttribute('role', 'region');
-    const buttons = groups.map((group, index) => {
-      const button = node(document, 'button', 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal', group.label);
-      button.setAttribute('type', 'button');
-      button.setAttribute('aria-pressed', String(index === 0));
-      button.addEventListener('click', () => {
-        buttons.forEach((tab, selected) => tab.setAttribute('aria-pressed', String(index === selected)));
-        panel.setAttribute('aria-label', group.label);
-        panel.replaceChildren(...faqSections(document, group.faqs));
-      });
-      return button;
+    const { tabs, panel } = createComboTabs(document, {
+      tabsClass: 'wex-admin-product-faq-booking__groups',
+      label: 'Combo FAQ groups',
+      panelClass: 'wex-admin-product-faq-booking__activity',
+      groups,
+      content: (group) => faqSections(document, group.faqs),
     });
-    tabs.append(...buttons);
-    panel.setAttribute('aria-label', firstGroup.label);
-    panel.append(...faqSections(document, firstGroup.faqs));
     section.append(tabs, panel);
   }
   const booking = node(document, 'section', 'wex-admin-product-faq-booking__group wex-admin-product-faq-booking__booking');

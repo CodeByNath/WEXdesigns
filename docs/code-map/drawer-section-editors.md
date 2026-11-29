@@ -11,6 +11,7 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Overview editor | `admin-station-product-overview-editor.js` | `admin-station-drawer-editor.test.mjs` |
 | Pricing editor (Currency, Advertised price, Price list, Badges, Featured) | `admin-station-product-pricing-editor.js` | `admin-station-product-pricing-editor.test.mjs` |
 | Repeater field | `admin-station-field-repeater.js` | same |
+| Combo activity tabs (all six combo sections) | `admin-station-product-combo-tabs.js` | `admin-station-product-combo-tabs.test.mjs`, and each section's test |
 | Currency field, symbols, `formatPrice` | `admin-station-currency-field.js` | same |
 | Chooser field (Currency, price row Type) | `admin-station-choice-field.js` | same |
 | Repeater (price row card) and chooser styles | `admin-station-product-editor-fields.css` (imported by `admin-station.css`) | same |
