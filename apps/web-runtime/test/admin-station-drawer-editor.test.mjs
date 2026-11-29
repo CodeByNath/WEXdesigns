@@ -176,7 +176,7 @@ test('Form Editor names a field by its form label (never a value) and a click on
 
 test('while the Form Builder is active a pressed field never shows the selected padding', () => {
   const css = read('admin-station-form-builder.css');
-  assert.match(css, /\[data-field-name\]:active \.wex-admin-outlined-field__input \{\s*padding-block: var\(--wex-space-12\);/);
+  assert.match(css, /\[data-field-name\]:is\(:active, :focus-within\) \.wex-admin-outlined-field__input \{\s*padding-block: var\(--wex-space-12\);/);
 });
 
 test('activating the Form Builder selects the first field (no hover step) and a clicked field is selected with an accent label', () => {

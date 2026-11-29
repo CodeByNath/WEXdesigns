@@ -284,3 +284,36 @@ Sources: `admin-station-product-overview-editor.js`,
 `admin-station-checkbox-field.js`, `admin-station-product-combo-tabs.js`,
 `admin-station-add-new-sections.js`; tests in
 `admin-station-drawer-editor.test.mjs`.
+
+## Gap under a divider counts to the label pill (29 November 2026)
+
+Owner rule: a label pill stands half outside its field, so when a divider is
+followed by a field with a pill and no sub section label of its own (Name after
+Combo short names, Featured after Badges), the 24px is counted from the pill's
+top: the field takes spacing 12 more. Both fields of a shared row take it.
+Applies to every section editor. Source:
+`admin-station-product-editor-fields.css`; test in
+`admin-station-product-pricing-editor.test.mjs`.
+
+## Last field to footer (29 November 2026)
+
+Owner-directed: in every section editor the last field ends 24px above the
+footer (before, the content shell's 16px side by side). Source:
+`admin-station-drawer-editor.css`; test in
+`admin-station-product-pricing-editor.test.mjs`.
+
+## No edit padding in the Form Editor (29 November 2026)
+
+Owner-directed: the extra top and bottom padding a field takes while it is
+edited (Pressed or Focused) never shows in the Form Editor. Source:
+`admin-station-form-builder.css`; test in
+`admin-station-product-pricing-editor.test.mjs`.
+
+## Form Editor fields are one size (29 November 2026)
+
+Owner-directed: the Form Editor builds the form, so every field shows no value
+and has its empty, one line size, whatever it holds (all combos alike). The
+content editor still sizes each field to its content. This replaces "the field
+keeps its height" for the selected field. Source:
+`admin-station-form-builder.css`; test in
+`admin-station-product-pricing-editor.test.mjs`.

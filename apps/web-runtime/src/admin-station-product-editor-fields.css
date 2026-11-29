@@ -50,6 +50,13 @@
   margin-block-start: calc(-1 * var(--wex-space-4));
 }
 
+/* A field with a label pill right under a divider (no sub section label of its own): the pill stands half outside
+ * the field, so the gap is counted from the pill's top (Owner rule). Both fields of a shared row get it. */
+.wex-admin-product-editor > .wex-admin-field-repeater:not([hidden]) + .wex-admin-outlined-field,
+.wex-admin-product-editor > .wex-admin-field-repeater:not([hidden]) + .wex-admin-outlined-field[data-field-row="first"] + .wex-admin-outlined-field[data-field-row="second"] {
+  margin-block-start: var(--wex-space-12);
+}
+
 /* Side by side the shell's end padding also holds half the chevron, so a column narrower than the content
  * maximum reaches that much further; the line never passes the content maximum's side line. */
 @container wex-admin-drawer (width >= 840px) {

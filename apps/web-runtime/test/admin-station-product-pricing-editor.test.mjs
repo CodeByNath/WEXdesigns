@@ -79,7 +79,23 @@ test('repeater dividers: above its label and after it when fields follow, never 
   assert.match(css, /@container wex-admin-drawer \(width >= 840px\) \{[^}]*inline-size: min\(calc\(100% \+ var\(--wex-space-16\) \* 2 \+ var\(--wex-action-button-icon-only-small-target-size\) \/ 2\), var\(--wex-admin-shell-drawer-column-max-inline-size\)\);/);
   assert.match(css, /::after \{\s*inset-block-end: calc\(-1 \* var\(--wex-border-width-default\)\);/);
   assert.match(css, /> \[data-field-name\] \+ \.wex-admin-field-repeater > \.wex-admin-field-repeater__title \{\s*margin-block-start: calc\(-1 \* var\(--wex-space-4\)\);/);
+  assert.match(css, /> \.wex-admin-field-repeater:not\(\[hidden\]\) \+ \.wex-admin-outlined-field,\s*[^{]*\[data-field-row="second"\] \{\s*margin-block-start: var\(--wex-space-12\);/);
   assert.match(css, /\.wex-admin-field-repeater:not\(:hover, \[data-form-builder-selected\], \[data-field-status="off"\]\) > \* \{\s*opacity: var\(--wex-opacity-disabled\);/);
+});
+
+test('the Form Editor never shows the extra padding of a field being edited, pressed or focused', () => {
+  assert.match(read('admin-station-form-builder.css'), /> \[data-field-name\]:is\(:active, :focus-within\) \.wex-admin-outlined-field__control::after,\s*[^{]*:is\(:active, :focus-within\) \.wex-admin-outlined-field__input \{\s*padding-block: var\(--wex-space-12\);/);
+});
+
+test('the Form Editor shows every field empty and one line high; the content editor sizes to its content', () => {
+  const css = read('admin-station-form-builder.css');
+  assert.match(css, /\.wex-admin-product-editor \.wex-admin-outlined-field__control::after \{\s*content: ' ';\s*\}/);
+  assert.match(css, /\.wex-admin-product-editor :is\(\.wex-admin-outlined-field__input, \.wex-admin-choice-field__trigger\) \{\s*visibility: hidden;/);
+  assert.match(read('admin-station-outlined-field.css'), /__control::after \{[^}]*content: attr\(data-value\) ' ';/);
+});
+
+test('the last field of every editor ends 24px above the footer', () => {
+  assert.match(read('admin-station-drawer-editor.css'), /\[data-admin-drawer-editing\] \.wex-admin-drawer-main \{\s*max-inline-size: var\(--wex-admin-shell-drawer-column-max-inline-size\);\s*(?:\/\*[^*]*\*\/\s*)?padding-block-end: var\(--wex-space-24\);/);
 });
 
 test('every section editor shares the Form Editor, footer, state and Discard; the active one is the selected section', () => {

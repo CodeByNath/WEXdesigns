@@ -39,6 +39,9 @@ Content editor:
 - A repeater has a divider above its label and, when more fields follow, after
   it (one line between two repeaters), stretched to the content shell's side
   lines, in the content and Form editors.
+- The last field ends 24px above the footer.
+- Under a divider the gap is counted to what stands highest: a field with a
+  label pill and no sub section label takes spacing 12 more for the pill.
 - A single-field item has Remove beside it. A multi-field item is a card: the
   item name in the label pill, its fields, Remove at the bottom end. Field
   placement inside a card comes from the Owner (today's grid is keyed to the
@@ -49,6 +52,7 @@ Content editor:
 
 Form Editor:
 
+- Fields show no values and are all their empty, one line size.
 - Any field can be selected and is named by its label; a repeater is one field.
 - The Drawer footer's content is hidden; the Editor footer is the one in use,
   and below 1024px it takes the Drawer's bottom across the shell.

@@ -253,9 +253,10 @@
   pointer-events: none;
 }
 
-/* The extra selected padding of the value editor is for editing a value; the locked values never show it. */
-.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > [data-field-name]:active .wex-admin-outlined-field__control::after,
-.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > [data-field-name]:active .wex-admin-outlined-field__input {
+/* The extra top and bottom padding of a field being edited (Pressed or Focused) is for editing a value; the Form
+ * Editor never shows it. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > [data-field-name]:is(:active, :focus-within) .wex-admin-outlined-field__control::after,
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > [data-field-name]:is(:active, :focus-within) .wex-admin-outlined-field__input {
   padding-block: var(--wex-space-12);
 }
 
@@ -264,8 +265,17 @@
   opacity: 1;
 }
 
-/* The selected field is not shown disabled, and its value is hidden (Owner-directed): the Editor edits the
- * field, not its value. The field keeps its height. */
+/* The Form Editor builds the form, not its values (Owner-directed): every field shows no value and takes the size
+ * it has when empty, one line, whatever it holds. The content editor still sizes each field to its content. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor .wex-admin-outlined-field__control::after {
+  content: ' ';
+}
+
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor :is(.wex-admin-outlined-field__input, .wex-admin-choice-field__trigger) {
+  visibility: hidden;
+}
+
+/* The selected field is not shown disabled, and its value is hidden: the Editor edits the field, not its value. */
 .wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-product-editor > [data-form-builder-selected] :is(.wex-admin-outlined-field__input, .wex-admin-choice-field__control, .wex-admin-checkbox-field__input) {
   visibility: hidden;
 }

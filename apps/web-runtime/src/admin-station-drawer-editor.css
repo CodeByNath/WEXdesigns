@@ -24,6 +24,8 @@
 /* The editor keeps the view's 2 : 5 : 3 proportion (no editor grid of its own); its main content shell never passes the content maximum, in any layout. */
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-drawer-main {
   max-inline-size: var(--wex-admin-shell-drawer-column-max-inline-size);
+  /* The last field ends spacing 24 above the footer, as the other editor gaps (Owner-directed), every section. */
+  padding-block-end: var(--wex-space-24);
 }
 
 /* The editor shows only in the editor view, for the section the navigation holds. Overview and Pricing are built. */
