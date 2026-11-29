@@ -419,3 +419,13 @@ Owner's images are a reference only.
 Sources: `admin-station-product-meeting-editor.js`,
 `admin-station-product-meeting.js`; test in
 `admin-station-product-meeting-editor.test.mjs`.
+
+## Form Editor: one item per list (30 November 2026)
+
+Owner-directed, for every section: while the Form Editor is on, a repeater or
+group shows one item (its first) instead of a run of blank ones. The heading and
+Add action stay; an empty list shows no item. The other items are only out of
+view, so values, state and the content editor are unchanged.
+
+Source: `admin-station-product-editor-fields.css`; test in
+`admin-station-product-pricing-editor.test.mjs`.

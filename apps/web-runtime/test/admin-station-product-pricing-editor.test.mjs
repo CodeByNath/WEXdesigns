@@ -117,3 +117,8 @@ test('one editor gap for every section: the heading ends with the Drawer heading
   /* No section may set its own editor gap. */
   assert.doesNotMatch(css, /\[data-admin-product-editor="[a-z-]+"\] \{[^}]*margin-block-start[^}]*\}[\s\S]*\[data-admin-product-editor="[a-z-]+"\] \{[^}]*margin-block-start/);
 });
+
+test('Form Editor shows one item of a list or group, the first, in every section', () => {
+  const css = read('admin-station-product-editor-fields.css');
+  assert.match(css, /:has\(\.wex-admin-form-builder\[aria-pressed="true"\]\) \.wex-admin-field-repeater__item:not\(:first-child\) \{\s*display: none;\s*\}/);
+});

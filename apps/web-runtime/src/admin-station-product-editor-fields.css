@@ -76,6 +76,12 @@
   opacity: var(--wex-opacity-disabled);
 }
 
+/* Form Editor (Owner-directed, 30 November 2026): a list or group shows one item, its first, instead of a run of
+ * blank ones. The other items are only out of view; leaving the Form Editor shows them all again. */
+.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-field-repeater__item:not(:first-child) {
+  display: none;
+}
+
 .wex-admin-field-repeater__title {
   margin: 0;
 }
