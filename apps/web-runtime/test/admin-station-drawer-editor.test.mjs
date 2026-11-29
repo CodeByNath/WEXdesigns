@@ -25,7 +25,7 @@ test('editor view empties the connections shell and keeps the navigation and eac
   const css = read('admin-station-drawer-editor.css');
   assert.match(css, /\[data-admin-drawer-editing\] \.wex-admin-drawer-connections > :not\(\[data-admin-drawer-unit="quick-actions"\], \.wex-admin-editor-footer\) \{\s*display: none;/);
   assert.match(css, /\[data-admin-drawer-editing\] \.wex-admin-drawer-main > :not\(\.wex-admin-product-editor\) > :not\(\.wex-admin-product-section-head\) \{\s*display: none;/);
-  assert.doesNotMatch(css.replace(/@container[^{]*/, ''), /wex-admin-product-sections|drawer-connections \{|#[0-9a-f]{3,8}\b|\d+px/i);
+  assert.doesNotMatch(css.replace(/@container[^{]*/g, ''), /wex-admin-product-sections|drawer-connections \{|#[0-9a-f]{3,8}\b|\d+px/i);
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-drawer-editor\.css";/);
 });
 
@@ -57,7 +57,7 @@ test('the Overview editor is one outlined field per value, label on the border, 
   assert.match(css, /:focus-within::before,\s*\.wex-admin-outlined-field\[data-form-builder-selected\]::before \{[^}]*inset: var\(--wex-outer-ring-inner-width\);[^}]*border: var\(--wex-outer-ring-gap\) solid var\(--wex-outer-ring-gap-color\);/);
   assert.match(css, /__label \{[^}]*inset-block-start: 0;[^}]*block-size: var\(--wex-space-24\);[^}]*padding-inline: var\(--wex-pill-notification-status-padding-inline\);[^}]*border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);[^}]*border-radius: var\(--wex-pill-notification-status-radius\);[^}]*background: var\(--wex-color-background-secondary\);[^}]*transform: translateY\(-50%\);/);
   assert.match(css, /\.wex-admin-outlined-field \.wex-admin-outlined-field__input:focus-visible \{\s*outline: none;/);
-  assert.doesNotMatch(css.replace(/@container[^{]*/, ''), /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
+  assert.doesNotMatch(css.replace(/@container[^{]*/g, ''), /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
   const editorCss = read('admin-station-drawer-editor.css');
   assert.match(editorCss, /\.wex-admin-product-editor \{\s*display: none;/);
   assert.match(editorCss, /\[data-admin-product-section="overview"\] \.wex-admin-product-editor\[data-admin-product-editor="overview"\],\s*[^{]*\[data-admin-product-section="pricing"\] \.wex-admin-product-editor\[data-admin-product-editor="pricing"\] \{\s*display: grid;\s*gap: var\(--wex-space-24\);\s*(?:\/\*[^*]*\*\/\s*)?margin-block-start: var\(--wex-space-12\);/);
@@ -92,7 +92,7 @@ test('the Form Builder card (icon tile, title, description) shows only in the ed
   assert.match(js, /heading\.textContent = 'Quick actions'/);
   assert.match(css, /:is\(\.wex-admin-product-editor > \[data-field-name\], \.wex-admin-product-sections__tab\) \{\s*opacity: var\(--wex-opacity-disabled\);/);
   assert.match(css, /:hover \{\s*opacity: 1;/);
-  assert.doesNotMatch(css.replace(/@container[^{]*/, ''), /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
+  assert.doesNotMatch(css.replace(/@container[^{]*/g, ''), /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
   assert.match(read('admin-station.css'), /@import "\.\/admin-station-form-builder\.css";/);
 });
 
@@ -152,7 +152,7 @@ test('activating the Form Builder selects the first field (no hover step) and a 
   const css = read('admin-station-form-builder.css');
   assert.doesNotMatch(css, /:first-child/);
   assert.match(css, /\[data-form-builder-selected\] > \.wex-admin-outlined-field__label \{\s*background: var\(--wex-color-background-accent\);\s*color: var\(--wex-color-text-inverse\);/);
-  assert.doesNotMatch(css.replace(/@container[^{]*/, ''), /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
+  assert.doesNotMatch(css.replace(/@container[^{]*/g, ''), /#[0-9a-f]{3,8}\b|\d+(px|rem)/i);
 });
 
 test('activating the builder hides the card, reads Editor and shows the two Editor tabs (General, Global) in the Tab Navigation Toggle', () => {
@@ -209,6 +209,13 @@ test('below 1024px the Editor footer takes the Drawer bottom across the shell', 
   const narrow = css.slice(css.indexOf('@media (width < 1024px)'));
   assert.match(narrow, /@container wex-admin-drawer \(width < 840px\) \{[\s\S]*> \.wex-admin-editor-footer \{\s*position: absolute;\s*inset-inline: 0;\s*inset-block-end: 0;/);
   assert.match(narrow, /@container wex-admin-drawer \(width >= 840px\) \{[\s\S]*margin-inline-start: calc\(100% - 100cqi \+ var\(--wex-border-width-default\) \* 2\);/);
+});
+
+test('stacked, a divider separates the Editor from the form and the Editor lines stretch across the Drawer', () => {
+  const css = read('admin-station-form-builder.css');
+  const stacked = css.slice(css.indexOf('@container wex-admin-drawer (width < 840px)'));
+  assert.match(stacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{[^}]*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\)[^}]*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.match(stacked, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\)/);
 });
 
 test('the content editor footer actions stay within the content width, side by side and stacked', () => {

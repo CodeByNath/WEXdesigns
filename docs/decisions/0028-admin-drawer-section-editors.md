@@ -195,6 +195,14 @@ state (Owner: the editor's left border must show as its shell's). Source:
 `admin-station-connections-toggle.css`; tests in
 `admin-station-drawer-editor.test.mjs`.
 
+## Stacked Editor dividers (29 November 2026)
+
+Owner-directed: where the Editor sits under the form (Drawer under 840px, which
+includes screens below 767px), a subtle divider across the Drawer separates it
+from the form, and its tab track and section lines stretch edge to edge, as
+they already do side by side. Source: `admin-station-form-builder.css`; test in
+`admin-station-drawer-editor.test.mjs`.
+
 ## Content editor footer width (29 November 2026)
 
 Owner-directed: in the content editor the Drawer footer's actions do not pass

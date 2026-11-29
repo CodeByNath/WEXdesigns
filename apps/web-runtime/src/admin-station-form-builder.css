@@ -133,6 +133,30 @@
   }
 }
 
+/* Stacked (the Editor under the form; Owner-directed): a divider across the Drawer separates the Editor from the
+ * form, and the Editor's tab track and section lines stretch the same way, content staying aligned. */
+@container wex-admin-drawer (width < 840px) {
+  .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {
+    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
+    padding-inline: var(--wex-admin-shell-drawer-body-start-inset) var(--wex-admin-shell-drawer-body-end-inset);
+    padding-block-start: var(--wex-space-16);
+    border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  }
+
+  .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-drawer-section > .wex-admin-form-tabs {
+    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
+    padding-inline: calc(var(--wex-admin-shell-drawer-body-start-inset) + var(--wex-tab-navigation-toggle-padding)) calc(var(--wex-admin-shell-drawer-body-end-inset) + var(--wex-tab-navigation-toggle-padding));
+  }
+
+  .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-form-tab-panels {
+    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
+  }
+
+  .wex-admin-shell__drawer[data-admin-drawer-editing] :is(.wex-admin-accordion__header, .wex-admin-accordion__panel) {
+    padding-inline: var(--wex-admin-shell-drawer-body-start-inset) var(--wex-admin-shell-drawer-body-end-inset);
+  }
+}
+
 .wex-admin-form-tabs[hidden] {
   display: none;
 }
