@@ -354,7 +354,7 @@
   the selected tab's section, click keeps it). Sections hold the title only
   until the Owner defines fields.
 - 2026-11-10: The Add New requester (`admin-station-products.js`) now passes
-  four placeholder `sidebar` tabs (Presentation, Pricing, Options, Settings) so the
+  four `sidebar` tabs (now Presentation, Options, Connections, Tools; ADR 0028) so the
   Drawer Sidebar shows in the product. Tabs and icons are placeholders until
   the Owner supplies the real sections; section content is not mounted yet.
 - 2026-11-09: Drawer Sidebar tabs: requests may carry `sidebar` tabs, printed by

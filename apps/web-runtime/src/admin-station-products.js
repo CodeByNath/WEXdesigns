@@ -9,9 +9,9 @@ const ADD_NEW_FIRST_TAB = { id: 'presentation', label: 'Presentation', icon: 'pr
 /** @type {import('./admin-station-drawer-sidebar.js').AdminDrawerSidebarTab[]} */
 const ADD_NEW_TABS = [
   ADD_NEW_FIRST_TAB,
-  { id: 'pricing', label: 'Pricing', icon: 'tag' },
-  { id: 'options', label: 'Options', icon: 'columns' },
-  { id: 'settings', label: 'Settings', icon: 'filter' },
+  { id: 'options', label: 'Options', icon: 'adjustments-horizontal' },
+  { id: 'connections', label: 'Connections', icon: 'link' },
+  { id: 'tools', label: 'Tools', icon: 'tool' },
 ];
 
 /**

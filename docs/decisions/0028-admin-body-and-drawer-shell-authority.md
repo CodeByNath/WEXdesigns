@@ -82,6 +82,13 @@ a tab selects it. The change is emitted as `wex:admin-drawer-tab`
 `adminDrawerCompartment(shell, 'body')` and owns its content. The Body carries
 `data-admin-drawer-body-preview` while previewing. No token was created.
 
+## Owner-directed Add New tab names — 2026-11-29
+
+The Add New requester's Sidebar tabs are Presentation (unchanged), Options,
+Connections and Tools, with the system icons `presentation-chart-bar`,
+`adjustments-horizontal`, `link` and `tool` (Heroicons outline). They replace
+Pricing, Options (columns icon) and Settings. Only Presentation mounts content.
+
 ## Owner-directed Drawer overlay — 2026-11-10
 
 While the Drawer is open, a glass overlay covers only the Admin Body (the main

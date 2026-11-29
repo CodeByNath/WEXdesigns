@@ -241,6 +241,14 @@ test('the Drawer Sidebar prints icon-only requester tabs (one row below the Head
   assert.match(index, /@import "\.\/foundations\/drawer-sidebar\.css";/);
 });
 
+test('Add New Sidebar tabs: Presentation, Options, Connections and Tools, each with its system icon', async () => {
+  const products = await readFile(new URL('../src/admin-station-products.js', import.meta.url), 'utf8');
+  const { systemIconNames } = await import('../src/admin-station-system-icons.js');
+  const tabs = [...products.matchAll(/\{ id: '[a-z]+', label: '([A-Za-z]+)', icon: '([a-z-]+)'/g)].map((match) => [match[1], match[2]]);
+  assert.deepEqual(tabs, [['Presentation', 'presentation-chart-bar'], ['Options', 'adjustments-horizontal'], ['Connections', 'link'], ['Tools', 'tool']]);
+  assert.ok(tabs.every(([, icon]) => systemIconNames.has(icon)));
+});
+
 test('Add New Sidebar tabs print each section label straight into the Drawer Body shell', async () => {
   const sections = await readFile(new URL('../src/admin-station-add-new-sections.js', import.meta.url), 'utf8');
   assert.match(sections, /ADMIN_DRAWER_TAB_EVENT/);
