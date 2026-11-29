@@ -398,3 +398,24 @@ on, starts on the first combo tab with its first field selected, whichever tab
 was being edited. Choosing a combo tab afterwards moves to that combo's first
 field. Source: `admin-station-form-builder.js`; test in
 `admin-station-product-snapshot-editor.test.mjs`.
+
+## Meeting editor (30 November 2026)
+
+Owner-directed: the sixth section editor, built by the handover steps; the
+Owner's images are a reference only.
+
+- Per combo (own field behind the activity tabs; the product's own when Type
+  is unticked), the presentation's one value: the **Meeting points** list.
+- Each point is a card ("Meeting point" pill, Remove at the bottom end) with
+  Time beside Label, then Address and Map URL full width, as in the reference;
+  one column on mobile. "+ Meeting point" adds an empty card.
+- Time, Label and Address are required; Map URL may be empty (the presentation
+  omits it).
+- The Form Editor treats the list as one field; Off keeps the presentation's
+  point titles and labels and replaces each value with "(inactive)".
+- The shared combo section editor now keeps a list's whole items, so lists with
+  several parts compare, discard and publish.
+
+Sources: `admin-station-product-meeting-editor.js`,
+`admin-station-product-meeting.js`; test in
+`admin-station-product-meeting-editor.test.mjs`.

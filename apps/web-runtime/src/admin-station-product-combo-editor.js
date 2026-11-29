@@ -12,14 +12,14 @@ const SINGLE = 'single';
  * @param {string} field @param {string} key */
 export const comboFieldName = (field, key) => (key === SINGLE ? field : `${field}-combo-${key}`);
 
-/** A field's value: a list's item texts, or the one text. @param {Element} field */
+/** A field's value: a list's items, or the one text. @param {Element} field */
 const read = (field) => (field.classList.contains('wex-admin-field-repeater')
-  ? fieldRepeaterValues(field).map((value) => value.text ?? '')
+  ? fieldRepeaterValues(field)
   : field.querySelector('textarea')?.value ?? '');
 
-/** @param {Element} field @param {string | string[]} value */
+/** @param {Element} field @param {string | Record<string, string>[]} value */
 const write = (field, value) => {
-  if (Array.isArray(value)) { setFieldRepeaterValues(field, value.map((text) => ({ text }))); return; }
+  if (Array.isArray(value)) { setFieldRepeaterValues(field, value); return; }
   const input = field.querySelector('textarea');
   if (!input) return;
   input.value = value;
@@ -47,7 +47,7 @@ export function createComboSectionEditor(shell, { id, label, tabsLabel, scopeId,
 
   /** @type {Map<string, HTMLElement[]>} */
   const sets = new Map();
-  /** @type {Map<Element, string | string[]>} */
+  /** @type {Map<Element, string | Record<string, string>[]>} */
   const initial = new Map();
   /** Builds a combo's (or the product's) fields once. @param {string} key */
   const ensure = (key) => {

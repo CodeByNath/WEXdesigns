@@ -1,6 +1,7 @@
 import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
 import { labelledRows, node, productSummaryFixture } from './admin-station-product-summary.js';
+import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 
 /** @typedef {{ time: string, label: string, address: string, mapUrl: string }} MeetingPoint */
 
@@ -25,6 +26,23 @@ const meetingOptionsFixture = Object.freeze({
   ]),
 });
 
+/** The first activity keeps every reference point, the others their one sample point.
+ * @param {ReadonlyArray<MeetingPoint>} points @param {MeetingPoint} point @param {number} index */
+const activityPoints = (points, point, index) => (index === 0 ? points : [point]);
+
+/** @typedef {{ label: string, points: ReadonlyArray<MeetingPoint> }} MeetingGroup */
+/** @typedef {{ isCombo?: boolean, points: ReadonlyArray<MeetingPoint>, groups?: ReadonlyArray<MeetingGroup> }} ProductMeeting */
+
+/* The same preview values per activity, as the Meeting editor edits them. */
+/** @type {ProductMeeting} */
+export const productMeetingFixture = Object.freeze({
+  isCombo: meetingOptionsFixture.isCombo === true,
+  points: meetingPointsFixture,
+  groups: Object.freeze((meetingOptionsFixture.groups ?? []).map((group, index) => (
+    Object.freeze({ label: group.label, points: activityPoints(meetingPointsFixture, group.point, index) })
+  ))),
+});
+
 /**
  * Read-only meeting points; optional map URLs print only when supplied.
  * @param {HTMLElement} shell
@@ -37,36 +55,36 @@ export function createProductMeeting(shell, points = meetingPointsFixture, optio
   const section = node(document, 'section', 'wex-admin-product-meeting');
   section.setAttribute('aria-label', 'Product meeting');
   section.append(createProductSectionHead(document, 'meeting'));
-  /** @param {MeetingPoint} point @param {number} index */
-  const meetingPoint = (point, index) => {
+  /** Meeting points are one editor field (a list), so every row follows its Off status; a combo's rows follow that
+   * combo's own field (`-combo-<place>`).
+   * @param {MeetingPoint} point @param {number} index @param {string} [suffix] */
+  const meetingPoint = (point, index, suffix = '') => {
     const group = node(document, 'section', 'wex-admin-product-meeting__point');
     const title = `Meeting point ${index + 1}`;
     group.setAttribute('aria-label', title);
-    group.append(
-      node(document, 'h4', 'wex-admin-product-meeting__title wex-type-navigation-small-semibold', title),
-      labelledRows(document, [
-        ['Time', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.time)],
-        ['Label', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.label)],
-        ['Address', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.address)],
-        ...(point.mapUrl ? [/** @type {readonly [string, Node]} */ (['Map URL', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.mapUrl)])] : []),
-      ]),
-    );
+    const rows = labelledRows(document, [
+      ['Time', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.time)],
+      ['Label', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.label)],
+      ['Address', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.address)],
+      ...(point.mapUrl ? [/** @type {readonly [string, Node]} */ (['Map URL', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.mapUrl)])] : []),
+    ]);
+    for (const row of rows.children) row.setAttribute('data-presentation-field', `meeting-points${suffix}`);
+    syncPresentationFieldStatus(rows, productSummaryFixture.id);
+    group.append(node(document, 'h4', 'wex-admin-product-meeting__title wex-type-navigation-small-semibold', title), rows);
     return group;
   };
   const groups = options.isCombo === true ? options.groups ?? [] : [];
   const firstGroup = groups[0];
   if (!firstGroup) {
-    section.append(...points.map(meetingPoint));
+    section.append(...points.map((point, index) => meetingPoint(point, index)));
     return section;
   }
-  /** @param {MeetingPoint} point @param {number} index */
-  const activityPoints = (point, index) => index === 0 ? points : [point];
   const { tabs, panel } = createComboTabs(document, {
     tabsClass: 'wex-admin-product-meeting__groups',
     label: 'Combo meeting groups',
     panelClass: 'wex-admin-product-meeting__group',
     groups,
-    content: (group, index) => activityPoints(group.point, index).map(meetingPoint),
+    content: (group, index) => activityPoints(points, group.point, index).map((point, at) => meetingPoint(point, at, `-combo-${index}`)),
   });
   section.append(tabs, panel);
   return section;

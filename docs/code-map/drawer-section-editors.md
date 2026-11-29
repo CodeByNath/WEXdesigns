@@ -15,6 +15,7 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Media editor (Video URL, Hero image, Gallery images) | `admin-station-product-media-editor.js` | `admin-station-product-media-editor.test.mjs` |
 | Image field (heading, framed images, Remove, add and clear actions) | `admin-station-image-field.js` | same |
 | Snapshot editor (nine paired text fields and Languages, per combo) | `admin-station-product-snapshot-editor.js` | `admin-station-product-snapshot-editor.test.mjs` |
+| Meeting editor (Meeting points cards, per combo) | `admin-station-product-meeting-editor.js` | `admin-station-product-meeting-editor.test.mjs` |
 | Shared combo section editor (new combo sections build on it) | `admin-station-product-combo-editor.js` | same |
 | Repeater field | `admin-station-field-repeater.js` | same |
 | Combo activity tabs (all six combo sections) | `admin-station-product-combo-tabs.js` | `admin-station-product-combo-tabs.test.mjs`, and each section's test |

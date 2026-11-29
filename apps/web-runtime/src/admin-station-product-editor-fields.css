@@ -46,7 +46,7 @@
 
 /* Equal space on both sides of a divider (Owner-directed): a label's own line leading sits above its letters,
  * so a label under a divider is pulled up by spacing 4. */
-.wex-admin-product-editor > [data-field-name] + .wex-admin-field-repeater > .wex-admin-field-repeater__title {
+.wex-admin-product-editor > [data-field-name]:not([hidden]) + .wex-admin-field-repeater > .wex-admin-field-repeater__title {
   margin-block-start: calc(-1 * var(--wex-space-4));
 }
 
@@ -151,6 +151,11 @@
 
 [data-repeater-layout="card"] > [data-repeater-part="note"] {
   grid-area: 3 / 1 / auto / -1;
+}
+
+/* Meeting point card (Owner reference): Time beside Label, then Address and Map URL full width. */
+[data-repeater-layout="card"] > :is([data-repeater-part="address"], [data-repeater-part="mapUrl"]) {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 767px) {
