@@ -41,6 +41,10 @@ the Studio.
    solid. It is application UI, not a registered Global Component. No inline
    CSS: chosen colours are SVG attributes.
 
+7. **Small screens** (below 768px). No eyedropper is shown: its button covers
+   the whole card, so a tap anywhere opens the editor and keyboard and screen
+   reader access stay. Larger screens show it and open from it only.
+
 ## Not decided
 
 A product name for this area, names or links that expose the profile to

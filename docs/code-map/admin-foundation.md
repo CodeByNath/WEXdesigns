@@ -8,6 +8,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-01: Below 768px no eyedropper is shown; its button covers the card, so the
+  whole card opens the editor and the name is centred (ADR 0040).
 - 2026-12-01: Colours and Status modules side by side, content wrapper and one card
   per colour; the divider is gone (ADR 0042).
 - 2026-12-01: The colour editor is one column with business-palette Presets; the

@@ -81,3 +81,32 @@
 .wex-admin-foundation__square--red { background: var(--wex-color-red); }
 .wex-admin-foundation__square--red-dark { background: var(--wex-color-red-dark); }
 .wex-admin-foundation__square--red-light { background: var(--wex-color-red-light); }
+
+/* Small screens: no eyedropper is shown. Its button covers the whole card, so a tap anywhere opens the editor
+ * and it stays reachable by keyboard and screen reader, with its focus ring inside the card. */
+@media (max-width: 767px) {
+  /* With no icon beside it, the name is centred. */
+  .wex-admin-foundation__meta {
+    justify-content: center;
+    padding-block-start: var(--wex-space-4);
+    padding-inline: var(--wex-space-4);
+    text-align: center;
+  }
+
+  .wex-admin-foundation__meta > button {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 100%;
+    opacity: 0;
+  }
+
+  .wex-admin-foundation__meta > button > svg { display: none; }
+
+  .wex-admin-foundation__meta > button:focus-visible {
+    background: transparent;
+    opacity: 1;
+    outline-offset: calc(-1 * var(--wex-outer-ring-width));
+  }
+}

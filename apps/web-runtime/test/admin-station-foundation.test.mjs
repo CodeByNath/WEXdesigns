@@ -49,3 +49,10 @@ test('each colour shows its HEX and an eyedropper that opens it in the modal edi
   // Nothing is saved without a chosen action.
   assert.doesNotMatch(foundation, /store\.(save|publish)\(/);
 });
+
+test('on small screens the eyedropper is hidden and its button covers the card', () => {
+  assert.match(foundationCss, /@media \(max-width: 767px\) \{[\s\S]*__meta > button \{\s*position: absolute;\s*inset: 0;[\s\S]*opacity: 0;/);
+  assert.match(foundationCss, /__meta > button > svg \{ display: none; \}/);
+  assert.match(foundationCss, /__meta \{\s*justify-content: center;[^}]*text-align: center;/);
+  assert.match(foundationCss, /__meta > button:focus-visible \{[^}]*opacity: 1;/);
+});
