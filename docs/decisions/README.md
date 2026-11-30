@@ -30,6 +30,7 @@ presentation authority and explicit domain ownership.
 
 - [0038: WEX Action Button Label Only Global Tokens](0038-wex-action-button-label-only-global-tokens.md)
 - [0039: WEX Form Configuration Contract](0039-wex-form-configuration-contract.md)
+- [0041: Admin Modal Editor Shell](0041-admin-modal-editor-shell.md)
 
 ## Proposed
 
