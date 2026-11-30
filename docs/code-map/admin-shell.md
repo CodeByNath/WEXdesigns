@@ -6,7 +6,7 @@
 - Verified source: `main` at `06e507c5a06d8f906b9f75ccb8a4471143f3d768`;
   Studio staging pointer 422 selects immutable source `e41d9a73397224295425ca88aeb5924d7c22714d`.
 - WEX publication and live pointer/manifest verified; QSD runtime adoption unverified.
-- Registration: application/runtime layout, not a Shared UI component.
+- Registration: application/runtime layout, not a Shared UI component. Site → Foundation: [map](admin-foundation.md).
 - Product section source, tests, current spacing, content history and release evidence:
   [Drawer product preview Code Map](admin-drawer-product-preview.md).
 

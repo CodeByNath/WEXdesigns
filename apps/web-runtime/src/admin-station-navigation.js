@@ -22,6 +22,7 @@ export const sidebarTabInputs = Object.freeze([
     label: 'Site',
     icon: 'site',
     children: Object.freeze([
+      Object.freeze({ id: 'foundation', label: 'Foundation' }),
       Object.freeze({ id: 'pages', label: 'Pages' }),
     ]),
   }),

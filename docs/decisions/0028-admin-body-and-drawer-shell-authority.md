@@ -560,3 +560,8 @@ list record. Host-supplied Services snapshots replace local preview records;
 section inputs, status and notifications come from the selected record. Absent
 notifications show no count and retain the requested status, including Pending.
 No sample Promotions or Activity are mounted for fresh or host-supplied records.
+
+## Owner-directed Site Foundation sub section — 2026-11-30
+
+The Site Sidebar group lists Foundation before Pages, as the same leaf tab.
+Header search derives its entry from the same Sidebar inputs.
