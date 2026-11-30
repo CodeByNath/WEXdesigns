@@ -50,8 +50,8 @@ export const productItineraryFixture = Object.freeze({
 
 /** Steps are one editor field (a list), so every row follows its Off status; a combo's rows follow that combo's own
  * field (`-combo-<place>`).
- * @param {Document} document @param {ReadonlyArray<ItineraryStep>} steps @param {string} [suffix] */
-function itineraryList(document, steps, suffix = '') {
+ * @param {Document} document @param {ReadonlyArray<ItineraryStep>} steps @param {string} [suffix] @param {string} [scopeId] */
+function itineraryList(document, steps, suffix = '', scopeId = productSummaryFixture.id) {
   const list = node(document, 'ol', 'wex-admin-product-itinerary__steps');
   steps.forEach((step) => {
     const item = node(document, 'li', 'wex-admin-product-itinerary__step');
@@ -62,7 +62,7 @@ function itineraryList(document, steps, suffix = '') {
       ...(step.image ? [/** @type {readonly [string, Node]} */ (['Image', picture(document, step.image)])] : []),
     ]);
     for (const row of rows.children) row.setAttribute('data-presentation-field', `itinerary-steps${suffix}`);
-    syncPresentationFieldStatus(rows, productSummaryFixture.id);
+    syncPresentationFieldStatus(rows, scopeId);
     item.append(node(document, 'h4', 'wex-admin-product-itinerary__text wex-type-navigation-small-semibold', `Step ${step.number}`), rows);
     list.append(item);
   });
@@ -71,15 +71,15 @@ function itineraryList(document, steps, suffix = '') {
 
 /** Read-only ordered itinerary in the existing Full Drawer main shell.
  * @param {HTMLElement} shell @param {ReadonlyArray<ItineraryStep>} [steps]
- * @param {ItineraryOptions} [options] */
-export function createProductItinerary(shell, steps = itineraryFixture, options = { isCombo: productSummaryFixture.isCombo, groups: comboItineraryGroups }) {
+ * @param {ItineraryOptions} [options] @param {string} [scopeId] */
+export function createProductItinerary(shell, steps = itineraryFixture, options = { isCombo: productSummaryFixture.isCombo, groups: comboItineraryGroups }, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-itinerary');
   section.setAttribute('aria-label', 'Product itinerary');
   section.append(createProductSectionHead(document, 'itinerary'));
   const groups = options.isCombo === true ? options.groups ?? [] : [];
   if (!groups.length) {
-    section.append(itineraryList(document, steps));
+    section.append(itineraryList(document, steps, '', scopeId));
     return section;
   }
   const { tabs, panel } = createComboTabs(document, {
@@ -87,7 +87,7 @@ export function createProductItinerary(shell, steps = itineraryFixture, options 
     label: 'Combo itinerary groups',
     panelClass: 'wex-admin-product-itinerary__group',
     groups,
-    content: (group, index) => [itineraryList(document, group.steps, `-combo-${index}`)],
+    content: (group, index) => [itineraryList(document, group.steps, `-combo-${index}`, scopeId)],
   });
   section.append(tabs, panel);
   return section;

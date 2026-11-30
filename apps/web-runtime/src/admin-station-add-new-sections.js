@@ -2,7 +2,7 @@ import { ADMIN_DRAWER_TAB_EVENT } from './admin-station-drawer-sidebar.js';
 import { adminDrawerCompartment, setAdminDrawerMode } from './admin-station-drawer.js';
 import { ADMIN_DRAWER_DISCARD_EVENT, ADMIN_DRAWER_EDIT_EVENT, ADMIN_DRAWER_PUBLISH_EVENT, setAdminDrawerActionState } from './admin-station-drawer-footer.js';
 import { setAdminDrawerHeaderLocation } from './admin-station-drawer-header.js';
-import { createProductSummary, productSummaryFixture } from './admin-station-product-summary.js';
+import { createProductSummary } from './admin-station-product-summary.js';
 import { createProductOverviewEditor, pullOverviewPrice } from './admin-station-product-overview-editor.js';
 import { formatPrice } from './admin-station-currency-field.js';
 import { createProductPricingEditor } from './admin-station-product-pricing-editor.js';
@@ -16,7 +16,7 @@ import { createProductKeywordsEditor } from './admin-station-product-keywords-ed
 import { createProductFaqBookingEditor, createProductBookingEditor, pullOverviewBookingId } from './admin-station-product-faq-booking-editor.js';
 import { createConnectionsToggle } from './admin-station-connections-toggle.js';
 import { discardProductEditors, productEditorsState, publishProductEditors, showEditorFromTop } from './admin-station-product-editors.js';
-import { createProductPricing, productPricingFixture } from './admin-station-product-pricing.js';
+import { createProductPricing } from './admin-station-product-pricing.js';
 import { createProductDescription } from './admin-station-product-description.js';
 import { createProductMedia } from './admin-station-product-media.js';
 import { createProductSnapshot } from './admin-station-product-snapshot.js';
@@ -24,11 +24,12 @@ import { createProductMeeting } from './admin-station-product-meeting.js';
 import { createProductItinerary } from './admin-station-product-itinerary.js';
 import { createProductInfo } from './admin-station-product-info.js';
 import { createProductKeywords } from './admin-station-product-keywords.js';
-import { createProductFaqBooking, createProductBooking, faqBookingFixture } from './admin-station-product-faq-booking.js';
+import { createProductFaqBooking, createProductBooking } from './admin-station-product-faq-booking.js';
 import { activityCount, createActivityCards, createActivityHeading } from './admin-station-activity.js';
 import { activePromotionCount, createPromotionCards, createPromotionsHeading } from './admin-station-promotions.js';
 import { createProductSections } from './admin-station-product-sections.js';
 import { createQuickActions } from './admin-station-form-builder.js';
+import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 import { createEditorFooter } from './admin-station-editor-footer.js';
 
 /**
@@ -66,25 +67,33 @@ function mainShell(document, sections) {
   return shell;
 }
 
-/** The Overview values, with the two that belong to other sections pulled from them (Owner-directed): Booking ID
- * is Booking's primary product code, and Price is Pricing's Advertised price as presented. */
-function overviewProduct() {
-  return {
-    ...productSummaryFixture,
-    productCode: faqBookingFixture.primaryCode,
-    price: formatPrice(productPricingFixture.currency, productPricingFixture.priceFrom),
-  };
+/** @typedef {{record: import('./admin-station-product-record.js').ProductRecord, scopeId: string, preview: boolean}} ProductContext */
+/** @type {WeakMap<HTMLElement, ProductContext>} */
+const products = new WeakMap();
+/** The requester chooses this record before any section mounts. @param {HTMLElement} shell @param {ProductContext} context */
+export function setDrawerProduct(shell, context) { products.set(shell, context); }
+
+/** The section editors share one record and one Form configuration scope.
+ * @param {HTMLElement} shell @param {ProductContext} context */
+function productEditors(shell, { record, scopeId }) {
+  const product = overviewProduct(record);
+  const overview = createProductOverviewEditor(shell, product, scopeId);
+  const pricing = createProductPricingEditor(shell, record.pricing, scopeId);
+  pullOverviewPrice(overview, pricing);
+  const faqBooking = createProductFaqBookingEditor(shell, record.booking, scopeId);
+  const booking = createProductBookingEditor(shell, record.booking, scopeId);
+  pullOverviewBookingId(overview, booking);
+  return [overview, pricing, createProductDescriptionEditor(shell, record.description, scopeId),
+    createProductMediaEditor(shell, record.media, scopeId), createProductSnapshotEditor(shell, record.snapshot, scopeId),
+    createProductMeetingEditor(shell, record.meeting, scopeId), createProductItineraryEditor(shell, record.itinerary, scopeId),
+    createProductInfoEditor(shell, record.info, scopeId), createProductKeywordsEditor(shell, record.keywords, scopeId), faqBooking, booking];
 }
 
-/** The section editors, with Overview's Price following Pricing. @param {HTMLElement} shell @param {ReturnType<typeof overviewProduct>} product */
-function productEditors(shell, product) {
-  const overview = createProductOverviewEditor(shell, product);
-  const pricing = createProductPricingEditor(shell);
-  pullOverviewPrice(overview, pricing);
-  const faqBooking = createProductFaqBookingEditor(shell);
-  const booking = createProductBookingEditor(shell);
-  pullOverviewBookingId(overview, booking);
-  return [overview, pricing, createProductDescriptionEditor(shell), createProductMediaEditor(shell), createProductSnapshotEditor(shell), createProductMeetingEditor(shell), createProductItineraryEditor(shell), createProductInfoEditor(shell), createProductKeywordsEditor(shell), faqBooking, booking];
+/** Overview derives only the chosen record's booking code and advertised price.
+ * @param {import('./admin-station-product-record.js').ProductRecord} record */
+function overviewProduct(record) {
+  return { ...record.summary, productCode: record.booking.primaryCode,
+    price: record.pricing.priceFrom ? formatPrice(record.pricing.currency, record.pricing.priceFrom) : '' };
 }
 
 /** The connections shell: holds the Promotions and Activity units so Full mode can scroll them together. @param {Document} document @param {ReadonlyArray<Node>} units */
@@ -109,20 +118,30 @@ export function mountAddNewSection(shell, id, label) {
   for (const control of [previousButton, nextButton]) {
     if (control) { control.hidden = true; control.disabled = true; control.onclick = null; }
   }
-  const product = overviewProduct();
+  const context = products.get(shell);
+  if (!context) { body.replaceChildren(); return; }
+  const { record, scopeId, preview } = context;
+  const product = overviewProduct(record);
   body.replaceChildren(...(id === 'presentation'
     ? [
       createProductSections(body, nextButton, previousButton),
-      mainShell(document, [createProductSummary(shell, product), createProductPricing(shell), createProductDescription(shell), createProductMedia(shell), createProductSnapshot(shell), createProductMeeting(shell), createProductItinerary(shell), createProductInfo(shell), createProductKeywords(shell), createProductFaqBooking(shell), createProductBooking(shell), ...productEditors(shell, product)]),
+      mainShell(document, [createProductSummary(shell, product), createProductPricing(shell, record.pricing, scopeId),
+        createProductDescription(shell, record.description, scopeId), createProductMedia(shell, record.media, scopeId),
+        createProductSnapshot(shell, record.snapshot, scopeId), createProductMeeting(shell, record.meeting.points,
+          { isCombo: record.meeting.isCombo, groups: record.meeting.groups?.map((group) => ({ label: group.label, points: group.points })) }, scopeId),
+        createProductItinerary(shell, record.itinerary.steps, record.itinerary, scopeId), createProductInfo(shell, record.info, scopeId),
+        createProductKeywords(shell, record.keywords, scopeId), createProductFaqBooking(shell, record.booking, scopeId),
+        createProductBooking(shell, record.booking, scopeId), ...productEditors(shell, context)]),
       connectionsShell(document, [
-        sectionUnit(document, 'promotions', 'Promotions', [createPromotionsHeading(document, activePromotionCount), ...(activePromotionCount > 0 ? [createPromotionCards(document)] : [])]),
-        sectionUnit(document, 'activity', 'Activity', [createActivityHeading(document, activityCount), createActivityCards(document)]),
+        ...(preview ? [sectionUnit(document, 'promotions', 'Promotions', [createPromotionsHeading(document, activePromotionCount), ...(activePromotionCount > 0 ? [createPromotionCards(document)] : [])]),
+        sectionUnit(document, 'activity', 'Activity', [createActivityHeading(document, activityCount), createActivityCards(document)])] : []),
         createQuickActions(document),
         createEditorFooter(document),
         createConnectionsToggle(document),
       ]),
     ]
     : []));
+  syncPresentationFieldStatus(body, scopeId);
 }
 
 /**

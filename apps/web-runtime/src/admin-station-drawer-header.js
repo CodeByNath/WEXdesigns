@@ -57,7 +57,7 @@ export function setAdminDrawerHeader(shell, content) {
 /**
  * Prints the status pill. Pending wins while anything is pending (the count on
  * its corner); with nothing pending it shows the requester's Active or
- * Disabled, and a requested Pending becomes Active.
+ * Disabled or Pending status.
  * @param {HTMLElement} shell
  */
 function renderStatus(shell) {
@@ -67,7 +67,7 @@ function renderStatus(shell) {
   const count = badge instanceof HTMLElement ? Number(badge.dataset.adminDrawerHeaderCount ?? 0) : 0;
   const requested = /** @type {AdminDrawerStatus} */ (parts.status.dataset.adminDrawerHeaderRequested ?? DEFAULT_STATUS);
   /** @type {AdminDrawerStatus} */
-  const status = count > 0 ? 'pending' : requested === 'pending' ? 'active' : requested;
+  const status = count > 0 ? 'pending' : requested;
   Object.keys(statusLabels).forEach((state) => parts.status.classList.remove(`wex-pill-notification-status--${state}`));
   parts.status.classList.add(`wex-pill-notification-status--${status}`);
   parts.status.dataset.adminDrawerHeaderStatus = status;

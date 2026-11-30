@@ -27,8 +27,8 @@ export const productDescriptionFixture = Object.freeze({
 
 /** Each row is its Description editor field, so an Off field reads "(inactive)" here. A combo's rows follow that
  * combo's own fields (`-combo-<place>`), the one product's rows the plain ones.
- * @param {Document} document @param {DescriptionContent} product @param {string} [suffix] */
-function descriptionRows(document, product, suffix = '') {
+ * @param {Document} document @param {DescriptionContent} product @param {string} [suffix] @param {string} [scopeId] */
+function descriptionRows(document, product, suffix = '', scopeId = productSummaryFixture.id) {
   const rows = labelledRows(document, [
     ['Product description', node(document, 'p', 'wex-admin-product-description__copy wex-type-navigation-small-semibold', product.description)],
     ['Quick Highlights', chips(document, product.highlights)],
@@ -38,7 +38,7 @@ function descriptionRows(document, product, suffix = '') {
     const name = fieldNames.get(row.children[0]?.textContent ?? '');
     if (name) row.setAttribute('data-presentation-field', `${name}${suffix}`);
   }
-  syncPresentationFieldStatus(rows, productSummaryFixture.id);
+  syncPresentationFieldStatus(rows, scopeId);
   return rows;
 }
 
@@ -48,9 +48,10 @@ function descriptionRows(document, product, suffix = '') {
  * and the same neutral highlights chips as Pricing, never editing controls or HTML from a provider.
  * @param {HTMLElement} shell
  * @param {ProductDescription} [product]
+ * @param {string} [scopeId]
  * @returns {HTMLElement}
  */
-export function createProductDescription(shell, product = productDescriptionFixture) {
+export function createProductDescription(shell, product = productDescriptionFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-description');
   section.setAttribute('aria-label', 'Product description');
@@ -58,7 +59,7 @@ export function createProductDescription(shell, product = productDescriptionFixt
   const groups = product.isCombo === true ? product.groups ?? [] : [];
   const firstGroup = groups[0];
   if (!firstGroup) {
-    section.append(descriptionRows(document, product));
+    section.append(descriptionRows(document, product, '', scopeId));
     return section;
   }
 
@@ -68,7 +69,7 @@ export function createProductDescription(shell, product = productDescriptionFixt
     label: 'Combo description groups',
     panelClass: 'wex-admin-product-description__group',
     groups,
-    content: (group, index) => [descriptionRows(document, group, `-combo-${index}`)],
+    content: (group, index) => [descriptionRows(document, group, `-combo-${index}`, scopeId)],
   });
   section.append(tabs, panel);
   return section;

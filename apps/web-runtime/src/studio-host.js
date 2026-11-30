@@ -26,6 +26,7 @@ function readStudioHostOptions() {
  *   primaryActionImageBinding?: unknown,
  *   sourceValues?: unknown,
  *   formConfigurationAdapter?: unknown,
+ *   servicesSnapshot?: import('./admin-station-services.js').ServiceStationSnapshot,
  * }} [options]
  */
 export function mountStudioHost(options = {}) {
@@ -45,7 +46,7 @@ export function mountStudioHost(options = {}) {
       options.primaryActionImageBinding,
       options.sourceValues,
     );
-    mountAdminStation(mount, { logoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter });
+    mountAdminStation(mount, { logoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, servicesSnapshot: options.servicesSnapshot });
     mount.dataset.wexStudioHost = 'mounted';
     return { state: 'mounted' };
   } catch {

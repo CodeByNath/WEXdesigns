@@ -139,7 +139,7 @@ test('drives the Drawer Header icon, label and status pill dynamically', () => {
   assert.match(drawer, /event\.composedPath\(\)\.includes\(drawer\)/);
   assert.match(drawerNotifications, /initialFilter: 'action-required',/);
   assert.match(drawerNotifications, /filters: \[\['action-required', 'Action required'\], \['all', 'All'\]\],\s*selectedTabFirst: true,\s*toggleStretched: true,/);
-  assert.match(drawerNotifications, /headerAction: 'close',\s*markAllRead: false,\s*itemOptions: 'view-edit',\s*countStyle: 'action-required',\s*titleStyle: 'component-title',\s*notifications: drawerModuleNotifications,/);
+  assert.match(drawerNotifications, /headerAction: 'close',\s*markAllRead: false,\s*itemOptions: 'view-edit',\s*countStyle: 'action-required',\s*titleStyle: 'component-title',\s*notifications,/);
   ['Title missing', 'Category not selected', 'Description missing'].forEach((title) => assert.match(drawerNotifications, new RegExp(`title: '${title}', description: 'Overview · Pending', time: ''`)));
   assert.match(headerJs, /function mountHeaderMenu\(shell\)/);
   assert.match(headerJs, /toggle\.replaceChildren\(createMoreActionIcon\(shell\.ownerDocument\)\);/);
@@ -291,14 +291,14 @@ test('a zero count is never shown: the header pill count and the Promotions coun
   assert.match(promotions, /if \(activeCount > 0\) \{[\s\S]*wex-admin-promotions-heading__count[\s\S]*\} else \{[\s\S]*No active promotions/);
 });
 
-test('the header pill is Pending with a count while anything is pending, otherwise Active or Disabled, and See all is disabled with no active promotions', async () => {
+test('the header pill is Pending with a count while anything is pending, otherwise the supplied status, and See all is disabled with no active promotions', async () => {
   const [header, notifications, drawerNotifications, promotions] = await Promise.all([
     readFile(new URL('../src/admin-station-drawer-header.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/admin-station-notifications.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/admin-station-drawer-notifications.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/admin-station-promotions.js', import.meta.url), 'utf8'),
   ]);
-  assert.match(header, /const status = count > 0 \? 'pending' : requested === 'pending' \? 'active' : requested;/);
+  assert.match(header, /const status = count > 0 \? 'pending' : requested;/);
   assert.match(header, /renderStatus\(shell\);/);
   assert.match(notifications, /config\.onActionRequiredChange\?\.\(unreadAction\);/);
   assert.match(drawerNotifications, /onActionRequiredChange: \(count\) => setAdminDrawerHeaderCount\(shell, count\)/);

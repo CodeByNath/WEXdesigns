@@ -4,8 +4,9 @@ Phase 1A originally supplied the portable shell with empty Main and Footer.
 The current WEX-owned bundle also mounts the standalone Services preview and
 Owner-directed Drawer presentation, including combo activity tabs. It mounts
 into the host-owned `#qsd-studio-host` element. It does not call QSD APIs, read
-or write business records, initialise an identity space, create IDs, or connect
-business data. Product copy and the Combo flag remain local preview fixtures.
+or write business records or initialise an identity space. Hosts may now supply
+resolved product presentation data; local sample data is used only when no
+Services snapshot is supplied. Draft scopes are local keys, never platform IDs.
 
 Current source, release evidence and boundaries are indexed in the
 [Drawer product preview Code Map](../../../docs/code-map/admin-drawer-product-preview.md).
@@ -123,3 +124,31 @@ release/pointer tooling to verify the selected manifest and assets first. Such a
 wrapper is a local inspection aid, not a QSD deployment or a new host contract.
 The 2026-11-20 browser inspection used a temporary wrapper for pointer 422;
 its localhost address and process are session-specific, not durable release URLs.
+
+## Services record input — Owner-directed, 30 November 2026
+
+Before loading the entry, a host may set `wexStudioHostOptions.servicesSnapshot`:
+`{ stationId, services }`, using the existing `ServiceStationSnapshot` list shape
+in `src/admin-station-services.js`. Each item may include `product`, a complete
+`ProductRecord` from `src/admin-station-product-record.js`, and `notifications`
+using the existing Notification input. `ProductRecord` composes the existing
+summary, pricing, description, media, snapshot, meeting, itinerary, info, keywords
+and booking section inputs (FAQs and Booking share that last input).
+
+The supplied snapshot replaces both Overview counts and Manager records, including
+an empty list. Each View/Edit uses only its selected item. Without `product`, only
+the item's identity and list price are known; detail sections stay empty. A host
+can start with the shape from `createEmptyProduct()` and populate all supplied
+values. Never merge sample fixtures into missing live fields. The first local
+sample alone retains the previously filled demo; fixtures are not business data.
+
+This is resolved presentation input at mount time. The host owns data resolution,
+record authorisation, field mapping, refresh/remount, and persistence. WEX does not
+fetch Scuba records or save product content to a backend. Existing Save/Publish
+content behavior is local editor baseline behavior; the separate Form configuration
+adapter still stores only form layout/status configuration. New products are blank
+inputs, not persisted records. Station/service scopes isolate form settings;
+new drafts get a fresh local scope and a blank platform ID.
+
+Fixture proof: `fixture.html?services=host-test` supplies a replacement record from
+`service-record-test-snapshot.js`; it tests this exact mount path without QSD access.

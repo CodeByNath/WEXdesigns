@@ -27,10 +27,10 @@ its action, content, state, and replacement of any earlier mounted content.
 The shell does not supply records, placeholders, padding, decorative styling,
 or business behaviour.
 
-The Dashboard View action is the first demonstration. It requests the Dashboard
-Body and default Drawer allocations and mounts its test label in the Drawer.
-That label is Dashboard content; it is not inherited by future Services or
-other Drawer requesters.
+The original Dashboard View action demonstrated both allocations with a
+requester-owned test label. Owner removed that action and its connections on
+2026-11-30; Dashboard now mounts an empty workspace. The shared request
+boundaries remain available to other requesters.
 
 ## Consequences
 
@@ -138,7 +138,7 @@ supplies the log.
 
 The Drawer Header status pill follows what is pending: with pending items it is
 Pending and carries their count in the same circle; with none the count is hidden
-and the pill is the requester's Active or Disabled. The notification module
+and the pill is the requester's status (Active, Disabled or Pending). The notification module
 reports its action-required count through the optional `onActionRequiredChange`
 option. A zero count is never shown in the Drawer.
 
@@ -551,3 +551,12 @@ click outside the Drawer; that click is part of the gesture and no longer
 closes the Drawer, as was already true for the drag handle. A plain click
 outside still closes it. Source: `admin-station-drawer.js`; test in
 `admin-station-drawer.test.mjs`.
+
+## Owner-directed service actions and fresh products — 2026-11-30
+
+List/grid View and Edit open the selected record's Full presentation/editor;
+Add New opens blank section inputs. The existing filled sample remains a local
+list record. Host-supplied Services snapshots replace local preview records;
+section inputs, status and notifications come from the selected record. Absent
+notifications show no count and retain the requested status, including Pending.
+No sample Promotions or Activity are mounted for fresh or host-supplied records.

@@ -70,7 +70,7 @@ test('an off field is kept for its own service only: another service on the same
 
 test('off disables the Editor and stays visible and faint in content and Form Editor', () => {
   assert.match(read('admin-station-form-builder.js'), /unit\.toggleAttribute\('data-field-off', off\);[\s\S]*part\.inert = off;/);
-  assert.match(read('admin-station-product-overview-editor.js'), /keepFieldStatus\(section, product\.id\);/);
+  assert.match(read('admin-station-product-overview-editor.js'), /keepFieldStatus\(section, scopeId\);/);
   const css = read('admin-station-field-status.css');
   assert.match(css, /\[data-field-off\] > :is\(\.wex-admin-form-tabs, \.wex-admin-form-tab-panels\) \{\s*opacity: var\(--wex-opacity-disabled\);/);
   assert.doesNotMatch(css, /product-editor[^}]*display: none/);

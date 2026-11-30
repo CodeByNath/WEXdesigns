@@ -68,13 +68,13 @@ const fieldNames = new Map([
 
 /** Each row follows its field's Off status; a combo's rows follow that combo's own fields (`-combo-<place>`). Why Book
  * Direct is one field for every combo, so it takes no suffix.
- * @param {ReturnType<typeof labelledRows>} rows @param {string} [suffix] */
-function followFields(rows, suffix = '') {
+ * @param {ReturnType<typeof labelledRows>} rows @param {string} [suffix] @param {string} [scopeId] */
+function followFields(rows, suffix = '', scopeId = productSummaryFixture.id) {
   for (const row of rows.children) {
     const name = fieldNames.get(row.children[0]?.textContent ?? '');
     if (name) row.setAttribute('data-presentation-field', name === 'info-why-book-direct' ? name : `${name}${suffix}`);
   }
-  syncPresentationFieldStatus(rows, productSummaryFixture.id);
+  syncPresentationFieldStatus(rows, scopeId);
   return rows;
 }
 
@@ -91,19 +91,19 @@ function infoDetails(document, entries) {
   });
 }
 
-/** @param {Document} document @param {InfoContent} product @param {string} [suffix] */
-function infoRows(document, product, suffix = '') {
+/** @param {Document} document @param {InfoContent} product @param {string} [suffix] @param {string} [scopeId] */
+function infoRows(document, product, suffix = '', scopeId = productSummaryFixture.id) {
   return followFields(labelledRows(document, [
     ['What’s Included', chips(document, product.included)],
     ['What’s Not Included', chips(document, product.notIncluded)],
     ['What to bring', chips(document, product.bring)],
     ...infoDetails(document, product.details),
-  ]), suffix);
+  ]), suffix, scopeId);
 }
 
 /** Read-only Info with shared list chips and readable policy paragraphs.
- * @param {HTMLElement} shell @param {ProductInfo} [product] */
-export function createProductInfo(shell, product = productInfoFixture) {
+ * @param {HTMLElement} shell @param {ProductInfo} [product] @param {string} [scopeId] */
+export function createProductInfo(shell, product = productInfoFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-info');
   section.setAttribute('aria-label', 'Product info');
@@ -111,7 +111,7 @@ export function createProductInfo(shell, product = productInfoFixture) {
   const groups = product.isCombo === true ? product.groups ?? [] : [];
   const firstGroup = groups[0];
   if (!firstGroup) {
-    section.append(infoRows(document, product));
+    section.append(infoRows(document, product, '', scopeId));
     return section;
   }
   const { tabs, panel } = createComboTabs(document, {
@@ -119,10 +119,10 @@ export function createProductInfo(shell, product = productInfoFixture) {
     label: 'Combo info groups',
     panelClass: 'wex-admin-product-info__group',
     groups,
-    content: (group, index) => [infoRows(document, group, `-combo-${index}`)],
+    content: (group, index) => [infoRows(document, group, `-combo-${index}`, scopeId)],
   });
   section.append(tabs, panel);
   const sharedDetails = product.details.filter(([label]) => label === 'Why Book Direct');
-  if (sharedDetails.length) section.append(followFields(labelledRows(document, infoDetails(document, sharedDetails))));
+  if (sharedDetails.length) section.append(followFields(labelledRows(document, infoDetails(document, sharedDetails)), '', scopeId));
   return section;
 }

@@ -2,6 +2,26 @@
 
 ## Current verification
 
+- 2026-11-30 local Owner wiring: service menu View opens Full presentation;
+  Edit opens that service's editor. Overview plus and Sidebar Add New open fresh
+  editors. Existing filled section fixtures remain attached to the first local
+  preview item; other list identities/prices are preserved with empty details.
+- `admin-station-products.js` routes the chosen record through
+  `admin-station-add-new-sections.js`; `admin-station-product-record.js` composes
+  the existing section inputs and makes isolated blanks/copies. Local sample
+  composition lives in `admin-station-product-preview.js` and list seed data in
+  `admin-station-services-preview.js`. No fixture detail fallback for supplied feeds.
+- Host input: optional `servicesSnapshot` through `studio-host.js` → runtime →
+  navigation → Products; see [host README](../../apps/web-runtime/studio-host/README.md).
+  Form scopes use station + service IDs; new drafts get distinct local scopes.
+  Sample Promotions/Activity and pending notices appear only for the filled local
+  preview. Supplied status and optional notifications belong to the selected item.
+- Verification: 224 runtime tests, type-check, browser list View/Edit, grid Edit,
+  fresh Overview/Sidebar creation and eleven empty editors (review count defaults
+  to zero). Replacement host fixture verified list/counts, all editor values,
+  separate scope, Disabled status and multi-point Meeting groups. Actual QSD
+  adapter, product persistence and runtime adoption remain unverified.
+
 - Local Owner correction, 30 November 2026: Related Tours removed from all
   current presentation/editor source and preview data. Release authorised
   30 November 2026; see the section-editor map and handover for current evidence.

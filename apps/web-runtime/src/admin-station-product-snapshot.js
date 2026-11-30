@@ -44,8 +44,8 @@ const fieldNames = new Map([
 ]);
 
 /** Each row follows its field's Off status; a combo's rows follow that combo's own fields (`-combo-<place>`).
- * @param {Document} document @param {SnapshotContent} product @param {string} [suffix] */
-function snapshotRows(document, product, suffix = '') {
+ * @param {Document} document @param {SnapshotContent} product @param {string} [suffix] @param {string} [scopeId] */
+function snapshotRows(document, product, suffix = '', scopeId = productSummaryFixture.id) {
   /** @param {string} value */
   const valuePill = (value) => chips(document, value ? [value] : []);
   const rows = labelledRows(document, [
@@ -64,7 +64,7 @@ function snapshotRows(document, product, suffix = '') {
     const name = fieldNames.get(row.children[0]?.textContent ?? '');
     if (name) row.setAttribute('data-presentation-field', `${name}${suffix}`);
   }
-  syncPresentationFieldStatus(rows, productSummaryFixture.id);
+  syncPresentationFieldStatus(rows, scopeId);
   return rows;
 }
 
@@ -72,9 +72,10 @@ function snapshotRows(document, product, suffix = '') {
  * Read-only Snapshot using the shared label/value rows and Description's neutral chips.
  * @param {HTMLElement} shell
  * @param {ProductSnapshot} [product]
+ * @param {string} [scopeId]
  * @returns {HTMLElement}
  */
-export function createProductSnapshot(shell, product = productSnapshotFixture) {
+export function createProductSnapshot(shell, product = productSnapshotFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-snapshot');
   section.setAttribute('aria-label', 'Product snapshot');
@@ -82,7 +83,7 @@ export function createProductSnapshot(shell, product = productSnapshotFixture) {
   const groups = product.isCombo === true ? product.groups ?? [] : [];
   const firstGroup = groups[0];
   if (!firstGroup) {
-    section.append(snapshotRows(document, product));
+    section.append(snapshotRows(document, product, '', scopeId));
     return section;
   }
   // Match Description's existing Toggle / Small Horizontal presentation.
@@ -91,7 +92,7 @@ export function createProductSnapshot(shell, product = productSnapshotFixture) {
     label: 'Combo snapshot groups',
     panelClass: 'wex-admin-product-snapshot__group',
     groups,
-    content: (group, index) => [snapshotRows(document, group, `-combo-${index}`)],
+    content: (group, index) => [snapshotRows(document, group, `-combo-${index}`, scopeId)],
   });
   section.append(tabs, panel);
   return section;

@@ -16,7 +16,7 @@ test('FAQs editor: Q&A cards per combo; Booking editor: shared booking fields on
 
 test('Overview\'s Booking ID follows the primary product code, and the editor is wired', () => {
   const sections = read('admin-station-add-new-sections.js');
-  assert.match(sections, /const booking = createProductBookingEditor\(shell\);\s*pullOverviewBookingId\(overview, booking\);/);
+  assert.match(sections, /const booking = createProductBookingEditor\(shell, record.booking, scopeId\);\s*pullOverviewBookingId\(overview, booking\);/);
   assert.match(read('admin-station-drawer-editor.css'), /\[data-admin-product-section="faq-booking"\] \.wex-admin-product-editor\[data-admin-product-editor="faq-booking"\]/);
   assert.match(read('admin-station-field-status.css'), /\.wex-admin-product-faq-booking \[data-presentation-field\]\[data-field-status="off"\]/);
 });

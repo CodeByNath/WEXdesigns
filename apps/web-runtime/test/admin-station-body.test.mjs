@@ -25,21 +25,12 @@ test('provides a content-empty full-workspace Admin Body request boundary', () =
   assert.doesNotMatch(body, /fetch\(|localStorage|innerHTML|style\./);
 });
 
-test('wires Dashboard View action to request the Admin Body and Drawer shells', () => {
+test('mounts Dashboard without an action or Body and Drawer requests', () => {
   assert.match(navigation, /import \{ mountDashboardBody \} from '\.\/admin-station-dashboard\.js';/);
   assert.match(navigation, /const DASHBOARD_BODY_OWNER = 'dashboard';/);
   assert.match(navigation, /if \(selected\.dataset\.sidebarTab === DASHBOARD_BODY_OWNER\) \{[\s\S]*mountDashboardBody\(shell\);/);
   assert.doesNotMatch(navigation, /requestAdminBodyShell/);
-  assert.match(dashboard, /import \{ requestAdminBodyShell \} from '\.\/admin-station-body\.js';/);
-  assert.match(dashboard, /import \{ adminDrawerCompartment, requestAdminDrawer \} from '\.\/admin-station-drawer\.js';/);
-  assert.match(dashboard, /view\.className = 'wex-button wex-button--small wex-button--neutral';/);
-  assert.match(dashboard, /view\.textContent = 'View';/);
-  assert.match(dashboard, /drawerLabel\.className = 'wex-type-body-small-regular';/);
-  assert.match(dashboard, /drawerLabel\.textContent = "I'm the Drawer";/);
-  assert.match(dashboard, /const drawerBody = adminDrawerCompartment\(shell, 'body'\);/);
-  assert.match(dashboard, /drawerBody\.replaceChildren\(drawerLabel\);/);
-  assert.match(dashboard, /requestAdminBodyShell\(shell, \{ owner: DASHBOARD_OWNER \}, view\);/);
-  assert.match(dashboard, /requestAdminDrawer\(shell, \{ owner: DASHBOARD_OWNER \}, view\);/);
+  assert.doesNotMatch(dashboard, /requestAdminBodyShell|adminDrawerCompartment|requestAdminDrawer|addEventListener|createElement\('button'\)/);
   assert.match(dashboard, /dashboard\.className = 'wex-admin-dashboard';/);
   assert.match(dashboard, /main\.replaceChildren\(dashboard\);/);
   assert.doesNotMatch(dashboard, /fetch\(|localStorage|style\.|#[0-9a-f]{3,8}|rgb\(|hsl\(/i);

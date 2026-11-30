@@ -129,11 +129,11 @@ test('Full navigation, main content and connections scroll on their own on deskt
   assert.match(css, /drawer-body\[data-admin-drawer-section="presentation"\] \{\n    grid-row: 3 \/ span 2;\n    grid-template-rows: minmax\(0, 1fr\);\n    padding-block: 0;\n    overflow: hidden;/);
   assert.match(css, /:is\(\.wex-admin-product-sections, \.wex-admin-drawer-main, \.wex-admin-drawer-connections\) \{\n    align-self: stretch;\n    min-block-size: 0;\n    overflow: auto;\n    overscroll-behavior: contain;/);
   const sections = readFileSync(new URL('../src/admin-station-add-new-sections.js', import.meta.url), 'utf8');
-  assert.match(sections, /connectionsShell\(document, \[\s*sectionUnit\(document, 'promotions'[\s\S]*sectionUnit\(document, 'activity'/);
+  assert.match(sections, /connectionsShell\(document, \[\s*\.\.\.\(preview \? \[sectionUnit\(document, 'promotions'[\s\S]*sectionUnit\(document, 'activity'/);
   const base = readFileSync(new URL('../src/admin-station-add-new-sections.css', import.meta.url), 'utf8');
   assert.match(base, /\.wex-admin-drawer-main,\n\.wex-admin-drawer-connections \{\n  display: grid;\n  align-content: start;\n  gap: var\(--wex-space-24\);\n  min-inline-size: 0;/);
   assert.doesNotMatch(base, /display: contents/);
-  assert.match(sections, /mainShell\(document, \[createProductSummary\(shell, product\), createProductPricing\(shell\), createProductDescription\(shell\), createProductMedia\(shell\), createProductSnapshot\(shell\), createProductMeeting\(shell\), createProductItinerary\(shell\), createProductInfo\(shell\), createProductKeywords\(shell\), createProductFaqBooking\(shell\), createProductBooking\(shell\), \.\.\.productEditors\(shell, product\)\]\)/);
+  assert.match(sections, /mainShell\(document, \[createProductSummary\(shell, product\), createProductPricing\(shell, record\.pricing, scopeId\),[\s\S]*createProductBooking\(shell, record\.booking, scopeId\), \.\.\.productEditors\(shell, context\)\]\)/);
 });
 
 test('Full Promotions line stretches across the connections shell on desktop only', () => {

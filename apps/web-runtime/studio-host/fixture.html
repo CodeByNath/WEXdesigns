@@ -33,6 +33,8 @@
     <script type="module">
       // Fixture-only Form configuration storage: the test adapter over sessionStorage, so a published
       // configuration survives a refresh. ?formStorage=fail rejects Save/Publish; ?formStorage=off supplies none.
+      import { serviceRecordTestSnapshot } from './service-record-test-snapshot.js';
+      if (new URLSearchParams(location.search).get('services') === 'host-test') globalThis.wexStudioHostOptions.servicesSnapshot = serviceRecordTestSnapshot();
       import { createTestFormConfigurationAdapter } from './form-configuration-test-adapter.js';
       const formStorage = new URLSearchParams(location.search).get('formStorage');
       if (formStorage !== 'off') globalThis.wexStudioHostOptions.formConfigurationAdapter = createTestFormConfigurationAdapter(sessionStorage, { fail: formStorage === 'fail' });

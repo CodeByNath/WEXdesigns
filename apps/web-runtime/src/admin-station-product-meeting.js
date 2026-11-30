@@ -14,7 +14,7 @@ const meetingPointsFixture = Object.freeze([
   { time: '7:30 am', label: 'Royal on The Park', address: 'Royal on The Park Brisbane, 152 Alice St, Brisbane City QLD 4001', mapUrl: '' },
 ]);
 
-/** @typedef {{ isCombo?: boolean, groups?: ReadonlyArray<{ label: string, point: MeetingPoint }> }} MeetingOptions */
+/** @typedef {{ isCombo?: boolean, groups?: ReadonlyArray<{ label: string, point?: MeetingPoint, points?: ReadonlyArray<MeetingPoint> }> }} MeetingOptions */
 
 /* Owner-authorised sample points for the combo presentation preview. */
 /** @type {MeetingOptions} */
@@ -39,7 +39,7 @@ export const productMeetingFixture = Object.freeze({
   isCombo: meetingOptionsFixture.isCombo === true,
   points: meetingPointsFixture,
   groups: Object.freeze((meetingOptionsFixture.groups ?? []).map((group, index) => (
-    Object.freeze({ label: group.label, points: activityPoints(meetingPointsFixture, group.point, index) })
+    Object.freeze({ label: group.label, points: group.point ? activityPoints(meetingPointsFixture, group.point, index) : [] })
   ))),
 });
 
@@ -48,9 +48,10 @@ export const productMeetingFixture = Object.freeze({
  * @param {HTMLElement} shell
  * @param {ReadonlyArray<MeetingPoint>} [points]
  * @param {MeetingOptions} [options]
+ * @param {string} [scopeId]
  * @returns {HTMLElement}
  */
-export function createProductMeeting(shell, points = meetingPointsFixture, options = meetingOptionsFixture) {
+export function createProductMeeting(shell, points = meetingPointsFixture, options = meetingOptionsFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-meeting');
   section.setAttribute('aria-label', 'Product meeting');
@@ -69,7 +70,7 @@ export function createProductMeeting(shell, points = meetingPointsFixture, optio
       ...(point.mapUrl ? [/** @type {readonly [string, Node]} */ (['Map URL', node(document, 'p', 'wex-admin-product-meeting__value wex-type-navigation-small-semibold', point.mapUrl)])] : []),
     ]);
     for (const row of rows.children) row.setAttribute('data-presentation-field', `meeting-points${suffix}`);
-    syncPresentationFieldStatus(rows, productSummaryFixture.id);
+    syncPresentationFieldStatus(rows, scopeId);
     group.append(node(document, 'h4', 'wex-admin-product-meeting__title wex-type-navigation-small-semibold', title), rows);
     return group;
   };
@@ -84,7 +85,7 @@ export function createProductMeeting(shell, points = meetingPointsFixture, optio
     label: 'Combo meeting groups',
     panelClass: 'wex-admin-product-meeting__group',
     groups,
-    content: (group, index) => activityPoints(points, group.point, index).map((point, at) => meetingPoint(point, at, `-combo-${index}`)),
+    content: (group, index) => (group.points ?? (group.point ? activityPoints(points, group.point, index) : [])).map((point, at) => meetingPoint(point, at, `-combo-${index}`)),
   });
   section.append(tabs, panel);
   return section;

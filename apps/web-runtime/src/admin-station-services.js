@@ -4,27 +4,11 @@ import { createMoreActionIcon, createSystemIcon } from './admin-station-system-i
 const ALL_SERVICES_OWNER = 'all-products';
 const PAGE_SIZE = 8;
 
-/** @typedef {{id: string, name: string, category: string, value: number, status: 'pending'|'disabled'|'active', imageUrl: string}} ServiceListItem */
+/** @typedef {{id: string, name: string, category: string, value: number, status: 'pending'|'disabled'|'active', imageUrl: string, product?: import('./admin-station-product-record.js').ProductRecord, notifications?: ReadonlyArray<import('./admin-station-notifications.js').Notification>}} ServiceListItem */
 /** @typedef {{stationId: string, services: readonly ServiceListItem[]}} ServiceStationSnapshot */
 
-/* The PADI courses listed at qldscubadive.com.au/padi-courses-gold-coast, with their listed prices. Pending and Disabled are demo statuses that preview the pill modes. */
-/** @type {readonly (readonly [string, string, string, number, 'pending'|'disabled'|'active', string])[]} */
-const previewRows = [
-  ['PADI SCUBA Diver Course', 'PADI Course', 'QSDXXXXX', 425, 'active', '1544551763-46a013bb70d5'],
-  ['PADI Refresher Course', 'PADI Course', 'QSDX0002', 299, 'active', '1530053969600-caed2596d242'],
-  ['PADI Open Water Diver Course', 'PADI Course', 'QSDX0003', 495, 'active', '1507525428034-b723cf961d3e'],
-  ['PADI Advanced Open Water Diver Course', 'PADI Course', 'QSDX0004', 545, 'pending', '1510414842594-a61c69b5ae57'],
-  ['PADI Rescue Diver Course', 'PADI Course', 'QSDX0005', 550, 'active', '1473116763249-2faaef81ccda'],
-  ['PADI DiveMaster Course', 'PADI Course', 'QSDX0006', 1600, 'disabled', '1500375592092-40eb2168fd21'],
-];
-
-/** @type {ServiceStationSnapshot} */
-export const allServicesPreviewSnapshot = Object.freeze({
-  stationId: 'preview-station',
-  services: Object.freeze(previewRows.map(([name, category, id, value, status, photo]) => Object.freeze({
-    name, category, id, value, status, imageUrl: `https://images.unsplash.com/photo-${photo}?auto=format&fit=crop&w=700&q=80`,
-  }))),
-});
+import { allServicesPreviewSnapshot } from './admin-station-services-preview.js';
+export { allServicesPreviewSnapshot };
 
 /** @param {Document} document @param {string} text @param {string} className */
 function text(document, text, className = '') { const node = document.createElement('span'); node.className = className; node.textContent = text; return node; }
@@ -72,8 +56,9 @@ function serviceItem(document, service, openServiceMenuId) {
  * service elements; only the WEX presentation arrangement changes.
  * @param {HTMLElement} shell
  * @param {ServiceStationSnapshot} [snapshot]
+ * @param {{onView?: (service: ServiceListItem, trigger: HTMLButtonElement) => void, onEdit?: (service: ServiceListItem, trigger: HTMLButtonElement) => void}} [actions]
  */
-export function mountAllServicesBody(shell, snapshot = allServicesPreviewSnapshot) {
+export function mountAllServicesBody(shell, snapshot = allServicesPreviewSnapshot, actions = {}) {
   const main = shell.querySelector('[data-admin-station-region="main"]'); if (!(main instanceof HTMLElement)) return;
   const document = shell.ownerDocument; const services = snapshot.services.map((service) => ({ ...service }));
   let view = 'list'; let state = 'all'; let group = 'all'; let query = ''; let columns = 4; let page = 1; let searchExpanded = false;
@@ -130,7 +115,20 @@ export function mountAllServicesBody(shell, snapshot = allServicesPreviewSnapsho
     const collection = document.createElement('div'); collection.className = 'wex-admin-services__collection'; visible.forEach((service) => collection.append(serviceItem(document, service, openServiceMenuId))); if (!visible.length) collection.append(text(document, 'No matching items', 'wex-type-body-default-regular wex-admin-services__empty')); results.append(collection);
     total.textContent = `${filtered.length} items`; pager.replaceChildren(); [page - 1, ...Array.from({ length: maxPage }, (_, index) => index + 1), page + 1].forEach((number, index) => { const previous = index === 0; const next = index === maxPage + 1; const node = previous ? pagerIconControl(document, 'Previous page', `page:${number}`, 'chevron-left') : next ? pagerIconControl(document, 'Next page', `page:${number}`, 'chevron-right') : control(document, String(number), `page:${number}`); node.disabled = (previous && page === 1) || (next && page === maxPage); node.setAttribute('aria-current', String(!previous && !next && number === page)); pager.append(node); }); positionItemMenus();
   };
-  section.addEventListener('click', (event) => { const node = event.target instanceof Element ? event.target.closest('[data-service-control]') : null; if (!(node instanceof HTMLButtonElement)) return; const command = node.dataset.serviceControl ?? ''; if (command === 'view') { view = view === 'grid' ? 'list' : 'grid'; popover = null; openServiceMenuId = null; } else if (command === 'columns' || command === 'filter' || command === 'status') { popover = popover === command ? null : command; openServiceMenuId = null; } else if (command.startsWith('menu:')) { const serviceId = command.slice(5); openServiceMenuId = openServiceMenuId === serviceId ? null : serviceId; popover = null; } else if (command.startsWith('service-view:') || command.startsWith('service-edit:')) openServiceMenuId = null; else if (command.startsWith('state:')) { state = command.slice(6); page = 1; popover = null; } else if (command.startsWith('group:')) { group = command.slice(6); page = 1; popover = null; } else if (command.startsWith('columns:')) { columns = Number(command.slice(8)); popover = null; } else if (command.startsWith('page:')) { page = Number(command.slice(5)); popover = null; } render(); });
+  section.addEventListener('click', (event) => { const node = event.target instanceof Element ? event.target.closest('[data-service-control]') : null; if (!(node instanceof HTMLButtonElement)) return; const command = node.dataset.serviceControl ?? ''; if (command === 'view') { view = view === 'grid' ? 'list' : 'grid'; popover = null; openServiceMenuId = null; } else if (command === 'columns' || command === 'filter' || command === 'status') { popover = popover === command ? null : command; openServiceMenuId = null; } else if (command.startsWith('menu:')) { const serviceId = command.slice(5); openServiceMenuId = openServiceMenuId === serviceId ? null : serviceId; popover = null; } else if (command.startsWith('service-view:') || command.startsWith('service-edit:')) {
+    const editing = command.startsWith('service-edit:');
+    const service = services.find((item) => item.id === command.slice(13));
+    openServiceMenuId = null;
+    const trigger = node.closest('[data-service-item-menu]')?.querySelector('.wex-admin-services__item-action');
+    const menu = node.parentElement;
+    if (menu) menu.hidden = true;
+    if (trigger instanceof HTMLButtonElement) {
+      event.stopPropagation();
+      trigger.setAttribute('aria-expanded', 'false');
+      if (service) (editing ? actions.onEdit : actions.onView)?.(service, trigger);
+    }
+    return;
+  } else if (command.startsWith('state:')) { state = command.slice(6); page = 1; popover = null; } else if (command.startsWith('group:')) { group = command.slice(6); page = 1; popover = null; } else if (command.startsWith('columns:')) { columns = Number(command.slice(8)); popover = null; } else if (command.startsWith('page:')) { page = Number(command.slice(5)); popover = null; } render(); });
   document.addEventListener('click', (event) => { if ((!popover && !openServiceMenuId) || !(event.target instanceof Node)) return; if (event.target instanceof Element && event.target.closest('[data-service-item-menu]')) return; const activeMenu = popover === 'columns' ? columnsMenu : popover === 'filter' ? filterMenu : popover === 'status' ? statusMenu : null; const activeControl = popover === 'columns' ? columnsControl : popover === 'filter' ? filterControl : popover === 'status' ? statusControl : null; if (activeMenu?.contains(event.target) || activeControl?.contains(event.target)) return; popover = null; openServiceMenuId = null; render(); });
   const syncSearchCompact = () => { const targetSize = Number.parseFloat(document.defaultView?.getComputedStyle(search).getPropertyValue('--wex-search-input-target-size') ?? '0'); search.dataset.compact = String(targetSize > 0 && search.getBoundingClientRect().width <= targetSize); };
   search.addEventListener('click', () => { if (search.dataset.compact !== 'true' || searchExpanded) return; searchExpanded = true; render(); input.focus(); }); input.addEventListener('blur', () => { if (!searchExpanded) return; searchExpanded = false; render(); }); input.addEventListener('input', () => { query = input.value.trim().toLocaleLowerCase(); page = 1; render(); });

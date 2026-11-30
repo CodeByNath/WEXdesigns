@@ -1,6 +1,6 @@
 import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 import { createProductSectionHead } from './admin-station-product-sections.js';
-import { allServicesPreviewSnapshot } from './admin-station-services.js';
+import { allServicesPreviewSnapshot } from './admin-station-services-preview.js';
 
 /** @typedef {{ id: string, productCode: string, marketingTitle?: string, tagline?: string, isCombo?: boolean, comboNames?: ReadonlyArray<string>, name: string, imageUrl: string, category: string, labels: ReadonlyArray<string>, ratings: string, reviews: number, price: string, duration: string, language: string }} ProductSummary */
 
@@ -104,7 +104,7 @@ export function createProductSummary(shell, product = productSummaryFixture) {
   const image = document.createElement('img');
   image.src = product.imageUrl;
   image.alt = '';
-  picture.append(image);
+  if (product.imageUrl) picture.append(image);
 
   const details = node(document, 'div', 'wex-admin-product-summary__details');
   const identity = node(document, 'div', 'wex-admin-product-summary__identity');
@@ -118,7 +118,7 @@ export function createProductSummary(shell, product = productSummaryFixture) {
     ['Booking ID', node(document, 'span', 'wex-type-navigation-small-semibold', product.productCode)],
     ['Marketing Title', node(document, 'span', 'wex-type-navigation-small-semibold', product.marketingTitle ?? ''), fullOnlyRow],
     ['Tagline', node(document, 'span', 'wex-type-navigation-small-semibold', product.tagline ?? ''), fullOnlyRow],
-    ['Rating', node(document, 'span', 'wex-type-navigation-small-semibold', product.ratings + ' | ' + product.reviews)],
+    ['Rating', node(document, 'span', 'wex-type-navigation-small-semibold', product.ratings ? product.ratings + ' | ' + product.reviews : '')],
     ['Price', node(document, 'span', 'wex-type-navigation-small-semibold', product.price)],
     ['Duration', node(document, 'span', 'wex-type-navigation-small-semibold', product.duration)],
     ['Language', node(document, 'span', 'wex-type-navigation-small-semibold', product.language)],

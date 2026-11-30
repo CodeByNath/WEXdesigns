@@ -11,7 +11,7 @@ test('Description editor: the presentation\'s two values from the shared builder
   assert.match(editor, /section\.dataset\.formId = 'description';/);
   assert.match(editor, /registerProductEditor\(section, \{/);
   assert.match(editor, /keepFieldStatus\(section, scopeId\);\s*void restoreFormConfiguration\(section, formConfigurationAdapterFor\(shell\)\);/);
-  assert.match(read('admin-station-add-new-sections.js'), /return \[overview, pricing, createProductDescriptionEditor\(shell\), createProductMediaEditor\(shell\), createProductSnapshotEditor\(shell\), createProductMeetingEditor\(shell\), createProductItineraryEditor\(shell\), createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\), faqBooking, booking\];/);
+  assert.match(read('admin-station-add-new-sections.js'), /return \[overview, pricing, createProductDescriptionEditor\(shell, record.description, scopeId\),\s*createProductMediaEditor\(shell, record.media, scopeId\),\s*createProductSnapshotEditor\(shell, record.snapshot, scopeId\),\s*createProductMeetingEditor\(shell, record.meeting, scopeId\),\s*createProductItineraryEditor\(shell, record.itinerary, scopeId\),\s*createProductInfoEditor\(shell, record.info, scopeId\),\s*createProductKeywordsEditor\(shell, record.keywords, scopeId\), faqBooking, booking\];/);
 });
 
 test('Description editor: each combo has its own two fields behind the activity tabs, the product\'s own when Type is unticked', async () => {
@@ -31,6 +31,6 @@ test('Description editor: each combo has its own two fields behind the activity 
 
 test('Description presentation rows follow their field\'s Off status', () => {
   assert.match(read('admin-station-product-description.js'), /\['Product description', 'product-description'\], \['Quick Highlights', 'quick-highlights'\]/);
-  assert.match(read('admin-station-product-description.js'), /descriptionRows\(document, group, `-combo-\$\{index\}`\)/);
+  assert.match(read('admin-station-product-description.js'), /descriptionRows\(document, group, `-combo-\$\{index\}`, scopeId\)/);
   assert.match(read('admin-station-field-status.css'), /\.wex-admin-product-description \[data-presentation-field\]\[data-field-status="off"\]/);
 });

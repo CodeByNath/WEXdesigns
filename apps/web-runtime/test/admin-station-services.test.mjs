@@ -2,17 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 
-const [services, servicesCss, navigation, appCss, dropdownMenu] = await Promise.all([
+const [services, servicesCss, navigation, appCss, dropdownMenu, preview] = await Promise.all([
   readFile(new URL('../src/admin-station-services.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/admin-station-services.css', import.meta.url), 'utf8'),
   readFile(new URL('../src/admin-station-navigation.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/admin-station.css', import.meta.url), 'utf8'),
   readFile(new URL('../../../packages/wex/src/foundations/dropdown-menu.css', import.meta.url), 'utf8'),
+  readFile(new URL('../src/admin-station-services-preview.js', import.meta.url), 'utf8'),
 ]);
 
 test('mounts one station-scoped All Services view with a shared item renderer', () => {
   assert.match(services, /@typedef \{\{stationId: string, services: readonly ServiceListItem\[\]\}\} ServiceStationSnapshot/);
-  assert.match(services, /export function mountAllServicesBody\(shell, snapshot = allServicesPreviewSnapshot\)/);
+  assert.match(services, /export function mountAllServicesBody\(shell, snapshot = allServicesPreviewSnapshot, actions = \{\}\)/);
   assert.match(services, /const services = snapshot\.services\.map/);
   assert.match(services, /visible\.forEach\(\(service\) => collection\.append\(serviceItem\(document, service, openServiceMenuId\)\)\);/);
   assert.match(services, /section\.dataset\.view = view; section\.dataset\.columns = String\(columns\);/);
@@ -33,8 +34,8 @@ test('keeps All Services navigation separate from the station-scoped collection 
   assert.match(navigation, /import \{ mountProductsBody \} from '\.\/admin-station-products\.js';/);
   assert.match(navigation, /import \{ ALL_SERVICES_OWNER \} from '\.\/admin-station-services\.js';/);
   assert.match(navigation, /id: ALL_SERVICES_OWNER, label: 'All Services', active: true/);
-  assert.match(navigation, /if \(selected\.dataset\.sidebarTab === ALL_SERVICES_OWNER\) \{[\s\S]*mountProductsBody\(shell\);/);
-  assert.match(navigation, /navigation\.replaceChildren\(list\);\s*mountProductsBody\(shell\);/);
+  assert.match(navigation, /if \(selected\.dataset\.sidebarTab === ALL_SERVICES_OWNER\) \{[\s\S]*mountProductsBody\(shell, servicesSnapshot\);/);
+  assert.match(navigation, /navigation\.replaceChildren\(list\);\s*mountProductsBody\(shell, servicesSnapshot\);/);
 });
 
 test('uses WEX tokens and reflows both views into a non-scrolling compact list', () => {
@@ -93,8 +94,8 @@ test('binds View and Edit actions to one open Service action dropdown', () => {
 
 test('uses only Pending, Disabled, and Active WEX Pill Notification Status modes', () => {
   assert.match(services, /status: 'pending'\|'disabled'\|'active'/);
-  assert.match(services, /'PADI Advanced Open Water Diver Course'.*'pending'/);
-  assert.match(services, /'PADI DiveMaster Course'.*'disabled'/);
+  assert.match(preview, /'PADI Advanced Open Water Diver Course'.*'pending'/);
+  assert.match(preview, /'PADI DiveMaster Course'.*'disabled'/);
   assert.match(services, /status === 'active' \? 'Active' : service\.status === 'pending' \? 'Pending' : 'Disabled'/);
   assert.match(servicesCss, /\.wex-admin-services__item \{[^}]*gap: var\(--wex-space-16\);[^}]*padding: var\(--wex-space-16\) calc\(var\(--wex-space-16\) - var\(--wex-border-width-default\)\);/);
   assert.match(servicesCss, /\.wex-admin-services__status \{[^}]*padding-block: var\(--wex-pill-notification-status-padding-block\);[^}]*padding-inline: var\(--wex-pill-notification-status-padding-inline\);[^}]*border-radius: var\(--wex-pill-notification-status-radius\);/);

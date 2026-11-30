@@ -13,8 +13,8 @@ export const productKeywordsFixture = {
 };
 
 /** Read-only Keywords with the shared labels and neutral value chips.
- * @param {HTMLElement} shell @param {ProductKeywords} [product] */
-export function createProductKeywords(shell, product = productKeywordsFixture) {
+ * @param {HTMLElement} shell @param {ProductKeywords} [product] @param {string} [scopeId] */
+export function createProductKeywords(shell, product = productKeywordsFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-keywords');
   section.setAttribute('aria-label', 'Product keywords');
@@ -30,6 +30,6 @@ export function createProductKeywords(shell, product = productKeywordsFixture) {
     if (name) row.setAttribute('data-presentation-field', name);
   }
   section.append(createProductSectionHead(document, 'product-keywords'), rows);
-  syncPresentationFieldStatus(section, productSummaryFixture.id);
+  syncPresentationFieldStatus(section, scopeId);
   return section;
 }

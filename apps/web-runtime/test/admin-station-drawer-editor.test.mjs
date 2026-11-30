@@ -50,7 +50,7 @@ test('combo names: a keyed repeater shown only while Type is ticked, producing t
 
 test('Booking ID and Price are pulled: from FAQ / Booking and from Pricing Advertised price', () => {
   const sections = read('admin-station-add-new-sections.js');
-  assert.match(sections, /productCode: faqBookingFixture\.primaryCode,\s*price: formatPrice\(productPricingFixture\.currency, productPricingFixture\.priceFrom\),/);
+  assert.match(sections, /productCode: record\.booking\.primaryCode,\s*price: record\.pricing\.priceFrom \? formatPrice\(record\.pricing\.currency, record\.pricing\.priceFrom\) : ''/);
   assert.match(sections, /createProductSummary\(shell, product\)/);
   assert.match(sections, /pullOverviewPrice\(overview, pricing\);/);
   assert.match(read('admin-station-product-overview-editor.js'), /input\.value = formatPrice\(currency, amount\.value\);\s*input\.defaultValue = input\.value;/);
@@ -73,7 +73,7 @@ test('the Overview editor is one outlined field per value, label on the border, 
   const editor = read('admin-station-product-overview-editor.js');
   for (const label of ['Name', 'Platform ID', 'Booking ID', 'Marketing Title', 'Tagline', 'Rating', 'Review count', 'Price', 'Duration', 'Language', 'Category']) assert.match(editor, new RegExp(`label: '${label}'`));
   assert.match(editor, /name: 'platform-id', label: 'Platform ID', key: 'id', readOnly: true/);
-  assert.match(read('admin-station-add-new-sections.js'), /createProductFaqBooking\(shell\), createProductBooking\(shell\), \.\.\.productEditors\(shell, product\)\]/);
+  assert.match(read('admin-station-add-new-sections.js'), /createProductFaqBooking\(shell, record.booking, scopeId\),\s*createProductBooking\(shell, record.booking, scopeId\), \.\.\.productEditors\(shell, context\)\]/);
   const css = read('admin-station-outlined-field.css');
   assert.match(css, /border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);\s*border-radius: var\(--wex-radius-large\);/);
   assert.doesNotMatch(css, /:hover/);
@@ -119,7 +119,7 @@ test('the Form Builder card (icon tile, title, description) shows only in the ed
   assert.match(js, /title\.textContent = 'Form Editor'/);
   assert.match(js, /card\.addEventListener\('click', \(\) => setFormBuilder\(card, card\.getAttribute\('aria-pressed'\) !== 'true'\)\)/);
   assert.match(js, /card\.setAttribute\('aria-pressed', String\(active\)\)/);
-  assert.match(read('admin-station-add-new-sections.js'), /createActivityCards\(document\)\]\),\s*createQuickActions\(document\),\s*createEditorFooter\(document\),\s*createConnectionsToggle\(document\),\s*\]\)/);
+  assert.match(read('admin-station-add-new-sections.js'), /createActivityCards\(document\)\]\)\] : \[\]\),\s*createQuickActions\(document\),\s*createEditorFooter\(document\),\s*createConnectionsToggle\(document\),\s*\]\)/);
   assert.match(read('admin-station-drawer-footer.js'), /export function exitAdminDrawerEditor[\s\S]*resetFormBuilder\(parts\.drawer\)/);
   const css = read('admin-station-form-builder.css');
   assert.match(css, /\[data-admin-drawer-unit="quick-actions"\] \{\s*display: none;/);

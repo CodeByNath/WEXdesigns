@@ -22,12 +22,12 @@ function picture(document, value) {
   image.src = value.src;
   image.alt = value.alt;
   image.loading = 'lazy';
-  frame.append(image);
+  if (value.src) frame.append(image);
   return frame;
 }
 
-/** Read-only Media presentation; editing and asset management belong to the requester. @param {HTMLElement} shell @param {ProductMedia} [product] */
-export function createProductMedia(shell, product = productMediaFixture) {
+/** Read-only Media presentation; editing and asset management belong to the requester. @param {HTMLElement} shell @param {ProductMedia} [product] @param {string} [scopeId] */
+export function createProductMedia(shell, product = productMediaFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-media');
   section.setAttribute('aria-label', 'Product media');
@@ -49,6 +49,6 @@ export function createProductMedia(shell, product = productMediaFixture) {
     if (name) row.setAttribute('data-presentation-field', name);
   }
   section.append(createProductSectionHead(document, 'media'), rows);
-  syncPresentationFieldStatus(section, productSummaryFixture.id);
+  syncPresentationFieldStatus(section, scopeId);
   return section;
 }

@@ -128,8 +128,9 @@ function syncGroupActive(control, items) {
 /**
  * Mounts repeated, local Sidebar-tab presentation and its disclosure controls.
  * @param {HTMLElement} shell
+ * @param {import('./admin-station-services.js').ServiceStationSnapshot} [servicesSnapshot]
  */
-export function mountSidebarNavigation(shell) {
+export function mountSidebarNavigation(shell, servicesSnapshot) {
   const navigation = shell.querySelector('[data-sidebar-navigation]');
   if (!(navigation instanceof HTMLElement)) return;
 
@@ -193,11 +194,11 @@ export function mountSidebarNavigation(shell) {
       mountDashboardBody(shell);
     }
     if (selected.dataset.sidebarTab === ALL_SERVICES_OWNER) {
-      mountProductsBody(shell);
+      mountProductsBody(shell, servicesSnapshot);
     }
     announceLocationChange(shell);
   });
 
   navigation.replaceChildren(list);
-  mountProductsBody(shell);
+  mountProductsBody(shell, servicesSnapshot);
 }

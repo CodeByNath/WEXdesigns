@@ -23,6 +23,7 @@ const logoFixture = { label: 'Logo' };
  *   logoProperties?: import('@weerax/schemas').LogoPresentationPropertiesInput,
  *   primaryActionProperties?: import('@weerax/schemas').HeaderPrimaryActionPresentationPropertiesInput,
  *   formConfigurationAdapter?: unknown,
+ *   servicesSnapshot?: import('./admin-station-services.js').ServiceStationSnapshot,
  * }} [options]
  */
 export function initialiseAdminStation(shell, options = {}) {
@@ -76,7 +77,7 @@ export function initialiseAdminStation(shell, options = {}) {
     header.prepend(brand);
   }
 
-  mountSidebarNavigation(shell);
+  mountSidebarNavigation(shell, options.servicesSnapshot);
   mountHeaderLocation(shell);
   initSidebar(shell);
 }

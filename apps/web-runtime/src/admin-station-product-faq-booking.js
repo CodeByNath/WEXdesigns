@@ -35,19 +35,19 @@ const bookingFields = new Map([
   ['Reviews embed / shortcode', 'faq-reviews'], ['Catalogue destinations', 'faq-destinations'],
 ]);
 
-/** Rows follow their editor field's Off status. @param {ReturnType<typeof labelledRows>} rows @param {(label: string) => string | undefined} field */
-function followFields(rows, field) {
+/** Rows follow their editor field's Off status. @param {ReturnType<typeof labelledRows>} rows @param {(label: string) => string | undefined} field @param {string} [scopeId] */
+function followFields(rows, field, scopeId = productSummaryFixture.id) {
   for (const row of rows.children) {
     const name = field(row.children[0]?.textContent ?? '');
     if (name) row.setAttribute('data-presentation-field', name);
   }
-  syncPresentationFieldStatus(rows, productSummaryFixture.id);
+  syncPresentationFieldStatus(rows, scopeId);
   return rows;
 }
 
 /** The Q&As are one editor field (a list); a combo's follow that combo's own field (`-combo-<place>`).
- * @param {Document} document @param {ReadonlyArray<ProductFaq>} faqs @param {string} [suffix] */
-function faqSections(document, faqs, suffix = '') {
+ * @param {Document} document @param {ReadonlyArray<ProductFaq>} faqs @param {string} [suffix] @param {string} [scopeId] */
+function faqSections(document, faqs, suffix = '', scopeId = productSummaryFixture.id) {
   return faqs.map((faq, index) => {
     const group = node(document, 'section', 'wex-admin-product-faq-booking__group');
     group.setAttribute('aria-label', `Q&A ${index + 1}`);
@@ -56,15 +56,15 @@ function faqSections(document, faqs, suffix = '') {
       followFields(labelledRows(document, [
         ['Question', copy(document, faq.question)],
         ['Answer', copy(document, faq.answer)],
-      ]), () => `faq-list${suffix}`),
+      ]), () => `faq-list${suffix}`, scopeId),
     );
     return group;
   });
 }
 
 /** Read-only FAQ and booking metadata. Supplied shortcode text is never executed.
- * @param {HTMLElement} shell @param {ProductFaqBooking} [product] */
-export function createProductFaqBooking(shell, product = faqBookingFixture) {
+ * @param {HTMLElement} shell @param {ProductFaqBooking} [product] @param {string} [scopeId] */
+export function createProductFaqBooking(shell, product = faqBookingFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-faq-booking');
   section.setAttribute('aria-label', 'Product FAQs');
@@ -72,14 +72,14 @@ export function createProductFaqBooking(shell, product = faqBookingFixture) {
   const groups = product.isCombo === true ? product.groups ?? [] : [];
   const firstGroup = groups[0];
   if (!firstGroup) {
-    section.append(...faqSections(document, product.faqs));
+    section.append(...faqSections(document, product.faqs, '', scopeId));
   } else {
     const { tabs, panel } = createComboTabs(document, {
       tabsClass: 'wex-admin-product-faq-booking__groups',
       label: 'Combo FAQ groups',
       panelClass: 'wex-admin-product-faq-booking__activity',
       groups,
-      content: (group, index) => faqSections(document, group.faqs, `-combo-${index}`),
+      content: (group, index) => faqSections(document, group.faqs, `-combo-${index}`, scopeId),
     });
     section.append(tabs, panel);
   }
@@ -87,8 +87,8 @@ export function createProductFaqBooking(shell, product = faqBookingFixture) {
 }
 
 /** Shared booking metadata, independent of the FAQ activity tabs. Supplied shortcode text is never executed.
- * @param {HTMLElement} shell @param {ProductFaqBooking} [product] */
-export function createProductBooking(shell, product = faqBookingFixture) {
+ * @param {HTMLElement} shell @param {ProductFaqBooking} [product] @param {string} [scopeId] */
+export function createProductBooking(shell, product = faqBookingFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-booking');
   section.setAttribute('aria-label', 'Product booking');
@@ -103,7 +103,7 @@ export function createProductBooking(shell, product = faqBookingFixture) {
       ...(product.altCode ? [/** @type {readonly [string, Node]} */ (['Alt product code', copy(document, product.altCode)])] : []),
       ...(product.reviews ? [/** @type {readonly [string, Node]} */ (['Reviews embed / shortcode', copy(document, product.reviews)])] : []),
       ...(product.destinations.length ? [/** @type {readonly [string, Node]} */ (['Catalogue destinations', chips(document, product.destinations)])] : []),
-    ]), (label) => bookingFields.get(label)),
+    ]), (label) => bookingFields.get(label), scopeId),
   );
   section.append(booking);
   return section;

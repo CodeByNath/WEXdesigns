@@ -11,7 +11,7 @@ test('Snapshot editor: the presentation\'s ten values, nine text fields in the r
   assert.deepEqual(fields.filter(([, required]) => required === 'false').map(([name]) => name), ['snapshot-walking', 'snapshot-return-time']);
   assert.deepEqual(fields.map(([, , row]) => row), ['first', 'second', 'first', 'second', 'first', 'second', 'first', 'second', 'own']);
   assert.match(editor, /name: name\('snapshot-languages'\),\s*label: 'Languages',\s*itemLabel: 'language',\s*addText: 'Language',/);
-  assert.match(read('admin-station-product-snapshot.js'), /snapshotRows\(document, group, `-combo-\$\{index\}`\)/);
+  assert.match(read('admin-station-product-snapshot.js'), /snapshotRows\(document, group, `-combo-\$\{index\}`, scopeId\)/);
   assert.match(read('admin-station-field-status.css'), /\.wex-admin-product-snapshot \[data-presentation-field\]\[data-field-status="off"\]/);
 });
 

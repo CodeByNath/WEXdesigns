@@ -34,9 +34,10 @@ export const productPricingFixture = Object.freeze({
  * row whose value lines up each fare (price, then type with its note), then the Badges and the Featured badges as chips.
  * @param {HTMLElement} shell
  * @param {ProductPricing} [pricing]
+ * @param {string} [scopeId]
  * @returns {HTMLElement}
  */
-export function createProductPricing(shell, pricing = productPricingFixture) {
+export function createProductPricing(shell, pricing = productPricingFixture, scopeId = productSummaryFixture.id) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-pricing');
   section.setAttribute('aria-label', 'Product pricing');
@@ -66,6 +67,6 @@ export function createProductPricing(shell, pricing = productPricingFixture) {
     if (name) row.setAttribute('data-presentation-field', name);
   }
   section.append(createProductSectionHead(document, 'pricing'), rows);
-  syncPresentationFieldStatus(section, productSummaryFixture.id);
+  syncPresentationFieldStatus(section, scopeId);
   return section;
 }

@@ -32,8 +32,9 @@ const overviewFields = [
  * (`admin-station-drawer-editor.css`).
  * @param {HTMLElement} shell
  * @param {import('./admin-station-product-summary.js').ProductSummary} [product]
+ * @param {string} [scopeId]
  */
-export function createProductOverviewEditor(shell, product = productSummaryFixture) {
+export function createProductOverviewEditor(shell, product = productSummaryFixture, scopeId = product.id) {
   const document = shell.ownerDocument;
   const section = document.createElement('section');
   section.className = 'wex-admin-product-editor';
@@ -41,7 +42,7 @@ export function createProductOverviewEditor(shell, product = productSummaryFixtu
   section.setAttribute('aria-label', 'Overview editor');
   /* The Form configuration key: this form, for this record. The published configuration is restored from the host adapter. */
   section.dataset.formId = 'overview';
-  section.dataset.formScope = product.id;
+  section.dataset.formScope = scopeId;
   section.append(createCheckboxField(document, { name: 'type', label: 'Type', text: 'This is a Combo', checked: product.isCombo === true }));
   const comboNames = product.comboNames ?? [];
   /* The combo field group: one short name per combo, any number; each produces a tab in every combo section. */
@@ -75,7 +76,7 @@ export function createProductOverviewEditor(shell, product = productSummaryFixtu
       for (const input of editor.querySelectorAll('textarea')) input.defaultValue = input.value;
     },
   });
-  keepFieldStatus(section, product.id);
+  keepFieldStatus(section, scopeId);
   void restoreFormConfiguration(section, formConfigurationAdapterFor(shell));
   /* Type shows or hides the combo field group; its names are required only while it shows. */
   const syncCombo = () => {

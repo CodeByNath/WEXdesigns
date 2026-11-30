@@ -2,7 +2,7 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-11-20.
+- Last visited / updated: 2026-11-30 (current local source changes).
 - Verified source: `main` at `06e507c5a06d8f906b9f75ccb8a4471143f3d768`;
   Studio staging pointer 422 selects immutable source `e41d9a73397224295425ca88aeb5924d7c22714d`.
 - WEX publication and live pointer/manifest verified; QSD runtime adoption unverified.
@@ -11,6 +11,8 @@
   [Drawer product preview Code Map](admin-drawer-product-preview.md).
 
 ### Recent work (newest first)
+- 2026-11-30: Dashboard View and its requests removed; list View/Edit and blank Add New now use explicit record inputs.
+  Host input: [product preview map](admin-drawer-product-preview.md); Sidebar checks: `admin-station-sidebar.test.mjs` (split from catalogue for file limits).
 - 2026-11-27: Off fields stay visible, disabled in content editor; presentation stays muted and replaces the value with (inactive);
   Form Editor unchanged. Per-service memory/history: `admin-station-field-status.js`/`.css`,
   `admin-station-form-builder.js`, `admin-station-product-summary.js`; test: `admin-station-field-status.test.mjs`.
@@ -409,10 +411,8 @@
 - The Admin Body and Drawer are sibling Admin Station shell allocations with
   the same closed owner/request boundary shape as Header Results. Each shell
   exposes one current owner at a time; the requesting feature owns the
-  content it mounts and replaces. The Dashboard View action is the current
-  demonstration: it requests both allocations and supplies its own small
-  Drawer label. Other navigation features neither inherit that action nor its
-  content.
+  content it mounts and replaces. Dashboard mounts an empty workspace and
+  makes no Body or Drawer request; other features retain their own request actions.
 - Body occupies the full workspace remaining after Sidebar allocation. Drawer
   uses that same Sidebar-priority workspace in Default, Half, and Full modes,
   above Body; it never duplicates or covers Sidebar sizing.
@@ -495,7 +495,7 @@ adapters, schemas, or pluggable components.
   [`apps/web-runtime/src/admin-station-drawer.js`](../../apps/web-runtime/src/admin-station-drawer.js), with its shell styles in [`packages/wex/src/foundations/layout.css`](../../packages/wex/src/foundations/layout.css)
 - Admin Body full-workspace request boundary:
   [`apps/web-runtime/src/admin-station-body.js`](../../apps/web-runtime/src/admin-station-body.js)
-- Dashboard action and its shell requests:
+- Empty Dashboard workspace:
   [`apps/web-runtime/src/admin-station-dashboard.js`](../../apps/web-runtime/src/admin-station-dashboard.js),
   [`admin-station-dashboard.css`](../../apps/web-runtime/src/admin-station-dashboard.css)
 - All Services station-scoped list presentation:

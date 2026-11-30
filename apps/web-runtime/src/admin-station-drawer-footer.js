@@ -144,6 +144,16 @@ export function exitAdminDrawerEditor(shell) {
   setAdminDrawerActionState(shell, { dirty: false, publishable: false });
 }
 
+/** Opens the existing editor transition for a requester such as a service list.
+ * @param {HTMLElement} shell */
+export function enterAdminDrawerEditor(shell) {
+  const parts = footerParts(shell);
+  if (!parts) return;
+  parts.drawer.toggleAttribute('data-admin-drawer-editing', true);
+  refreshAdminDrawerFooter(shell);
+  shell.dispatchEvent(new CustomEvent(ADMIN_DRAWER_EDIT_EVENT));
+}
+
 /** @param {HTMLElement} shell */
 export function mountAdminDrawerFooter(shell) {
   const parts = footerParts(shell);
@@ -165,7 +175,7 @@ export function mountAdminDrawerFooter(shell) {
   /** @param {DrawerAction} action */
   const run = (action) => {
     closeAdminDrawerActionMenu(shell);
-    if (action === 'edit') parts.drawer.toggleAttribute('data-admin-drawer-editing', true);
+    if (action === 'edit') { enterAdminDrawerEditor(shell); return; }
     refreshAdminDrawerFooter(shell);
     const event = COMMAND_EVENTS.find(([name]) => name === action);
     // View is handled by the Drawer (it opens Full); the footer emits no command for it.

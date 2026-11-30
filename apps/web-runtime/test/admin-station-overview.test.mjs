@@ -24,14 +24,14 @@ test('mounts Overview independently from the Manager list/grid module', () => {
   assert.doesNotMatch(overview, /requestAdminDrawer|data-admin-drawer/);
   assert.match(products, /import \{ adminDrawerCompartment, requestAdminDrawer \} from '\.\/admin-station-drawer\.js';/);
   assert.match(products, /adminDrawerCompartment\(shell, 'body'\)\?\.replaceChildren\(\);/);
-  assert.match(products, /requestAdminDrawer\(shell, \{ owner: ADD_NEW_OWNER, columns: 2, viewEdit: true, header: \{ icon: 'plus', label: 'Service', status: 'pending' \}, sidebar: ADD_NEW_TABS \}, trigger\);/);
+  assert.match(products, /requestAdminDrawer\(shell, \{ owner: ADD_NEW_OWNER, columns: 2, viewEdit: true,\s*header: \{ icon: 'plus', label: record\.summary\.name \|\| 'Service', status \}, sidebar: ADD_NEW_TABS \}, trigger\);/);
   assert.match(products, /listenAddNewSections\(shell, ADD_NEW_TABS, ADD_NEW_OWNER\);/);
   assert.match(products, /import \{ mountOverviewModule \} from '\.\/admin-station-overview\.js';/);
-  assert.match(products, /import \{ allServicesPreviewSnapshot, mountAllServicesBody \} from '\.\/admin-station-services\.js';/);
-  assert.match(products, /mountOverviewModule\(overviewMount, allServicesPreviewSnapshot, \{/);
-  assert.match(products, /mountAllServicesBody\(page, allServicesPreviewSnapshot\);/);
+  assert.match(products, /import \{ mountAllServicesBody \} from '\.\/admin-station-services\.js';/);
+  assert.match(products, /mountOverviewModule\(overviewMount, snapshot, \{/);
+  assert.match(products, /mountAllServicesBody\(page, snapshot, \{/);
   assert.match(navigation, /import \{ mountProductsBody \} from '\.\/admin-station-products\.js';/);
-  assert.match(navigation, /mountProductsBody\(shell\);/);
+  assert.match(navigation, /mountProductsBody\(shell, servicesSnapshot\);/);
   assert.doesNotMatch(services, /Overview|overview/);
 });
 
