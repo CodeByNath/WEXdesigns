@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const { modalActionChoices } = await import('../src/admin-station-modal-editor.js');
-const [modal, modalCss, entryCss] = await Promise.all([
-  'admin-station-modal-editor.js', 'admin-station-modal-editor.css', 'admin-station.css',
+const [modal, modalCss, editorCss, entryCss] = await Promise.all([
+  'admin-station-modal-editor.js', 'admin-station-modal-editor.css', 'admin-station-colour-editor.css', 'admin-station.css',
 ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
 
 const offered = (state) => modalActionChoices(state).map(({ action, disabled }) => (disabled ? `(${action})` : action));
@@ -32,7 +32,8 @@ test('sizes are composed from WEX spacing, and styles stay in CSS', () => {
   assert.match(modalCss, /--wex-admin-modal-inline-size: calc\(var\(--wex-space-64\) \* 11 \+ var\(--wex-space-16\)\);/);
   assert.match(modalCss, /\* 11 \/ 14/);
   assert.match(modalCss, /var\(--wex-overlay-glass-background\)/);
-  assert.doesNotMatch(modalCss, /#[0-9a-f]{3,8}\b|rgb\(/i);
+  assert.match(editorCss, /grid-template-columns: repeat\(9, var\(--wex-space-32\)\);/);
+  for (const css of [modalCss, editorCss]) assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(/i);
   assert.doesNotMatch(modal, /\.style\b|setProperty|setAttribute\('style'|innerHTML/);
-  assert.match(entryCss, /@import "\.\/admin-station-modal-editor\.css";/);
+  for (const file of ['modal-editor', 'colour-editor']) assert.match(entryCss, new RegExp(`@import "\\./admin-station-${file}\\.css";`));
 });

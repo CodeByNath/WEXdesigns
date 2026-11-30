@@ -20,11 +20,34 @@
   gap: var(--wex-space-4);
 }
 
+.wex-admin-foundation__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wex-space-4);
+}
+
 .wex-admin-foundation__square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
   block-size: var(--wex-space-64);
   border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
   border-radius: var(--wex-radius-large);
 }
+
+/* A colour the business changed covers the root token fill. */
+.wex-admin-foundation__fill {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.wex-admin-foundation__hex { position: relative; }
+.wex-admin-foundation__square[data-foundation-ink="black"] { color: var(--wex-color-black); }
+.wex-admin-foundation__square[data-foundation-ink="white"] { color: var(--wex-color-white); }
 
 .wex-admin-foundation__square--accent { background: var(--wex-color-accent); }
 .wex-admin-foundation__square--accent-dark { background: var(--wex-color-accent-dark); }

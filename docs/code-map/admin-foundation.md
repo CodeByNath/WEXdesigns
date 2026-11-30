@@ -3,12 +3,17 @@
 ## Current operating status
 
 - Last visited / updated: 2026-12-01.
-- Verified source: `main` after `5927dfc5f635847c0599027cb06f80cac9ac9660`.
+- Verified source: `main` after `400f45c09a4544356c3cc993a6038be2e26e8514`.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
-- 2026-12-01: Admin Modal Editor shell with Default, Wide and Full width (ADR 0041).
+- 2026-12-01: The colour editor is one column with business-palette Presets; the
+  preview column is gone.
+- 2026-12-01: A colour opens in the Admin Modal Editor (ADR 0041) with picker and
+  preview; footer Undo, Publish, Save, Reset replace save on close.
+- 2026-11-30: HEX in each block, per-colour picker with Undo and Reset, business
+  Foundation profile (ADR 0040).
 - 2026-11-30: Colours module with Accent/neutral and status swatch groups.
 - 2026-11-30: Site lists Foundation before Pages (`admin-station-navigation.js`).
 
@@ -19,6 +24,7 @@ Navigates the Admin Station page under Site → Foundation.
 ## Governing authority
 
 - [ADR 0028: Admin Body and Drawer shell](../decisions/0028-admin-body-and-drawer-shell-authority.md)
+- [ADR 0040: WEX Foundation profile contract](../decisions/0040-wex-foundation-profile-contract.md)
 - [ADR 0041: Admin Modal Editor shell](../decisions/0041-admin-modal-editor-shell.md)
 
 ## Source and checks
@@ -28,9 +34,21 @@ Navigates the Admin Station page under Site → Foundation.
 - `apps/web-runtime/src/admin-station-foundation.js` / `.css`: Colours module and swatches.
 - `apps/web-runtime/src/admin-station-overview.js`: `createOverviewFrame`, the module
   frame shared with Overview; page layout rules are in `admin-station-products.css`.
-- `apps/web-runtime/test/admin-station-foundation.test.mjs` and `admin-station-overview.test.mjs`.
+- `apps/web-runtime/src/admin-station-colour-picker.js` / `.css` and
+  `admin-station-colour-math.js`: the picker and colour conversions.
 - `apps/web-runtime/src/admin-station-modal-editor.js` / `.css`: the Modal Editor
-  shell, its modes and footer action order; `admin-station-modal-editor.test.mjs`.
+  shell, its modes and footer action order.
+- `apps/web-runtime/src/admin-station-colour-editor.js` / `.css`: the colour block and
+  the one-column editor and its presets.
+- `apps/web-runtime/src/admin-station-foundation-profile.js`: changed colours, undo
+  steps and the host `foundationProfileAdapter` (load, save, publish).
+- `packages/schemas/src/forms/foundation-profile.schema.ts`: the record contract.
+- `apps/web-runtime/studio-host/foundation-profile-test-adapter.js`: fixture storage;
+  `?foundationStorage=fail` or `=off`.
+- `apps/web-runtime/test/admin-station-foundation.test.mjs`,
+  `admin-station-foundation-profile.test.mjs`, `admin-station-modal-editor.test.mjs`,
+  `admin-station-overview.test.mjs` and
+  `packages/schemas/test/foundation-profile.test.mjs`.
 - Colour values: `packages/wex/src/foundations/colour.css` and its generated chromatic tokens (read only).
 
 ## Related documents

@@ -1,0 +1,48 @@
+/* The colour editor in the Admin Modal Editor, in one column: the picker, then the presets. */
+.wex-admin-colour-editor {
+  display: grid;
+  grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+  min-inline-size: 0;
+  gap: var(--wex-space-12);
+  padding: var(--wex-space-16);
+}
+
+.wex-admin-colour-editor__heading { color: var(--wex-color-text-secondary); }
+
+/* The 18 business colours in two rows of nine. */
+.wex-admin-colour-editor__presets {
+  display: grid;
+  grid-template-columns: repeat(9, var(--wex-space-32));
+  justify-content: space-between;
+  gap: var(--wex-space-8) var(--wex-space-4);
+}
+
+.wex-admin-colour-editor__preset {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  inline-size: var(--wex-space-32);
+  block-size: var(--wex-space-32);
+  padding: 0;
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-default);
+  background: transparent;
+  cursor: pointer;
+}
+
+.wex-admin-colour-editor__preset-fill {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.wex-admin-colour-editor__preset-tick {
+  position: relative;
+  inline-size: var(--wex-icon-size-20);
+  block-size: var(--wex-icon-size-20);
+}
+
+.wex-admin-colour-editor__preset[data-foundation-ink="black"] { color: var(--wex-color-black); }
+.wex-admin-colour-editor__preset[data-foundation-ink="white"] { color: var(--wex-color-white); }

@@ -1,0 +1,61 @@
+/* The Foundation colour picker, flat inside its editor. The colour area takes the height that is left. */
+.wex-admin-colour-picker {
+  display: grid;
+  grid-template-rows: minmax(calc(var(--wex-space-64) * 3), 1fr) auto auto;
+  min-inline-size: 0;
+  gap: var(--wex-space-12);
+}
+
+.wex-admin-colour-picker__area,
+.wex-admin-colour-picker__hue {
+  inline-size: 100%;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.wex-admin-colour-picker__area {
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.wex-admin-colour-picker__hue {
+  block-size: var(--wex-space-12);
+  margin-block: var(--wex-space-4);
+}
+
+/* A pointer needs no ring; the keyboard gets the WEX ring. */
+.wex-admin-colour-picker__area:focus:not(:focus-visible),
+.wex-admin-colour-picker__hue:focus:not(:focus-visible) { outline: none; }
+
+.wex-admin-colour-picker__area:focus-visible,
+.wex-admin-colour-picker__hue:focus-visible {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: var(--wex-outer-ring-gap);
+}
+
+.wex-admin-colour-picker__area .wex-admin-colour-picker__surface { rx: var(--wex-radius-default); }
+.wex-admin-colour-picker__hue .wex-admin-colour-picker__surface { rx: var(--wex-radius-small); }
+
+.wex-admin-colour-picker__handle {
+  r: var(--wex-space-8);
+  stroke: var(--wex-color-white);
+  stroke-width: var(--wex-space-4);
+}
+
+.wex-admin-colour-picker__handle-edge {
+  r: var(--wex-space-12);
+  fill: var(--wex-color-border-subtle);
+}
+
+/* HEX field, screen eyedropper and copy in one row. */
+.wex-admin-colour-picker__row {
+  display: flex;
+  align-items: center;
+  gap: var(--wex-space-8);
+}
+
+.wex-admin-colour-picker__row > .wex-search-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
