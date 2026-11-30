@@ -93,3 +93,16 @@ export {
   type WexFormConfigurationReceipt,
   type WexFormFieldConfiguration,
 } from './forms/form-configuration.schema.js';
+export {
+  WEX_FOUNDATION_PROFILE_SCHEMA,
+  WexFoundationColourNameSchema,
+  WexFoundationColourValueSchema,
+  WexFoundationProfileLoadResultSchema,
+  WexFoundationProfileReceiptSchema,
+  WexFoundationProfileSchema,
+  type WexFoundationColourName,
+  type WexFoundationProfile,
+  type WexFoundationProfileAdapter,
+  type WexFoundationProfileLoadResult,
+  type WexFoundationProfileReceipt,
+} from './forms/foundation-profile.schema.js';

@@ -10,3 +10,6 @@ references, or implement storage adapters. The WEX Form configuration contract
 (`wex-form-configuration@1`, ADR 0039) defines the configuration, receipt and the
 host storage adapter interface; hosts implement the adapter. It has no React, Vite, DOM, CSS,
 adapter, or UI dependency.
+The WEX Foundation profile contract (`wex-foundation-profile@1`, ADR 0040) records a
+business's own colour changes on top of the WEX root tokens, with the same receipt
+and host storage adapter approach.
