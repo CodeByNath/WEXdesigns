@@ -3,11 +3,13 @@
 ## Current operating status
 
 - Last visited / updated: 2026-12-01.
-- Verified source: `main` after `400f45c09a4544356c3cc993a6038be2e26e8514`.
+- Verified source: `main` after `aeac3adfaff486e20d2886a458f3699b394ead4b`.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
+- 2026-12-01: Colours and Status modules side by side, content wrapper and one card
+  per colour; the divider is gone (ADR 0042).
 - 2026-12-01: The colour editor is one column with business-palette Presets; the
   preview column is gone.
 - 2026-12-01: A colour opens in the Admin Modal Editor (ADR 0041) with picker and
@@ -26,12 +28,13 @@ Navigates the Admin Station page under Site → Foundation.
 - [ADR 0028: Admin Body and Drawer shell](../decisions/0028-admin-body-and-drawer-shell-authority.md)
 - [ADR 0040: WEX Foundation profile contract](../decisions/0040-wex-foundation-profile-contract.md)
 - [ADR 0041: Admin Modal Editor shell](../decisions/0041-admin-modal-editor-shell.md)
+- [ADR 0042: Admin Foundation colour modules](../decisions/0042-admin-foundation-colour-modules.md)
 
 ## Source and checks
 
 - `apps/web-runtime/src/admin-station-navigation.js`: Sidebar inputs and the page request.
 - `apps/web-runtime/test/admin-station-sidebar.test.mjs`: Sidebar order.
-- `apps/web-runtime/src/admin-station-foundation.js` / `.css`: Colours module and swatches.
+- `apps/web-runtime/src/admin-station-foundation.js` / `.css`: Colours and Status modules and swatches.
 - `apps/web-runtime/src/admin-station-overview.js`: `createOverviewFrame`, the module
   frame shared with Overview; page layout rules are in `admin-station-products.css`.
 - `apps/web-runtime/src/admin-station-colour-picker.js` / `.css` and

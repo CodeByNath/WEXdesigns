@@ -1,0 +1,25 @@
+# 0042: Admin Foundation Colour Modules
+
+## Status
+
+Accepted — Owner-directed from preview, 1 December 2026.
+
+## Context
+
+The Foundation page showed all 18 colours in one Colours module with a divider.
+The Owner asked for two modules side by side, wrapped and padded like the
+service modules, with each colour in its own card.
+
+## Decision
+
+1. **Two modules.** Colours (accent and neutrals) and Status (Warning, Success,
+   Error), each on the shared module frame with its own plus menu. Side by
+   side, stacking once a module would be narrower than 448px.
+2. **Content wrapper.** Each 3 by 3 group sits in the service modules' inner
+   border, radius and 16px padding; the gaps between cards are also 16px.
+3. **Colour card.** The block fills the card's top and sides. The name and
+   eyedropper row is padded 8px at the start, 4px at the end (the button holds
+   its own space) and 8px below.
+
+Existing spacing, border and radius tokens only. No Global Component is
+registered.

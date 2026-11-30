@@ -6,13 +6,15 @@ const [foundation, foundationCss, navigation, entryCss] = await Promise.all([
   'admin-station-foundation.js', 'admin-station-foundation.css', 'admin-station-navigation.js', 'admin-station.css',
 ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
 
-test('Foundation mounts a Colours module from the shared module frame', () => {
+test('Foundation mounts Colours and Status modules from the shared module frame', () => {
   assert.match(navigation, /if \(selected\.dataset\.sidebarTab === FOUNDATION_OWNER\) \{\s*mountFoundationBody\(shell\);/);
-  assert.match(foundation, /createOverviewFrame\(document, \{ title: 'Colours', titleId: 'wex-admin-colours-title' \}\)/);
+  assert.match(foundation, /createOverviewFrame\(document, \{ title, titleId \}\)/);
+  assert.match(foundation, /createModule\('Colours', 'wex-admin-colours-title', colourSwatches\)/);
+  assert.match(foundation, /createModule\('Status', 'wex-admin-status-title', statusSwatches\)/);
   assert.match(entryCss, /@import "\.\/admin-station-foundation\.css";/);
 });
 
-test('Colours prints two 3 by 3 swatch groups, divided, from the root colour tokens', () => {
+test('each module prints a 3 by 3 swatch group, side by side, from the root colour tokens', () => {
   const names = [...foundation.matchAll(/\['([a-z-]+)', '([A-Za-z0-9 ]+)'\]/g)];
   assert.deepEqual(names.map((match) => match[2]), [
     'Accent 1', 'Black', 'White',
@@ -22,10 +24,15 @@ test('Colours prints two 3 by 3 swatch groups, divided, from the root colour tok
     'Warning 2', 'Success 2', 'Error 2',
     'Warning 3', 'Success 3', 'Error 3',
   ]);
-  assert.match(foundation, /frame\.append\(colours\.list, divider, statuses\.list\)/);
+  assert.match(foundation, /mount\.append\(colours\.frame, statuses\.frame\)/);
+  assert.match(foundationCss, /repeat\(auto-fit, minmax\(min\(100%, calc\(var\(--wex-space-64\) \* 7\)\), 1fr\)\)/);
   names.forEach(([, colour]) => assert.match(foundationCss, new RegExp(`__square--${colour} \\{ background: var\\(--wex-color-${colour}\\); \\}`)));
   assert.match(foundationCss, /grid-template-columns: 1fr 1fr 1fr;/);
-  assert.match(foundationCss, /__divider \{\s*margin: 0 calc\(var\(--wex-border-width-default\) - var\(--wex-space-16\)\);/);
+  assert.match(foundationCss, /__swatches \{[^}]*gap: var\(--wex-space-16\);/);
+  assert.match(foundationCss, /__swatch \{[^}]*padding-block-end: var\(--wex-space-8\);\s*overflow: hidden;\s*border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);\s*border-radius: var\(--wex-radius-large\);/);
+  assert.match(foundationCss, /__meta \{[^}]*padding-inline: var\(--wex-space-8\) var\(--wex-space-4\);/);
+  // Each group sits in the content wrapper used by the service modules.
+  assert.match(foundationCss, /__swatches \{[^}]*border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);\s*border-radius: var\(--wex-radius-large\);/);
   // Each colour block stretches across its column; only its height is fixed.
   assert.doesNotMatch(foundationCss, /inline-size: var|justify-items/);
   assert.doesNotMatch(foundationCss, /#[0-9a-f]{3,8}\b|rgb\(/i);

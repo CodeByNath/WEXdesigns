@@ -64,7 +64,7 @@ function createSwatchList(shell, store, colours) {
   return { list, paint: () => swatches.forEach((swatch) => swatch.paint()) };
 }
 
-/** Mounts the Foundation workspace with the Colours module at the top.
+/** Mounts the Foundation workspace with the Colours and Status modules side by side.
  * @param {HTMLElement} shell
  */
 export function mountFoundationBody(shell) {
@@ -74,12 +74,17 @@ export function mountFoundationBody(shell) {
   const document = shell.ownerDocument;
   const page = document.createElement('div'); page.className = 'wex-admin-foundation';
   const mount = document.createElement('div'); mount.className = 'wex-admin-foundation__colours';
-  const frame = createOverviewFrame(document, { title: 'Colours', titleId: 'wex-admin-colours-title' });
-  const divider = document.createElement('hr'); divider.className = 'wex-admin-foundation__divider';
   const store = foundationProfileStoreFor(shell);
-  const colours = createSwatchList(shell, store, colourSwatches);
-  const statuses = createSwatchList(shell, store, statusSwatches);
-  frame.append(colours.list, divider, statuses.list); mount.append(frame); page.append(mount); main.replaceChildren(page);
+  /** @param {string} title @param {string} titleId @param {ReadonlyArray<[colour: ColourName, name: string]>} swatches */
+  const createModule = (title, titleId, swatches) => {
+    const frame = createOverviewFrame(document, { title, titleId });
+    const { list, paint } = createSwatchList(shell, store, swatches);
+    frame.append(list);
+    return { frame, paint };
+  };
+  const colours = createModule('Colours', 'wex-admin-colours-title', colourSwatches);
+  const statuses = createModule('Status', 'wex-admin-status-title', statusSwatches);
+  mount.append(colours.frame, statuses.frame); page.append(mount); main.replaceChildren(page);
   const paint = () => { colours.paint(); statuses.paint(); };
   paint();
   void store.load().then(paint);
