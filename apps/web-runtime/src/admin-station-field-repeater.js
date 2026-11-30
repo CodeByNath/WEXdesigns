@@ -18,7 +18,7 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  * Built only from existing tokens; not a registered Global Component.
  * @typedef {{ key: string, label: string, required?: boolean, image?: boolean, choices?: ReadonlyArray<string>, requiredWhen?: { key: string, value: string } }} RepeaterPart
  * @typedef {Record<string, string>} RepeaterValue
- * @typedef {{ name: string, label: string, itemLabel: string, itemTitle?: string, addText?: string, keyed?: boolean, movable?: boolean, numbered?: boolean, parts: RepeaterPart[], values: RepeaterValue[] }} RepeaterOptions
+ * @typedef {{ name: string, label: string, itemLabel: string, itemTitle?: string, addText?: string, description?: string, keyed?: boolean, movable?: boolean, numbered?: boolean, parts: RepeaterPart[], values: RepeaterValue[] }} RepeaterOptions
  */
 
 /** @type {WeakMap<Element, { options: RepeaterOptions, build: (values: RepeaterValue[]) => void }>} */
@@ -57,7 +57,17 @@ export function createFieldRepeater(document, options) {
   };
   build(options.values);
   repeaters.set(box, { options, build });
-  box.append(label, items, add);
+  if (options.description) {
+    const heading = document.createElement('div');
+    heading.className = 'wex-admin-field-repeater__heading';
+    const description = document.createElement('p');
+    description.className = 'wex-admin-field-repeater__description wex-type-body-small-regular';
+    description.textContent = options.description;
+    description.id = `wex-admin-field-${options.name}-description`;
+    box.setAttribute('aria-describedby', description.id);
+    heading.append(label, description);
+    box.append(heading, items, add);
+  } else box.append(label, items, add);
   return box;
 }
 

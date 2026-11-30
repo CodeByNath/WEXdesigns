@@ -1,5 +1,25 @@
 # Drawer section editors
 
+Latest local change (30 November 2026): Owner removed Related Tours from
+presentation, content editor and Form Editor, including preview data and the
+unused checkbox-list helper. Owner authorised release on 30 November 2026.
+
+Catalogue destinations now uses the existing card repeater: Label, Absolute
+path, Category ID beside Slug; mobile stacking and Form Editor list behavior
+come from the shared rules. Booking and Reviews remain shared across combos.
+
+Owner split, 30 November 2026: 10. FAQs holds only activity Q&As;
+11. Booking holds shared booking codes, Reviews and Catalogue destinations,
+including the reference description. Each section has its own editor, heading
+and Form Editor. The FAQ form retains its existing `faq-booking` key; Booking
+uses `booking`. Field names are retained. No content persistence.
+
+Verification: runtime type-check and 221/221 runtime tests passed. Local
+browser checked separate FAQ/Booking navigation, eleven-section counts,
+Booking Form Editor selection, Catalogue description and card fields; the
+card stacks at mobile width. Publication evidence is recorded in the handover.
+Content values remain local preview edits, without persistence integration.
+
 Navigation for the product section editors opened from Edit. Authority:
 [ADR 0028 section editors companion](../decisions/0028-admin-drawer-section-editors.md);
 configuration contract: [Form configuration](form-configuration.md). The
@@ -19,7 +39,7 @@ Admin Shell map ([admin-shell.md](admin-shell.md)) is at its line limit.
 | Itinerary editor (numbered, movable step cards with an image, per combo) | `admin-station-product-itinerary-editor.js` | `admin-station-product-itinerary-editor.test.mjs` |
 | Info editor (three lists and six policy texts per combo, shared Why Book Direct) | `admin-station-product-info-editor.js` | `admin-station-product-info-editor.test.mjs` |
 | Keywords editor (three keyword lists, Browse or select) | `admin-station-product-keywords-editor.js`, `admin-station-keyword-field.js` | `admin-station-product-keywords-editor.test.mjs` |
-| FAQ / Booking editor (Q&A cards per combo, shared booking fields, Related Tours) | `admin-station-product-faq-booking-editor.js` | `admin-station-product-faq-booking-editor.test.mjs` |
+| FAQs editor (Q&A cards per combo) and Booking editor (shared booking fields and Catalogue destinations) | `admin-station-product-faq-booking-editor.js` | `admin-station-product-faq-booking-editor.test.mjs` |
 | Shared combo section editor (new combo sections build on it) | `admin-station-product-combo-editor.js` | same |
 | Repeater field | `admin-station-field-repeater.js` | same |
 | Combo activity tabs (all six combo sections) | `admin-station-product-combo-tabs.js` | `admin-station-product-combo-tabs.test.mjs`, and each section's test |

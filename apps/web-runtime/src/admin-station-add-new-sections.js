@@ -13,7 +13,7 @@ import { createProductMeetingEditor } from './admin-station-product-meeting-edit
 import { createProductItineraryEditor } from './admin-station-product-itinerary-editor.js';
 import { createProductInfoEditor } from './admin-station-product-info-editor.js';
 import { createProductKeywordsEditor } from './admin-station-product-keywords-editor.js';
-import { createProductFaqBookingEditor, pullOverviewBookingId } from './admin-station-product-faq-booking-editor.js';
+import { createProductFaqBookingEditor, createProductBookingEditor, pullOverviewBookingId } from './admin-station-product-faq-booking-editor.js';
 import { createConnectionsToggle } from './admin-station-connections-toggle.js';
 import { discardProductEditors, productEditorsState, publishProductEditors, showEditorFromTop } from './admin-station-product-editors.js';
 import { createProductPricing, productPricingFixture } from './admin-station-product-pricing.js';
@@ -24,7 +24,7 @@ import { createProductMeeting } from './admin-station-product-meeting.js';
 import { createProductItinerary } from './admin-station-product-itinerary.js';
 import { createProductInfo } from './admin-station-product-info.js';
 import { createProductKeywords } from './admin-station-product-keywords.js';
-import { createProductFaqBooking, faqBookingFixture } from './admin-station-product-faq-booking.js';
+import { createProductFaqBooking, createProductBooking, faqBookingFixture } from './admin-station-product-faq-booking.js';
 import { activityCount, createActivityCards, createActivityHeading } from './admin-station-activity.js';
 import { activePromotionCount, createPromotionCards, createPromotionsHeading } from './admin-station-promotions.js';
 import { createProductSections } from './admin-station-product-sections.js';
@@ -67,7 +67,7 @@ function mainShell(document, sections) {
 }
 
 /** The Overview values, with the two that belong to other sections pulled from them (Owner-directed): Booking ID
- * is FAQ / Booking's primary product code, and Price is Pricing's Advertised price as presented. */
+ * is Booking's primary product code, and Price is Pricing's Advertised price as presented. */
 function overviewProduct() {
   return {
     ...productSummaryFixture,
@@ -82,8 +82,9 @@ function productEditors(shell, product) {
   const pricing = createProductPricingEditor(shell);
   pullOverviewPrice(overview, pricing);
   const faqBooking = createProductFaqBookingEditor(shell);
-  pullOverviewBookingId(overview, faqBooking);
-  return [overview, pricing, createProductDescriptionEditor(shell), createProductMediaEditor(shell), createProductSnapshotEditor(shell), createProductMeetingEditor(shell), createProductItineraryEditor(shell), createProductInfoEditor(shell), createProductKeywordsEditor(shell), faqBooking];
+  const booking = createProductBookingEditor(shell);
+  pullOverviewBookingId(overview, booking);
+  return [overview, pricing, createProductDescriptionEditor(shell), createProductMediaEditor(shell), createProductSnapshotEditor(shell), createProductMeetingEditor(shell), createProductItineraryEditor(shell), createProductInfoEditor(shell), createProductKeywordsEditor(shell), faqBooking, booking];
 }
 
 /** The connections shell: holds the Promotions and Activity units so Full mode can scroll them together. @param {Document} document @param {ReadonlyArray<Node>} units */
@@ -112,7 +113,7 @@ export function mountAddNewSection(shell, id, label) {
   body.replaceChildren(...(id === 'presentation'
     ? [
       createProductSections(body, nextButton, previousButton),
-      mainShell(document, [createProductSummary(shell, product), createProductPricing(shell), createProductDescription(shell), createProductMedia(shell), createProductSnapshot(shell), createProductMeeting(shell), createProductItinerary(shell), createProductInfo(shell), createProductKeywords(shell), createProductFaqBooking(shell), ...productEditors(shell, product)]),
+      mainShell(document, [createProductSummary(shell, product), createProductPricing(shell), createProductDescription(shell), createProductMedia(shell), createProductSnapshot(shell), createProductMeeting(shell), createProductItinerary(shell), createProductInfo(shell), createProductKeywords(shell), createProductFaqBooking(shell), createProductBooking(shell), ...productEditors(shell, product)]),
       connectionsShell(document, [
         sectionUnit(document, 'promotions', 'Promotions', [createPromotionsHeading(document, activePromotionCount), ...(activePromotionCount > 0 ? [createPromotionCards(document)] : [])]),
         sectionUnit(document, 'activity', 'Activity', [createActivityHeading(document, activityCount), createActivityCards(document)]),

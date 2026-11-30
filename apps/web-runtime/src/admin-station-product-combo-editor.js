@@ -1,5 +1,4 @@
 import { fieldRepeaterValues, setFieldRepeaterValues } from './admin-station-field-repeater.js';
-import { checkboxListValues, setCheckboxListValues } from './admin-station-checkbox-field.js';
 import { createComboTabs } from './admin-station-product-combo-tabs.js';
 import { setAdminDrawerActionState } from './admin-station-drawer-footer.js';
 import { keepFieldStatus, syncContentFieldStatus } from './admin-station-field-status.js';
@@ -13,19 +12,17 @@ const SINGLE = 'single';
  * @param {string} field @param {string} key */
 export const comboFieldName = (field, key) => (key === SINGLE ? field : `${field}-combo-${key}`);
 
-/** @typedef {string | string[] | Record<string, string>[]} FieldValue */
+/** @typedef {string | Record<string, string>[]} FieldValue */
 
-/** A field's value: the ticked choices, a list's items, a chooser's choice or the one text. @param {Element} field
+/** A field's value: a list's items, a chooser's choice or the one text. @param {Element} field
  * @returns {FieldValue} */
 const read = (field) => {
-  if (field.classList.contains('wex-admin-checkbox-list')) return checkboxListValues(field);
   if (field.classList.contains('wex-admin-field-repeater')) return fieldRepeaterValues(field);
   return field.getAttribute('data-choice') ?? field.querySelector('textarea')?.value ?? '';
 };
 
 /** @param {Element} field @param {FieldValue} value */
 const write = (field, value) => {
-  if (field.classList.contains('wex-admin-checkbox-list')) { setCheckboxListValues(field, /** @type {string[]} */ (value)); return; }
   if (Array.isArray(value)) { setFieldRepeaterValues(field, /** @type {Record<string, string>[]} */ (value)); return; }
   if (field.hasAttribute('data-choice')) {
     /* The chooser draws itself when its item is chosen. */

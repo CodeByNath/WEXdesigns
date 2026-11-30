@@ -1,10 +1,12 @@
 /* FAQ / Booking shares Meeting's groups, bold text and existing neutral chips. */
-.wex-admin-product-faq-booking {
+.wex-admin-product-faq-booking,
+.wex-admin-product-booking {
   display: none;
   gap: var(--wex-admin-shell-drawer-heading-gap);
 }
 
-.wex-admin-shell[data-admin-drawer-mode="full"] .wex-admin-shell__drawer-body[data-admin-product-section="faq-booking"] .wex-admin-product-faq-booking {
+.wex-admin-shell[data-admin-drawer-mode="full"] .wex-admin-shell__drawer-body[data-admin-product-section="faq-booking"] .wex-admin-product-faq-booking,
+.wex-admin-shell[data-admin-drawer-mode="full"] .wex-admin-shell__drawer-body[data-admin-product-section="booking"] .wex-admin-product-booking {
   display: grid;
 }
 
@@ -20,7 +22,7 @@
   white-space: pre-line;
 }
 
-.wex-admin-product-faq-booking .wex-admin-product-summary__rows {
+:is(.wex-admin-product-faq-booking, .wex-admin-product-booking) .wex-admin-product-summary__rows {
   margin-block-start: 0;
   row-gap: var(--wex-space-8);
 }
@@ -38,7 +40,7 @@
 
 /* Owner-directed: 8px within Q&A and Booking details; group gaps stay unchanged. */
 @media (max-width: 767px) {
-  .wex-admin-product-faq-booking .wex-admin-product-summary__row + .wex-admin-product-summary__row {
+  :is(.wex-admin-product-faq-booking, .wex-admin-product-booking) .wex-admin-product-summary__row + .wex-admin-product-summary__row {
     margin-block-start: var(--wex-space-8);
   }
 }

@@ -29,7 +29,7 @@ test('movable cards: icon only Move up and down and Remove, unavailable at the e
 });
 
 test('Itinerary editor is wired and Off mutes the presentation rows', () => {
-  assert.match(read('admin-station-add-new-sections.js'), /createProductItineraryEditor\(shell\), createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\), faqBooking\];/);
+  assert.match(read('admin-station-add-new-sections.js'), /createProductItineraryEditor\(shell\), createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\), faqBooking, booking\];/);
   assert.match(read('admin-station-drawer-editor.css'), /\[data-admin-product-section="itinerary"\] \.wex-admin-product-editor\[data-admin-product-editor="itinerary"\]/);
   assert.match(read('admin-station-product-itinerary.js'), /row\.setAttribute\('data-presentation-field', `itinerary-steps\$\{suffix\}`\)/);
   assert.match(read('admin-station-field-status.css'), /\.wex-admin-product-itinerary \[data-presentation-field\]\[data-field-status="off"\]/);

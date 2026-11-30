@@ -51,7 +51,7 @@
 /* Equal space on both sides of a divider (Owner-directed): a label's own line leading sits above its letters,
  * so a label under a divider is pulled up by spacing 4. */
 .wex-admin-product-editor > .wex-admin-field-repeater[data-field-shared="first"] > .wex-admin-field-repeater__title,
-.wex-admin-product-editor > [data-field-name]:not([hidden]) + .wex-admin-field-repeater > .wex-admin-field-repeater__title {
+.wex-admin-product-editor > [data-field-name]:not([hidden]) + .wex-admin-field-repeater > :is(.wex-admin-field-repeater__title, .wex-admin-field-repeater__heading) {
   margin-block-start: calc(-1 * var(--wex-space-4));
 }
 
@@ -100,8 +100,18 @@
   display: none;
 }
 
-.wex-admin-field-repeater__title {
+.wex-admin-field-repeater__title,
+.wex-admin-field-repeater__description {
   margin: 0;
+}
+
+.wex-admin-field-repeater__heading {
+  display: grid;
+  gap: var(--wex-space-8);
+}
+
+.wex-admin-field-repeater__description {
+  color: var(--wex-color-text-secondary);
 }
 
 /* A repeater switched out (Combo short names while Type is unticked) takes no room. */
@@ -180,6 +190,12 @@
 /* Meeting point card (Owner reference): Time beside Label, then Address and Map URL full width. Itinerary step card:
  * Step title, Step description and Image, each full width. */
 [data-repeater-layout="card"] > :is([data-repeater-part="address"], [data-repeater-part="mapUrl"], [data-repeater-part="title"], [data-repeater-part="description"], [data-repeater-part="image"], [data-repeater-part="question"], [data-repeater-part="answer"]) {
+  grid-column: 1 / -1;
+}
+
+/* Catalogue destination card (Owner reference): Label and Absolute path full width, Category ID beside Slug.
+ * The existing card, spacing, Remove footer and mobile stack also apply in the Form Editor. */
+[data-field-name="faq-destinations"] [data-repeater-layout="card"] > :is([data-repeater-part="label"], [data-repeater-part="absolutePath"]) {
   grid-column: 1 / -1;
 }
 
@@ -356,16 +372,4 @@
 .wex-admin-product-editor > [hidden] + .wex-admin-outlined-field[data-field-shared="first"],
 .wex-admin-product-editor > [hidden] + .wex-admin-outlined-field[data-field-shared="first"][data-field-row="first"] + .wex-admin-outlined-field[data-field-row="second"] {
   margin-block-start: var(--wex-space-12);
-}
-
-/* Checkbox list (Related Tours): the existing checkboxes at the existing 8px rows. */
-.wex-admin-checkbox-list__choices {
-  display: grid;
-  justify-items: start;
-  gap: var(--wex-space-8);
-}
-
-/* Form Editor: a group shows one item, as a list does. */
-.wex-admin-shell__drawer[data-admin-drawer-editing]:has(.wex-admin-form-builder[aria-pressed="true"]) .wex-admin-checkbox-list__choices > :not(:first-child) {
-  display: none;
 }

@@ -73,7 +73,7 @@ test('the Overview editor is one outlined field per value, label on the border, 
   const editor = read('admin-station-product-overview-editor.js');
   for (const label of ['Name', 'Platform ID', 'Booking ID', 'Marketing Title', 'Tagline', 'Rating', 'Review count', 'Price', 'Duration', 'Language', 'Category']) assert.match(editor, new RegExp(`label: '${label}'`));
   assert.match(editor, /name: 'platform-id', label: 'Platform ID', key: 'id', readOnly: true/);
-  assert.match(read('admin-station-add-new-sections.js'), /createProductFaqBooking\(shell\), \.\.\.productEditors\(shell, product\)\]/);
+  assert.match(read('admin-station-add-new-sections.js'), /createProductFaqBooking\(shell\), createProductBooking\(shell\), \.\.\.productEditors\(shell, product\)\]/);
   const css = read('admin-station-outlined-field.css');
   assert.match(css, /border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);\s*border-radius: var\(--wex-radius-large\);/);
   assert.doesNotMatch(css, /:hover/);

@@ -187,9 +187,8 @@ for five Question/Answer pairs, then Booking details. Bold plain values and
 existing 16px gaps are retained. Booking system and Primary product code show
 reference values Rezdy and PBASBR. Optional Alt product code, Reviews embed /
 shortcode and Catalogue destinations print only with supplied content; reviews
-remain inert plain text. The four fully visible Related Tours choices and IDs
-use existing chips as preview data, not saved selections; clipped further choices
-are not invented. No editor, ordering controls, embed execution, booking provider
+remain inert plain text. Owner correction, 30 November 2026: Related Tours
+is removed from the presentation, both editors and preview data. No editor, ordering controls, embed execution, booking provider
 connection, persistence, new token or domain adapter.
 
 ## Drawer header options menu: View — Owner-directed, 2026-11-19
@@ -289,7 +288,7 @@ are unchanged. No new token or release.
 ## Booking details row refinement — Owner-directed, 2026-11-20
 
 Only Booking details' labelled rows (Booking system, product codes and supplied
-optional metadata including Related Tours) use `--wex-space-8` at desktop and
+optional metadata) use `--wex-space-8` at desktop and
 compact widths. Q&A retains its existing row and group spacing. The Booking
 details heading gap and internal chip gaps are unchanged. Preview only.
 

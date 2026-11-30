@@ -1,6 +1,5 @@
 import { createOutlinedField } from './admin-station-outlined-field.js';
 import { createChoiceField } from './admin-station-choice-field.js';
-import { createCheckboxListField } from './admin-station-checkbox-field.js';
 import { createFieldRepeater } from './admin-station-field-repeater.js';
 import { createComboSectionEditor } from './admin-station-product-combo-editor.js';
 import { faqBookingFixture } from './admin-station-product-faq-booking.js';
@@ -37,11 +36,8 @@ function bookingSystem(document, value) {
 }
 
 /**
- * The FAQ / Booking editor (Owner-directed, 30 November 2026): the presentation's values. Per combo, the FAQ list of
- * numbered, movable Q&A cards. Then, once for the product as in the presentation: Booking system beside Primary
- * product code (Overview's Booking ID follows it), Alt product code, Reviews embed / shortcode, Catalogue
- * destinations and Related Tours. Question, Answer and the primary code are required. Reviews text is kept as typed
- * and never executed. Field names start `faq-`, so Off never mutes another section.
+ * The FAQs editor: each combo keeps its own numbered, movable Q&A cards. Question and Answer are required.
+ * Its existing form key and field names are retained. Shared booking fields are in section 11's own editor.
  * @param {HTMLElement} shell
  * @param {import('./admin-station-product-faq-booking.js').ProductFaqBooking} [product]
  * @param {string} [scopeId]
@@ -50,7 +46,7 @@ export function createProductFaqBookingEditor(shell, product = faqBookingFixture
   const document = shell.ownerDocument;
   return createComboSectionEditor(shell, {
     id: 'faq-booking',
-    label: 'FAQ / Booking editor',
+    label: 'FAQs editor',
     tabsLabel: 'Combo FAQ editor groups',
     scopeId,
     groups: product.groups ?? [],
@@ -72,7 +68,24 @@ export function createProductFaqBookingEditor(shell, product = faqBookingFixture
         values: (source?.faqs ?? []).map((/** @type {import('./admin-station-product-faq-booking.js').ProductFaq} */ faq) => ({ ...faq })),
       }),
     ],
-    shared: () => [
+  });
+}
+
+/** Booking, Reviews and Catalogue destinations are shared across all combos.
+ * @param {HTMLElement} shell
+ * @param {import('./admin-station-product-faq-booking.js').ProductFaqBooking} [product]
+ * @param {string} [scopeId] */
+export function createProductBookingEditor(shell, product = faqBookingFixture, scopeId = productSummaryFixture.id) {
+  const document = shell.ownerDocument;
+  return createComboSectionEditor(shell, {
+    id: 'booking',
+    label: 'Booking editor',
+    tabsLabel: 'Booking editor groups',
+    scopeId,
+    groups: [],
+    isCombo: false,
+    product,
+    fields: () => [
       bookingSystem(document, product.bookingSystem),
       text(document, 'faq-primary-code', 'Primary product code', product.primaryCode, true, 'second'),
       text(document, 'faq-alt-code', 'Alt product code', product.altCode, false),
@@ -80,16 +93,17 @@ export function createProductFaqBookingEditor(shell, product = faqBookingFixture
       createFieldRepeater(document, {
         name: 'faq-destinations',
         label: 'Catalogue destinations',
+        description: 'Where a category or promotion page for this product lives, for example an early-bird page. Give an absolute path, or a category ID and a slug. Stored as typed; nothing is checked or used yet.',
         itemLabel: 'destination',
+        itemTitle: 'Catalogue destination',
         addText: 'Catalogue destination',
-        parts: [{ key: 'text', label: 'Destination', required: true }],
-        values: product.destinations.map((destination) => ({ text: destination })),
-      }),
-      createCheckboxListField(document, {
-        name: 'faq-related-tours',
-        label: 'Related Tours',
-        choices: product.relatedTours.map((tour) => [tour.id, `${tour.name} · ID: ${tour.id}`]),
-        values: product.relatedTours.map((tour) => tour.id),
+        parts: [
+          { key: 'label', label: 'Label' },
+          { key: 'absolutePath', label: 'Absolute path' },
+          { key: 'categoryId', label: 'Category ID' },
+          { key: 'slug', label: 'Slug' },
+        ],
+        values: product.destinations.map((destination) => ({ label: destination, absolutePath: '', categoryId: '', slug: '' })),
       }),
     ],
   });

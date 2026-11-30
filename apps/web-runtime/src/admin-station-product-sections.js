@@ -1,4 +1,4 @@
-/** Product sections supplied by the Owner's reference. All ten sections have preview content. */
+/** Product sections supplied by the Owner's reference. All eleven sections have preview content. */
 export const productSections = [
   { id: 'overview', label: 'Overview' },
   { id: 'pricing', label: 'Pricing' },
@@ -9,7 +9,8 @@ export const productSections = [
   { id: 'itinerary', label: 'Itinerary' },
   { id: 'info', label: 'Info' },
   { id: 'product-keywords', label: 'Keywords' },
-  { id: 'faq-booking', label: 'FAQ / Booking' },
+  { id: 'faq-booking', label: 'FAQs' },
+  { id: 'booking', label: 'Booking' },
 ];
 
 /** The numbered name of a section, as the navigation prints it. @param {string} id */
@@ -19,7 +20,7 @@ export function productSectionHeading(id) {
 }
 
 /**
- * The heading of a section as the reference prints it: the name, with its step count ("1 / 10") in the same count badge the Promotions heading uses, on the same line, space between.
+ * The heading of a section as the reference prints it: the name, with its step count ("1 / 11") in the same count badge the Promotions heading uses, on the same line, space between.
  * @param {Document} document @param {string} id @param {string} [className]
  */
 export function createProductSectionHead(document, id, className = '') {

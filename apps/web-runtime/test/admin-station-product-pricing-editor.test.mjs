@@ -78,7 +78,7 @@ test('repeater dividers: above its label and after it when fields follow, never 
   assert.match(css, /\+ \.wex-admin-field-repeater::before,\s*\.wex-admin-product-editor > \.wex-admin-field-repeater:has\(~ \[data-field-name\]:not\(\[hidden\]\)\)::after \{[^}]*inset-inline-start: calc\(-1 \* var\(--wex-space-16\)\);\s*inline-size: calc\(100% \+ var\(--wex-space-16\) \* 2\);\s*border-block-end: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(css, /@container wex-admin-drawer \(width >= 840px\) \{[^}]*inline-size: min\(calc\(100% \+ var\(--wex-space-16\) \* 2 \+ var\(--wex-action-button-icon-only-small-target-size\) \/ 2\), var\(--wex-admin-shell-drawer-column-max-inline-size\)\);/);
   assert.match(css, /::after \{\s*inset-block-end: calc\(-1 \* var\(--wex-border-width-default\)\);/);
-  assert.match(css, /> \[data-field-name\]:not\(\[hidden\]\) \+ \.wex-admin-field-repeater > \.wex-admin-field-repeater__title \{\s*margin-block-start: calc\(-1 \* var\(--wex-space-4\)\);/);
+  assert.match(css, /> \[data-field-name\]:not\(\[hidden\]\) \+ \.wex-admin-field-repeater > :is\(\.wex-admin-field-repeater__title, \.wex-admin-field-repeater__heading\) \{\s*margin-block-start: calc\(-1 \* var\(--wex-space-4\)\);/);
   assert.match(css, /> \.wex-admin-field-repeater:not\(\[hidden\]\) \+ \.wex-admin-outlined-field,\s*[^{]*\[data-field-row="second"\] \{\s*margin-block-start: var\(--wex-space-12\);/);
   assert.match(css, /\.wex-admin-field-repeater:not\(:hover, \[data-form-builder-selected\], \[data-field-status="off"\]\) > \* \{\s*opacity: var\(--wex-opacity-disabled\);/);
 });

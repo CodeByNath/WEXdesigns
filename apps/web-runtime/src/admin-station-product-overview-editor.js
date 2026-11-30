@@ -10,7 +10,7 @@ import { formConfigurationAdapterFor, restoreFormConfiguration } from './admin-s
 import { productEditorsState, registerProductEditor } from './admin-station-product-editors.js';
 
 /** The Overview text fields, from the Product Summary values and in its order. Platform ID is system-owned; Booking ID
- * is pulled from FAQ / Booking and Price from Pricing's Advertised price, so all three are read only here. Every editable
+ * is pulled from Booking and Price from Pricing's Advertised price, so all three are read only here. Every editable
  * field is required: Publish stays disabled while one is empty. */
 const overviewFields = [
   { name: 'name', label: 'Name', key: 'name', required: true },

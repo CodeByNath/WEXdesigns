@@ -507,14 +507,47 @@ reference only.
 - Once for the product, as in the presentation (shared fields): Booking system
   (chooser) beside Primary product code (required), Alt product code, Reviews
   embed / shortcode (kept as typed, never executed), **Catalogue destinations**
-  ("+ Catalogue destination") and **Related Tours**, a checkbox per tour.
+  ("+ Catalogue destination").
+- Catalogue destinations uses the existing multi-field repeater card: Label
+  and Absolute path full width, then Category ID beside Slug (stacked on
+  mobile), the existing bottom Remove action and "+ Catalogue destination".
+  Values remain plain text, with no validation, lookup or execution. Existing
+  destination preview text seeds Label; the other parts start empty. The
+  Form Editor treats the list as one field, shows one item with empty fields
+  and retains the shared Off, layout, spacing and divider rules.
+- Booking fields, Reviews and Catalogue destinations remain shared across
+  combos; changing the FAQ activity tab does not replace their values.
 - Overview's read only Booking ID follows the primary product code.
-- The booking system chooser offers only the supplied system, and the tours
-  only the preview ones, until a host supplies lists.
-- Related Tours is one field; the Form Editor shows its first item.
-- The shared editor now also keeps a chooser's choice and a checkbox group's
-  ticks.
+- The booking system chooser offers only the supplied system until a host
+  supplies its list. The shared editor keeps the chooser's choice.
+- Owner correction, 30 November 2026: remove Related Tours from the
+  presentation, both editors and preview data. Its unused checkbox-list
+  helper and styles are removed as well.
 
 Sources: `admin-station-product-faq-booking-editor.js`,
-`admin-station-checkbox-field.js`, `admin-station-product-combo-editor.js`;
+`admin-station-product-combo-editor.js`;
 test in `admin-station-product-faq-booking-editor.test.mjs`.
+
+
+## FAQs and Booking split (30 November 2026)
+
+Owner-directed: section **10. FAQs** contains only the activity-specific Q&A
+lists, with the existing combo tabs. Section **11. Booking** contains Booking
+system, Primary product code, Alt product code, Reviews embed / shortcode and
+Catalogue destinations. These remain shared product fields with no activity tabs.
+Both sections retain the existing presentation, content editor and Form Editor
+behavior, counts now use eleven sections, and Next/Previous includes Booking.
+The FAQ form retains its existing `faq-booking` key and Q&A field names;
+Booking has its own `booking` form key and retains the booking field names.
+
+Catalogue destinations prints the Owner's reference description under its
+heading, in the existing body-small text and secondary text colour:
+
+“Where a category or promotion page for this product lives, for example an
+early-bird page. Give an absolute path, or a category ID and a slug. Stored as
+typed; nothing is checked or used yet.”
+
+The shared repeater accepts an optional description. Its heading uses the
+existing 8px text gap; the established 24px list/card gaps, dividers, Form Editor
+selection and first-item rules are unchanged. Content values remain local
+preview edits, without persistence, URL validation or embed execution.

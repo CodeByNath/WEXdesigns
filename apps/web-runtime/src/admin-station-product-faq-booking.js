@@ -5,10 +5,9 @@ import { chips, labelledRows, node, productSummaryFixture } from './admin-statio
 import { syncPresentationFieldStatus } from './admin-station-field-status.js';
 
 /** @typedef {{ question: string, answer: string }} ProductFaq */
-/** @typedef {{ faqs: ReadonlyArray<ProductFaq>, isCombo?: boolean, groups?: ReadonlyArray<{ label: string, faqs: ReadonlyArray<ProductFaq> }>, reviews: string, bookingSystem: string, primaryCode: string, altCode: string, destinations: ReadonlyArray<string>, relatedTours: ReadonlyArray<{ name: string, id: string }> }} ProductFaqBooking */
+/** @typedef {{ faqs: ReadonlyArray<ProductFaq>, isCombo?: boolean, groups?: ReadonlyArray<{ label: string, faqs: ReadonlyArray<ProductFaq> }>, reviews: string, bookingSystem: string, primaryCode: string, altCode: string, destinations: ReadonlyArray<string> }} ProductFaqBooking */
 
-/* Read-only preview copy: combo FAQs switch by activity; booking details stay shared.
- * Related-tour choices are not persisted selections. */
+/* Read-only preview copy: combo FAQs switch by activity; booking details stay shared. */
 /** @type {ProductFaqBooking} */
 export const faqBookingFixture = {
   isCombo: productSummaryFixture.isCombo,
@@ -25,21 +24,15 @@ export const faqBookingFixture = {
   primaryCode: 'PBASBR',
   altCode: '',
   destinations: [],
-  relatedTours: [
-    { name: 'Kangaroos & Koalas', id: '805' },
-    { name: 'Natural Bridge', id: '806' },
-    { name: 'Lamington', id: '807' },
-    { name: 'Mt Tamborine', id: '808' },
-  ],
 };
 
 /** @param {Document} document @param {string} text */
 const copy = (document, text) => node(document, 'p', 'wex-admin-product-faq-booking__text wex-type-navigation-small-semibold', text);
 
-/* Each booking row's FAQ / Booking editor field; one for every combo. */
+/* Each shared booking row follows its Booking editor field. */
 const bookingFields = new Map([
   ['Booking system', 'faq-booking-system'], ['Primary product code', 'faq-primary-code'], ['Alt product code', 'faq-alt-code'],
-  ['Reviews embed / shortcode', 'faq-reviews'], ['Catalogue destinations', 'faq-destinations'], ['Related Tours', 'faq-related-tours'],
+  ['Reviews embed / shortcode', 'faq-reviews'], ['Catalogue destinations', 'faq-destinations'],
 ]);
 
 /** Rows follow their editor field's Off status. @param {ReturnType<typeof labelledRows>} rows @param {(label: string) => string | undefined} field */
@@ -74,7 +67,7 @@ function faqSections(document, faqs, suffix = '') {
 export function createProductFaqBooking(shell, product = faqBookingFixture) {
   const document = shell.ownerDocument;
   const section = node(document, 'section', 'wex-admin-product-faq-booking');
-  section.setAttribute('aria-label', 'Product FAQ and booking');
+  section.setAttribute('aria-label', 'Product FAQs');
   section.append(createProductSectionHead(document, 'faq-booking'));
   const groups = product.isCombo === true ? product.groups ?? [] : [];
   const firstGroup = groups[0];
@@ -90,6 +83,16 @@ export function createProductFaqBooking(shell, product = faqBookingFixture) {
     });
     section.append(tabs, panel);
   }
+  return section;
+}
+
+/** Shared booking metadata, independent of the FAQ activity tabs. Supplied shortcode text is never executed.
+ * @param {HTMLElement} shell @param {ProductFaqBooking} [product] */
+export function createProductBooking(shell, product = faqBookingFixture) {
+  const document = shell.ownerDocument;
+  const section = node(document, 'section', 'wex-admin-product-booking');
+  section.setAttribute('aria-label', 'Product booking');
+  section.append(createProductSectionHead(document, 'booking'));
   const booking = node(document, 'section', 'wex-admin-product-faq-booking__group wex-admin-product-faq-booking__booking');
   booking.setAttribute('aria-label', 'Booking details');
   booking.append(
@@ -100,7 +103,6 @@ export function createProductFaqBooking(shell, product = faqBookingFixture) {
       ...(product.altCode ? [/** @type {readonly [string, Node]} */ (['Alt product code', copy(document, product.altCode)])] : []),
       ...(product.reviews ? [/** @type {readonly [string, Node]} */ (['Reviews embed / shortcode', copy(document, product.reviews)])] : []),
       ...(product.destinations.length ? [/** @type {readonly [string, Node]} */ (['Catalogue destinations', chips(document, product.destinations)])] : []),
-      ...(product.relatedTours.length ? [/** @type {readonly [string, Node]} */ (['Related Tours', chips(document, product.relatedTours.map((tour) => `${tour.name} · ID: ${tour.id}`))])] : []),
     ]), (label) => bookingFields.get(label)),
   );
   section.append(booking);

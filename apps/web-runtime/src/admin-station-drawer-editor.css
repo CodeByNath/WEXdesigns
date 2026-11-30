@@ -42,6 +42,7 @@
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="itinerary"] .wex-admin-product-editor[data-admin-product-editor="itinerary"],
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="info"] .wex-admin-product-editor[data-admin-product-editor="info"],
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="product-keywords"] .wex-admin-product-editor[data-admin-product-editor="product-keywords"],
+.wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="booking"] .wex-admin-product-editor[data-admin-product-editor="booking"],
 .wex-admin-shell__drawer[data-admin-drawer-editing] .wex-admin-shell__drawer-body[data-admin-product-section="faq-booking"] .wex-admin-product-editor[data-admin-product-editor="faq-booking"] {
   display: grid;
   gap: var(--wex-space-24);

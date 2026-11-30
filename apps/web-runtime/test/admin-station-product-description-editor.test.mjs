@@ -11,7 +11,7 @@ test('Description editor: the presentation\'s two values from the shared builder
   assert.match(editor, /section\.dataset\.formId = 'description';/);
   assert.match(editor, /registerProductEditor\(section, \{/);
   assert.match(editor, /keepFieldStatus\(section, scopeId\);\s*void restoreFormConfiguration\(section, formConfigurationAdapterFor\(shell\)\);/);
-  assert.match(read('admin-station-add-new-sections.js'), /return \[overview, pricing, createProductDescriptionEditor\(shell\), createProductMediaEditor\(shell\), createProductSnapshotEditor\(shell\), createProductMeetingEditor\(shell\), createProductItineraryEditor\(shell\), createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\), faqBooking\];/);
+  assert.match(read('admin-station-add-new-sections.js'), /return \[overview, pricing, createProductDescriptionEditor\(shell\), createProductMediaEditor\(shell\), createProductSnapshotEditor\(shell\), createProductMeetingEditor\(shell\), createProductItineraryEditor\(shell\), createProductInfoEditor\(shell\), createProductKeywordsEditor\(shell\), faqBooking, booking\];/);
 });
 
 test('Description editor: each combo has its own two fields behind the activity tabs, the product\'s own when Type is unticked', async () => {

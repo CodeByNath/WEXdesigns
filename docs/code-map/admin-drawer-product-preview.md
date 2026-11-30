@@ -2,6 +2,10 @@
 
 ## Current verification
 
+- Local Owner correction, 30 November 2026: Related Tours removed from all
+  current presentation/editor source and preview data. Release authorised
+  30 November 2026; see the section-editor map and handover for current evidence.
+
 - Last visited / updated: 2026-11-20.
 - Verified WEX `main`: `06e507c5a06d8f906b9f75ccb8a4471143f3d768`.
 - Instruction ref: `origin/Project-work-instructions` at
@@ -86,7 +90,7 @@ Checked available Git history, including each section's creation commit, on
 | Eight Brisbane / Gold Coast itinerary steps | `97433ca` Itinerary |
 | Tour inclusions, exclusions and policies | `9a205be` Info |
 | Tour keyword vocabulary | `8a5d3b0` Keywords |
-| Five tour FAQs, Rezdy / PBASBR and related tours | `24ebe9f` FAQ / Booking |
+| Five tour FAQs and Rezdy / PBASBR | `24ebe9f` FAQ / Booking |
 
 Scuba preview images are reused in Media and Single Itinerary; they do not
 establish Scuba textual content for those sections. No older Scuba versions of
