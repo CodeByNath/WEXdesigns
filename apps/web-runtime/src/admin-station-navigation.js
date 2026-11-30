@@ -1,5 +1,6 @@
 import { announceLocationChange } from './admin-station-location.js';
 import { mountDashboardBody } from './admin-station-dashboard.js';
+import { FOUNDATION_OWNER, mountFoundationBody } from './admin-station-foundation.js';
 import { mountProductsBody } from './admin-station-products.js';
 import { ALL_SERVICES_OWNER } from './admin-station-services.js';
 
@@ -22,7 +23,7 @@ export const sidebarTabInputs = Object.freeze([
     label: 'Site',
     icon: 'site',
     children: Object.freeze([
-      Object.freeze({ id: 'foundation', label: 'Foundation' }),
+      Object.freeze({ id: FOUNDATION_OWNER, label: 'Foundation' }),
       Object.freeze({ id: 'pages', label: 'Pages' }),
     ]),
   }),
@@ -196,6 +197,9 @@ export function mountSidebarNavigation(shell, servicesSnapshot) {
     }
     if (selected.dataset.sidebarTab === ALL_SERVICES_OWNER) {
       mountProductsBody(shell, servicesSnapshot);
+    }
+    if (selected.dataset.sidebarTab === FOUNDATION_OWNER) {
+      mountFoundationBody(shell);
     }
     announceLocationChange(shell);
   });

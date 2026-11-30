@@ -1,0 +1,46 @@
+.wex-admin-foundation__swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--wex-space-16) var(--wex-space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line reaches the wrapper's side borders by cancelling its padding; the wrapper's own gap
+ * gives it equal space above and below. */
+.wex-admin-foundation__divider {
+  margin: 0 calc(var(--wex-border-width-default) - var(--wex-space-16));
+  border: 0;
+  border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+}
+
+.wex-admin-foundation__swatch {
+  display: grid;
+  gap: var(--wex-space-4);
+}
+
+.wex-admin-foundation__square {
+  block-size: var(--wex-space-64);
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+}
+
+.wex-admin-foundation__square--accent { background: var(--wex-color-accent); }
+.wex-admin-foundation__square--accent-dark { background: var(--wex-color-accent-dark); }
+.wex-admin-foundation__square--accent-light { background: var(--wex-color-accent-light); }
+.wex-admin-foundation__square--black { background: var(--wex-color-black); }
+.wex-admin-foundation__square--dark { background: var(--wex-color-dark); }
+.wex-admin-foundation__square--dark-grey { background: var(--wex-color-dark-grey); }
+.wex-admin-foundation__square--white { background: var(--wex-color-white); }
+.wex-admin-foundation__square--light { background: var(--wex-color-light); }
+.wex-admin-foundation__square--light-grey { background: var(--wex-color-light-grey); }
+.wex-admin-foundation__square--yellow { background: var(--wex-color-yellow); }
+.wex-admin-foundation__square--yellow-dark { background: var(--wex-color-yellow-dark); }
+.wex-admin-foundation__square--yellow-light { background: var(--wex-color-yellow-light); }
+.wex-admin-foundation__square--green { background: var(--wex-color-green); }
+.wex-admin-foundation__square--green-dark { background: var(--wex-color-green-dark); }
+.wex-admin-foundation__square--green-light { background: var(--wex-color-green-light); }
+.wex-admin-foundation__square--red { background: var(--wex-color-red); }
+.wex-admin-foundation__square--red-dark { background: var(--wex-color-red-dark); }
+.wex-admin-foundation__square--red-light { background: var(--wex-color-red-light); }

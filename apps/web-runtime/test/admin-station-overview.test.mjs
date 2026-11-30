@@ -13,14 +13,15 @@ const [overview, overviewCss, products, productsCss, navigation, services] = awa
 
 test('mounts Overview independently from the Manager list/grid module', () => {
   assert.match(overview, /export function mountOverviewModule\(mount, snapshot, actions = \{\}\)/);
-  assert.match(overview, /heading\.textContent = 'Overview';/);
+  assert.match(overview, /createOverviewFrame\(document, \{ title: 'Overview', titleId: 'wex-admin-overview-title'/);
   assert.match(overview, /heading\.className = 'wex-component-title';/);
+  assert.match(overview, /overview\.append\(header\);\s*return overview;/);
   assert.match(overview, /snapshot\.services\.filter\(\(\{ status \}\) => status === 'active'\)\.length/);
   assert.match(overview, /wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small-menu/);
   assert.match(overview, /scopeToggle\.append\(createSystemIcon\(document, 'plus'\), createSystemIcon\(document, 'chevron-down'\)\)/);
   assert.match(overview, /scopeToggle\.setAttribute\('aria-label', 'Add new'\)/);
   assert.match(overview, /scopeToggle\.setAttribute\('aria-expanded', String\(!scopeMenu\.hidden\)\)/);
-  assert.match(overview, /actions\.onAddNew\?\.\(addNew\);/);
+  assert.match(overview, /onAddNew\?\.\(addNew\);/);
   assert.doesNotMatch(overview, /requestAdminDrawer|data-admin-drawer/);
   assert.match(products, /import \{ adminDrawerCompartment, requestAdminDrawer \} from '\.\/admin-station-drawer\.js';/);
   assert.match(products, /adminDrawerCompartment\(shell, 'body'\)\?\.replaceChildren\(\);/);

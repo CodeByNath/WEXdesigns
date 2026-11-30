@@ -565,3 +565,14 @@ No sample Promotions or Activity are mounted for fresh or host-supplied records.
 
 The Site Sidebar group lists Foundation before Pages, as the same leaf tab.
 Header search derives its entry from the same Sidebar inputs.
+
+## Owner-directed Foundation Colours module — 2026-11-30
+
+Selecting Foundation mounts a Colours module at the top of Admin Body. It uses
+the same module frame as Overview (component title, Add new action and menu),
+built by one shared function; its Add New item has no command yet. Inside are
+two 3 by 3 groups in three equal columns, separated by a line that reaches the
+frame's side borders: Accent 1–3, Black, Dark, Dark Grey, White, Light and
+Light Grey; then Warning, Success and Error 1–3, one family per column. Each
+colour is a root colour token, in a block that fills its column at spacing 64
+height with the large radius.
