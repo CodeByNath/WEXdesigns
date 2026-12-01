@@ -2,13 +2,13 @@
   "schema": "wex-studio-staging-pointer@1",
   "contract": "wex-studio-host@1",
   "change": "advance",
-  "sequence": 462,
-  "releaseId": "wex-studio-v1-b5d79f3eb1d779c863d0d10ae679e93dbaed8b26",
-  "manifestPath": "wex-studio-v1-b5d79f3eb1d779c863d0d10ae679e93dbaed8b26/manifest.json",
-  "manifestDigest": "sha384-7Ha23P8tuxYYAZIxWrkhgqxK8en8Glk7G6b4Qq62Jap7A2SBTuBUP8ovqO1s1XXq",
+  "sequence": 463,
+  "releaseId": "wex-studio-v1-aba0b0203592d308d6c5bc32cf12411063e8a91d",
+  "manifestPath": "wex-studio-v1-aba0b0203592d308d6c5bc32cf12411063e8a91d/manifest.json",
+  "manifestDigest": "sha384-Ngh+rQNOCF6XfriU6A27gjT1HS48eYB71v7qArA8asOhNKUZDzK1fk0no1SY9jXc",
   "previous": {
-    "sequence": 461,
-    "releaseId": "wex-studio-v1-3567ef96af67b0bb9235b235282c1631719e719b",
-    "manifestDigest": "sha384-rEVWbDVHF/miHKMAhdsa2+78zz/U94gS2v8tHOxYZ739PGdFdQ60ac5mU5cP6mit"
+    "sequence": 462,
+    "releaseId": "wex-studio-v1-b5d79f3eb1d779c863d0d10ae679e93dbaed8b26",
+    "manifestDigest": "sha384-7Ha23P8tuxYYAZIxWrkhgqxK8en8Glk7G6b4Qq62Jap7A2SBTuBUP8ovqO1s1XXq"
   }
 }
