@@ -9,13 +9,10 @@
 .wex-admin-foundation__swatches {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  /* The gaps between cards equal the wrapper's padding around them. */
   gap: var(--wex-space-16);
   margin: 0;
-  /* The content wrapper of the service modules: their inner border, radius and cell padding. */
-  padding: var(--wex-space-16) calc(var(--wex-space-16) - var(--wex-border-width-default));
-  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
-  border-radius: var(--wex-radius-large);
+  /* The cards sit directly in the module: no inner border or padding. */
+  padding: 0;
   list-style: none;
 }
 

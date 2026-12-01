@@ -31,8 +31,9 @@ test('each module prints a 3 by 3 swatch group, side by side, from the root colo
   assert.match(foundationCss, /__swatches \{[^}]*gap: var\(--wex-space-16\);/);
   assert.match(foundationCss, /__swatch \{[^}]*padding-block-end: var\(--wex-space-8\);\s*overflow: hidden;\s*border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);\s*border-radius: var\(--wex-radius-large\);/);
   assert.match(foundationCss, /__meta \{[^}]*padding-inline: var\(--wex-space-8\) var\(--wex-space-4\);/);
-  // Each group sits in the content wrapper used by the service modules.
-  assert.match(foundationCss, /__swatches \{[^}]*border: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);\s*border-radius: var\(--wex-radius-large\);/);
+  // The cards sit directly in the module, with no inner border or padding around them.
+  assert.match(foundationCss, /__swatches \{[^}]*padding: 0;/);
+  assert.doesNotMatch(foundationCss, /__swatches \{[^}]*border[a-z-]*:/);
   // Each colour block stretches across its column; only its height is fixed.
   assert.doesNotMatch(foundationCss, /inline-size: var|justify-items/);
   assert.doesNotMatch(foundationCss, /#[0-9a-f]{3,8}\b|rgb\(/i);
