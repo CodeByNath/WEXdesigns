@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 
+const modeHandle = await readFile(new URL('../src/admin-station-mode-handle.js', import.meta.url), 'utf8');
 const drawerNotifications = await readFile(new URL('../src/admin-station-drawer-notifications.js', import.meta.url), 'utf8');
 
 const [shell, drawer, layout, handleCss, index, icons, headerCss, headerJs, pillCss] = await Promise.all([
@@ -34,32 +35,34 @@ test('provides one standalone pill handle that drags the Drawer one approved mod
   assert.doesNotMatch(icons, /handlebar|grip-vertical|data-handlebar-half/);
   assert.match(drawer, /function drawerModeWidths\(shell\)[\s\S]*getBoundingClientRect\(\)\.width/);
   assert.match(drawer, /function drawerModeAfter\(shell, mode, direction\)[\s\S]*entry\.width > width : entry\.width < width/);
-  assert.match(drawer, /handle\.addEventListener\('pointerdown'[\s\S]*setPointerCapture\(event\.pointerId\)/);
-  assert.match(drawer, /const MODE_TRAVEL = 96;/);
+  assert.match(modeHandle, /handle\.addEventListener\('pointerdown'[\s\S]*setPointerCapture\(event\.pointerId\)/);
+  assert.match(modeHandle, /const MODE_TRAVEL = 96;/);
   assert.match(drawer, /function syncHandleSeam\(shell\)[\s\S]*toggleAttribute\('data-admin-drawer-mode-control-seam', main instanceof HTMLElement && width\(shell\.dataset\.adminDrawerMode \?\? 'default'\) >= main\.getBoundingClientRect\(\)\.width - 1\)/);
-  assert.equal((drawer.match(/syncHandleSeam\(shell\);/g) ?? []).length, 5);
+  assert.equal((drawer.match(/syncHandleSeam\(shell\);/g) ?? []).length, 4);
   assert.match(handleCss, /\[data-admin-drawer-mode-control-seam\] \{\s*inset-inline-start: calc\(var\(--wex-space-4\) \/ 2\);\s*transform: translateX\(-50%\);/);
-  assert.match(drawer, /const closing = event\.type === 'pointerup' && drag\.closing;\s*if \(closing\) closeAdminDrawer\(shell\);\s*stopDrag\(!closing\);/);
-  assert.match(drawer, /const STRETCH_MAX = 40;[\s\S]*const SPRING_BACK = 200;/);
-  assert.match(drawer, /drawer\.animate\(\{ inlineSize: `\$\{restWidth \+ delta\}px` \}, \{ duration: 0, fill: 'forwards' \}\)/);
-  assert.match(drawer, /setPull\(\(direction === 'decrease' \? 1 : -1\) \* stretchFor\(travel, limit\)\);\s*return;\s*\}\s*releasePull\(false\);/);
-  assert.match(drawer, /prefers-reduced-motion: reduce/);
-  assert.match(drawer, /event\.buttons === 0\) \{\s*stopDrag\(\);\s*return;/);
-  assert.match(drawer, /const limit = Math\.min\(MODE_TRAVEL, widthGap\(mode, next\)\);\s*if \(Math\.abs\(travel\) < limit\) \{/);
+  assert.match(modeHandle, /const closing = event\.type === 'pointerup' && drag\.closing;\s*if \(closing\) close\(\);\s*stopDrag\(!closing\);/);
+  assert.match(drawer, /mountModeHandle\(handle, \{\s*surface: drawer,[\s\S]*close: \(\) => closeAdminDrawer\(shell\),\s*\}\);/);
+  assert.match(modeHandle, /const STRETCH_MAX = 40;[\s\S]*const SPRING_BACK = 200;/);
+  assert.match(modeHandle, /surface\.animate\(\{ inlineSize: `\$\{restWidth \+ pullDelta\}px` \}, \{ duration: 0, fill: 'forwards' \}\)/);
+  assert.match(modeHandle, /setPull\(\(direction === 'decrease' \? 1 : -1\) \* stretchFor\(travel, limit\)\);\s*return;\s*\}\s*releasePull\(false\);/);
+  assert.match(modeHandle, /prefers-reduced-motion: reduce/);
+  assert.match(modeHandle, /event\.buttons === 0\) \{\s*stopDrag\(\);\s*return;/);
+  assert.match(modeHandle, /const limit = Math\.min\(MODE_TRAVEL, widthGap\(mode, next\)\);\s*if \(Math\.abs\(travel\) < limit\) \{/);
   assert.match(drawer, /function availableModeWidths\(shell\)[\s\S]*const halfExists = width\('half'\) > width\('default'\) \+ 1 && width\('half'\) >= HALF_MIN_WIDTH;[\s\S]*entry\.mode === 'wide'\) return entry\.width > below \+ 1;[\s\S]*entry\.mode === 'full'\) return drawerShell\(shell\)\?\.dataset\.adminDrawerColumns === '2';/);
   assert.match(drawer, /candidate\.columns === undefined \|\| candidate\.columns === 1 \|\| candidate\.columns === 2/);
   assert.match(drawer, /drawer\.dataset\.adminDrawerColumns = String\(request\.columns \?\? 1\);/);
   assert.match(drawer, /delete drawer\.dataset\.adminDrawerColumns;/);
   assert.match(drawer, /shell\.dataset\.adminDrawerMode = fitMode\(shell, request\.mode \?\? 'default'\);/);
   assert.match(drawer, /resize', \(\) => \{\s*if \(drawer\.hidden\) return;\s*shell\.dataset\.adminDrawerMode = fitMode\(/);
-  assert.match(drawer, /const changeMode = \(direction\) => \{[\s\S]*next === mode && direction === 'increase'\) closeAdminDrawer\(shell\)/);
-  assert.match(drawer, /pullAnimation\?\.cancel\(\);[\s\S]*drag\.closing = false;\s*if \(next === mode\) \{\s*drag\.closing = direction === 'increase' && travel >= MODE_TRAVEL;/);
+  assert.match(modeHandle, /const changeMode = \(direction\) => \{[\s\S]*next === mode && direction === 'increase'\) close\(\)/);
+  assert.match(modeHandle, /pullAnimation\?\.cancel\(\);[\s\S]*drag\.closing = false;\s*if \(next === mode\) \{\s*drag\.closing = direction === 'increase' && travel >= MODE_TRAVEL;/);
 
   assert.doesNotMatch(drawer, /HALF_FULL|isHalfFullPair|handleCentre|grabOffset|jumpFraction|originX|RUBBER|rubberBand|jumpDistance|modeAfter\(|releaseMode|style\./);
-  assert.doesNotMatch(drawer, /FLICK|samples|snapped|pointerSpeed|recordSample/);
-  assert.match(drawer, /shell\.dataset\.adminDrawerMode = next;\s*syncHandleSeam\(shell\);\s*restWidth = drawer\.getBoundingClientRect\(\)\.width;\s*drag\.anchorX = event\.clientX;/);
-  assert.match(drawer, /handle\.addEventListener\('pointerup', endDrag\);[\s\S]*handle\.addEventListener\('pointercancel', endDrag\);/);
-  assert.match(drawer, /event\.key === 'ArrowLeft' \? 'decrease' : 'increase'/);
+  assert.doesNotMatch(modeHandle, /FLICK|samples|snapped|pointerSpeed|recordSample/);
+  assert.match(modeHandle, /setMode\(next\);\s*restWidth = surface\.getBoundingClientRect\(\)\.width;\s*drag\.anchorX = event\.clientX;/);
+  assert.match(drawer, /setMode: \(mode\) => \{ shell\.dataset\.adminDrawerMode = mode; syncHandleSeam\(shell\); \},/);
+  assert.match(modeHandle, /handle\.addEventListener\('pointerup', endDrag\);[\s\S]*handle\.addEventListener\('pointercancel', endDrag\);/);
+  assert.match(modeHandle, /event\.key === 'ArrowLeft' \? 'decrease' : 'increase'/);
   assert.doesNotMatch(drawer, /ownerDocument\.addEventListener\('click', \(event\) => \{[\s\S]*changeMode\(/);
   assert.match(drawer, /let pressedHandle = false;\s*shell\.ownerDocument\.addEventListener\('pointerdown', \(event\) => \{\s*pressedHandle = \(handle instanceof HTMLElement && event\.target instanceof Node && handle\.contains\(event\.target\)\)\s*\|\| event\.composedPath\(\)\.includes\(drawer\);\s*\}, true\);/);
   assert.match(drawer, /ownerDocument\.addEventListener\('click', \(event\) => \{\s*if \(pressedHandle\) \{\s*pressedHandle = false;\s*return;\s*\}/);

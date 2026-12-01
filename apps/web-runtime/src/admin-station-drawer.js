@@ -1,3 +1,4 @@
+import { mountModeHandle } from './admin-station-mode-handle.js';
 import { closeAdminDrawerDropdown, mountAdminDrawerNotifications } from './admin-station-drawer-notifications.js';
 import { closeAdminDrawerActionMenu, exitAdminDrawerEditor, mountAdminDrawerFooter, setAdminDrawerActionState, setAdminDrawerViewEdit } from './admin-station-drawer-footer.js';
 import { isAdminDrawerSidebar, resetAdminDrawerSidebar, setAdminDrawerSidebar } from './admin-station-drawer-sidebar.js';
@@ -11,12 +12,6 @@ export { setAdminDrawerHeader };
 
 const ADMIN_DRAWER_REQUEST_EVENT = 'wex:admin-drawer-request';
 const drawerModes = new Set(['default', 'half', 'wide', 'full']);
-/** Pointer travel (px) that jumps the Drawer one mode, either way, whatever the screen size. Capped at the gap between the two edges on small screens. */
-const MODE_TRAVEL = 96;
-/** Most the Drawer stretches (px) while the pointer pulls toward a jump. */
-const STRETCH_MAX = 40;
-/** Time (ms) the Drawer takes to spring back when released short of a jump. */
-const SPRING_BACK = 200;
 /** Half does not exist when it would be narrower than this (px): the Drawer jumps from Default to Full (Owner-directed, 2026-11-15). */
 const HALF_MIN_WIDTH = 720;
 
@@ -192,120 +187,22 @@ export function mountAdminDrawerShell(shell) {
 
   const handle = drawer.querySelector('[data-admin-drawer-mode-control]');
   if (handle instanceof HTMLButtonElement) {
-    /** One step toward wider (`decrease`) or narrower (`increase`). Narrower than the narrowest mode closes the Drawer. @param {'decrease' | 'increase'} direction */
-    const changeMode = (direction) => {
-      const mode = /** @type {AdminDrawerMode} */ (shell.dataset.adminDrawerMode ?? 'default');
-      const next = drawerModeAfter(shell, mode, direction);
-      if (next === mode && direction === 'increase') closeAdminDrawer(shell);
-      else shell.dataset.adminDrawerMode = next;
-      syncHandleSeam(shell);
-    };
-    /** @type {{ pointerId: number, anchorX: number, closing: boolean } | null} */
-    let drag = null;
-    // The elastic pull is a Web Animations width on the Drawer, not inline CSS.
-    // restWidth is the Drawer width in its current mode.
-    let restWidth = 0;
-    /** @type {Animation | null} */
-    let pullAnimation = null;
-    let pullDelta = 0;
-    const reduceMotion = () => shell.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? false;
-    /** Stretch the Drawer by `delta` px (wider when positive). @param {number} delta */
-    const setPull = (delta) => {
-      if (reduceMotion()) return;
-      pullAnimation?.cancel();
-      pullDelta = delta;
-      pullAnimation = drawer.animate({ inlineSize: `${restWidth + delta}px` }, { duration: 0, fill: 'forwards' });
-    };
-    /** Drop the pull; spring back to the mode width unless the Drawer is jumping or closing. @param {boolean} spring */
-    const releasePull = (spring) => {
-      const held = pullAnimation;
-      pullAnimation = null;
-      if (!held) return;
-      if (spring) drawer.animate({ inlineSize: [`${restWidth + pullDelta}px`, `${restWidth}px`] }, { duration: SPRING_BACK, easing: 'ease-out' });
-      held.cancel();
-    };
-    /** Elastic stretch for a pull of `travel` px toward a jump at `limit` px: eases out so it resists. @param {number} travel @param {number} limit */
-    const stretchFor = (travel, limit) => {
-      const t = Math.min(Math.abs(travel) / limit, 1);
-      return STRETCH_MAX * (1 - (1 - t) * (1 - t));
-    };
-    const stopDrag = (spring = true) => {
-      releasePull(spring);
-      drag = null;
-      delete handle.dataset.adminDrawerModeControlDragging;
-    };
-    handle.addEventListener('pointerdown', (event) => {
-      if (drawer.hidden || event.button !== 0) return;
-      drag = { pointerId: event.pointerId, anchorX: event.clientX, closing: false };
-      restWidth = drawer.getBoundingClientRect().width;
-      handle.setPointerCapture(event.pointerId);
-      handle.dataset.adminDrawerModeControlDragging = '';
-    });
-    /** Width gap between two modes. @param {AdminDrawerMode} a @param {AdminDrawerMode} b */
-    const widthGap = (a, b) => {
-      const widths = drawerModeWidths(shell);
-      return Math.abs((widths.find((entry) => entry.mode === a)?.width ?? 0) - (widths.find((entry) => entry.mode === b)?.width ?? 0));
-    };
-    // Every mode switches only after a fixed MODE_TRAVEL of pointer travel from
-    // where the pointer stood when that mode began (the grab or the last jump),
-    // so the drag length never grows with the screen. One mode per move. Left
-    // stretches the Drawer, right collapses it. The same travel to the right
-    // from the narrowest mode arms the close, which happens on release, never
-    // while the handle is still held.
-    handle.addEventListener('pointermove', (event) => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      // A move with no button held is a hover, never a drag. It clears a drag
-      // whose release was lost, for example when the Drawer closed under it.
-      if (event.buttons === 0) {
-        stopDrag();
-        return;
-      }
-      const travel = event.clientX - drag.anchorX;
-      if (travel === 0) return;
-      const direction = travel < 0 ? 'decrease' : 'increase';
-      const mode = /** @type {AdminDrawerMode} */ (shell.dataset.adminDrawerMode ?? 'default');
-      // Mode widths are measured from the real mode rules, so the pull is lifted first.
-      pullAnimation?.cancel();
-      const next = drawerModeAfter(shell, mode, direction);
-      drag.closing = false;
-      if (next === mode) {
-        drag.closing = direction === 'increase' && travel >= MODE_TRAVEL;
-        setPull(direction === 'increase' ? -stretchFor(travel, MODE_TRAVEL) : 0);
-        return;
-      }
-      const limit = Math.min(MODE_TRAVEL, widthGap(mode, next));
-      if (Math.abs(travel) < limit) {
-        setPull((direction === 'decrease' ? 1 : -1) * stretchFor(travel, limit));
-        return;
-      }
-      releasePull(false);
-      shell.dataset.adminDrawerMode = next;
-      syncHandleSeam(shell);
-      restWidth = drawer.getBoundingClientRect().width;
-      drag.anchorX = event.clientX;
-    });
-    // A close armed by the drag happens on release. Nothing else happens on
-    // release: a jump needs its full MODE_TRAVEL while the handle is held.
-    const endDrag = (/** @type {PointerEvent} */ event) => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      const closing = event.type === 'pointerup' && drag.closing;
-      if (closing) closeAdminDrawer(shell);
-      stopDrag(!closing);
-    };
-    handle.addEventListener('pointerup', endDrag);
-    handle.addEventListener('pointercancel', endDrag);
-    handle.addEventListener('keydown', (event) => {
-      if (drawer.hidden || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-      event.preventDefault();
-      changeMode(event.key === 'ArrowLeft' ? 'decrease' : 'increase');
+    const currentMode = () => /** @type {AdminDrawerMode} */ (shell.dataset.adminDrawerMode ?? 'default');
+    mountModeHandle(handle, {
+      surface: drawer,
+      isOpen: () => !drawer.hidden,
+      mode: currentMode,
+      setMode: (mode) => { shell.dataset.adminDrawerMode = mode; syncHandleSeam(shell); },
+      modeAfter: (mode, direction) => drawerModeAfter(shell, mode, direction),
+      widthOf: (mode) => drawerModeWidths(shell).find((entry) => entry.mode === mode)?.width ?? 0,
+      close: () => closeAdminDrawer(shell),
     });
     // A resized window keeps only the modes that exist at the new width.
     shell.ownerDocument.defaultView?.addEventListener('resize', () => {
       if (drawer.hidden) return;
-      shell.dataset.adminDrawerMode = fitMode(shell, /** @type {AdminDrawerMode} */ (shell.dataset.adminDrawerMode ?? 'default'));
+      shell.dataset.adminDrawerMode = fitMode(shell, currentMode());
       syncHandleSeam(shell);
     });
-    handle.addEventListener('click', (event) => event.stopPropagation());
   }
 
   mountAdminDrawerHeader(shell);

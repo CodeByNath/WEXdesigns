@@ -492,7 +492,7 @@ adapters, schemas, or pluggable components.
 - Runtime route: [`apps/web-runtime/admin-station/index.html`](../../apps/web-runtime/admin-station/index.html)
 - Runtime entry resources: [`apps/web-runtime/src/admin-station.css`](../../apps/web-runtime/src/admin-station.css), [`apps/web-runtime/src/admin-station.js`](../../apps/web-runtime/src/admin-station.js), [`apps/web-runtime/src/admin-station-runtime.js`](../../apps/web-runtime/src/admin-station-runtime.js), [`apps/web-runtime/src/admin-station-shell.js`](../../apps/web-runtime/src/admin-station-shell.js)
 - Admin Drawer placement and allocation boundary:
-  [`apps/web-runtime/src/admin-station-drawer.js`](../../apps/web-runtime/src/admin-station-drawer.js), with its shell styles in [`packages/wex/src/foundations/layout.css`](../../packages/wex/src/foundations/layout.css)
+  [`apps/web-runtime/src/admin-station-drawer.js`](../../apps/web-runtime/src/admin-station-drawer.js), with its shell styles in [`packages/wex/src/foundations/layout.css`](../../packages/wex/src/foundations/layout.css); handle behaviour, shared with the Modal Editor, in [`admin-station-mode-handle.js`](../../apps/web-runtime/src/admin-station-mode-handle.js)
 - Admin Body full-workspace request boundary:
   [`apps/web-runtime/src/admin-station-body.js`](../../apps/web-runtime/src/admin-station-body.js)
 - Empty Dashboard workspace:
