@@ -6,11 +6,11 @@ const [foundation, foundationCss, navigation, entryCss] = await Promise.all([
   'admin-station-foundation.js', 'admin-station-foundation.css', 'admin-station-navigation.js', 'admin-station.css',
 ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
 
-test('Foundation mounts Colours and Status modules from the shared module frame', () => {
+test('Foundation mounts Base colours and System colours modules from the shared module frame', () => {
   assert.match(navigation, /if \(selected\.dataset\.sidebarTab === FOUNDATION_OWNER\) \{\s*mountFoundationBody\(shell\);/);
-  assert.match(foundation, /createOverviewFrame\(document, \{ title, titleId \}\)/);
-  assert.match(foundation, /createModule\('Colours', 'wex-admin-colours-title', colourSwatches\)/);
-  assert.match(foundation, /createModule\('Status', 'wex-admin-status-title', statusSwatches\)/);
+  assert.match(foundation, /createOverviewFrame\(document, \{ title, titleId, onAddNew:/);
+  assert.match(foundation, /createModule\('Base colours', 'wex-admin-colours-title', colourSwatches, \{ group: 'base', title: 'Custom Base colours' \}\)/);
+  assert.match(foundation, /createModule\('System colours', 'wex-admin-status-title', statusSwatches, \{ group: 'system', title: 'Custom system colours' \}\)/);
   assert.match(entryCss, /@import "\.\/admin-station-foundation\.css";/);
 });
 
@@ -44,11 +44,21 @@ test('each colour shows its HEX and an eyedropper that opens it in the modal edi
   const editor = await readFile(new URL('../src/admin-station-colour-editor.js', import.meta.url), 'utf8');
   assert.match(editor, /value\.textContent = shown \? shown\.slice\(1\)\.toUpperCase\(\) : '';/);
   assert.match(foundation, /createSystemIcon\(document, 'eye-dropper'\)/);
-  assert.match(foundation, /openAdminModalEditor\(shell, \{ owner: `foundation-colour-\$\{colour\}`, label: name, body: editor\.element, actions: editor\.actions, onClose: editor\.close, trigger: edit \}\)/);
+  assert.match(foundation, /openAdminModalEditor\(shell, \{ owner: `foundation-colour-\$\{colour\}`, label: name, icon: 'eye-dropper', body: editor\.element, actions: editor\.actions, onClose: editor\.close, trigger: edit \}\)/);
   assert.match(editor, /element\.append\(heading\(document, 'Custom colour'\), picker\.element, heading\(document, 'Presets'\), list\);/);
   assert.match(foundation, /WexFoundationColourNameSchema\.options\.map/);
   // Nothing is saved without a chosen action.
   assert.doesNotMatch(foundation, /store\.(save|publish)\(/);
+});
+
+test('Add New opens a named swatch editor, and added swatches follow a full width divider and label', async () => {
+  const editor = await readFile(new URL('../src/admin-station-colour-editor.js', import.meta.url), 'utf8');
+  assert.match(editor, /createOutlinedField\(document, \{ name: 'swatch-name', label: 'Name'/);
+  assert.match(editor, /publishable: subject\.complete\(\) && store\.isPublishable\(key\)/);
+  assert.match(foundation, /open\(newSwatchId\(\), \{ returnFocus \}\)/);
+  assert.match(foundation, /element\.append\(heading, list\);\s*element\.hidden = true;/);
+  assert.match(foundationCss, /__custom \{[^}]*margin-inline: calc\(var\(--wex-border-width-default\) - var\(--wex-space-16\)\);[^}]*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.match(foundationCss, /__custom\[hidden\] \{\s*display: none;/);
 });
 
 test('on small screens the eyedropper is hidden and its button covers the card', () => {

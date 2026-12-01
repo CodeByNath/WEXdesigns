@@ -13,24 +13,35 @@ that is part of the Admin Station and looks like the Drawer.
 
 1. **Shell.** A centred frame with a Header, Body and Footer over the Admin
    Body, on the Overlay Glass mode (`admin-station-modal-editor.js`). The
-   requester supplies the label, the Body and what the actions do.
-2. **Drawer styles.** Header, Footer, menus and buttons carry the Drawer
-   classes. No new tokens or Global Component registration.
-3. **Header.** The label of what is being edited, a three-dots menu of the
-   other modes, and Close (x).
-4. **Modes.** Default 580px, Wide 720px (offered only where it is wider than
-   Default) and Full width. Never narrower than the content or wider than the
-   Admin Body. Default and Wide keep the 14 : 11 shape of the Owner's reference
-   as a minimum height and grow to the available height; Full width takes all
-   of it. Each opening starts in Default.
-5. **Footer.** The Drawer's left chevron (undo one change) and one split button
-   listing Publish, Save and Reset. The button names the next action: Publish
-   when it applies, otherwise Save, otherwise Reset; an untouched record shows
-   a disabled Publish.
-6. **Closing.** Close, Escape, an outside click or choosing another page closes
-   it, as with the Drawer. Changes are kept for the session and are not saved.
-7. **Focus.** While open, the Admin Body behind it is inert.
+   requester supplies the label and icon, the Body and what the actions do.
+2. **Drawer structure.** Header, Footer, menus, buttons and the mode handle
+   carry the Drawer classes and follow the Drawer behaviour (Owner-directed,
+   1 December 2026). No new tokens or Global Component registration.
+3. **Header.** The icon tile and label, a three-dots menu of the record's own
+   options (Reset or Remove, see
+   [0040](0040-wex-foundation-profile-contract.md)), and Close (x).
+4. **Modes.** Default 580px, Wide 720px (only where it is wider than Default)
+   and Full. The handle on the left edge changes mode with the Drawer's drag,
+   pull and arrow keys (`admin-station-mode-handle.js`, shared by both). Being
+   centred, it grows evenly on both sides. Pulling narrower than Default closes
+   it. Filling the width, the handle sits on the Sidebar seam. Default and Wide
+   keep the 14 : 11 shape of the Owner's reference as a minimum height. Each opening
+   starts in Default.
+5. **Footer.** Cancel at the start. At the end, Undo (one change back) and one
+   split button listing Publish, Save and Discard. No Previous or Next
+   (Owner-directed). The button names the next
+   action: Publish when there is something to publish, otherwise Save. With
+   nothing to publish or save it is a disabled Publish. Discard goes back to
+   what was last saved, reverting the session.
+6. **Sidebar.** It lives in the main area and shares the width with the Sidebar
+   as the Drawer does: a pinned Sidebar narrows it, a hovered Sidebar lies over
+   it, and the Sidebar's own controls do not close it. In the compact view the
+   open Sidebar takes its place.
+7. **Closing.** Cancel, Close, Escape, an outside click or choosing another page
+   closes it. Changes are kept for the session and are not saved.
+8. **Focus.** While open, the Admin Body behind it is inert.
 
 ## Not decided
 
-A save or failure message, and mode memory between openings.
+A save or failure message, a status pill in the Header, and mode memory between
+openings.

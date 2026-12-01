@@ -16,6 +16,32 @@
   list-style: none;
 }
 
+/* Both modules keep their content at the top when one grows taller than the other beside it. */
+.wex-admin-foundation__colours > .wex-admin-overview {
+  align-content: start;
+}
+
+/* A business's own swatches: a divider from side to side of the module, the label, then the same cards. The
+ * module's gap stands above the line and the same space below it. */
+.wex-admin-foundation__custom {
+  display: grid;
+  gap: var(--wex-space-16);
+  margin-inline: calc(var(--wex-border-width-default) - var(--wex-space-16));
+  padding-inline: calc(var(--wex-space-16) - var(--wex-border-width-default));
+  padding-block-start: var(--wex-space-16);
+  border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+}
+
+.wex-admin-foundation__custom[hidden] {
+  display: none;
+}
+
+/* The label's own line leading sits above its letters, so it is pulled up by spacing 4. */
+.wex-admin-foundation__custom-title {
+  margin: 0;
+  margin-block-start: calc(-1 * var(--wex-space-4));
+}
+
 /* Each colour is wrapped with its name and eyedropper, on the service item card's border and radius. The
  * block fills the card's top and sides; the padding is below and beside the name and eyedropper. */
 .wex-admin-foundation__swatch {
@@ -36,6 +62,12 @@
   justify-content: space-between;
   /* Less at the end: the eyedropper button already holds space around its icon. */
   padding-inline: var(--wex-space-8) var(--wex-space-4);
+}
+
+/* A business's own long swatch name wraps inside its card. */
+.wex-admin-foundation__meta > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .wex-admin-foundation__square {
@@ -82,6 +114,12 @@
 /* Small screens: no eyedropper is shown. Its button covers the whole card, so a tap anywhere opens the editor
  * and it stays reachable by keyboard and screen reader, with its focus ring inside the card. */
 @media (max-width: 767px) {
+  /* As the module's own gap does on small screens. */
+  .wex-admin-foundation__custom {
+    gap: var(--wex-space-12);
+    padding-block-start: var(--wex-space-12);
+  }
+
   /* With no icon beside it, the name is centred. */
   .wex-admin-foundation__meta {
     justify-content: center;

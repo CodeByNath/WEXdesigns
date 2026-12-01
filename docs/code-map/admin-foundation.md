@@ -3,16 +3,25 @@
 ## Current operating status
 
 - Last visited / updated: 2026-12-01.
-- Verified source: `main` after `aeac3adfaff486e20d2886a458f3699b394ead4b`.
+- Verified source: `main` after `aa2d15657d4bd723f0926e9e69d75bda25345b8a`.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
-- 2026-12-01: The swatch groups have no inner border or padding; the cards sit
-  directly in their module (ADR 0042).
+- 2026-12-01: The colour editor follows the Drawer: left mode handle, Cancel,
+  Undo,
+  Publish/Save/Discard, header menu for Reset or Remove, and the Drawer's place
+  beside the Sidebar (ADR 0041).
 - 2026-12-01: Foundation is the landing page for now, in place of All Services
   (`admin-station-navigation.js`). The Sidebar Add New is bound at startup
   (`bindSidebarAddNew`, `admin-station-products.js`).
+- 2026-12-01: An added swatch can be removed from its editor; the removal is
+  written at once (ADR 0040).
+- 2026-12-01: Modules are Base colours and System colours. Add New creates a named
+  swatch (profile `custom`), listed under a divider and its own label
+  (ADR 0040, 0042).
+- 2026-12-01: The swatch groups have no inner border or padding; the cards sit
+  directly in their module (ADR 0042).
 - 2026-12-01: Below 768px no eyedropper is shown; its button covers the card, so the
   whole card opens the editor and the name is centred (ADR 0040).
 - 2026-12-01: Colours and Status modules side by side, content wrapper (since removed)
@@ -41,13 +50,15 @@ Navigates the Admin Station page under Site → Foundation.
 
 - `apps/web-runtime/src/admin-station-navigation.js`: Sidebar inputs and the page request.
 - `apps/web-runtime/test/admin-station-sidebar.test.mjs`: Sidebar order.
-- `apps/web-runtime/src/admin-station-foundation.js` / `.css`: Colours and Status modules and swatches.
+- `apps/web-runtime/src/admin-station-foundation.js` / `.css`: Base colours and System colours modules, swatches and added swatches.
 - `apps/web-runtime/src/admin-station-overview.js`: `createOverviewFrame`, the module
   frame shared with Overview; page layout rules are in `admin-station-products.css`.
 - `apps/web-runtime/src/admin-station-colour-picker.js` / `.css` and
   `admin-station-colour-math.js`: the picker and colour conversions.
 - `apps/web-runtime/src/admin-station-modal-editor.js` / `.css`: the Modal Editor
   shell, its modes and footer action order.
+- `apps/web-runtime/src/admin-station-mode-handle.js`: the mode handle behaviour
+  shared with the Drawer.
 - `apps/web-runtime/src/admin-station-colour-editor.js` / `.css`: the colour block and
   the one-column editor and its presets.
 - `apps/web-runtime/src/admin-station-foundation-profile.js`: changed colours, undo

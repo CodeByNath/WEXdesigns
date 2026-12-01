@@ -22,6 +22,12 @@ wrapper's border and padding.
 3. **Colour card.** The block fills the card's top and sides. The name and
    eyedropper row is padded 8px at the start, 4px at the end (the button holds
    its own space) and 8px below.
+4. **Names and added swatches** (Owner-directed, 1 December 2026). The modules
+   are Base colours and System colours. Added swatches
+   ([0040](0040-wex-foundation-profile-contract.md)) follow the 3 by 3 group:
+   a divider from side to side of the module, then Custom Base colours or Custom
+   system colours, then the same cards. Nothing shows while there are none.
+   Both modules keep their content at the top when one is taller.
 
 Existing spacing, border and radius tokens only. No Global Component is
 registered.

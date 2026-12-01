@@ -7,6 +7,11 @@
   padding: var(--wex-space-16);
 }
 
+/* An added swatch has its Name field above the picker. */
+.wex-admin-colour-editor[data-colour-editor-named] {
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto auto;
+}
+
 .wex-admin-colour-editor__heading { color: var(--wex-color-text-secondary); }
 
 /* The 18 business colours in two rows of nine. */

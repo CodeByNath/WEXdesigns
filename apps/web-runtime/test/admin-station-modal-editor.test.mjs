@@ -9,22 +9,31 @@ const [modal, modalCss, editorCss, entryCss] = await Promise.all([
 
 const offered = (state) => modalActionChoices(state).map(({ action, disabled }) => (disabled ? `(${action})` : action));
 
-test('footer actions follow the Drawer order of next action', () => {
-  assert.deepEqual(offered({ dirty: false, publishable: false, resettable: false }), ['(publish)']);
-  assert.deepEqual(offered({ dirty: false, publishable: false, resettable: true }), ['reset', '(publish)']);
-  assert.deepEqual(offered({ dirty: true, publishable: false, resettable: true }), ['save', 'reset', '(publish)']);
-  assert.deepEqual(offered({ dirty: true, publishable: true, resettable: true }), ['publish', 'save', 'reset']);
-  assert.deepEqual(offered({ dirty: false, publishable: true, resettable: true }), ['publish', 'reset']);
+test('footer actions follow the Drawer editor order, with Publish disabled while there is nothing to publish', () => {
+  assert.deepEqual(offered({ dirty: false, publishable: false, saveable: true }), ['(publish)']);
+  assert.deepEqual(offered({ dirty: true, publishable: false, saveable: true }), ['save', 'discard', '(publish)']);
+  assert.deepEqual(offered({ dirty: true, publishable: true, saveable: true }), ['publish', 'save', 'discard']);
+  assert.deepEqual(offered({ dirty: false, publishable: true, saveable: true }), ['publish']);
+  assert.deepEqual(offered({ dirty: true, publishable: false, saveable: false }), ['(save)', 'discard', '(publish)']);
 });
 
-test('the modal is built from the Drawer header, footer and menus, with three modes from three dots', () => {
-  for (const name of ['drawer-header wex-admin-modal__header', 'drawer-header-label', 'drawer-header-menu-list', 'drawer-footer wex-admin-modal__footer', 'drawer-action-menu', 'drawer-action-choices']) {
+test('the modal is built like the Drawer: header, options menu, footer with Undo, and the left handle', () => {
+  for (const name of ['drawer-header wex-admin-modal__header', 'drawer-header-icon', 'drawer-header-label', 'drawer-header-menu-list', 'drawer-footer wex-admin-modal__footer', 'drawer-action-menu', 'drawer-action-choices', 'drawer-mode-control']) {
     assert.ok(modal.includes(`wex-admin-shell__${name}`), name);
   }
-  assert.match(modal, /\['default', 'Default'\], \['wide', 'Wide'\], \['full', 'Full width'\]/);
+  assert.match(modal, /\['publish', 'Publish'\], \['save', 'Save'\], \['discard', 'Discard'\]/);
+  assert.match(modal, /cancel\.textContent = 'Cancel';/);
+  // Undo goes back one step; Discard reverts the session. Both are offered.
+  assert.match(modal, /'Undo last change'\);[\s\S]*footerActions\.append\(undo, actionRoot\);/);
+  assert.doesNotMatch(modal + modalCss, /data-admin-modal-step|chevron-right|focusStep/);
+  assert.match(modal, /undo\.disabled = busy \|\| !state\.canUndo;/);
+  assert.match(modal, /MENU_LABELS = \{ reset: 'Reset', remove: 'Remove' \}/);
+  assert.match(modal, /const MODES = \['default', 'wide', 'full'\];/);
+  assert.match(modal, /mountModeHandle\(handle, \{[\s\S]*edges: 2,/);
+  assert.match(modal, /closest\('\[data-sidebar-control\], \.wex-admin-shell__sidebar-tab--group'\)/);
+  assert.match(modalCss, /\.wex-admin-modal \{[^}]*z-index: 1;\s*grid-area: main;/);
+  for (const glyph of ['chevron-left', 'x']) assert.ok(modal.includes(`'${glyph}'`), glyph);
   assert.match(modal, /createMoreActionIcon\(document\)/);
-  assert.match(modal, /createSystemIcon\(document, 'chevron-left'\)/);
-  assert.match(modal, /createSystemIcon\(document, 'x'\)/);
 });
 
 test('sizes are composed from WEX spacing, and styles stay in CSS', () => {

@@ -1,47 +1,58 @@
-/* The Admin Modal Editor: a centred frame over the Admin Body, on the Overlay Glass mode. Header, Footer and
- * menus carry the Drawer classes, so their look comes from the Drawer rules. */
+/* The Admin Modal Editor: a centred frame over the Admin Body, on the Overlay Glass mode. Header, Footer,
+ * menus and the mode handle carry the Drawer classes, so their look comes from the Drawer rules. It lives in
+ * the main area and shares the width with the Sidebar as the Drawer does: a pinned Sidebar narrows it, and
+ * the Sidebar opened on hover lies over it. */
 .wex-admin-modal {
   container: wex-admin-modal / inline-size;
-  z-index: 2;
+  z-index: 1;
   grid-area: main;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   min-inline-size: 0;
   min-block-size: 0;
-  padding: var(--wex-space-4);
   border-radius: var(--wex-overlay-glass-radius);
   background: var(--wex-overlay-glass-background);
   -webkit-backdrop-filter: blur(var(--wex-overlay-glass-blur));
   backdrop-filter: blur(var(--wex-overlay-glass-blur));
 }
 
-/* Owner-directed sizes: Default 580px, Wide 720px, Full width all of it; never narrower than the content.
- * The height keeps the 14 : 11 shape of the Owner's reference and grows to the full height when needed. */
-.wex-admin-modal__frame {
+/* Owner-directed sizes: Default 580px, Wide 720px, Full all of it. The height keeps the 14 : 11 shape of the
+ * Owner's reference and grows to the full height when needed. The surface holds the Drawer's space-4 around
+ * the frame, where the mode handle sits on the frame's left edge. */
+.wex-admin-modal__surface {
   --wex-admin-modal-inline-size: calc(var(--wex-space-64) * 9 + var(--wex-space-4));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: min(calc(var(--wex-admin-modal-inline-size) + var(--wex-space-4) * 2), 100%);
+  min-inline-size: 0;
+  min-block-size: min(calc(var(--wex-admin-modal-inline-size) * 11 / 14), 100%);
+  max-block-size: 100%;
+  padding: var(--wex-space-4);
+}
+
+.wex-admin-modal__surface[data-admin-modal-mode="wide"] {
+  --wex-admin-modal-inline-size: calc(var(--wex-space-64) * 11 + var(--wex-space-16));
+}
+
+.wex-admin-modal__surface[data-admin-modal-mode="full"] {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.wex-admin-modal__frame {
+  flex: 1 1 auto;
   display: grid;
   grid-template-areas: "header" "body" "footer";
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
-  box-sizing: border-box;
-  inline-size: min(var(--wex-admin-modal-inline-size), 100%);
-  min-inline-size: min-content;
-  min-block-size: min(calc(var(--wex-admin-modal-inline-size) * 11 / 14), 100%);
-  max-block-size: 100%;
+  min-block-size: 0;
   overflow: hidden;
   border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
   border-radius: var(--wex-radius-large);
   background: var(--wex-color-layer-02);
-}
-
-.wex-admin-modal__frame[data-admin-modal-mode="wide"] {
-  --wex-admin-modal-inline-size: calc(var(--wex-space-64) * 11 + var(--wex-space-16));
-}
-
-.wex-admin-modal__frame[data-admin-modal-mode="full"] {
-  inline-size: 100%;
-  block-size: 100%;
 }
 
 .wex-admin-modal__body {

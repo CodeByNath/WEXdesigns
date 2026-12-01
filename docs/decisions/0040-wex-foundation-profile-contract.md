@@ -30,9 +30,10 @@ the Studio.
 4. **Each colour is a record.** Save and Publish write only that colour over
    what the host last confirmed; Publish saves it first. Nothing is saved on
    close. A profile that could not be read is never overwritten.
-5. **Undo and Reset, per colour.** Undo goes back one change of that colour.
-   Reset returns the WEX value and can itself be undone. Undo steps are not
-   persisted.
+5. **Undo, Discard and Reset, per colour.** Undo goes back one change of that
+   record. Discard reverts the session, back to what was last saved. Reset, in
+   the editor's header menu, returns the WEX value and can itself be undone. Undo
+   steps are not persisted.
 6. **Editor.** A colour opens in the Admin Modal Editor
    ([0041](0041-admin-modal-editor-shell.md)), in one column: colour area, hue
    bar, a HEX field (HEX only, no mode menu) with screen eyedropper where the
@@ -45,14 +46,20 @@ the Studio.
    the whole card, so a tap anywhere opens the editor and keyboard and screen
    reader access stay. Larger screens show it and open from it only.
 
-8. **Added swatches** (Owner-directed, 1 December 2026). The profile records the
-   swatches a business adds in `custom`: `{ id, group: base | system, name,
-   value }`, absent when there are none, so earlier profiles stay valid. Each is
-   its own record. Discard returns a record to what was last saved; removing one
-   writes to the published profile and then the saved one.
+8. **Added swatches** (Owner-directed, 1 December 2026). A module's Add New
+   opens the same editor with a required Name field above the picker. The
+   profile records them in `custom`: `{ id, group: base | system, name, value }`,
+   absent when there are none, so earlier profiles stay valid. A swatch starts
+   from its module's first colour and exists once it has a name. Each is its own
+   record with the same Undo, Discard, Save and Publish; an emptied name is not saved.
+   It maps to no root token, so it has no Reset.
+9. **Remove** (Owner-directed, 1 December 2026). An added swatch's editor lists
+   Remove in its header menu; root colours do not have it. Remove writes at once,
+   to the published profile and then the saved one, and closes the editor; it
+   cannot be undone. A rejected write keeps the swatch and the editor open.
 
 ## Not decided
 
-A product name for this area, names or links that expose the profile to
+Reordering added swatches. A product name for this area, names or links that expose the profile to
 components, deriving tones from a changed base colour, what a published profile
 changes on a website, versioning, and any visible save status.
