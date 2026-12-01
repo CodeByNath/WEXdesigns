@@ -31,11 +31,12 @@ test('uses the compact Manager heading and Small typography throughout service c
 });
 
 test('keeps All Services navigation separate from the station-scoped collection module', () => {
-  assert.match(navigation, /import \{ mountProductsBody \} from '\.\/admin-station-products\.js';/);
+  assert.match(navigation, /import \{ bindSidebarAddNew, mountProductsBody \} from '\.\/admin-station-products\.js';/);
   assert.match(navigation, /import \{ ALL_SERVICES_OWNER \} from '\.\/admin-station-services\.js';/);
-  assert.match(navigation, /id: ALL_SERVICES_OWNER, label: 'All Services', active: true/);
+  assert.match(navigation, /id: ALL_SERVICES_OWNER, label: 'All Services' \}/);
   assert.match(navigation, /if \(selected\.dataset\.sidebarTab === ALL_SERVICES_OWNER\) \{[\s\S]*mountProductsBody\(shell, servicesSnapshot\);/);
-  assert.match(navigation, /navigation\.replaceChildren\(list\);\s*mountProductsBody\(shell, servicesSnapshot\);/);
+  // Foundation is the landing page for now; the Sidebar Add New works before All Services is opened.
+  assert.match(navigation, /navigation\.replaceChildren\(list\);\s*bindSidebarAddNew\(shell\);[\s\S]*mountFoundationBody\(shell\);\s*\}/);
 });
 
 test('uses WEX tokens and reflows both views into a non-scrolling compact list', () => {

@@ -88,4 +88,6 @@ export function mountFoundationBody(shell) {
   const paint = () => { colours.paint(); statuses.paint(); };
   paint();
   void store.load().then(paint);
+  // As the landing page it can mount before the stylesheet applies; the root HEX values are read from it.
+  if (document.readyState !== 'complete') document.defaultView?.addEventListener('load', paint, { once: true });
 }

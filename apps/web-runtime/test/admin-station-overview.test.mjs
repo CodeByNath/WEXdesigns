@@ -31,7 +31,7 @@ test('mounts Overview independently from the Manager list/grid module', () => {
   assert.match(products, /import \{ mountAllServicesBody \} from '\.\/admin-station-services\.js';/);
   assert.match(products, /mountOverviewModule\(overviewMount, snapshot, \{/);
   assert.match(products, /mountAllServicesBody\(page, snapshot, \{/);
-  assert.match(navigation, /import \{ mountProductsBody \} from '\.\/admin-station-products\.js';/);
+  assert.match(navigation, /import \{ bindSidebarAddNew, mountProductsBody \} from '\.\/admin-station-products\.js';/);
   assert.match(navigation, /mountProductsBody\(shell, servicesSnapshot\);/);
   assert.doesNotMatch(services, /Overview|overview/);
 });

@@ -1,7 +1,7 @@
 import { announceLocationChange } from './admin-station-location.js';
 import { mountDashboardBody } from './admin-station-dashboard.js';
 import { FOUNDATION_OWNER, mountFoundationBody } from './admin-station-foundation.js';
-import { mountProductsBody } from './admin-station-products.js';
+import { bindSidebarAddNew, mountProductsBody } from './admin-station-products.js';
 import { ALL_SERVICES_OWNER } from './admin-station-services.js';
 
 const ICON_STROKE_WIDTH = '1.75';
@@ -23,7 +23,7 @@ export const sidebarTabInputs = Object.freeze([
     label: 'Site',
     icon: 'site',
     children: Object.freeze([
-      Object.freeze({ id: FOUNDATION_OWNER, label: 'Foundation' }),
+      Object.freeze({ id: FOUNDATION_OWNER, label: 'Foundation', active: true }),
       Object.freeze({ id: 'pages', label: 'Pages' }),
     ]),
   }),
@@ -32,7 +32,7 @@ export const sidebarTabInputs = Object.freeze([
     label: 'Services',
     icon: 'products',
     children: Object.freeze([
-      Object.freeze({ id: ALL_SERVICES_OWNER, label: 'All Services', active: true }),
+      Object.freeze({ id: ALL_SERVICES_OWNER, label: 'All Services' }),
       Object.freeze({ id: 'new-product', label: 'Add New' }),
       Object.freeze({ id: 'product-keywords', label: 'Keywords' }),
     ]),
@@ -205,5 +205,7 @@ export function mountSidebarNavigation(shell, servicesSnapshot) {
   });
 
   navigation.replaceChildren(list);
-  mountProductsBody(shell, servicesSnapshot);
+  bindSidebarAddNew(shell);
+  // The landing page is Foundation for now (Owner-directed).
+  mountFoundationBody(shell);
 }

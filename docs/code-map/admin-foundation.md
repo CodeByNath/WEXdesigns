@@ -8,6 +8,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-01: Foundation is the landing page for now, in place of All Services
+  (`admin-station-navigation.js`). The Sidebar Add New is bound at startup
+  (`bindSidebarAddNew`, `admin-station-products.js`).
 - 2026-12-01: Below 768px no eyedropper is shown; its button covers the card, so the
   whole card opens the editor and the name is centred (ADR 0040).
 - 2026-12-01: Colours and Status modules side by side, content wrapper and one card
