@@ -167,7 +167,11 @@ export function mountFoundationBody(shell) {
   };
   const colours = createModule('Base colours', 'wex-admin-colours-title', colourSwatches, { group: 'base', title: 'Custom Base colours' });
   const statuses = createModule('System colours', 'wex-admin-status-title', statusSwatches, { group: 'system', title: 'Custom system colours' });
-  mount.append(colours.frame, statuses.frame); page.append(mount); main.replaceChildren(page);
+  mount.append(colours.frame, statuses.frame);
+  // Three further modules in one row: their frame, title and plus menu only, until they are given content.
+  const row = document.createElement('div'); row.className = 'wex-admin-foundation__row';
+  row.append(...['Typography', 'Buttons', 'Layout'].map((title, place) => createOverviewFrame(document, { title, titleId: `wex-admin-foundation-module-${place + 1}` })));
+  page.append(mount, row); main.replaceChildren(page);
   const paint = () => { colours.paint(); statuses.paint(); };
   paint();
   void store.load().then(paint);

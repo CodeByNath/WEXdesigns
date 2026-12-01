@@ -51,6 +51,13 @@ test('each colour shows its HEX and an eyedropper that opens it in the modal edi
   assert.doesNotMatch(foundation, /store\.(save|publish)\(/);
 });
 
+test('three further modules share one row, each a frame with its title and plus menu only', () => {
+  assert.match(foundation, /\['Typography', 'Buttons', 'Layout'\]\.map\(\(title, place\) => createOverviewFrame\(document, \{ title, titleId: `wex-admin-foundation-module-\$\{place \+ 1\}` \}\)\)/);
+  assert.match(foundation, /page\.append\(mount, row\);/);
+  assert.match(foundationCss, /__row \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*gap: var\(--wex-space-16\);/);
+  assert.match(foundationCss, /@media \(max-width: 767px\) \{\s*\.wex-admin-foundation__row \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+});
+
 test('Add New opens a named swatch editor, and added swatches follow a full width divider and label', async () => {
   const editor = await readFile(new URL('../src/admin-station-colour-editor.js', import.meta.url), 'utf8');
   assert.match(editor, /createOutlinedField\(document, \{ name: 'swatch-name', label: 'Name'/);

@@ -29,5 +29,10 @@ wrapper's border and padding.
    system colours, then the same cards. Nothing shows while there are none.
    Both modules keep their content at the top when one is taller.
 
+5. **Three further modules** (Owner-directed, 2 December 2026). Below the colour
+   modules, one row: Typography, Buttons and Layout, each on the shared module
+   frame with only its title and plus menu; Add New has no command yet. They
+   stack on small screens.
+
 Existing spacing, border and radius tokens only. No Global Component is
 registered.

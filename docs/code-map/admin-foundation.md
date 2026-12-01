@@ -8,6 +8,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-02: A row of Typography, Buttons and Layout modules, title and plus
+  menu only, below the colour modules (ADR 0042).
 - 2026-12-01: The colour editor follows the Drawer: left mode handle, Cancel,
   Undo,
   Publish/Save/Discard, header menu for Reset or Remove, and the Drawer's place
@@ -50,7 +52,8 @@ Navigates the Admin Station page under Site → Foundation.
 
 - `apps/web-runtime/src/admin-station-navigation.js`: Sidebar inputs and the page request.
 - `apps/web-runtime/test/admin-station-sidebar.test.mjs`: Sidebar order.
-- `apps/web-runtime/src/admin-station-foundation.js` / `.css`: Base colours and System colours modules, swatches and added swatches.
+- `apps/web-runtime/src/admin-station-foundation.js` / `.css`: Base colours and System colours modules, swatches and added swatches; the
+  Typography, Buttons and Layout frames.
 - `apps/web-runtime/src/admin-station-overview.js`: `createOverviewFrame`, the module
   frame shared with Overview; page layout rules are in `admin-station-products.css`.
 - `apps/web-runtime/src/admin-station-colour-picker.js` / `.css` and
