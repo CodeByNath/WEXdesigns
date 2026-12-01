@@ -45,6 +45,12 @@ the Studio.
    the whole card, so a tap anywhere opens the editor and keyboard and screen
    reader access stay. Larger screens show it and open from it only.
 
+8. **Added swatches** (Owner-directed, 1 December 2026). The profile records the
+   swatches a business adds in `custom`: `{ id, group: base | system, name,
+   value }`, absent when there are none, so earlier profiles stay valid. Each is
+   its own record. Discard returns a record to what was last saved; removing one
+   writes to the published profile and then the saved one.
+
 ## Not decided
 
 A product name for this area, names or links that expose the profile to

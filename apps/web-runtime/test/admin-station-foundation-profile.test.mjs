@@ -80,6 +80,71 @@ test('save and publish write one colour record, and a new session reads them bac
   assert.deepEqual(stored(storage, 'wex-fixture-foundation-profile-published'), {});
 });
 
+test('an added swatch is its own record: undone, saved and published alone, and read back', async () => {
+  const storage = memory();
+  const store = createFoundationProfileStore(createTestFoundationProfileAdapter(storage));
+  const added = { id: 'a1', group: 'base', name: 'Brand', value: '#754bf0' };
+  change(store, 'custom:a1', added);
+  change(store, 'black', '#111111');
+  assert.deepEqual(store.swatches('base'), [added]);
+  assert.deepEqual(store.swatches('system'), []);
+  assert.equal(await store.publish('custom:a1'), 'published');
+  assert.deepEqual(JSON.parse(storage.getItem('wex-fixture-foundation-profile')), { schema: 'wex-foundation-profile@1', colours: {}, custom: [added] });
+  assert.equal(store.isDirty('custom:a1'), false);
+  assert.equal(store.isDirty('black'), true);
+  change(store, 'custom:a1', { ...added, name: 'Brand 2' });
+  assert.equal(store.isDirty('custom:a1'), true);
+  store.undo('custom:a1');
+  assert.equal(store.isDirty('custom:a1'), false);
+  store.undo('custom:a1');
+  assert.deepEqual(store.swatches('base'), []);
+
+  const next = createFoundationProfileStore(createTestFoundationProfileAdapter(storage));
+  await next.load();
+  assert.deepEqual(next.swatches('base'), [added]);
+});
+
+test('discard goes back to what was last saved, or to nothing when nothing was saved', async () => {
+  const store = createFoundationProfileStore(createTestFoundationProfileAdapter(memory()));
+  change(store, 'accent', '#754bf0');
+  await store.save('accent');
+  change(store, 'accent', '#111111');
+  store.discard('accent');
+  assert.equal(store.value('accent'), '#754bf0');
+  assert.equal(store.isDirty('accent'), false);
+  change(store, 'custom:a1', { id: 'a1', group: 'base', name: 'Draft', value: '#222222' });
+  store.discard('custom:a1');
+  assert.deepEqual(store.swatches('base'), []);
+});
+
+test('removing a swatch takes it from the saved and published profiles, and a rejected write keeps it', async () => {
+  const storage = memory();
+  const adapter = createTestFoundationProfileAdapter(storage);
+  const store = createFoundationProfileStore(adapter);
+  const kept = { id: 'a1', group: 'base', name: 'Kept', value: '#754bf0' };
+  const gone = { id: 'b2', group: 'base', name: 'Gone', value: '#111111' };
+  change(store, 'custom:a1', kept);
+  change(store, 'custom:b2', gone);
+  await store.publish('custom:a1');
+  await store.publish('custom:b2');
+  change(store, 'black', '#222222');
+  assert.equal(await store.remove('custom:b2'), true);
+  assert.deepEqual(store.swatches('base'), [kept]);
+  assert.equal(store.canUndo('custom:b2'), false);
+  for (const key of ['wex-fixture-foundation-profile', 'wex-fixture-foundation-profile-published']) {
+    assert.deepEqual(JSON.parse(storage.getItem(key)), { schema: 'wex-foundation-profile@1', colours: {}, custom: [kept] });
+  }
+
+  const rejecting = createFoundationProfileStore(createTestFoundationProfileAdapter(storage, { fail: true }));
+  await rejecting.load();
+  assert.equal(await rejecting.remove('custom:a1'), false);
+  assert.deepEqual(rejecting.swatches('base'), [kept]);
+
+  // A swatch the host never held needs no write.
+  change(rejecting, 'custom:c3', { ...gone, id: 'c3' });
+  assert.equal(await rejecting.remove('custom:c3'), true);
+});
+
 test('a rejected write fails, and a profile that cannot be read is never overwritten', async () => {
   const rejecting = createFoundationProfileStore(createTestFoundationProfileAdapter(memory(), { fail: true }));
   change(rejecting, 'accent', '#754bf0');
@@ -96,7 +161,7 @@ test('a rejected write fails, and a profile that cannot be read is never overwri
 
 test('the picker uses no inline CSS, and the profile never writes a token', async () => {
   const sources = await Promise.all([
-    'admin-station-colour-picker.js', 'admin-station-colour-editor.js', 'admin-station-modal-editor.js', 'admin-station-colour-math.js', 'admin-station-foundation-profile.js', 'admin-station-foundation.js',
+    'admin-station-colour-picker.js', 'admin-station-colour-editor.js', 'admin-station-modal-editor.js', 'admin-station-colour-math.js', 'admin-station-foundation-profile.js', 'admin-station-foundation.js', 'admin-station-mode-handle.js',
   ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
   sources.forEach((source) => assert.doesNotMatch(source, /\.style\b|setProperty|setAttribute\('style'|innerHTML|adoptedStyleSheets|localStorage/));
   const css = await readFile(new URL('../src/admin-station-colour-picker.css', import.meta.url), 'utf8');

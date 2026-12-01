@@ -19,6 +19,16 @@ test('a Foundation profile records only the changed root colours', () => {
   assert.equal(WexFoundationProfileSchema.safeParse({ ...profile({}), tokens: {} }).success, false);
 });
 
+test('a Foundation profile records the swatches a business added, each with a unique id', () => {
+  const swatch = { id: 'a1', group: 'base', name: 'Brand', value: '#754bf0' };
+  const withCustom = (custom) => WexFoundationProfileSchema.safeParse({ ...profile({}), custom }).success;
+  assert.equal(withCustom([swatch, { ...swatch, id: 'b2', group: 'system' }]), true);
+  for (const bad of [{ ...swatch, name: ' ' }, { ...swatch, group: 'other' }, { ...swatch, value: '754bf0' }, { ...swatch, id: 'A 1' }, { ...swatch, extra: 1 }]) {
+    assert.equal(withCustom([bad]), false);
+  }
+  assert.equal(withCustom([swatch, swatch]), false);
+});
+
 test('a save needs a valid receipt; load returns the saved and published profiles or null', () => {
   assert.equal(WexFoundationProfileReceiptSchema.safeParse({ persisted: true, revision: 1 }).success, true);
   assert.equal(WexFoundationProfileReceiptSchema.safeParse({ persisted: false, revision: 1 }).success, false);

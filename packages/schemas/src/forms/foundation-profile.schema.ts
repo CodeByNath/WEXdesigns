@@ -21,10 +21,24 @@ export const WexFoundationColourNameSchema = z.enum([
 /** A six-digit lowercase hex colour, such as `#0f62fe`. */
 export const WexFoundationColourValueSchema = z.string().regex(/^#[0-9a-f]{6}$/);
 
-/** Only the changed colours are recorded. */
+/** Which module a business's own swatch belongs to: Base colours or System colours. */
+export const WexFoundationSwatchGroupSchema = z.enum(['base', 'system']);
+
+/** A swatch the business added, with its own name and colour. It maps to no root token. */
+export const WexFoundationCustomSwatchSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  group: WexFoundationSwatchGroupSchema,
+  name: z.string().trim().min(1),
+  value: WexFoundationColourValueSchema,
+}).strict();
+
+/** Only the changed colours and the added swatches are recorded; `custom` is absent when there are none. */
 export const WexFoundationProfileSchema = z.object({
   schema: z.literal(WEX_FOUNDATION_PROFILE_SCHEMA),
   colours: z.partialRecord(WexFoundationColourNameSchema, WexFoundationColourValueSchema),
+  custom: z.array(WexFoundationCustomSwatchSchema)
+    .refine((swatches) => new Set(swatches.map(({ id }) => id)).size === swatches.length, 'Swatch ids must be unique.')
+    .optional(),
 }).strict();
 
 /** WEX treats a profile as saved only after receiving a valid receipt. */
@@ -40,6 +54,8 @@ export const WexFoundationProfileLoadResultSchema = z.object({
 }).strict();
 
 export type WexFoundationColourName = z.infer<typeof WexFoundationColourNameSchema>;
+export type WexFoundationSwatchGroup = z.infer<typeof WexFoundationSwatchGroupSchema>;
+export type WexFoundationCustomSwatch = z.infer<typeof WexFoundationCustomSwatchSchema>;
 export type WexFoundationProfile = z.infer<typeof WexFoundationProfileSchema>;
 export type WexFoundationProfileReceipt = z.infer<typeof WexFoundationProfileReceiptSchema>;
 export type WexFoundationProfileLoadResult = z.infer<typeof WexFoundationProfileLoadResultSchema>;
