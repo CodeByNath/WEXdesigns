@@ -30,9 +30,19 @@ wrapper's border and padding.
    Both modules keep their content at the top when one is taller.
 
 5. **Three further modules** (Owner-directed, 2 December 2026). Below the colour
-   modules, one row: Typography, Buttons and Layout, each on the shared module
+   modules, one row: Typography, Buttons and Layout (Buttons became Navigations, see 6), each on the shared module
    frame with only its title and plus menu; Add New has no command yet. They
    stack on small screens.
+
+6. **Typography and Navigations** (Owner-directed, 2 December 2026). Typography
+   holds the registered typeface, IBM Plex Sans (ADR 0003), as its first row
+   with no label, then a divider from side to side of the module (the same
+   divider as the added swatches) and the Headings label with Heading and
+   Title, each Large, Default and Small. The Buttons module was renamed
+   Navigations: Navigation Large, Default and Small under its title, then a
+   divider and the Body label with Body Large, Default and Small. The two
+   modules stay separate in the row with Layout (no wrapper). Each row has its name and an edit button; the
+   buttons are not connected to an editor yet.
 
 Existing spacing, border and radius tokens only. No Global Component is
 registered.

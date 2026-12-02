@@ -25,6 +25,16 @@ const statusSwatches = Object.freeze(/** @type {Array<[colour: ColourName, name:
 const colourNames = new Map([...colourSwatches, ...statusSwatches]);
 const presets = Object.freeze(WexFoundationColourNameSchema.options.map((colour) => /** @type {const} */ ([colour, colourNames.get(colour) ?? colour])));
 
+/** The registered typeface (`--wex-type-family-sans`, ADR 0003). */
+const typefaces = Object.freeze(['IBM Plex Sans']);
+
+/** The two type modules: the rows right under the title, then labelled groups, each row one size or typeface. */
+/** @typedef {{ lead: readonly string[], groups: ReadonlyArray<readonly [string, readonly string[]]> }} TypeRows */
+/** @type {TypeRows} */
+const typographyRows = { lead: typefaces, groups: [['Headings', ['Heading Large', 'Heading Default', 'Heading Small', 'Title Large', 'Title Default', 'Title Small']]] };
+/** @type {TypeRows} */
+const navigationRows = { lead: ['Navigation Large', 'Navigation Default', 'Navigation Small'], groups: [['Body', ['Body Large', 'Body Default', 'Body Small']]] };
+
 /** @typedef {import('./admin-station-foundation-profile.js').ColourName} ColourName */
 /** @typedef {import('./admin-station-foundation-profile.js').FoundationProfileStore} FoundationProfileStore */
 /** @typedef {import('@weerax/schemas').WexFoundationSwatchGroup} SwatchGroup */
@@ -74,6 +84,37 @@ function createSwatchList(shell, store, colours) {
   const swatches = colours.map(([colour, name]) => createSwatch(shell, store, colour, name));
   list.append(...swatches.map(({ item }) => item));
   return { list, paint: () => swatches.forEach((swatch) => swatch.paint()) };
+}
+
+/**
+ * A type module's content: its rows right under the title, then each group under a divider from side to side of
+ * the module, with its label and rows. The rows' edit buttons are not connected to an editor yet.
+ * @param {Document} document @param {HTMLElement} frame @param {TypeRows} content
+ */
+function mountTypeRows(document, frame, { lead, groups }) {
+  /** One row: the name and its edit button, which opens nothing yet. @param {string} name */
+  const createRow = (name) => {
+    const item = document.createElement('li'); item.className = 'wex-admin-foundation__scale-row';
+    const label = document.createElement('span'); label.className = 'wex-type-body-small-regular'; label.textContent = name;
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
+    edit.setAttribute('aria-label', `Edit ${name}`); edit.title = `Edit ${name}`;
+    edit.append(createSystemIcon(document, 'pencil-square'));
+    item.append(label, edit);
+    return item;
+  };
+  /** @param {string} labelledBy @param {readonly string[]} names */
+  const createList = (labelledBy, names) => {
+    const list = document.createElement('ul'); list.className = 'wex-admin-foundation__scale-list'; list.setAttribute('aria-labelledby', labelledBy);
+    list.append(...names.map(createRow));
+    return list;
+  };
+  const sections = groups.map(([title, names]) => {
+    const group = document.createElement('div'); group.className = 'wex-admin-foundation__scale';
+    const heading = document.createElement('h3'); heading.id = `wex-admin-foundation-${title.toLowerCase()}`; heading.className = 'wex-admin-foundation__custom-title wex-type-navigation-small-semibold'; heading.textContent = title;
+    group.append(heading, createList(heading.id, names));
+    return group;
+  });
+  frame.append(createList(/** @type {string} */ (frame.getAttribute('aria-labelledby')), lead), ...sections);
 }
 
 const newSwatchId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -168,9 +209,12 @@ export function mountFoundationBody(shell) {
   const colours = createModule('Base colours', 'wex-admin-colours-title', colourSwatches, { group: 'base', title: 'Custom Base colours' });
   const statuses = createModule('System colours', 'wex-admin-status-title', statusSwatches, { group: 'system', title: 'Custom system colours' });
   mount.append(colours.frame, statuses.frame);
-  // Three further modules in one row: their frame, title and plus menu only, until they are given content.
+  // Further modules in one row: their frame, title and plus menu only, until they are given content. Typography holds the type system.
   const row = document.createElement('div'); row.className = 'wex-admin-foundation__row';
-  row.append(...['Typography', 'Buttons', 'Layout'].map((title, place) => createOverviewFrame(document, { title, titleId: `wex-admin-foundation-module-${place + 1}` })));
+  const [typography, navigations, layout] = ['Typography', 'Navigations', 'Layout'].map((title, place) => createOverviewFrame(document, { title, titleId: `wex-admin-foundation-module-${place + 1}` }));
+  mountTypeRows(document, /** @type {HTMLElement} */ (typography), typographyRows);
+  mountTypeRows(document, /** @type {HTMLElement} */ (navigations), navigationRows);
+  row.append(/** @type {HTMLElement} */ (typography), /** @type {HTMLElement} */ (navigations), /** @type {HTMLElement} */ (layout));
   page.append(mount, row); main.replaceChildren(page);
   const paint = () => { colours.paint(); statuses.paint(); };
   paint();

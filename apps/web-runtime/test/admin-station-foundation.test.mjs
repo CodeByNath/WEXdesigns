@@ -51,8 +51,8 @@ test('each colour shows its HEX and an eyedropper that opens it in the modal edi
   assert.doesNotMatch(foundation, /store\.(save|publish)\(/);
 });
 
-test('three further modules share one row, each a frame with its title and plus menu only', () => {
-  assert.match(foundation, /\['Typography', 'Buttons', 'Layout'\]\.map\(\(title, place\) => createOverviewFrame\(document, \{ title, titleId: `wex-admin-foundation-module-\$\{place \+ 1\}` \}\)\)/);
+test('Typography, Navigations and Layout share one row, each a frame with its title and plus menu', () => {
+  assert.match(foundation, /\['Typography', 'Navigations', 'Layout'\]\.map\(\(title, place\) => createOverviewFrame\(document, \{ title, titleId: `wex-admin-foundation-module-\$\{place \+ 1\}` \}\)\)/);
   assert.match(foundation, /page\.append\(mount, row\);/);
   assert.match(foundationCss, /__row \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*gap: var\(--wex-space-16\);/);
   assert.match(foundationCss, /@media \(max-width: 767px\) \{\s*\.wex-admin-foundation__row \{\s*grid-template-columns: minmax\(0, 1fr\);/);
@@ -64,7 +64,7 @@ test('Add New opens a named swatch editor, and added swatches follow a full widt
   assert.match(editor, /publishable: subject\.complete\(\) && store\.isPublishable\(key\)/);
   assert.match(foundation, /open\(newSwatchId\(\), \{ returnFocus \}\)/);
   assert.match(foundation, /element\.append\(heading, list\);\s*element\.hidden = true;/);
-  assert.match(foundationCss, /__custom \{[^}]*margin-inline: calc\(var\(--wex-border-width-default\) - var\(--wex-space-16\)\);[^}]*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.match(foundationCss, /__custom,\s*\.wex-admin-foundation__scale \{[^}]*margin-inline: calc\(var\(--wex-border-width-default\) - var\(--wex-space-16\)\);[^}]*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(foundationCss, /__custom\[hidden\] \{\s*display: none;/);
 });
 
@@ -73,4 +73,21 @@ test('on small screens the eyedropper is hidden and its button covers the card',
   assert.match(foundationCss, /__meta > button > svg \{ display: none; \}/);
   assert.match(foundationCss, /__meta \{\s*justify-content: center;[^}]*text-align: center;/);
   assert.match(foundationCss, /__meta > button:focus-visible \{[^}]*opacity: 1;/);
+});
+
+test('Typography and Navigations are their own modules in the row, rows unconnected', () => {
+  assert.match(foundation, /const typefaces = Object\.freeze\(\['IBM Plex Sans'\]\);/);
+  assert.match(foundation, /\['Headings', \['Heading Large', 'Heading Default', 'Heading Small', 'Title Large', 'Title Default', 'Title Small'\]\]/);
+  assert.match(foundation, /lead: \['Navigation Large', 'Navigation Default', 'Navigation Small'\], groups: \[\['Body', \['Body Large', 'Body Default', 'Body Small'\]\]\]/);
+  assert.doesNotMatch(foundation, /Typeface'|Type scale/);
+  assert.match(foundation, /mountTypeRows\(document, \/\*\* @type \{HTMLElement\} \*\/ \(typography\), typographyRows\);/);
+  assert.match(foundation, /row\.append\(\/\*\* @type \{HTMLElement\} \*\/ \(typography\), \/\*\* @type \{HTMLElement\} \*\/ \(navigations\), \/\*\* @type \{HTMLElement\} \*\/ \(layout\)\);/);
+  assert.doesNotMatch(foundation, /wrapper/);
+  assert.match(foundation, /createSystemIcon\(document, 'pencil-square'\)/);
+  // The edit buttons open nothing yet.
+  const typography = foundation.slice(foundation.indexOf('function mountTypeRows'), foundation.indexOf('const newSwatchId'));
+  assert.doesNotMatch(typography, /addEventListener|openAdminModalEditor/);
+  assert.match(foundationCss, /__custom,\s*\.wex-admin-foundation__scale \{\s*display: grid;[^}]*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.match(foundationCss, /__scale-row \{\s*display: flex;\s*align-items: center;\s*justify-content: space-between;/);
+  assert.match(foundationCss, /__row > \.wex-admin-overview \{\s*align-content: start;/);
 });

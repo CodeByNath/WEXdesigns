@@ -23,14 +23,16 @@
   gap: var(--wex-space-16);
 }
 
-/* Both modules keep their content at the top when one grows taller than the other beside it. */
-.wex-admin-foundation__colours > .wex-admin-overview {
+/* Modules keep their content at the top when one grows taller than the others beside it. */
+.wex-admin-foundation__colours > .wex-admin-overview,
+.wex-admin-foundation__row > .wex-admin-overview {
   align-content: start;
 }
 
 /* A business's own swatches: a divider from side to side of the module, the label, then the same cards. The
  * module's gap stands above the line and the same space below it. */
-.wex-admin-foundation__custom {
+.wex-admin-foundation__custom,
+.wex-admin-foundation__scale {
   display: grid;
   gap: var(--wex-space-16);
   margin-inline: calc(var(--wex-border-width-default) - var(--wex-space-16));
@@ -41,6 +43,22 @@
 
 .wex-admin-foundation__custom[hidden] {
   display: none;
+}
+
+/* The Typography module's rows hold the name at the start and the edit button at the end. Each type group sits
+ * under the same full width divider as the added swatches. */
+.wex-admin-foundation__scale-list {
+  display: grid;
+  gap: var(--wex-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-foundation__scale-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 /* The label's own line leading sits above its letters, so it is pulled up by spacing 4. */
@@ -126,7 +144,8 @@
   }
 
   /* As the module's own gap does on small screens. */
-  .wex-admin-foundation__custom {
+  .wex-admin-foundation__custom,
+  .wex-admin-foundation__scale {
     gap: var(--wex-space-12);
     padding-block-start: var(--wex-space-12);
   }
