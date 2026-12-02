@@ -91,3 +91,8 @@ test('Typography and Navigations are their own modules in the row, rows unconnec
   assert.match(foundationCss, /__scale-row \{\s*display: flex;\s*align-items: center;\s*justify-content: space-between;/);
   assert.match(foundationCss, /__row > \.wex-admin-overview \{\s*align-content: start;/);
 });
+
+test('Layout lists Content Width, Paddings, Gaps, Border and Break Points as unconnected rows', () => {
+  assert.match(foundation, /const layoutRows = \{ lead: \['Content Width', 'Paddings', 'Gaps', 'Border', 'Break Points'\], groups: \[\] \};/);
+  assert.match(foundation, /mountTypeRows\(document, \/\*\* @type \{HTMLElement\} \*\/ \(layout\), layoutRows\);/);
+});

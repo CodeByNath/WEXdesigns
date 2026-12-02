@@ -44,5 +44,11 @@ wrapper's border and padding.
    modules stay separate in the row with Layout (no wrapper). Each row has its name and an edit button; the
    buttons are not connected to an editor yet.
 
+7. **Layout rows** (Owner-directed, 2 December 2026). The Layout module lists
+   Content Width, Paddings, Gaps, Border and Break Points, one row each in the
+   same design as the type rows (name and edit button); the buttons are not
+   connected to an editor yet. Only these layout rules are taken from the
+   Owner's Elementor Site Settings reference; the rest are not included.
+
 Existing spacing, border and radius tokens only. No Global Component is
 registered.

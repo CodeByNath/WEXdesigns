@@ -8,6 +8,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-02: Layout lists Content Width, Paddings, Gaps, Border and Break
+  Points as rows with unconnected edit buttons (ADR 0042).
 - 2026-12-02: Typography (IBM Plex Sans, Headings) and Navigations (renamed
   from Buttons: Navigation rows, then Body) are modules in the row with
   Layout. Edit buttons are not connected yet

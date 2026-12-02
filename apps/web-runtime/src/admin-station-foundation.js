@@ -28,12 +28,14 @@ const presets = Object.freeze(WexFoundationColourNameSchema.options.map((colour)
 /** The registered typeface (`--wex-type-family-sans`, ADR 0003). */
 const typefaces = Object.freeze(['IBM Plex Sans']);
 
-/** The two type modules: the rows right under the title, then labelled groups, each row one size or typeface. */
+/** The modules with rows: the rows right under the title, then labelled groups, each row one size or typeface. */
 /** @typedef {{ lead: readonly string[], groups: ReadonlyArray<readonly [string, readonly string[]]> }} TypeRows */
 /** @type {TypeRows} */
 const typographyRows = { lead: typefaces, groups: [['Headings', ['Heading Large', 'Heading Default', 'Heading Small', 'Title Large', 'Title Default', 'Title Small']]] };
 /** @type {TypeRows} */
 const navigationRows = { lead: ['Navigation Large', 'Navigation Default', 'Navigation Small'], groups: [['Body', ['Body Large', 'Body Default', 'Body Small']]] };
+/** @type {TypeRows} */
+const layoutRows = { lead: ['Content Width', 'Paddings', 'Gaps', 'Border', 'Break Points'], groups: [] };
 
 /** @typedef {import('./admin-station-foundation-profile.js').ColourName} ColourName */
 /** @typedef {import('./admin-station-foundation-profile.js').FoundationProfileStore} FoundationProfileStore */
@@ -214,6 +216,7 @@ export function mountFoundationBody(shell) {
   const [typography, navigations, layout] = ['Typography', 'Navigations', 'Layout'].map((title, place) => createOverviewFrame(document, { title, titleId: `wex-admin-foundation-module-${place + 1}` }));
   mountTypeRows(document, /** @type {HTMLElement} */ (typography), typographyRows);
   mountTypeRows(document, /** @type {HTMLElement} */ (navigations), navigationRows);
+  mountTypeRows(document, /** @type {HTMLElement} */ (layout), layoutRows);
   row.append(/** @type {HTMLElement} */ (typography), /** @type {HTMLElement} */ (navigations), /** @type {HTMLElement} */ (layout));
   page.append(mount, row); main.replaceChildren(page);
   const paint = () => { colours.paint(); statuses.paint(); };
