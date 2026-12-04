@@ -50,5 +50,13 @@ wrapper's border and padding.
    connected to an editor yet. Only these layout rules are taken from the
    Owner's Elementor Site Settings reference; the rest are not included.
 
+8. **Content Width value** (Owner-directed, 4 December 2026). Content Width is
+   a row like the others (regular name and edit button) and prints one value,
+   1440px (`--wex-layout-max-wide`), right under it, to read only: no field,
+   slider or link control. Paddings, Gaps, Border and Break Points stay plain
+   rows under the full width divider. Further values (other band widths,
+   paddings, gaps, border and break points) were tried and removed at Owner
+   request.
+
 Existing spacing, border and radius tokens only. No Global Component is
 registered.

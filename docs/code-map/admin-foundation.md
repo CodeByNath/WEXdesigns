@@ -2,12 +2,14 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-01.
+- Last visited / updated: 2026-12-04.
 - Verified source: `main` after `aa2d15657d4bd723f0926e9e69d75bda25345b8a`.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
+- 2026-12-04: Layout prints 1440px under Content Width, to read only;
+  Paddings, Gaps, Border and Break Points stay plain rows (ADR 0042).
 - 2026-12-02: Layout lists Content Width, Paddings, Gaps, Border and Break
   Points as rows with unconnected edit buttons (ADR 0042).
 - 2026-12-02: Typography (IBM Plex Sans, Headings) and Navigations (renamed

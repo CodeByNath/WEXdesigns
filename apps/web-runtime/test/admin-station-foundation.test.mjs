@@ -85,14 +85,19 @@ test('Typography and Navigations are their own modules in the row, rows unconnec
   assert.doesNotMatch(foundation, /wrapper/);
   assert.match(foundation, /createSystemIcon\(document, 'pencil-square'\)/);
   // The edit buttons open nothing yet.
-  const typography = foundation.slice(foundation.indexOf('function mountTypeRows'), foundation.indexOf('const newSwatchId'));
+  const typography = foundation.slice(foundation.indexOf('function createRowEdit'), foundation.indexOf('const newSwatchId'));
   assert.doesNotMatch(typography, /addEventListener|openAdminModalEditor/);
   assert.match(foundationCss, /__custom,\s*\.wex-admin-foundation__scale \{\s*display: grid;[^}]*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(foundationCss, /__scale-row \{\s*display: flex;\s*align-items: center;\s*justify-content: space-between;/);
   assert.match(foundationCss, /__row > \.wex-admin-overview \{\s*align-content: start;/);
 });
 
-test('Layout lists Content Width, Paddings, Gaps, Border and Break Points as unconnected rows', () => {
-  assert.match(foundation, /const layoutRows = \{ lead: \['Content Width', 'Paddings', 'Gaps', 'Border', 'Break Points'\], groups: \[\] \};/);
-  assert.match(foundation, /mountTypeRows\(document, \/\*\* @type \{HTMLElement\} \*\/ \(layout\), layoutRows\);/);
+test('Layout prints the Content Width value to read; Paddings, Gaps, Border and Break Points are plain rows', async () => {
+  const layoutCss = await readFile(new URL('../../../packages/wex/src/foundations/layout.css', import.meta.url), 'utf8');
+  const width = `${parseFloat(layoutCss.match(/--wex-layout-max-wide:\s*([^;]+);/)[1]) * 16}px`;
+  assert.ok(foundation.includes(`const contentWidth = Object.freeze({ name: 'Content Width', value: '${width}' });`));
+  assert.match(foundation, /const layoutRows = Object\.freeze\(\['Paddings', 'Gaps', 'Border', 'Break Points'\]\);/);
+  assert.match(foundation, /mountLayoutRules\(document, \/\*\* @type \{HTMLElement\} \*\/ \(layout\)\);/);
+  const view = foundation.slice(foundation.indexOf('function mountLayoutRules'), foundation.indexOf('const newSwatchId'));
+  assert.doesNotMatch(view, /createElement\('(input|select|textarea)'\)|addEventListener/);
 });

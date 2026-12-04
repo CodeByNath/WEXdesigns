@@ -34,8 +34,10 @@ const typefaces = Object.freeze(['IBM Plex Sans']);
 const typographyRows = { lead: typefaces, groups: [['Headings', ['Heading Large', 'Heading Default', 'Heading Small', 'Title Large', 'Title Default', 'Title Small']]] };
 /** @type {TypeRows} */
 const navigationRows = { lead: ['Navigation Large', 'Navigation Default', 'Navigation Small'], groups: [['Body', ['Body Large', 'Body Default', 'Body Small']]] };
-/** @type {TypeRows} */
-const layoutRows = { lead: ['Content Width', 'Paddings', 'Gaps', 'Border', 'Break Points'], groups: [] };
+
+/** The content width, `--wex-layout-max-wide` (`layout.css`), printed under its name; the other layout rules are rows. */
+const contentWidth = Object.freeze({ name: 'Content Width', value: '1440px' });
+const layoutRows = Object.freeze(['Paddings', 'Gaps', 'Border', 'Break Points']);
 
 /** @typedef {import('./admin-station-foundation-profile.js').ColourName} ColourName */
 /** @typedef {import('./admin-station-foundation-profile.js').FoundationProfileStore} FoundationProfileStore */
@@ -88,35 +90,56 @@ function createSwatchList(shell, store, colours) {
   return { list, paint: () => swatches.forEach((swatch) => swatch.paint()) };
 }
 
+/** A row's edit button, which opens nothing yet. @param {Document} document @param {string} name */
+function createRowEdit(document, name) {
+  const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
+  edit.setAttribute('aria-label', `Edit ${name}`); edit.title = `Edit ${name}`;
+  edit.append(createSystemIcon(document, 'pencil-square'));
+  return edit;
+}
+
+/** Rows of a name and its edit button. @param {Document} document @param {string} labelledBy @param {readonly string[]} names */
+function createRowList(document, labelledBy, names) {
+  const list = document.createElement('ul'); list.className = 'wex-admin-foundation__scale-list'; list.setAttribute('aria-labelledby', labelledBy);
+  list.append(...names.map((name) => {
+    const item = document.createElement('li'); item.className = 'wex-admin-foundation__scale-row';
+    const label = document.createElement('span'); label.className = 'wex-type-body-small-regular'; label.textContent = name;
+    item.append(label, createRowEdit(document, name));
+    return item;
+  }));
+  return list;
+}
+
 /**
  * A type module's content: its rows right under the title, then each group under a divider from side to side of
  * the module, with its label and rows. The rows' edit buttons are not connected to an editor yet.
  * @param {Document} document @param {HTMLElement} frame @param {TypeRows} content
  */
 function mountTypeRows(document, frame, { lead, groups }) {
-  /** One row: the name and its edit button, which opens nothing yet. @param {string} name */
-  const createRow = (name) => {
-    const item = document.createElement('li'); item.className = 'wex-admin-foundation__scale-row';
-    const label = document.createElement('span'); label.className = 'wex-type-body-small-regular'; label.textContent = name;
-    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
-    edit.setAttribute('aria-label', `Edit ${name}`); edit.title = `Edit ${name}`;
-    edit.append(createSystemIcon(document, 'pencil-square'));
-    item.append(label, edit);
-    return item;
-  };
-  /** @param {string} labelledBy @param {readonly string[]} names */
-  const createList = (labelledBy, names) => {
-    const list = document.createElement('ul'); list.className = 'wex-admin-foundation__scale-list'; list.setAttribute('aria-labelledby', labelledBy);
-    list.append(...names.map(createRow));
-    return list;
-  };
   const sections = groups.map(([title, names]) => {
     const group = document.createElement('div'); group.className = 'wex-admin-foundation__scale';
     const heading = document.createElement('h3'); heading.id = `wex-admin-foundation-${title.toLowerCase()}`; heading.className = 'wex-admin-foundation__custom-title wex-type-navigation-small-semibold'; heading.textContent = title;
-    group.append(heading, createList(heading.id, names));
+    group.append(heading, createRowList(document, heading.id, names));
     return group;
   });
-  frame.append(createList(/** @type {string} */ (frame.getAttribute('aria-labelledby')), lead), ...sections);
+  frame.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), lead), ...sections);
+}
+
+/**
+ * The Layout module's content: Content Width with its edit button and its value right under the name, to read only,
+ * then the other rules as rows under the type modules' full width divider.
+ * @param {Document} document @param {HTMLElement} frame
+ */
+function mountLayoutRules(document, frame) {
+  const width = document.createElement('div');
+  const head = document.createElement('div'); head.className = 'wex-admin-foundation__scale-row';
+  const label = document.createElement('span'); label.className = 'wex-type-body-small-regular'; label.textContent = contentWidth.name;
+  head.append(label, createRowEdit(document, contentWidth.name));
+  const value = document.createElement('p'); value.className = 'wex-type-body-small-regular'; value.textContent = contentWidth.value;
+  width.append(head, value);
+  const rules = document.createElement('div'); rules.className = 'wex-admin-foundation__scale';
+  rules.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), layoutRows));
+  frame.append(width, rules);
 }
 
 const newSwatchId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -211,12 +234,12 @@ export function mountFoundationBody(shell) {
   const colours = createModule('Base colours', 'wex-admin-colours-title', colourSwatches, { group: 'base', title: 'Custom Base colours' });
   const statuses = createModule('System colours', 'wex-admin-status-title', statusSwatches, { group: 'system', title: 'Custom system colours' });
   mount.append(colours.frame, statuses.frame);
-  // Further modules in one row: their frame, title and plus menu only, until they are given content. Typography holds the type system.
+  // Further modules in one row, each with its plus menu: the type system, the navigation and body sizes, the layout rules.
   const row = document.createElement('div'); row.className = 'wex-admin-foundation__row';
   const [typography, navigations, layout] = ['Typography', 'Navigations', 'Layout'].map((title, place) => createOverviewFrame(document, { title, titleId: `wex-admin-foundation-module-${place + 1}` }));
   mountTypeRows(document, /** @type {HTMLElement} */ (typography), typographyRows);
   mountTypeRows(document, /** @type {HTMLElement} */ (navigations), navigationRows);
-  mountTypeRows(document, /** @type {HTMLElement} */ (layout), layoutRows);
+  mountLayoutRules(document, /** @type {HTMLElement} */ (layout));
   row.append(/** @type {HTMLElement} */ (typography), /** @type {HTMLElement} */ (navigations), /** @type {HTMLElement} */ (layout));
   page.append(mount, row); main.replaceChildren(page);
   const paint = () => { colours.paint(); statuses.paint(); };
