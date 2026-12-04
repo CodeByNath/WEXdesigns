@@ -35,9 +35,15 @@ const typographyRows = { lead: typefaces, groups: [['Headings', ['Heading Large'
 /** @type {TypeRows} */
 const navigationRows = { lead: ['Navigation Large', 'Navigation Default', 'Navigation Small'], groups: [['Body', ['Body Large', 'Body Default', 'Body Small']]] };
 
-/** The content width, `--wex-layout-max-wide` (`layout.css`), printed under its name; the other layout rules are rows. */
+/** The content width, `--wex-layout-max-wide` (`layout.css`), printed under its name; the other layout rules are rows,
+ * each group under its own divider. */
 const contentWidth = Object.freeze({ name: 'Content Width', value: '1440px' });
-const layoutRows = Object.freeze(['Paddings', 'Gaps', 'Border', 'Break Points']);
+const layoutRowGroups = Object.freeze([['Paddings', 'Gaps', 'Border'], ['Break Points']]);
+/** The Break Points cards, two by two: each device's single width, then its icon (WEX page bands, `layout.css`). */
+const breakPoints = Object.freeze(/** @type {Array<[icon: import('./admin-station-system-icons.js').SystemIconName, device: string, width: string]>} */ ([
+  ['tv', 'Wide Desktop', '1440px'], ['computer-desktop', 'Laptop', '1200px'],
+  ['device-tablet', 'Tablet', '1024px'], ['device-phone-mobile', 'Mobile', '767px'],
+]));
 
 /** @typedef {import('./admin-station-foundation-profile.js').ColourName} ColourName */
 /** @typedef {import('./admin-station-foundation-profile.js').FoundationProfileStore} FoundationProfileStore */
@@ -125,9 +131,23 @@ function mountTypeRows(document, frame, { lead, groups }) {
   frame.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), lead), ...sections);
 }
 
+/** The Break Points cards, to read only. The icon names its device for screen readers and on hover.
+ * @param {Document} document */
+function createBreakPointCards(document) {
+  const list = document.createElement('ul'); list.className = 'wex-admin-foundation__breakpoints'; list.setAttribute('aria-label', 'Break Points widths');
+  list.append(...breakPoints.map(([name, device, width]) => {
+    const item = document.createElement('li'); item.className = 'wex-admin-foundation__breakpoint'; item.title = device;
+    const icon = createSystemIcon(document, name); icon.removeAttribute('aria-hidden'); icon.setAttribute('role', 'img'); icon.setAttribute('aria-label', device);
+    const value = document.createElement('span'); value.className = 'wex-type-body-small-regular'; value.textContent = width;
+    item.append(value, icon);
+    return item;
+  }));
+  return list;
+}
+
 /**
  * The Layout module's content: Content Width with its edit button and its value right under the name, to read only,
- * then the other rules as rows under the type modules' full width divider.
+ * then the other rules as rows, each group under the type modules' full width divider; Break Points has its cards.
  * @param {Document} document @param {HTMLElement} frame
  */
 function mountLayoutRules(document, frame) {
@@ -137,9 +157,13 @@ function mountLayoutRules(document, frame) {
   head.append(label, createRowEdit(document, contentWidth.name));
   const value = document.createElement('p'); value.className = 'wex-type-body-small-regular'; value.textContent = contentWidth.value;
   width.append(head, value);
-  const rules = document.createElement('div'); rules.className = 'wex-admin-foundation__scale';
-  rules.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), layoutRows));
-  frame.append(width, rules);
+  const groups = layoutRowGroups.map((names) => {
+    const group = document.createElement('div'); group.className = 'wex-admin-foundation__scale';
+    group.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), names));
+    if (names.includes('Break Points')) group.append(createBreakPointCards(document));
+    return group;
+  });
+  frame.append(width, ...groups);
 }
 
 const newSwatchId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;

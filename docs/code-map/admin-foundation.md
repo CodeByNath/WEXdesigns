@@ -8,8 +8,11 @@
 
 ### Recent work (newest first)
 
+- 2026-12-04: Break Points has four cards, two by two, each one px value
+  then its device icon (ADR 0042; icons in `admin-station-system-icons.js`).
 - 2026-12-04: Layout prints 1440px under Content Width, to read only;
-  Paddings, Gaps, Border and Break Points stay plain rows (ADR 0042).
+  Paddings, Gaps, Border and Break Points stay plain rows, with a divider
+  between Border and Break Points (ADR 0042).
 - 2026-12-02: Layout lists Content Width, Paddings, Gaps, Border and Break
   Points as rows with unconnected edit buttons (ADR 0042).
 - 2026-12-02: Typography (IBM Plex Sans, Headings) and Navigations (renamed

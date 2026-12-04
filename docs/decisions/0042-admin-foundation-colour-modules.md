@@ -54,9 +54,18 @@ wrapper's border and padding.
    a row like the others (regular name and edit button) and prints one value,
    1440px (`--wex-layout-max-wide`), right under it, to read only: no field,
    slider or link control. Paddings, Gaps, Border and Break Points stay plain
-   rows under the full width divider. Further values (other band widths,
-   paddings, gaps, border and break points) were tried and removed at Owner
-   request.
+   rows under the full width divider, and a second one separates Border from
+   Break Points. Further values (other band widths, paddings, gaps, border and
+   break points) were tried and removed at Owner request.
+
+9. **Break Points cards** (Owner-directed, 4 December 2026). Under the Break
+   Points row, four small cards, two by two, to read only. Each is one line:
+   the px value at its start and the device icon at its end, with no
+   comparison signs: Wide Desktop 1440px, Laptop 1200px (the laptop content
+   width), Tablet 1024px and Mobile 767px. The card follows the lower part of
+   the colour card (Owner annotation): its border, radius, name text and icon
+   size. Heroicons has no laptop glyph, so the icons are TV, computer desktop,
+   tablet and phone.
 
 Existing spacing, border and radius tokens only. No Global Component is
 registered.

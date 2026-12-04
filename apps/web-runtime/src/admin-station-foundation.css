@@ -61,6 +61,31 @@
   justify-content: space-between;
 }
 
+/* Break points: four small cards, two by two, on the colour card's border, radius, name text and icon size. */
+.wex-admin-foundation__breakpoints {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wex-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-foundation__breakpoint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wex-space-8);
+  padding: var(--wex-space-8);
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+}
+
+.wex-admin-foundation__breakpoint > svg {
+  inline-size: var(--wex-button-small-icon-size);
+  block-size: var(--wex-button-small-icon-size);
+}
+
 /* The label's own line leading sits above its letters, so it is pulled up by spacing 4. */
 .wex-admin-foundation__custom-title {
   margin: 0;

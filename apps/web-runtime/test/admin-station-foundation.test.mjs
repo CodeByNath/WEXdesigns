@@ -35,7 +35,7 @@ test('each module prints a 3 by 3 swatch group, side by side, from the root colo
   assert.match(foundationCss, /__swatches \{[^}]*padding: 0;/);
   assert.doesNotMatch(foundationCss, /__swatches \{[^}]*border[a-z-]*:/);
   // Each colour block stretches across its column; only its height is fixed.
-  assert.doesNotMatch(foundationCss, /inline-size: var|justify-items/);
+  assert.doesNotMatch(foundationCss, /__(swatch|swatches|square)[^{}]*\{[^}]*(inline-size: var|justify-items)/);
   assert.doesNotMatch(foundationCss, /#[0-9a-f]{3,8}\b|rgb\(/i);
   assert.doesNotMatch(foundation, /\.style\b|innerHTML/);
 });
@@ -96,8 +96,23 @@ test('Layout prints the Content Width value to read; Paddings, Gaps, Border and 
   const layoutCss = await readFile(new URL('../../../packages/wex/src/foundations/layout.css', import.meta.url), 'utf8');
   const width = `${parseFloat(layoutCss.match(/--wex-layout-max-wide:\s*([^;]+);/)[1]) * 16}px`;
   assert.ok(foundation.includes(`const contentWidth = Object.freeze({ name: 'Content Width', value: '${width}' });`));
-  assert.match(foundation, /const layoutRows = Object\.freeze\(\['Paddings', 'Gaps', 'Border', 'Break Points'\]\);/);
+  assert.match(foundation, /const layoutRowGroups = Object\.freeze\(\[\['Paddings', 'Gaps', 'Border'\], \['Break Points'\]\]\);/);
   assert.match(foundation, /mountLayoutRules\(document, \/\*\* @type \{HTMLElement\} \*\/ \(layout\)\);/);
-  const view = foundation.slice(foundation.indexOf('function mountLayoutRules'), foundation.indexOf('const newSwatchId'));
+  const view = foundation.slice(foundation.indexOf('function createBreakPointCards'), foundation.indexOf('const newSwatchId'));
   assert.doesNotMatch(view, /createElement\('(input|select|textarea)'\)|addEventListener/);
+});
+
+test('Break Points shows four cards, two by two, each one px value then its device icon', async () => {
+  const { systemIconNames } = await import('../src/admin-station-system-icons.js');
+  const data = foundation.slice(foundation.indexOf('const breakPoints'), foundation.indexOf("/** @typedef {import('./admin-station-foundation-profile.js').ColourName}"));
+  const cards = [...data.matchAll(/\['([a-z-]+)', '([A-Za-z ]+)', '([^']+)'\]/g)].map((match) => match.slice(1));
+  assert.deepEqual(cards, [
+    ['tv', 'Wide Desktop', '1440px'], ['computer-desktop', 'Laptop', '1200px'],
+    ['device-tablet', 'Tablet', '1024px'], ['device-phone-mobile', 'Mobile', '767px'],
+  ]);
+  assert.ok(cards.every(([icon, , width]) => systemIconNames.has(icon) && /^\d+px$/.test(width)));
+  assert.match(foundation, /item\.append\(value, icon\);/);
+  assert.match(foundation, /if \(names\.includes\('Break Points'\)\) group\.append\(createBreakPointCards\(document\)\);/);
+  assert.match(foundationCss, /__breakpoints \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(foundationCss, /__breakpoint \{\s*display: flex;\s*align-items: center;\s*justify-content: space-between;/);
 });
