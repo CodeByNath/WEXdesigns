@@ -1,20 +1,24 @@
 /* Presentation prints Promotions and Notifications straight into the Drawer Body shell; the Body spaces them. */
-.wex-admin-shell__drawer-body[data-admin-drawer-section="presentation"] {
+.wex-admin-shell__drawer-body[data-admin-drawer-section="presentation"],
+:where(.wex-admin-modal[data-admin-drawer-mode="full"]) .wex-admin-modal__body[data-admin-drawer-section="presentation"] {
   display: grid;
   align-content: start;
   gap: var(--wex-space-24);
 }
 
-.wex-admin-shell__drawer-body[data-admin-drawer-section="presentation"] .wex-admin-notifications__wrapper {
+.wex-admin-shell__drawer-body[data-admin-drawer-section="presentation"] .wex-admin-notifications__wrapper,
+:where(.wex-admin-modal[data-admin-drawer-mode="full"]) .wex-admin-modal__body[data-admin-drawer-section="presentation"] .wex-admin-notifications__wrapper {
   block-size: auto;
   padding: 0;
 }
 
-.wex-admin-shell__drawer-body[data-admin-drawer-section="presentation"] .wex-admin-notifications {
+.wex-admin-shell__drawer-body[data-admin-drawer-section="presentation"] .wex-admin-notifications,
+:where(.wex-admin-modal[data-admin-drawer-mode="full"]) .wex-admin-modal__body[data-admin-drawer-section="presentation"] .wex-admin-notifications {
   block-size: auto;
 }
 
-.wex-admin-shell__drawer-body[data-admin-drawer-section="presentation"] .wex-admin-notifications__footer {
+.wex-admin-shell__drawer-body[data-admin-drawer-section="presentation"] .wex-admin-notifications__footer,
+:where(.wex-admin-modal[data-admin-drawer-mode="full"]) .wex-admin-modal__body[data-admin-drawer-section="presentation"] .wex-admin-notifications__footer {
   justify-content: flex-end;
 }
 

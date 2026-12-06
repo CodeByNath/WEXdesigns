@@ -6,7 +6,8 @@
  * centred (Owner-directed, 2026-11-16 and 2026-11-17): the room is shared equally at the start and the end. In the other modes the
  * content stays on the left and the Body end inset takes the rest. Header, Sidebar and Footer are not affected.
  */
-.wex-admin-shell__drawer {
+.wex-admin-shell__drawer,
+:where(.wex-admin-modal[data-admin-drawer-mode="full"]) .wex-admin-modal__surface {
   container-type: inline-size;
 }
 
@@ -32,7 +33,8 @@
 }
 
 /* The Body keeps its full width and background; its end padding takes the room the content does not use. Edge to edge section lines reach across that room, so they use the same start and end insets. */
-.wex-admin-shell__drawer-body {
+.wex-admin-shell__drawer-body,
+:where(.wex-admin-modal[data-admin-drawer-mode="full"]) .wex-admin-modal__body {
   --wex-admin-shell-drawer-body-end-inset: max(var(--wex-space-16), var(--wex-admin-shell-drawer-content-end-inset));
   padding-inline-start: var(--wex-admin-shell-drawer-body-start-inset);
   padding-inline-end: var(--wex-admin-shell-drawer-body-end-inset);

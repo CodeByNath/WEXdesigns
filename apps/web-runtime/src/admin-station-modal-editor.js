@@ -15,8 +15,8 @@ import { createMoreActionIcon, createSystemIcon } from './admin-station-system-i
 /** @typedef {{ dirty: boolean, publishable: boolean, saveable: boolean }} AdminModalChoiceState */
 /** @typedef {AdminModalChoiceState & { canUndo: boolean }} AdminModalState */
 /**
- * @typedef {{ owner: string, label: string, icon: import('./admin-station-system-icons.js').SystemIconName, body: Element,
- *   trigger?: HTMLElement,
+ * @typedef {{ owner: string, label: string, icon: import('./admin-station-system-icons.js').SystemIconName, body: Element | DocumentFragment,
+ *   trigger?: HTMLElement, layout?: 'sections', mode?: AdminModalMode, footer?: boolean,
  *   actions: { state: () => AdminModalState, undo: () => void, menu: () => Array<{ action: AdminModalMenuAction, disabled: boolean }>,
  *     run: (action: AdminModalAction | AdminModalMenuAction) => unknown },
  *   onClose?: () => void }} AdminModalRequest
@@ -122,7 +122,7 @@ function menuItem(document, text) {
  * the same owner keeps the open one.
  * @param {HTMLElement} shell @param {AdminModalRequest} request
  */
-export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger }) {
+export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true }) {
   const current = openModals.get(shell);
   if (current?.owner === owner) return null;
   current?.close(false);
@@ -162,6 +162,12 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
 
   const content = element(document, 'div', 'wex-admin-modal__body');
   content.append(body);
+  // The sections layout is the service Drawer's Full frame (navigation, main content, connections shells): the
+  // Drawer's layout rules carry a matching selector for a modal marked this way, so both use one definition.
+  if (layout === 'sections') {
+    modal.dataset.adminDrawerMode = 'full';
+    content.dataset.adminDrawerSection = 'presentation';
+  }
 
   const footer = element(document, 'footer', 'wex-admin-shell__drawer-footer wex-admin-modal__footer');
   const cancel = button(document, 'wex-button wex-button--small wex-button--neutral');
@@ -182,7 +188,8 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
   footerActions.append(undo, actionRoot);
   footer.append(cancel, footerActions);
 
-  frame.append(header, content, footer);
+  // A requester that only presents (nothing to save) may leave the footer out.
+  frame.append(header, content, ...(withFooter ? [footer] : []));
   surface.append(frame, handle);
   modal.append(surface);
 
@@ -330,7 +337,8 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
   document.addEventListener('pointerdown', pressed, true);
   document.addEventListener('click', outside);
   view?.addEventListener('resize', resized);
-  setMode('default');
+  // The requester may open it in another mode; it falls back to Default where that mode does not exist.
+  setMode(mode);
   refresh();
   return { close, refresh };
 }

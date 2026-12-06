@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { createProductSections } from '../src/admin-station-product-sections.js';
+import { createProductSections, createSectionNav } from '../src/admin-station-product-sections.js';
 
 // Minimal DOM surface keeps navigation behaviour independent of a browser library.
 function element(tagName) {
@@ -117,7 +117,7 @@ test('Full Drawer shares navigation, main content and connections 2 : 5 : 3', ()
 
 test('Full shells run the Drawer height and the Footer sits under main content with its borders, with no extra offsets', () => {
   const css = readFileSync(new URL('../src/admin-station-drawer-full.css', import.meta.url), 'utf8');
-  assert.match(css, /@container wex-admin-drawer \(width >= 840px\) \{[\s\S]*\.wex-admin-drawer-main,\n  \.wex-admin-shell\[data-admin-drawer-mode="full"\]:has\(\[data-admin-drawer-section="presentation"\]\) \.wex-admin-shell__drawer-footer \{\n    grid-column: 4;\n    border-inline: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  assert.match(css, /@container wex-admin-drawer \(width >= 840px\) \{[\s\S]*\.wex-admin-drawer-main,\n  \.wex-admin-shell\[data-admin-drawer-mode="full"\]:has\(\[data-admin-drawer-section="presentation"\]\) \.wex-admin-shell__drawer-footer,\n  \.wex-admin-modal\[data-admin-drawer-mode="full"\][^{]*\.wex-admin-shell__drawer-footer \{\n    grid-column: 4;\n    border-inline: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.doesNotMatch(css, /::before|margin-block: calc\(-1|drawer-footer-actions|margin-inline-start/);
   assert.match(css, /@container wex-admin-drawer \(width < 840px\)/);
   assert.match(css, /grid-row: 3 \/ span 2;/);
@@ -126,7 +126,7 @@ test('Full shells run the Drawer height and the Footer sits under main content w
 
 test('Full navigation, main content and connections scroll on their own on desktop', () => {
   const css = readFileSync(new URL('../src/admin-station-drawer-full.css', import.meta.url), 'utf8');
-  assert.match(css, /drawer-body\[data-admin-drawer-section="presentation"\] \{\n    grid-row: 3 \/ span 2;\n    grid-template-rows: minmax\(0, 1fr\);\n    padding-block: 0;\n    overflow: hidden;/);
+  assert.match(css, /drawer-body\[data-admin-drawer-section="presentation"\],\n  \.wex-admin-modal\[data-admin-drawer-mode="full"\] \.wex-admin-modal__body\[data-admin-drawer-section="presentation"\] \{\n    grid-row: 3 \/ span 2;\n    grid-template-rows: minmax\(0, 1fr\);\n    padding-block: 0;\n    overflow: hidden;/);
   assert.match(css, /:is\(\.wex-admin-product-sections, \.wex-admin-drawer-main, \.wex-admin-drawer-connections\) \{\n    align-self: stretch;\n    min-block-size: 0;\n    overflow: auto;\n    overscroll-behavior: contain;/);
   const sections = readFileSync(new URL('../src/admin-station-add-new-sections.js', import.meta.url), 'utf8');
   assert.match(sections, /connectionsShell\(document, \[\s*\.\.\.\(preview \? \[sectionUnit\(document, 'promotions'[\s\S]*sectionUnit\(document, 'activity'/);
@@ -156,4 +156,18 @@ test('Pricing shows the reference fields as labels and values, never inputs, and
   const css = readFileSync(new URL('../src/admin-station-product-pricing.css', import.meta.url), 'utf8');
   assert.match(css, /\.wex-admin-product-pricing \{\n  display: none;/);
   assert.match(css, /\[data-admin-drawer-mode="full"\] \.wex-admin-shell__drawer-body\[data-admin-product-section="pricing"\] \.wex-admin-product-pricing \{\n  display: grid;/);
+});
+
+test('the shared section navigation takes its own sections and reports the shown section', () => {
+  const body = { dataset: {}, ownerDocument: { createElement: element } };
+  const shown = [];
+  const nav = createSectionNav(body, [{ id: 'template-parts', label: 'Template Parts' }, { id: 'page-templates', label: 'Page Templates' }],
+    { label: 'Template sections', onShow: (id) => shown.push(id) });
+  const buttons = nav.children[0].children.map((item) => item.children[0]);
+  assert.equal(nav.attributes['aria-label'], 'Template sections');
+  assert.deepEqual(buttons.map((button) => button.textContent), ['Template Parts', 'Page Templates']);
+  assert.equal(body.dataset.adminProductSection, 'template-parts');
+  buttons[1].events.click();
+  assert.equal(body.dataset.adminProductSection, 'page-templates');
+  assert.deepEqual(shown, ['template-parts', 'page-templates']);
 });

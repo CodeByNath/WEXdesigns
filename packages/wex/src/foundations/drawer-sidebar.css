@@ -75,7 +75,8 @@
 }
 
 /* Full: the same requester tabs form one row directly below the Header. */
-.wex-admin-shell[data-admin-drawer-mode="full"] .wex-admin-shell__drawer-frame {
+.wex-admin-shell[data-admin-drawer-mode="full"] .wex-admin-shell__drawer-frame,
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__frame {
   grid-template-areas: "header" "sidebar" "body" "footer";
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -96,7 +97,8 @@
 
 /* Mobile: the Sidebar is one horizontal row of icon tabs below the Header, above the Body. */
 @media (max-width: 767px) {
-  .wex-admin-shell__drawer-frame {
+  .wex-admin-shell__drawer-frame,
+  :where(.wex-admin-modal[data-admin-drawer-mode="full"]) .wex-admin-modal__frame {
     grid-template-areas:
       "header"
       "sidebar"

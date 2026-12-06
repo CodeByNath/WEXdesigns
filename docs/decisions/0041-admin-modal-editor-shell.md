@@ -45,3 +45,14 @@ that is part of the Admin Station and looks like the Drawer.
 
 A save or failure message, a status pill in the Header, and mode memory between
 openings.
+
+## Sections layout — 6 December 2026
+
+A requester may ask for `layout: 'sections'`: the Modal then hosts the service
+Drawer's Full frame (navigation, main content and connections shells) through
+the Drawer's own layout rules, and its body takes a fragment of those shells.
+First used by the template editor ([0043](0043-admin-templates-workspace.md)).
+
+A requester may also choose the opening `mode` (Default when it does not exist
+at that width); the template editor opens in Full.
+A requester that only presents may leave the footer out (`footer: false`).

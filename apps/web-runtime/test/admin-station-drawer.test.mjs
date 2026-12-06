@@ -472,7 +472,7 @@ test('the section step count uses the Promotions count badge look, not the label
 test('the horizontal Full navigation sits 8px below the icon strip and 8px above its line', async () => {
   const css = await readFile(new URL('../src/admin-station-drawer-full.css', import.meta.url), 'utf8');
   const stacked = css.slice(css.indexOf('@container wex-admin-drawer (width < 840px)'));
-  assert.match(stacked, /drawer-body\[data-admin-drawer-section="presentation"\] \{[^}]*padding-block-start: var\(--wex-space-8\);/);
+  assert.match(stacked, /drawer-body\[data-admin-drawer-section="presentation"\],\n  \.wex-admin-modal\[data-admin-drawer-mode="full"\] \.wex-admin-modal__body\[data-admin-drawer-section="presentation"\] \{[^}]*padding-block-start: var\(--wex-space-8\);/);
   assert.match(stacked, /\.wex-admin-product-sections \{[^}]*padding-block-end: var\(--wex-space-8\);/);
 });
 
