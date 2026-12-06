@@ -1,0 +1,68 @@
+# 0043: Admin Templates Workspace
+
+## Status
+
+Accepted — Owner-directed from preview, 6 December 2026.
+
+## Context
+
+The Site group listed Foundation and Pages. The Owner's plan is Foundation →
+Templates → Pages: Foundation defines the site's visual values, Templates
+defines reusable structures, and Pages holds actual pages that use them. The
+Owner asked for the menu entry and its subdivisions first, to test the plan
+before anything inside them is built.
+
+## Decision
+
+1. **Menu.** The Site group lists Foundation, Templates and Pages, in that
+   order, as the same leaf tabs. Foundation stays the landing page. The Header
+   location label and Header search take Templates from the same Sidebar inputs.
+2. **Three modules.** Selecting Templates mounts three modules side by side,
+   in the Owner's order, each on the shared module frame (title and plus menu)
+   with one row for each kind of template:
+   - Template Parts: Header, Footer, Sidebar, Navigation.
+   - Page Templates: Single Page, Search Results, Archive, 404 Page, Dynamic
+     Detail.
+   - Section Templates: Hero, Content, Services Grid, Call to Action,
+     Testimonials.
+3. **Rows.** Each row is a name and an edit button, the Foundation rows'
+   design. The row builder and the three-module row moved to one shared module
+   (`admin-station-module-rows`), so Foundation and Templates use one
+   definition; Foundation's computed layout is unchanged. The modules stack
+   below 768px.
+4. **Not connected.** The edit buttons and the plus menus' Add New open
+   nothing yet. Each name is a kind of template, not a single template. No
+   template record, schema, editor, host adapter or persistence is defined, and
+   Pages still has no workspace of its own.
+
+5. **Template editor** (Owner-directed, 6 December 2026). Template Parts' plus
+   menu Add New opens the template editor in the Admin Modal Editor
+   ([0041](0041-admin-modal-editor-shell.md)); the page itself is unchanged and
+   the other modules' Add New open nothing yet. The editor is the service
+   Drawer's Full frame: the section navigation and the main content shell,
+   which stretches across the connections shell's room (no connections shell
+   and no footer while it only presents; Owner-directed). The navigation holds All
+   Templates (selected on opening; every card in one list), then the three
+   sections, Template Parts, Page Templates and Section Templates; below an
+   840px frame it runs across the top, as in the Drawer. The main content
+   shell shows the selected section: its heading with the step count, then one
+   card per kind under it, as many columns as fit. A card has its title above a
+   line, with the service list item's three dots button and a Remove (trash)
+   button at its top end, and a wireframe of that website part, drawn from the Foundation colours
+   (White page, Light bands, Light Grey shapes, Dark Grey words), spacing,
+   radius and type (`admin-station-template-wireframes.js`). The card opens
+   nothing yet, nor do the menu and Remove. It opens in
+   Full mode (Owner-directed); the handle still narrows it to Wide or Default.
+6. **One frame for Drawer and Modal.** The Drawer's Full layout rules
+   (`admin-station-drawer-full.css`, `admin-station-add-new-sections.css`,
+   `drawer-body.css`, `drawer-sidebar.css`) each carry a matching selector for
+   a Modal marked `data-admin-drawer-mode="full"` (its surface, frame and body
+   in place of the Drawer's), at the same specificity, so both use one
+   definition. The navigation and section heading are shared builders
+   (`createSectionNav`, `createSectionHead`). The service Drawer's computed
+   layout was compared before and after, in View and Edit: unchanged. The
+   editor rules (Form Editor, editor footer, connections toggle) are not
+   shared yet; they follow when a template content editor is built.
+
+Existing spacing tokens and shared rules only. No Global Component is
+registered, and no root or Global Token changes.

@@ -3,6 +3,7 @@ import { createColourBlock, createColourEditor, rootColour } from './admin-stati
 import { foundationProfileStoreFor, swatchKey } from './admin-station-foundation-profile.js';
 import { openAdminModalEditor } from './admin-station-modal-editor.js';
 import { createOverviewFrame } from './admin-station-overview.js';
+import { createRowEdit, createRowList } from './admin-station-module-rows.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
 export const FOUNDATION_OWNER = 'foundation';
@@ -96,26 +97,6 @@ function createSwatchList(shell, store, colours) {
   return { list, paint: () => swatches.forEach((swatch) => swatch.paint()) };
 }
 
-/** A row's edit button, which opens nothing yet. @param {Document} document @param {string} name */
-function createRowEdit(document, name) {
-  const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
-  edit.setAttribute('aria-label', `Edit ${name}`); edit.title = `Edit ${name}`;
-  edit.append(createSystemIcon(document, 'pencil-square'));
-  return edit;
-}
-
-/** Rows of a name and its edit button. @param {Document} document @param {string} labelledBy @param {readonly string[]} names */
-function createRowList(document, labelledBy, names) {
-  const list = document.createElement('ul'); list.className = 'wex-admin-foundation__scale-list'; list.setAttribute('aria-labelledby', labelledBy);
-  list.append(...names.map((name) => {
-    const item = document.createElement('li'); item.className = 'wex-admin-foundation__scale-row';
-    const label = document.createElement('span'); label.className = 'wex-type-body-small-regular'; label.textContent = name;
-    item.append(label, createRowEdit(document, name));
-    return item;
-  }));
-  return list;
-}
-
 /**
  * A type module's content: its rows right under the title, then each group under a divider from side to side of
  * the module, with its label and rows. The rows' edit buttons are not connected to an editor yet.
@@ -152,7 +133,7 @@ function createBreakPointCards(document) {
  */
 function mountLayoutRules(document, frame) {
   const width = document.createElement('div');
-  const head = document.createElement('div'); head.className = 'wex-admin-foundation__scale-row';
+  const head = document.createElement('div'); head.className = 'wex-admin-module-row';
   const label = document.createElement('span'); label.className = 'wex-type-body-small-regular'; label.textContent = contentWidth.name;
   head.append(label, createRowEdit(document, contentWidth.name));
   const value = document.createElement('p'); value.className = 'wex-type-body-small-regular'; value.textContent = contentWidth.value;
@@ -259,7 +240,7 @@ export function mountFoundationBody(shell) {
   const statuses = createModule('System colours', 'wex-admin-status-title', statusSwatches, { group: 'system', title: 'Custom system colours' });
   mount.append(colours.frame, statuses.frame);
   // Further modules in one row, each with its plus menu: the type system, the navigation and body sizes, the layout rules.
-  const row = document.createElement('div'); row.className = 'wex-admin-foundation__row';
+  const row = document.createElement('div'); row.className = 'wex-admin-modules';
   const [typography, navigations, layout] = ['Typography', 'Navigations', 'Layout'].map((title, place) => createOverviewFrame(document, { title, titleId: `wex-admin-foundation-module-${place + 1}` }));
   mountTypeRows(document, /** @type {HTMLElement} */ (typography), typographyRows);
   mountTypeRows(document, /** @type {HTMLElement} */ (navigations), navigationRows);

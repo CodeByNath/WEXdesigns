@@ -33,6 +33,7 @@ presentation authority and explicit domain ownership.
 - [0040: WEX Foundation Profile Contract](0040-wex-foundation-profile-contract.md)
 - [0041: Admin Modal Editor Shell](0041-admin-modal-editor-shell.md)
 - [0042: Admin Foundation Colour Modules](0042-admin-foundation-colour-modules.md)
+- [0043: Admin Templates Workspace](0043-admin-templates-workspace.md)
 
 ## Proposed
 

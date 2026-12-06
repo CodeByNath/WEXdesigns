@@ -46,6 +46,7 @@ If source moves or a map becomes stale, source and governing authority win. Corr
 - [Admin Shell](admin-shell.md) — navigation to the Admin Station runtime
   layout.
 - [Admin Foundation page](admin-foundation.md) — navigation to Site → Foundation.
+- [Admin Templates page](admin-templates.md) — navigation to Site → Templates.
 - [Drawer section editors](drawer-section-editors.md) — Overview and Pricing
   editors, repeater and currency fields, next-section route.
 - [Form configuration](form-configuration.md) — Form Editor / Renderer

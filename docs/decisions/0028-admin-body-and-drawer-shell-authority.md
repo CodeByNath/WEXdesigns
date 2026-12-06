@@ -565,6 +565,7 @@ No sample Promotions or Activity are mounted for fresh or host-supplied records.
 
 The Site Sidebar group lists Foundation before Pages, as the same leaf tab.
 Header search derives its entry from the same Sidebar inputs.
+Templates joined between them on 6 December 2026 ([0043](0043-admin-templates-workspace.md)).
 
 ## Owner-directed Foundation Colours module — 2026-11-30
 

@@ -8,6 +8,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-06: The name and edit rows and the row of three modules moved to a shared
+  module (`admin-station-module-rows`) for Templates; the page looks the same
+  (ADR 0043).
 - 2026-12-04: Break Points has four cards, two by two, each one px value
   then its device icon (ADR 0042; icons in `admin-station-system-icons.js`).
 - 2026-12-04: Layout prints 1440px under Content Width, to read only;
@@ -65,6 +68,8 @@ Navigates the Admin Station page under Site → Foundation.
 - `apps/web-runtime/test/admin-station-sidebar.test.mjs`: Sidebar order.
 - `apps/web-runtime/src/admin-station-foundation.js` / `.css`: Base colours and System colours modules, swatches and added swatches; the
   Typography, Navigations and Layout frames.
+- `apps/web-runtime/src/admin-station-module-rows.js` / `.css`: the name and edit
+  rows and the row of three modules, shared with [Templates](admin-templates.md).
 - `apps/web-runtime/src/admin-station-overview.js`: `createOverviewFrame`, the module
   frame shared with Overview; page layout rules are in `admin-station-products.css`.
 - `apps/web-runtime/src/admin-station-colour-picker.js` / `.css` and

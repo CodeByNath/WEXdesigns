@@ -47,7 +47,7 @@ test('provides the Admin Station Sidebar rail, compact drawer, rounded split-win
   assert.match(adminStationRuntimeBehaviour, /mountHeaderLocation\(shell\)/);
   assert.match(adminStationRuntimeBehaviour, /header\.prepend\(brand\)/);
   assert.match(adminStationNavigation, /sidebarTabInputs/);
-  ['Dashboard', 'Site', 'Pages', 'Services', 'Add New', 'All Services', 'Keywords', 'Tools'].forEach((label) => assert.match(adminStationNavigation, new RegExp(`label: '${label}'`)));
+  ['Dashboard', 'Site', 'Templates', 'Pages', 'Services', 'Add New', 'All Services', 'Keywords', 'Tools'].forEach((label) => assert.match(adminStationNavigation, new RegExp(`label: '${label}'`)));
   assert.match(adminStationNavigation, /wex-admin-shell__sidebar-tab-label wex-type-navigation-small-semibold/);
   assert.doesNotMatch(adminStationNavigation, /wex-admin-shell__sidebar-tab-label wex-type-navigation-default-semibold/);
   assert.match(adminStationNavigation, /dataset\.sidebarTabActive/);
@@ -55,7 +55,7 @@ test('provides the Admin Station Sidebar rail, compact drawer, rounded split-win
   assert.match(adminStationNavigation, /aria-expanded/);
   assert.match(adminStationNavigation, /data-sidebar-navigation/);
   assert.match(adminStationNavigation, /id: 'product-manager',[\s\S]*children:/);
-  assert.match(adminStationNavigation, /id: 'site',[\s\S]*children: Object\.freeze\(\[\s*Object\.freeze\(\{ id: FOUNDATION_OWNER, label: 'Foundation', active: true \}\),\s*Object\.freeze\(\{ id: 'pages', label: 'Pages' \}\)/);
+  assert.match(adminStationNavigation, /id: 'site',[\s\S]*children: Object\.freeze\(\[\s*Object\.freeze\(\{ id: FOUNDATION_OWNER, label: 'Foundation', active: true \}\),\s*Object\.freeze\(\{ id: TEMPLATES_OWNER, label: 'Templates' \}\),\s*Object\.freeze\(\{ id: 'pages', label: 'Pages' \}\)/);
   assert.match(adminStationNavigation, /children: Object\.freeze\(\[\s*Object\.freeze\(\{ id: ALL_SERVICES_OWNER, label: 'All Services' \}\),\s*Object\.freeze\(\{ id: 'new-product', label: 'Add New' \}\),\s*Object\.freeze\(\{ id: 'product-keywords', label: 'Keywords' \}\)/);
   assert.match(adminStationNavigation, /function syncGroupActive\(control, items\)[\s\S]*data-sidebar-tab-active/);
   assert.match(adminStationNavigation, /syncGroupActive\(group, children\);/);

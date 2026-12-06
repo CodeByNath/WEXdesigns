@@ -1,5 +1,6 @@
 .wex-admin-products,
-.wex-admin-foundation {
+.wex-admin-foundation,
+.wex-admin-templates {
   display: grid;
   align-content: start;
   gap: var(--wex-space-16);
@@ -11,6 +12,6 @@
 .wex-admin-products__overview,
 .wex-admin-products__manager,
 .wex-admin-foundation__colours,
-.wex-admin-foundation__row {
+.wex-admin-modules {
   padding-inline: var(--wex-space-8);
 }

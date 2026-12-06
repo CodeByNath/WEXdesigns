@@ -1,0 +1,175 @@
+/* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
+ * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */
+.wex-admin-template-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--wex-space-64) * 3)), 1fr));
+  gap: var(--wex-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-template-card {
+  display: grid;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+}
+
+/* Title at the start, the three dots menu and Remove at the end; less padding at the end, where the buttons
+ * already hold space around their icons (as the colour card's name row). */
+.wex-admin-template-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wex-space-8);
+  padding-block: var(--wex-space-4);
+  padding-inline: var(--wex-space-12) var(--wex-space-4);
+  border-block-end: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+}
+
+.wex-admin-template-card__actions {
+  display: flex;
+  align-items: center;
+}
+
+.wex-admin-template-card__open {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Side by side (the Drawer breakpoint) the cards' shell stretches across the connections shell's room, to the Header actions' end, and
+ * runs to the frame's bottom: the template editor has neither connections nor a footer. */
+@container wex-admin-drawer (width >= 840px) {
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-drawer-main.wex-admin-template-main {
+    grid-column: 4 / 7;
+    margin-block-end: 0;
+  }
+}
+
+.wex-admin-drawer-section[data-admin-template-unit][hidden] {
+  display: none;
+}
+
+/* The wireframe draws the website, so it takes the Foundation colours directly, in either admin theme: the page
+ * is White, bands are Light, shapes are Light Grey and words are Dark Grey. */
+.wex-wf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wex-space-8);
+  box-sizing: border-box;
+  block-size: calc(var(--wex-space-64) * 3);
+  padding: var(--wex-space-12);
+  overflow: hidden;
+  background: var(--wex-color-white);
+  color: var(--wex-color-dark-grey);
+}
+
+.wex-wf__strip,
+.wex-wf__row {
+  display: flex;
+  align-items: center;
+  gap: var(--wex-space-8);
+}
+
+.wex-wf__strip {
+  padding: var(--wex-space-8);
+  background: var(--wex-color-light);
+}
+
+.wex-wf__row { align-items: start; }
+
+.wex-wf__col,
+.wex-wf__aside {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--wex-space-4);
+  min-inline-size: 0;
+}
+
+.wex-wf__aside {
+  flex: 0 0 calc(var(--wex-space-48) + var(--wex-space-16));
+  align-self: stretch;
+  padding: var(--wex-space-8);
+  background: var(--wex-color-light);
+}
+
+.wex-wf__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wex-space-8);
+}
+
+.wex-wf__bar-s,
+.wex-wf__bar-m,
+.wex-wf__bar-l {
+  flex: 0 0 auto;
+  block-size: var(--wex-space-4);
+  border-radius: var(--wex-radius-small);
+  background: var(--wex-color-light-grey);
+}
+
+.wex-wf__bar-s { inline-size: var(--wex-space-24); }
+.wex-wf__bar-m { inline-size: min(100%, var(--wex-space-64)); }
+.wex-wf__bar-l { inline-size: 100%; }
+.wex-wf__strip > .wex-wf__bar-m { inline-size: var(--wex-space-48); }
+
+.wex-wf__block,
+.wex-wf__block-tall {
+  flex: 0 0 auto;
+  min-inline-size: var(--wex-space-32);
+  block-size: var(--wex-space-32);
+  border-radius: var(--wex-radius-small);
+  background: var(--wex-color-light-grey);
+}
+
+.wex-wf__col > .wex-wf__block { inline-size: 100%; }
+
+.wex-wf__block-tall {
+  inline-size: 100%;
+  block-size: var(--wex-space-64);
+}
+
+.wex-wf__row > .wex-wf__block-tall { flex: 1 1 0; }
+
+.wex-wf__dot {
+  flex: 0 0 auto;
+  inline-size: var(--wex-space-16);
+  block-size: var(--wex-space-16);
+  border-radius: 50%;
+  background: var(--wex-color-light-grey);
+}
+
+.wex-wf__pill {
+  flex: 0 0 auto;
+  inline-size: var(--wex-space-40);
+  block-size: var(--wex-space-12);
+  border-radius: var(--wex-radius-default);
+  background: var(--wex-color-light-grey);
+}
+
+.wex-wf__field {
+  flex: 1 1 auto;
+  block-size: var(--wex-space-16);
+  border-radius: var(--wex-radius-default);
+  background: var(--wex-color-white);
+}
+
+.wex-wf__spacer { flex: 1 1 auto; }
+
+.wex-wf__big {
+  align-self: center;
+  color: var(--wex-color-dark-grey);
+}
+
+.wex-wf__col,
+.wex-wf__strip > .wex-wf__col { align-items: start; }
+
+/* In a centred band its content sits in the middle. */
+.wex-wf__strip > .wex-wf__spacer + .wex-wf__col { align-items: center; }

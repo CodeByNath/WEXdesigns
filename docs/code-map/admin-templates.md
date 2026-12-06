@@ -1,0 +1,51 @@
+# Admin Templates page
+
+## Current operating status
+
+- Last visited / updated: 2026-12-06.
+- Registration: application/runtime page, not a Shared UI component.
+
+### Recent work (newest first)
+
+- 2026-12-06: Template Parts' Add New opens the template editor in the Modal
+  Editor (Full mode), on the service Drawer's Full frame: the three sections in
+  the navigation, each kind's wireframe card under its section. Cards are not
+  connected (ADR 0043).
+- 2026-12-06: Site → Templates added between Foundation and Pages, with three
+  modules: Template Parts, Page Templates and Section Templates. Rows are
+  unconnected (ADR 0043).
+
+## Purpose and scope
+
+Navigates the Admin Station page under Site → Templates. It prints the kinds of
+template only; nothing opens or saves yet.
+
+## Governing authority
+
+- [ADR 0043: Admin Templates workspace](../decisions/0043-admin-templates-workspace.md)
+- [ADR 0028: Admin Body and Drawer shell](../decisions/0028-admin-body-and-drawer-shell-authority.md)
+
+## Source and checks
+
+- `apps/web-runtime/src/admin-station-navigation.js`: Sidebar inputs and the page request.
+- `apps/web-runtime/src/admin-station-templates.js`: the groups and the page mount.
+- `apps/web-runtime/src/admin-station-module-rows.js` / `.css`: the name and edit
+  rows and the row of three modules, shared with [Foundation](admin-foundation.md).
+- `apps/web-runtime/src/admin-station-overview.js`: `createOverviewFrame`, the module frame.
+- `apps/web-runtime/src/admin-station-products.css`: the page wrapper rules.
+- `apps/web-runtime/src/admin-station-template-editor.js` / `.css`: the template
+  editor, its sections and cards; `admin-station-template-wireframes.js`, the
+  wireframes.
+- `apps/web-runtime/src/admin-station-product-sections.js`: `createSectionNav` and
+  `createSectionHead`, shared with the service Drawer.
+- `apps/web-runtime/src/admin-station-modal-editor.js`: `layout: 'sections'` marks the
+  Modal as the Drawer's Full frame; the shared rules are in
+  `admin-station-drawer-full.css`, `admin-station-add-new-sections.css` and
+  `packages/wex/src/foundations/drawer-body.css`, `drawer-sidebar.css`.
+- `apps/web-runtime/test/admin-station-templates.test.mjs`,
+  `admin-station-sidebar.test.mjs` and `admin-station-foundation.test.mjs`.
+
+## Related documents
+
+- [Admin Foundation page](admin-foundation.md)
+- [Admin Shell](admin-shell.md)

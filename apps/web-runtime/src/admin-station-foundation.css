@@ -16,16 +16,8 @@
   list-style: none;
 }
 
-/* The three further modules share one row, on the colour modules' gap; they stack on small screens. */
-.wex-admin-foundation__row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--wex-space-16);
-}
-
 /* Modules keep their content at the top when one grows taller than the others beside it. */
-.wex-admin-foundation__colours > .wex-admin-overview,
-.wex-admin-foundation__row > .wex-admin-overview {
+.wex-admin-foundation__colours > .wex-admin-overview {
   align-content: start;
 }
 
@@ -45,21 +37,8 @@
   display: none;
 }
 
-/* The Typography module's rows hold the name at the start and the edit button at the end. Each type group sits
- * under the same full width divider as the added swatches. */
-.wex-admin-foundation__scale-list {
-  display: grid;
-  gap: var(--wex-space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wex-admin-foundation__scale-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+/* Each type group sits under the same full width divider as the added swatches; its rows are the shared module
+ * rows (`admin-station-module-rows.css`). */
 
 /* Break points: four small cards, two by two, on the colour card's border, radius, name text and icon size. */
 .wex-admin-foundation__breakpoints {
@@ -164,10 +143,6 @@
 /* Small screens: no eyedropper is shown. Its button covers the whole card, so a tap anywhere opens the editor
  * and it stays reachable by keyboard and screen reader, with its focus ring inside the card. */
 @media (max-width: 767px) {
-  .wex-admin-foundation__row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   /* As the module's own gap does on small screens. */
   .wex-admin-foundation__custom,
   .wex-admin-foundation__scale {

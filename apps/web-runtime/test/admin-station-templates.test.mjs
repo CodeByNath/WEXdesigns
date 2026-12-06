@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const [templates, navigation, rows, rowsCss, productsCss, entryCss] = await Promise.all([
+  'admin-station-templates.js', 'admin-station-navigation.js', 'admin-station-module-rows.js',
+  'admin-station-module-rows.css', 'admin-station-products.css', 'admin-station.css',
+].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
+
+test('Site lists Foundation, Templates and Pages, and selecting Templates mounts its workspace', () => {
+  assert.match(navigation, /Object\.freeze\(\{ id: FOUNDATION_OWNER, label: 'Foundation', active: true \}\),\s*Object\.freeze\(\{ id: TEMPLATES_OWNER, label: 'Templates' \}\),\s*Object\.freeze\(\{ id: 'pages', label: 'Pages' \}\)/);
+  assert.match(navigation, /if \(selected\.dataset\.sidebarTab === TEMPLATES_OWNER\) \{\s*mountTemplatesBody\(shell\);/);
+  // Foundation stays the landing page.
+  assert.match(navigation, /The landing page is Foundation for now[\s\S]*mountFoundationBody\(shell\);\s*\}/);
+});
+
+test('Templates has three modules in the Owner\'s order: Template Parts, Page Templates and Section Templates', () => {
+  assert.match(templates, /export const TEMPLATES_OWNER = 'templates';/);
+  const groups = [...templates.matchAll(/\['([A-Za-z ]+)', \[([^\]]+)\]\]/g)]
+    .map(([, title, names]) => [title, [...names.matchAll(/'([^']+)'/g)].map((name) => name[1])]);
+  assert.deepEqual(groups, [
+    ['Template Parts', ['Header', 'Footer', 'Sidebar', 'Navigation']],
+    ['Page Templates', ['Single Page', 'Search Results', 'Archive', '404 Page', 'Dynamic Detail']],
+    ['Section Templates', ['Hero', 'Content', 'Services Grid', 'Call to Action', 'Testimonials']],
+  ]);
+});
+
+test('the modules use the shared module frame and shared rows; the rows open nothing yet', () => {
+  assert.match(templates, /createOverviewFrame\(document, \{ title, titleId, onAddNew \}\)/);
+  assert.match(templates, /createRowList\(document, titleId, names\)/);
+  assert.match(templates, /modules\.className = 'wex-admin-modules'/);
+  assert.match(templates, /page\.className = 'wex-admin-templates'/);
+  assert.match(rows, /createSystemIcon\(document, 'pencil-square'\)/);
+  assert.doesNotMatch(templates, /addEventListener|openAdminModalEditor|innerHTML|\.style\b|localStorage|fetch\(/);
+  assert.doesNotMatch(rows, /addEventListener|innerHTML|\.style\b/);
+});
+
+test('the page and rows take their layout from shared rules with existing tokens only', () => {
+  assert.match(productsCss, /\.wex-admin-foundation,\s*\.wex-admin-templates \{/);
+  assert.match(productsCss, /\.wex-admin-foundation__colours,\s*\.wex-admin-modules \{\s*padding-inline: var\(--wex-space-8\);/);
+  assert.match(rowsCss, /\.wex-admin-module-rows \{\s*display: grid;\s*gap: var\(--wex-space-8\);/);
+  assert.doesNotMatch(rowsCss, /#[0-9a-f]{3,8}\b|rgb\(/i);
+  assert.match(entryCss, /@import "\.\/admin-station-module-rows\.css";/);
+});
+
+test('Template Parts\' Add New opens the template editor in the Modal Editor on the service Drawer\'s frame', async () => {
+  const [editor, modal, drawerFull, cards] = await Promise.all([
+    'admin-station-template-editor.js', 'admin-station-modal-editor.js', 'admin-station-drawer-full.css', 'admin-station-template-editor.css',
+  ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
+  // Only Template Parts opens it, after the menu's click, with the plus button as its trigger.
+  assert.match(templates, /const onAddNew = place === 0 \? \(\) => document\.defaultView\?\.setTimeout\(\(\) => \{[\s\S]*openTemplateEditor\(shell, templateGroups, plus\);/);
+  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false,/);
+  assert.match(editor, /state: \(\) => \(\{ dirty: false, publishable: false, saveable: false, canUndo: false \}\)/);
+  // The three sections in the navigation; each section's kinds as wireframe cards under it.
+  // All Templates first (selected on opening), listing every card, then the three sections.
+  assert.match(editor, /const ALL_TEMPLATES = 'All Templates';/);
+  assert.match(editor, /const sections = \[\[ALL_TEMPLATES, groups\.flatMap\(\(\[, names\]\) => names\)\], \.\.\.groups\];/);
+  assert.match(editor, /createSectionNav\(content, sections\.map\(\(\[title\]\) => \(\{ id: templateId\(title\), label: title \}\)\)/);
+  assert.match(editor, /unit\.append\(createSectionHead\(document, title, place, total\), cards\);/);
+  // Each card: title with the three dots menu and Remove at the top end, then the wireframe as the shortcut.
+  assert.match(editor, /head\.append\(title, actions\);/);
+  assert.match(editor, /actions\.append\(more, remove\);/);
+  assert.match(editor, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
+  assert.match(editor, /createSystemIcon\(document, 'trash'\)/);
+  assert.match(editor, /open\.append\(createTemplateWireframe\(document, name\)\);/);
+  const { templateWireframes } = await import('../src/admin-station-template-wireframes.js');
+  const kinds = [...templates.matchAll(/\['([A-Za-z ]+)', \[([^\]]+)\]\]/g)].flatMap(([, , names]) => [...names.matchAll(/'([^']+)'/g)].map((name) => name[1]));
+  assert.deepEqual(Object.keys(templateWireframes).sort(), kinds.sort());
+  // No connections shell and no footer: the cards' shell stretches across, to the frame's bottom.
+  assert.match(editor, /main\.className = 'wex-admin-drawer-main wex-admin-template-main';/);
+  assert.doesNotMatch(editor, /wex-admin-drawer-connections/);
+  assert.match(modal, /frame\.append\(header, content, \.\.\.\(withFooter \? \[footer\] : \[\]\)\);/);
+  assert.match(cards, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 4 \/ 7;\s*margin-block-end: 0;/);
+  assert.doesNotMatch(editor, /addEventListener|innerHTML|\.style\b/);
+  // The modal marks itself as the Drawer's Full frame; the Drawer's layout rules carry the matching selectors.
+  assert.match(modal, /if \(layout === 'sections'\) \{\s*modal\.dataset\.adminDrawerMode = 'full';\s*content\.dataset\.adminDrawerSection = 'presentation';/);
+  assert.match(drawerFull, /^\.wex-admin-shell__drawer,\n:where\(\.wex-admin-modal\[data-admin-drawer-mode="full"\]\) \.wex-admin-modal__surface \{\n  container-name: wex-admin-drawer;/);
+  const drawerSelectors = drawerFull.match(/\.wex-admin-shell\[data-admin-drawer-mode="full"\][^,{]*[,{]/g) ?? [];
+  const modalSelectors = drawerFull.match(/(?<!:where\()\.wex-admin-modal\[data-admin-drawer-mode="full"\][^,{]*[,{]/g) ?? [];
+  assert.equal(modalSelectors.length, drawerSelectors.length);
+  // Only the Drawer's own 840px container breakpoint carries a px value.
+  assert.doesNotMatch(cards.replace(/@container wex-admin-drawer \(width >= 840px\)/g, ''), /#[0-9a-f]{3,8}\b|rgb\(|\d+px/i);
+  // The wireframes use the Foundation colours directly.
+  assert.match(cards, /\.wex-wf \{[^}]*background: var\(--wex-color-white\);/);
+  assert.match(cards, /background: var\(--wex-color-light-grey\);/);
+});

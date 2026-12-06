@@ -1,0 +1,33 @@
+/* Modules that list names (Foundation's Typography, Navigations and Layout; Templates' three groups) share one row
+ * of three, on the colour modules' gap; they stack on small screens. */
+.wex-admin-modules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wex-space-16);
+}
+
+/* Modules keep their content at the top when one grows taller than the others beside it. */
+.wex-admin-modules > .wex-admin-overview {
+  align-content: start;
+}
+
+/* The rows hold the name at the start and the edit button at the end. */
+.wex-admin-module-rows {
+  display: grid;
+  gap: var(--wex-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-module-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 767px) {
+  .wex-admin-modules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

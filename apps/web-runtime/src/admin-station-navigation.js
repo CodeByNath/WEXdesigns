@@ -3,6 +3,7 @@ import { mountDashboardBody } from './admin-station-dashboard.js';
 import { FOUNDATION_OWNER, mountFoundationBody } from './admin-station-foundation.js';
 import { bindSidebarAddNew, mountProductsBody } from './admin-station-products.js';
 import { ALL_SERVICES_OWNER } from './admin-station-services.js';
+import { TEMPLATES_OWNER, mountTemplatesBody } from './admin-station-templates.js';
 
 const ICON_STROKE_WIDTH = '1.75';
 const DASHBOARD_BODY_OWNER = 'dashboard';
@@ -24,6 +25,7 @@ export const sidebarTabInputs = Object.freeze([
     icon: 'site',
     children: Object.freeze([
       Object.freeze({ id: FOUNDATION_OWNER, label: 'Foundation', active: true }),
+      Object.freeze({ id: TEMPLATES_OWNER, label: 'Templates' }),
       Object.freeze({ id: 'pages', label: 'Pages' }),
     ]),
   }),
@@ -200,6 +202,9 @@ export function mountSidebarNavigation(shell, servicesSnapshot) {
     }
     if (selected.dataset.sidebarTab === FOUNDATION_OWNER) {
       mountFoundationBody(shell);
+    }
+    if (selected.dataset.sidebarTab === TEMPLATES_OWNER) {
+      mountTemplatesBody(shell);
     }
     announceLocationChange(shell);
   });

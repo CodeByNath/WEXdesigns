@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [foundation, foundationCss, navigation, entryCss] = await Promise.all([
+const [foundation, foundationCss, navigation, entryCss, rows, rowsCss] = await Promise.all([
   'admin-station-foundation.js', 'admin-station-foundation.css', 'admin-station-navigation.js', 'admin-station.css',
+  'admin-station-module-rows.js', 'admin-station-module-rows.css',
 ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
 
 test('Foundation mounts Base colours and System colours modules from the shared module frame', () => {
@@ -54,8 +55,10 @@ test('each colour shows its HEX and an eyedropper that opens it in the modal edi
 test('Typography, Navigations and Layout share one row, each a frame with its title and plus menu', () => {
   assert.match(foundation, /\['Typography', 'Navigations', 'Layout'\]\.map\(\(title, place\) => createOverviewFrame\(document, \{ title, titleId: `wex-admin-foundation-module-\$\{place \+ 1\}` \}\)\)/);
   assert.match(foundation, /page\.append\(mount, row\);/);
-  assert.match(foundationCss, /__row \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*gap: var\(--wex-space-16\);/);
-  assert.match(foundationCss, /@media \(max-width: 767px\) \{\s*\.wex-admin-foundation__row \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(foundation, /row\.className = 'wex-admin-modules'/);
+  assert.match(rowsCss, /\.wex-admin-modules \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*gap: var\(--wex-space-16\);/);
+  assert.match(rowsCss, /@media \(max-width: 767px\) \{\s*\.wex-admin-modules \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(entryCss, /@import "\.\/admin-station-module-rows\.css";/);
 });
 
 test('Add New opens a named swatch editor, and added swatches follow a full width divider and label', async () => {
@@ -83,13 +86,14 @@ test('Typography and Navigations are their own modules in the row, rows unconnec
   assert.match(foundation, /mountTypeRows\(document, \/\*\* @type \{HTMLElement\} \*\/ \(typography\), typographyRows\);/);
   assert.match(foundation, /row\.append\(\/\*\* @type \{HTMLElement\} \*\/ \(typography\), \/\*\* @type \{HTMLElement\} \*\/ \(navigations\), \/\*\* @type \{HTMLElement\} \*\/ \(layout\)\);/);
   assert.doesNotMatch(foundation, /wrapper/);
-  assert.match(foundation, /createSystemIcon\(document, 'pencil-square'\)/);
+  assert.match(rows, /createSystemIcon\(document, 'pencil-square'\)/);
   // The edit buttons open nothing yet.
-  const typography = foundation.slice(foundation.indexOf('function createRowEdit'), foundation.indexOf('const newSwatchId'));
-  assert.doesNotMatch(typography, /addEventListener|openAdminModalEditor/);
+  assert.match(foundation, /import \{ createRowEdit, createRowList \} from '\.\/admin-station-module-rows\.js';/);
+  assert.doesNotMatch(foundation.slice(foundation.indexOf('function mountTypeRows'), foundation.indexOf('const newSwatchId')), /addEventListener|openAdminModalEditor/);
+  assert.doesNotMatch(rows, /addEventListener|openAdminModalEditor/);
   assert.match(foundationCss, /__custom,\s*\.wex-admin-foundation__scale \{\s*display: grid;[^}]*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
-  assert.match(foundationCss, /__scale-row \{\s*display: flex;\s*align-items: center;\s*justify-content: space-between;/);
-  assert.match(foundationCss, /__row > \.wex-admin-overview \{\s*align-content: start;/);
+  assert.match(rowsCss, /\.wex-admin-module-row \{\s*display: flex;\s*align-items: center;\s*justify-content: space-between;/);
+  assert.match(rowsCss, /\.wex-admin-modules > \.wex-admin-overview \{\s*align-content: start;/);
 });
 
 test('Layout prints the Content Width value to read; Paddings, Gaps, Border and Break Points are plain rows', async () => {
