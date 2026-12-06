@@ -1,0 +1,279 @@
+import { drawerActionChoices } from './admin-station-drawer-footer.js';
+import { ADMIN_FIELD_HISTORY_EVENT, fieldChangeCount, undoAllFieldChanges, undoFieldChange } from './admin-station-field-history.js';
+import { createFieldOptions } from './admin-station-field-options.js';
+import { createFieldStatus } from './admin-station-field-status.js';
+import { createSystemIcon } from './admin-station-system-icons.js';
+
+/**
+ * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
+ * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
+ * same parts with the same classes: the Editor heading (edit icon, the field's name, its On / Off switch), the
+ * General and Global tabs, the Layout and Advanced sections, the Editor footer (Cancel, the one-step back chevron,
+ * the Publish / Save / Discard button) and the x that closes it. The toolkit's pure parts (field options, the
+ * status switch, the change history and the footer's action choices) are used unchanged.
+ * @typedef {{ host: HTMLElement, unit: HTMLElement, footer: HTMLElement, close: HTMLButtonElement,
+ *   select: (field: Element | null) => void }} TemplateFormEditor
+ */
+
+const EDITOR_ACTIONS = /** @type {const} */ ([['publish', 'Publish'], ['save', 'Save'], ['discard', 'Discard']]);
+export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
+export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
+
+/**
+ * Builds the Editor in the connections shell `host`. `leave` closes the editor (Cancel and the x).
+ * @param {Document} document @param {HTMLElement} host @param {() => void} leave
+ * @returns {TemplateFormEditor}
+ */
+export function createTemplateFormEditor(document, host, leave) {
+  const unit = document.createElement('section');
+  unit.className = 'wex-admin-drawer-section';
+  unit.dataset.adminDrawerUnit = 'quick-actions';
+  unit.dataset.adminTemplateEditorUnit = '';
+  unit.setAttribute('aria-label', 'Editor');
+  const header = document.createElement('div');
+  header.className = 'wex-admin-quick-actions__header';
+  const heading = document.createElement('h2');
+  heading.className = 'wex-admin-quick-actions__heading wex-type-navigation-small-semibold';
+  header.append(heading);
+  const panels = document.createElement('div');
+  panels.className = 'wex-admin-form-tab-panels';
+  const general = generalPanel(document);
+  const global = document.createElement('div');
+  global.className = 'wex-admin-form-tab-panel';
+  global.dataset.formTab = 'global';
+  global.hidden = true;
+  panels.append(general, global);
+  unit.append(header, editorTabs(document, panels), panels);
+
+  const footer = editorFooter(document, leave);
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small wex-action-button-icon-only--circular wex-admin-connections-toggle';
+  close.setAttribute('aria-label', 'Cancel editor');
+  close.title = 'Cancel editor';
+  close.append(createSystemIcon(document, 'x'));
+  close.addEventListener('click', leave);
+  host.append(unit, footer.element, close);
+
+  /** @type {Element | null} */
+  let selected = null;
+  /** The form the selected field belongs to: its change history drives the footer. */
+  const form = () => selected?.parentElement ?? null;
+
+  /** A field switched off has its tabs and panels disabled; its switch stays live. */
+  const syncOff = () => {
+    const off = selected?.getAttribute('data-field-status') === 'off';
+    unit.toggleAttribute('data-field-off', off);
+    for (const part of unit.querySelectorAll('.wex-admin-form-tabs, .wex-admin-form-tab-panels')) {
+      if (part instanceof HTMLElement) part.inert = off;
+    }
+  };
+
+  /** The Editor names the selected field and holds its controls; with none it is empty. */
+  const draw = () => {
+    unit.toggleAttribute('data-editor-active', selected !== null);
+    heading.replaceChildren();
+    header.querySelector('.wex-admin-field-status')?.remove();
+    const layout = unit.querySelector('[data-field-options-section="layout"]');
+    layout?.replaceChildren();
+    if (selected) {
+      const icon = createSystemIcon(document, 'pencil-square');
+      icon.setAttribute('aria-hidden', 'false');
+      icon.setAttribute('role', 'img');
+      icon.setAttribute('aria-label', 'Edit');
+      const name = document.createElement('span');
+      // The selected part's name only, without the service Editor's "(Field)" label (Owner-directed).
+      name.textContent = selected.getAttribute('data-field-label') ?? '';
+      heading.append(icon, name);
+      heading.after(createFieldStatus(document, selected));
+      layout?.append(createFieldOptions(document, selected));
+    }
+    syncOff();
+    footer.refresh(form());
+  };
+
+  /* A press, a step back and Discard all report through the change history. */
+  host.ownerDocument.addEventListener(ADMIN_FIELD_HISTORY_EVENT, (event) => {
+    const editor = form();
+    if (!editor || !(event.target instanceof Node) || (event.target !== editor && !editor.contains(event.target))) return;
+    if (event instanceof CustomEvent && event.detail?.restored) draw();
+    else { syncOff(); footer.refresh(editor); }
+  });
+  footer.onUndo(() => { const editor = form(); if (editor) undoFieldChange(editor); });
+  footer.onDiscard(() => { const editor = form(); if (editor) undoAllFieldChanges(editor); });
+
+  return {
+    host, unit, footer: footer.element, close,
+    select: (field) => {
+      selected?.removeAttribute('data-form-builder-selected');
+      selected = field;
+      selected?.setAttribute('data-form-builder-selected', '');
+      draw();
+    },
+  };
+}
+
+/**
+ * The General and Global tabs: the Tab Navigation Toggle in its Stretched mode, as the service Editor.
+ * @param {Document} document @param {HTMLElement} panels
+ */
+function editorTabs(document, panels) {
+  const tabs = document.createElement('nav');
+  tabs.className = 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-notifications__filters--toggle-stretched wex-admin-form-tabs';
+  tabs.setAttribute('aria-label', 'Editor tabs');
+  for (const [index, label] of ['General', 'Global'].entries()) {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal';
+    tab.dataset.formTabFor = label.toLowerCase();
+    tab.setAttribute('aria-pressed', String(index === 0));
+    tab.textContent = label;
+    tab.addEventListener('click', () => {
+      for (const other of tabs.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === tab));
+      for (const panel of panels.querySelectorAll('[data-form-tab]')) {
+        if (panel instanceof HTMLElement) panel.hidden = panel.dataset.formTab !== tab.dataset.formTabFor;
+      }
+    });
+    tabs.append(tab);
+  }
+  return tabs;
+}
+
+/** The General tab: the Layout and Advanced accordion sections, Layout open. @param {Document} document */
+function generalPanel(document) {
+  const panel = document.createElement('div');
+  panel.className = 'wex-admin-form-tab-panel';
+  panel.dataset.formTab = 'general';
+  for (const [index, title] of ['Layout', 'Advanced'].entries()) {
+    const section = document.createElement('div');
+    section.className = 'wex-admin-accordion';
+    const header = document.createElement('button');
+    header.type = 'button';
+    header.className = 'wex-admin-accordion__header wex-type-navigation-small-semibold';
+    header.setAttribute('aria-expanded', String(index === 0));
+    const body = document.createElement('div');
+    body.className = 'wex-admin-accordion__panel';
+    body.dataset.fieldOptionsSection = title.toLowerCase();
+    body.hidden = index !== 0;
+    const label = document.createElement('span');
+    label.textContent = title;
+    const drawHeader = () => header.replaceChildren(createSystemIcon(document, header.getAttribute('aria-expanded') === 'true' ? 'chevron-down' : 'chevron-right'), label);
+    drawHeader();
+    header.addEventListener('click', () => {
+      const open = header.getAttribute('aria-expanded') !== 'true';
+      header.setAttribute('aria-expanded', String(open));
+      body.hidden = !open;
+      drawHeader();
+    });
+    section.addEventListener('click', (event) => { if (event.target === section) header.click(); });
+    section.append(header, body);
+    panel.append(section);
+  }
+  return panel;
+}
+
+/**
+ * The Editor footer: Cancel at the start; at the end the one-step back chevron and the split button whose menu
+ * lists Publish, Save and Discard, offered as the service Editor offers them (`drawerActionChoices`, editing).
+ * No template host stores anything yet: Save and Publish only announce themselves.
+ * @param {Document} document @param {() => void} leave
+ */
+function editorFooter(document, leave) {
+  const element = document.createElement('div');
+  element.className = 'wex-admin-editor-footer';
+  element.dataset.adminTemplateEditorFooter = '';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'wex-button wex-button--small wex-button--neutral';
+  cancel.textContent = 'Cancel';
+  cancel.addEventListener('click', leave);
+  const undo = document.createElement('button');
+  undo.type = 'button';
+  undo.className = 'wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small';
+  undo.setAttribute('aria-label', 'Undo last change');
+  undo.title = 'Undo last change';
+  undo.disabled = true;
+  undo.append(createSystemIcon(document, 'chevron-left'));
+  const root = document.createElement('div');
+  root.className = 'wex-admin-shell__drawer-action-menu';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'wex-button wex-button--small wex-button--primary wex-action-button-label-only--small-menu';
+  toggle.setAttribute('aria-haspopup', 'menu');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'admin-template-editor-action-choices');
+  const label = document.createElement('span');
+  toggle.append(label, createSystemIcon(document, 'chevron-down'));
+  const menu = document.createElement('div');
+  menu.id = 'admin-template-editor-action-choices';
+  menu.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-action-choices';
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', 'Editor actions');
+  menu.hidden = true;
+  for (const [action, text] of EDITOR_ACTIONS) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'wex-dropdown-menu__item--default';
+    item.setAttribute('role', 'menuitem');
+    item.dataset.adminEditorAction = action;
+    item.textContent = text;
+    item.hidden = true;
+    menu.append(item);
+  }
+  root.append(toggle, menu);
+  const actions = document.createElement('div');
+  actions.className = 'wex-admin-editor-footer__actions';
+  actions.append(undo, root);
+  element.append(cancel, actions);
+
+  const closeMenu = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
+  toggle.addEventListener('click', () => {
+    if (toggle.disabled) return;
+    if (menu.hidden) { menu.hidden = false; toggle.setAttribute('aria-expanded', 'true'); } else closeMenu();
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    closeMenu();
+    toggle.focus();
+  });
+  document.addEventListener('click', (event) => { if (!(event.target instanceof Node) || !root.contains(event.target)) closeMenu(); });
+
+  /** @type {() => void} */ let undoStep = () => {};
+  /** @type {() => void} */ let discard = () => {};
+  undo.addEventListener('click', () => undoStep());
+  for (const item of menu.querySelectorAll('button')) {
+    item.addEventListener('click', () => {
+      if (item.disabled || item.hidden) return;
+      closeMenu();
+      const action = item.dataset.adminEditorAction;
+      if (action === 'discard') discard();
+      else element.dispatchEvent(new CustomEvent(action === 'publish' ? ADMIN_TEMPLATE_PUBLISH_EVENT : ADMIN_TEMPLATE_SAVE_EVENT, { bubbles: true }));
+      toggle.focus();
+    });
+  }
+
+  /** Untouched: only a disabled Publish; once edited, Publish leads with Save and Discard listed. @param {Element | null} form */
+  const refresh = (form) => {
+    const steps = form ? fieldChangeCount(form) : 0;
+    const choices = drawerActionChoices({ dirty: steps > 0, publishable: steps > 0, viewEdit: true, editing: true });
+    const enabled = choices.filter((choice) => !choice.disabled);
+    const main = enabled[0] ?? choices[0];
+    for (const item of menu.querySelectorAll('button')) {
+      const choice = choices.find((candidate) => candidate.action === item.dataset.adminEditorAction);
+      item.hidden = !choice;
+      item.disabled = choice?.disabled === true;
+      item.toggleAttribute('data-admin-drawer-action-main', main?.action === item.dataset.adminEditorAction);
+    }
+    label.textContent = main?.label ?? '';
+    toggle.disabled = enabled.length === 0;
+    undo.disabled = steps === 0;
+    if (steps === 0) closeMenu();
+  };
+
+  return {
+    element, refresh,
+    /** @param {() => void} run */ onUndo: (run) => { undoStep = run; },
+    /** @param {() => void} run */ onDiscard: (run) => { discard = run; },
+  };
+}

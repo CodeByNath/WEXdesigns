@@ -51,8 +51,8 @@ before anything inside them is built.
    line, with the service list item's three dots button and a Remove (trash)
    button at its top end, and a wireframe of that website part, drawn from the Foundation colours
    (White page, Light bands, Light Grey shapes, Dark Grey words), spacing,
-   radius and type (`admin-station-template-wireframes.js`). The card opens
-   nothing yet, nor do the menu and Remove. It opens in
+   radius and type (`admin-station-template-wireframes.js`). The menu and
+   Remove open nothing yet. It opens in
    Full mode (Owner-directed); the handle still narrows it to Wide or Default.
 6. **One frame for Drawer and Modal.** The Drawer's Full layout rules
    (`admin-station-drawer-full.css`, `admin-station-add-new-sections.css`,
@@ -61,9 +61,25 @@ before anything inside them is built.
    in place of the Drawer's), at the same specificity, so both use one
    definition. The navigation and section heading are shared builders
    (`createSectionNav`, `createSectionHead`). The service Drawer's computed
-   layout was compared before and after, in View and Edit: unchanged. The
-   editor rules (Form Editor, editor footer, connections toggle) are not
-   shared yet; they follow when a template content editor is built.
+   layout was compared before and after, in View and Edit: unchanged.
+7. **Template editor, standalone** (Owner-directed, 6 December 2026). The
+   service Drawer and everything it uses is locked (`AGENTS.md`, test
+   `service-layout-lock.test.mjs`): its editor is never edited or shared. The
+   template editor is its own Editor (`admin-station-template-form-editor.js`),
+   built beside it in the Form Editor style only, never a content editor. A
+   card's wireframe opens that kind's editor: the section navigation is
+   hidden, the body shell takes its room (no left shell or line) and holds,
+   with no heading, the shell the website part is built in. That shell is the
+   form's one field, selected on opening; the Editor shell at the frame's end
+   (the service Editor's 3-part width, its start line the one divider) holds
+   the heading with the On / Off switch, General and Global, Layout (Width,
+   Position, Alignment, Row) and Advanced, and the footer (Cancel, Undo,
+   Publish / Save / Discard); the x on its top-start corner and Cancel return
+   to the cards, as does choosing a section. It draws the same classes; the
+   pure toolkit parts (field options, the status switch, the change history,
+   the footer's action choices) are used unchanged. The editor and its frames
+   take the WEX root tokens only, nothing of the Foundation. Nothing is built
+   inside the shell yet and no host stores Save or Publish.
 
 Existing spacing tokens and shared rules only. No Global Component is
 registered, and no root or Global Token changes.

@@ -66,12 +66,26 @@ test('Template Parts\' Add New opens the template editor in the Modal Editor on 
   const { templateWireframes } = await import('../src/admin-station-template-wireframes.js');
   const kinds = [...templates.matchAll(/\['([A-Za-z ]+)', \[([^\]]+)\]\]/g)].flatMap(([, , names]) => [...names.matchAll(/'([^']+)'/g)].map((name) => name[1]));
   assert.deepEqual(Object.keys(templateWireframes).sort(), kinds.sort());
-  // No connections shell and no footer: the cards' shell stretches across, to the frame's bottom.
+  // No footer; the connections shell shows only in the editor view, so the cards' shell stretches across.
   assert.match(editor, /main\.className = 'wex-admin-drawer-main wex-admin-template-main';/);
-  assert.doesNotMatch(editor, /wex-admin-drawer-connections/);
+  // The template's own Editor (standalone): built beside the locked service Editor, never importing it.
+  assert.match(editor, /const formEditor = createTemplateFormEditor\(document, connections, \(\) => leaveEditor\(\)\);/);
+  assert.doesNotMatch(editor, /admin-station-(form-builder|editor-footer|connections-toggle)\.js/);
+  const formEditor = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(formEditor, /admin-station-(form-builder|editor-footer|connections-toggle|product-editors)\.js/);
+  assert.match(formEditor, /host\.append\(unit, footer\.element, close\);/);
+  assert.match(cards, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-drawer-connections \{\s*display: none;/);
+  // A card opens its kind's editor straight in the Form Editor: the shell is its one field.
+  assert.match(editor, /shell\.dataset\.fieldName = id;\s*shell\.dataset\.fieldLabel = name;/);
+  assert.match(editor, /surface\.toggleAttribute\('data-admin-drawer-editing', true\);\s*formEditor\.select\(editor\.querySelector\(':scope > \[data-field-name\]:not\(\[hidden\]\)'\)\);/);
+  // The editor and its frames take the WEX root tokens only, nothing of the Foundation.
+  assert.doesNotMatch(cards.slice(0, cards.indexOf('.wex-wf {')), /--wex-color-(white|light|light-grey|dark|dark-grey|black|accent-\d)\b/);
+  // With the editor open the navigation is hidden and the body shell takes its room.
+  assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-product-sections \{\s*display: none;/);
+  assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 1 \/ 5;\s*max-inline-size: none;\s*margin-block-end: 0;\s*padding-inline: var\(--wex-space-16\);/);
   assert.match(modal, /frame\.append\(header, content, \.\.\.\(withFooter \? \[footer\] : \[\]\)\);/);
   assert.match(cards, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 4 \/ -1;\s*margin-block-end: 0;/);
-  assert.doesNotMatch(editor, /addEventListener|innerHTML|\.style\b/);
+  assert.doesNotMatch(editor, /innerHTML|\.style\b/);
   // The modal marks itself as the Drawer's Full frame; the Drawer's layout rules carry the matching selectors.
   assert.match(modal, /if \(layout === 'sections'\) \{\s*modal\.dataset\.adminDrawerMode = 'full';\s*content\.dataset\.adminDrawerSection = 'presentation';/);
   assert.match(drawerFull, /^\.wex-admin-shell__drawer,\n:where\(\.wex-admin-modal\[data-admin-drawer-mode="full"\]\) \.wex-admin-modal__surface \{\n  container-name: wex-admin-drawer;/);

@@ -7,6 +7,11 @@
 
 ### Recent work (newest first)
 
+- 2026-12-06: A card opens its kind's own standalone Editor
+  (`admin-station-template-form-editor.js`), built beside the locked service
+  Editor and never importing it: the Form Editor style only (no content editor),
+  the build shell is the one field (On / Off, Layout, Undo, Discard, Cancel, x).
+  The editor and its frames use WEX root tokens only (ADR 0043).
 - 2026-12-06: Template Parts' Add New opens the template editor in the Modal
   Editor (Full mode), on the service Drawer's Full frame: the three sections in
   the navigation, each kind's wireframe card under its section. Cards are not

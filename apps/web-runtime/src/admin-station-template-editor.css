@@ -43,17 +43,139 @@
   cursor: pointer;
 }
 
+/* The connections shell (the template's own Editor and its footer) shows only in the editor view. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-drawer-connections {
+  display: none;
+}
+
+/* The shell the part is built in. It is part of the editor, so it takes the WEX root tokens, as every service
+ * editor frame (Owner-directed): nothing of the Foundation builds the editor or its frames. */
+.wex-admin-template-canvas {
+  box-sizing: border-box;
+  min-block-size: var(--wex-space-64);
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-default);
+  background: var(--wex-color-background-primary);
+}
+
+/* While a template's editor is open the section navigation is hidden and the body shell takes its room
+ * (Owner-directed). */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-sections {
+  display: none;
+}
+
+/* The template editor (standalone, beside the locked service Editor): it is always in the Form Editor style,
+ * never a content editor. Its form shows in the editor view; the Editor unit and footer show in the connections
+ * shell. The look is the service Form Editor's, drawn with the same WEX root tokens. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor]:not([hidden]) {
+  display: grid;
+  gap: var(--wex-space-24);
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit] {
+  display: grid;
+  padding-block-end: 0;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) > .wex-admin-editor-footer {
+  display: flex;
+}
+
+/* With no field selected (a kind whose body shell is still empty) the Editor holds nothing, as the service Editor
+ * shows no tabs without a field. */
+[data-admin-template-editor-unit]:not([data-editor-active]) > :is(.wex-admin-form-tabs, .wex-admin-form-tab-panels) {
+  display: none;
+}
+
+/* Form Editor states on the form: every field at the disabled opacity, the hovered and the selected one at full;
+ * a field switched off stays faint, hovered or selected. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name] {
+  opacity: var(--wex-opacity-disabled);
+  cursor: pointer;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name]:is(:hover, [data-form-builder-selected]) {
+  opacity: 1;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name][data-field-status="off"] {
+  opacity: var(--wex-opacity-disabled);
+}
+
+/* Side by side: no navigation shell; the body shell takes the room up to the Editor shell, which keeps the service
+ * Editor's 3-part width at the frame's end with its start line as the one divider. The x sits centred on the
+ * Editor shell's top-start corner. */
+@container wex-admin-drawer (width >= 840px) {
+  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame {
+    grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 calc(var(--wex-admin-shell-drawer-full-part) * 3 + var(--wex-space-24) + var(--wex-space-16)) 0 0;
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__body {
+    overflow: visible;
+  }
+
+  /* The build shell is inset spacing 16 on every side, the same as its top (Owner-directed). */
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
+    grid-column: 1 / 5;
+    max-inline-size: none;
+    margin-block-end: 0;
+    padding-inline: var(--wex-space-16);
+    border-inline: 0;
+  }
+
+  /* Its build shell takes the whole width too, past the editor's content maximum. */
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main > * {
+    max-inline-size: none;
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
+    position: relative;
+    grid-column: 5 / 8;
+    margin-block-end: 0;
+    overflow: visible;
+    border-inline-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+    background: var(--wex-color-layer-02);
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-connections-toggle {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(var(--wex-action-button-icon-only-small-target-size) / -2);
+    inset-inline-start: calc(var(--wex-action-button-icon-only-small-target-size) / -2);
+    display: flex;
+  }
+
+  /* The Editor track spans the whole Editor shell and the section lines run through its unit insets. */
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-section > .wex-admin-form-tabs {
+    margin-inline: calc(-1 * var(--wex-space-24)) calc(-1 * var(--wex-space-16));
+    padding-inline: calc(var(--wex-space-24) + var(--wex-tab-navigation-toggle-padding)) calc(var(--wex-space-16) + var(--wex-tab-navigation-toggle-padding));
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-form-tab-panels {
+    margin-inline: calc(-1 * var(--wex-space-24)) calc(-1 * var(--wex-space-16));
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] :is(.wex-admin-accordion__header, .wex-admin-accordion__panel) {
+    padding-inline: var(--wex-space-24) var(--wex-space-16);
+  }
+}
+
 /* Side by side (the Drawer breakpoint) the cards' shell stretches from the navigation to the frame's end, past
  * the Drawer's content maximum, and runs to the frame's bottom: the template editor has neither connections nor a
  * footer. The Header actions follow it to the end, keeping the shells' spacing 16 inset. */
 @container wex-admin-drawer (width >= 840px) {
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-drawer-main.wex-admin-template-main {
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-drawer-main.wex-admin-template-main {
     grid-column: 4 / -1;
     margin-block-end: 0;
     border-inline-end: 0;
   }
 
-  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__header :is(.wex-admin-shell__drawer-header-start, .wex-admin-shell__drawer-header-actions) {
+  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-modal__header :is(.wex-admin-shell__drawer-header-start, .wex-admin-shell__drawer-header-actions) {
     grid-column: 2 / -1;
     padding-inline-end: var(--wex-space-16);
   }
