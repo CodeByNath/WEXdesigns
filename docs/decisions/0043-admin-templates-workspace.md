@@ -40,8 +40,9 @@ before anything inside them is built.
    ([0041](0041-admin-modal-editor-shell.md)); the page itself is unchanged and
    the other modules' Add New open nothing yet. The editor is the service
    Drawer's Full frame: the section navigation and the main content shell,
-   which stretches across the connections shell's room (no connections shell
-   and no footer while it only presents; Owner-directed). The navigation holds All
+   which stretches from the navigation to the frame's end, past the Drawer's
+   content maximum, with the Header actions following it (no connections
+   shell and no footer while it only presents; Owner-directed). The navigation holds All
    Templates (selected on opening; every card in one list), then the three
    sections, Template Parts, Page Templates and Section Templates; below an
    840px frame it runs across the top, as in the Drawer. The main content

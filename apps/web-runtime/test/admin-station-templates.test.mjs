@@ -70,7 +70,7 @@ test('Template Parts\' Add New opens the template editor in the Modal Editor on 
   assert.match(editor, /main\.className = 'wex-admin-drawer-main wex-admin-template-main';/);
   assert.doesNotMatch(editor, /wex-admin-drawer-connections/);
   assert.match(modal, /frame\.append\(header, content, \.\.\.\(withFooter \? \[footer\] : \[\]\)\);/);
-  assert.match(cards, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 4 \/ 7;\s*margin-block-end: 0;/);
+  assert.match(cards, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 4 \/ -1;\s*margin-block-end: 0;/);
   assert.doesNotMatch(editor, /addEventListener|innerHTML|\.style\b/);
   // The modal marks itself as the Drawer's Full frame; the Drawer's layout rules carry the matching selectors.
   assert.match(modal, /if \(layout === 'sections'\) \{\s*modal\.dataset\.adminDrawerMode = 'full';\s*content\.dataset\.adminDrawerSection = 'presentation';/);

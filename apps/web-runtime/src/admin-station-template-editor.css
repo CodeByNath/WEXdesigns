@@ -43,12 +43,19 @@
   cursor: pointer;
 }
 
-/* Side by side (the Drawer breakpoint) the cards' shell stretches across the connections shell's room, to the Header actions' end, and
- * runs to the frame's bottom: the template editor has neither connections nor a footer. */
+/* Side by side (the Drawer breakpoint) the cards' shell stretches from the navigation to the frame's end, past
+ * the Drawer's content maximum, and runs to the frame's bottom: the template editor has neither connections nor a
+ * footer. The Header actions follow it to the end, keeping the shells' spacing 16 inset. */
 @container wex-admin-drawer (width >= 840px) {
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-drawer-main.wex-admin-template-main {
-    grid-column: 4 / 7;
+    grid-column: 4 / -1;
     margin-block-end: 0;
+    border-inline-end: 0;
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__header :is(.wex-admin-shell__drawer-header-start, .wex-admin-shell__drawer-header-actions) {
+    grid-column: 2 / -1;
+    padding-inline-end: var(--wex-space-16);
   }
 }
 
