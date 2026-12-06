@@ -37,3 +37,10 @@ Platform architecture skills are **navigation and constraint aids**, not separat
 ## Token-use rule
 
 Use an existing, verified WEX token exactly as defined. Do not invent, derive, rename, or substitute a visual value, token, component size, spacing, state, or layout rule. If the required token does not exist or its intended use is not established by authority, stop and ask the human Owner before changing source, documentation, or tests.
+
+## Service layout lock (Owner, 6 December 2026)
+
+The service Drawer and every file it uses are locked exactly as released: the files listed in
+`apps/web-runtime/test/service-layout.lock.json`, checked by `service-layout-lock.test.mjs`. Never edit them, not
+even to share or generalise them for other features (Templates, Foundation, Modal). New work builds beside them.
+Only the Owner may unlock a file, explicitly, by updating the lock in the same commit.
