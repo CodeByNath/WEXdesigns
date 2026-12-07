@@ -17,6 +17,7 @@ import { createMoreActionIcon, createSystemIcon } from './admin-station-system-i
 /**
  * @typedef {{ owner: string, label: string, icon: import('./admin-station-system-icons.js').SystemIconName, body: Element | DocumentFragment,
  *   trigger?: HTMLElement, layout?: 'sections', mode?: AdminModalMode, footer?: boolean, dismiss?: boolean,
+ *   options?: (close: () => void) => Element,
  *   actions: { state: () => AdminModalState, undo: () => void, menu: () => Array<{ action: AdminModalMenuAction, disabled: boolean }>,
  *     run: (action: AdminModalAction | AdminModalMenuAction) => unknown },
  *   onClose?: () => void }} AdminModalRequest
@@ -122,7 +123,7 @@ function menuItem(document, text) {
  * the same owner keeps the open one.
  * @param {HTMLElement} shell @param {AdminModalRequest} request
  */
-export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true, dismiss: withDismiss = true }) {
+export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true, dismiss: withDismiss = true, options: extraOptions }) {
   const current = openModals.get(shell);
   if (current?.owner === owner) return null;
   current?.close(false);
@@ -154,6 +155,8 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
   optionsToggle.append(createMoreActionIcon(document));
   const optionsList = menuList(document, 'wex-admin-shell__drawer-header-menu-list', 'Edit options');
   const options = dropdown(optionsToggle, optionsList);
+  // A requester may add its own content to its options menu; it is given the menu's close. No other modal gets it.
+  if (extraOptions) optionsList.append(extraOptions(() => options.close()));
   optionsRoot.append(optionsToggle, optionsList);
   const dismiss = button(document, 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular', 'Close');
   dismiss.append(createSystemIcon(document, 'x'));

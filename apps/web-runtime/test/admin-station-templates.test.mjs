@@ -45,7 +45,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
     'admin-station-template-editor.js', 'admin-station-modal-editor.js', 'admin-station-drawer-full.css', 'admin-station-template-editor.css',
   ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
   assert.match(templates, /openTemplateEditor\(shell, templateGroups, trigger\);/);
-  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,/);
+  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,\s*options: \(close\) => addNewOptions\(document, groups, \(path, name\) => create\(path, name\), close\),/);
   assert.match(editor, /state: \(\) => \(\{ dirty: false, publishable: false, saveable: false, canUndo: false \}\)/);
   // The three sections in the navigation; each section's kinds as wireframe cards under it.
   // All Templates first (selected on opening), listing every card, then the three sections.
@@ -80,12 +80,26 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-product-sections \{\s*display: none;/);
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 1 \/ 5;\s*max-inline-size: none;\s*margin-block-end: 0;\s*padding-inline: var\(--wex-space-16\);/);
   // Close is left out of this modal only: the option belongs to the requester, the default keeps it.
-  assert.match(modal, /footer: withFooter = true, dismiss: withDismiss = true \}\) \{/);
+  assert.match(modal, /footer: withFooter = true, dismiss: withDismiss = true, options: extraOptions \}\) \{/);
   assert.match(modal, /headerActions\.append\(optionsRoot, \.\.\.\(withDismiss \? \[dismiss\] : \[\]\)\);/);
   // Without Close, Escape, an outside click and the handle do not close it; choosing another page in the Sidebar does.
   assert.match(modal, /if \(!withDismiss && !target\?\.closest\('\[data-admin-station-region="sidebar"\]'\)\) return;\s*close\(false\);/);
   assert.match(modal, /else if \(withDismiss\) close\(\);/);
   assert.match(modal, /close: \(\) => \{ if \(withDismiss\) close\(\); \},/);
+  // Add New in the options menu: a select of every kind (value = the template's path) and Create under it.
+  assert.match(modal, /if \(extraOptions\) optionsList\.append\(extraOptions\(\(\) => options\.close\(\)\)\);/);
+  assert.match(editor, /field\.className = 'wex-search-input wex-search-input--small';/);
+  assert.match(editor, /option\.value = `\$\{templateId\(title\)\}\/\$\{templateId\(name\)\}`;/);
+  assert.match(editor, /submit\.className = 'wex-button wex-button--small wex-button--neutral';\s*submit\.textContent = 'Create';/);
+  // Only the Header's body shell holds its one shell; every other kind's stays empty, from a card or Add New.
+  assert.match(editor, /const BUILT_KINDS = \['Header'\];/);
+  // Create opens a fresh blank editor with its path and one shell: a Footer's at the bottom, others at the top.
+  assert.match(editor, /editor\.dataset\.adminTemplatePath = path;\s*editor\.dataset\.adminTemplatePlace = id === 'footer' \? 'bottom' : 'top';/);
+  assert.match(editor, /if \(BUILT_KINDS\.includes\(name\)\) editor\.append\(shell\);/);
+  assert.match(cards, /\[data-admin-template-place="bottom"\]:not\(\[hidden\]\) \{\s*align-content: end;/);
+  // The body shell takes no interaction in the editor: no click selects a field there.
+  assert.doesNotMatch(editor, /formEditor\.select\(field\)/);
+  assert.match(cards, /\.wex-admin-product-editor\[data-admin-template-editor\] \{\s*pointer-events: none;\s*user-select: none;/);
   assert.match(modal, /frame\.append\(header, content, \.\.\.\(withFooter \? \[footer\] : \[\]\)\);/);
   assert.match(cards, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 4 \/ -1;\s*margin-block-end: 0;/);
   assert.doesNotMatch(editor, /innerHTML|\.style\b/);

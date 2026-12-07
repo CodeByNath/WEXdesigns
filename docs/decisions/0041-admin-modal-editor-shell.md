@@ -66,3 +66,5 @@ narrowest mode then do not close it either, and only choosing another place in
 the Sidebar does. Templates does (Owner-directed): it opens straight from the
 main navigation, so closing would leave an empty page. The
 service Drawer is locked and has no such option.
+A requester may also add its own content to its options menu (`options`); Templates
+adds Add New there.

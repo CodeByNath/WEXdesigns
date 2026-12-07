@@ -7,6 +7,11 @@
 
 ### Recent work (newest first)
 
+- 2026-12-07: Options menu Add New: a select of every kind and Create, opening
+  a fresh blank editor with the template's path; only the Header's holds its
+  one shell, every other kind's body shell stays empty. The body shell takes
+  no interaction in the editor (ADR 0043).
+
 - 2026-12-07: The Templates modal has no Close in its Header, and Escape, an
   outside click or the handle do not close it; choosing another Sidebar place
   does (`dismiss: false`, a per-requester Modal option; other modals keep

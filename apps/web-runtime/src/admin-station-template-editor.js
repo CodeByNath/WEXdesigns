@@ -6,6 +6,8 @@ import { createTemplateWireframe } from './admin-station-template-wireframes.js'
 
 export const TEMPLATE_EDITOR_OWNER = 'templates';
 const ALL_TEMPLATES = 'All Templates';
+// Only the Header is built for now (Owner-directed): its workflow is finished first, then carried to the rest.
+const BUILT_KINDS = ['Header'];
 
 /** @typedef {ReadonlyArray<readonly [title: string, names: readonly string[]]>} TemplateGroups */
 
@@ -57,14 +59,19 @@ function templateCard(document, name) {
  * The kind's editor: the shell where the website part is built up, drawn with the WEX root tokens like every
  * editor frame (nothing of the Foundation builds the editor).
  * The shell is the editor's one field, so the Form Editor selects it and its Layout controls it. The form key is
- * the kind; no host stores it yet.
- * @param {Document} document @param {string} name
+ * the kind; no host stores it yet. A new template (`path`, from Add New) opens blank: a Header with its one shell
+ * at the top of the body shell, every other kind with an empty body shell (Owner-directed).
+ * @param {Document} document @param {string} name @param {string} [path]
  */
-function templateEditor(document, name) {
+function templateEditor(document, name, path) {
   const id = templateId(name);
   const editor = document.createElement('div');
   editor.className = 'wex-admin-product-editor';
-  editor.dataset.adminProductEditor = `template-${id}`;
+  editor.dataset.adminProductEditor = path ? `template-new-${id}` : `template-${id}`;
+  if (path) {
+    editor.dataset.adminTemplatePath = path;
+    editor.dataset.adminTemplatePlace = id === 'footer' ? 'bottom' : 'top';
+  }
   editor.dataset.adminTemplateEditor = '';
   editor.dataset.formId = `template-${id}`;
   editor.dataset.formScope = 'local';
@@ -77,8 +84,64 @@ function templateEditor(document, name) {
   // No heading in the editor view (Owner-directed): the shell starts at the top of the body shell.
   // Only the Header is built for now (Owner-directed): the other kinds' body shells stay empty until the Header is
   // settled and carried over.
-  if (id === 'header') editor.append(shell);
+  if (BUILT_KINDS.includes(name)) editor.append(shell);
   return editor;
+}
+
+/**
+ * The options menu's Add New: it opens, inside the same menu, a select of every kind a template can be made of
+ * (grouped by its section; the value is the template's path) and a small Create button under it. The select is the
+ * Search Input (Small) field, as the colour editor's HEX field; Create is the small neutral button at the end.
+ * @param {Document} document @param {TemplateGroups} groups @param {(path: string, name: string) => void} create
+ * @param {() => void} close
+ */
+function addNewOptions(document, groups, create, close) {
+  const root = document.createElement('div');
+  root.className = 'wex-admin-template-add';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'wex-dropdown-menu__item--default';
+  toggle.setAttribute('role', 'menuitem');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = 'Add New';
+  const panel = document.createElement('div');
+  panel.className = 'wex-admin-template-add__panel';
+  panel.hidden = true;
+  const field = document.createElement('label');
+  field.className = 'wex-search-input wex-search-input--small';
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', 'Template to create');
+  for (const [title, names] of groups) {
+    const group = document.createElement('optgroup');
+    group.label = title;
+    for (const name of names) {
+      const option = document.createElement('option');
+      option.value = `${templateId(title)}/${templateId(name)}`;
+      option.textContent = name;
+      group.append(option);
+    }
+    select.append(group);
+  }
+  field.append(select);
+  const submit = document.createElement('button');
+  submit.type = 'button';
+  submit.className = 'wex-button wex-button--small wex-button--neutral';
+  submit.textContent = 'Create';
+  panel.append(field, submit);
+  root.append(toggle, panel);
+  toggle.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  submit.addEventListener('click', () => {
+    const option = select.selectedOptions[0];
+    if (!option) return;
+    close();
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    create(option.value, option.textContent ?? '');
+  });
+  return root;
 }
 
 /**
@@ -123,10 +186,13 @@ export function openTemplateEditor(shell, groups, trigger) {
   /** @type {() => void} */
   let leaveEditor = () => {};
   const formEditor = createTemplateFormEditor(document, connections, () => leaveEditor());
+  /** @type {(path: string, name: string) => void} */
+  let create = () => {};
   const body = document.createDocumentFragment();
   body.append(main, connections);
   const modal = openAdminModalEditor(shell, {
     owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,
+    options: (close) => addNewOptions(document, groups, (path, name) => create(path, name), close),
     actions: {
       state: () => ({ dirty: false, publishable: false, saveable: false, canUndo: false }),
       undo: () => {},
@@ -144,12 +210,17 @@ export function openTemplateEditor(shell, groups, trigger) {
   content.prepend(nav);
   const section = content.dataset.adminProductSelected ?? '';
 
+  /** The new template Add New made, while its editor is open. @type {HTMLElement | null} */
+  let created = null;
+
   /** Leaves the editor view for the cards of the section the navigation holds. */
   const leave = () => {
     if (!surface.hasAttribute('data-admin-drawer-editing')) return;
     formEditor.select(null);
     surface.removeAttribute('data-admin-drawer-editing');
     editors.forEach((editor) => { editor.hidden = true; });
+    created?.remove();
+    created = null;
     const selected = nav.querySelector('[aria-pressed="true"]');
     const id = sections.find(([title]) => title === selected?.textContent)?.[0];
     content.dataset.adminProductSelected = templateId(id ?? section);
@@ -162,22 +233,33 @@ export function openTemplateEditor(shell, groups, trigger) {
    * part is built in, is selected and the Editor controls it. @param {string} id */
   const open = (id) => {
     const editor = editors.find((candidate) => candidate.dataset.adminProductEditor === `template-${id}`);
-    if (!editor) return;
+    if (editor) show(editor);
+  };
+  /** Shows one editor in the editor view, its first field selected. @param {HTMLElement} editor */
+  const show = (editor) => {
+    if (created && created !== editor) { created.remove(); created = null; }
     units.forEach((unit) => { unit.hidden = true; });
     editors.forEach((candidate) => { candidate.hidden = candidate !== editor; });
-    content.dataset.adminProductSelected = `template-${id}`;
-    content.dataset.adminProductSection = `template-${id}`;
+    content.dataset.adminProductSelected = editor.dataset.adminProductEditor;
+    content.dataset.adminProductSection = editor.dataset.adminProductEditor;
     surface.toggleAttribute('data-admin-drawer-editing', true);
     formEditor.select(editor.querySelector(':scope > [data-field-name]:not([hidden])'));
+  };
+  // Add New → Create: a fresh blank editor for the chosen kind, its path assigned, with its one shell.
+  create = (path, name) => {
+    formEditor.select(null);
+    const editor = templateEditor(document, name, path);
+    editor.hidden = false;
+    main.append(editor);
+    show(editor);
+    created = editor;
   };
 
   main.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const card = target?.closest('[data-admin-template-open]');
-    if (card instanceof HTMLElement && card.dataset.adminTemplateOpen) { open(card.dataset.adminTemplateOpen); return; }
-    // In the editor a click on a field selects it, one at a time, as in the service Form Editor.
-    const field = target?.closest('.wex-admin-product-editor > [data-field-name]');
-    if (field && surface.hasAttribute('data-admin-drawer-editing')) formEditor.select(field);
+    if (card instanceof HTMLElement && card.dataset.adminTemplateOpen) open(card.dataset.adminTemplateOpen);
+    // The body shell takes no interaction in the editor (Owner-directed): everything is controlled from the Editor.
   });
   // Choosing a section in the navigation while editing leaves the editor for that section's cards.
   nav.addEventListener('click', () => leave());

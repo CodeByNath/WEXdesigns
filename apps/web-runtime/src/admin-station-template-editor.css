@@ -96,10 +96,32 @@
  * a field switched off stays faint, hovered or selected. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name] {
   opacity: var(--wex-opacity-disabled);
-  cursor: pointer;
 }
 
-.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name]:is(:hover, [data-form-builder-selected]) {
+/* The body shell takes no interaction while the editor is open (Owner-directed): nothing in it is clicked,
+ * selected, moved or dragged; everything is controlled from the Editor. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A new template's one shell: a Footer's sits at the bottom of the body shell, every other kind's at the top. The
+ * body shell then takes the full height of the body, and its editor fills it. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main:has(> [data-admin-template-place]:not([hidden])) {
+  grid-row: 1 / -1;
+  align-self: stretch;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-place]:not([hidden]) {
+  align-content: start;
+  min-block-size: 100%;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-place="bottom"]:not([hidden]) {
+  align-content: end;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name][data-form-builder-selected] {
   opacity: 1;
 }
 
@@ -302,3 +324,30 @@
 
 /* In a centred band its content sits in the middle. */
 .wex-wf__strip > .wex-wf__spacer + .wex-wf__col { align-items: center; }
+
+/* The options menu's Add New: the select (Search Input, Small) and Create under it, inside the same menu, spaced
+ * by the menu's own gap. The select is drawn as the field's input. */
+.wex-admin-template-add,
+.wex-admin-template-add__panel {
+  display: grid;
+  gap: var(--wex-dropdown-menu-default-gap);
+}
+
+.wex-admin-template-add__panel[hidden] {
+  display: none;
+}
+
+.wex-admin-template-add__panel > .wex-button {
+  justify-self: end;
+}
+
+.wex-admin-template-add .wex-search-input select {
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--wex-search-input-input-foreground);
+  font: inherit;
+}

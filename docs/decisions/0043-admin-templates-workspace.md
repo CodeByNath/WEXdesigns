@@ -91,3 +91,19 @@ before anything inside them is built.
 
 Existing spacing tokens and shared rules only. No Global Component is
 registered, and no root or Global Token changes.
+
+## Add New and the locked body shell — 7 December 2026
+
+Owner-directed. The Templates modal's options menu (three dots) holds Add New.
+It opens, inside the same menu, a select of every kind grouped by its section,
+drawn as the Search Input, Small, as the colour editor's HEX field, and a small
+neutral Create button under it at the end (Owner-directed). Create opens a fresh blank editor for that kind with the
+template's path assigned (`data-admin-template-path`, for example
+`template-parts/footer`). Only the Header is worked on for now: its editor
+holds its one shell at the top of the body shell; every other kind's body shell
+stays empty, with no shell or content (Owner-directed). A Footer's editor is
+marked for the bottom of the body shell for when it gets content. Leaving the editor discards it;
+nothing is saved yet.
+
+While an editor is open the body shell takes no interaction: nothing in it can
+be clicked, selected, moved or dragged. Everything is controlled from the Editor.
