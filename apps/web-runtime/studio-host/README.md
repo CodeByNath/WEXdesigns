@@ -152,3 +152,5 @@ new drafts get a fresh local scope and a blank platform ID.
 
 Fixture proof: `fixture.html?services=host-test` supplies a replacement record from
 `service-record-test-snapshot.js`; it tests this exact mount path without QSD access.
+
+<!-- 2026-12-07: fresh Pages deployment retry for pointer 471 after run 47765100705 failed at deployment. -->
