@@ -125,6 +125,14 @@
   opacity: 1;
 }
 
+/* The selected shell takes the blue outline of the Global Tokens' focus state, drawn with the direct admin UI
+ * tokens as the colour picker's ring (no Foundation token): the outer ring width and colour, the outer ring gap off
+ * its edge (Owner-directed). */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > .wex-admin-template-canvas[data-form-builder-selected] {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: var(--wex-outer-ring-gap);
+}
+
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name][data-field-status="off"] {
   opacity: var(--wex-opacity-disabled);
 }

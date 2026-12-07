@@ -7,6 +7,10 @@
 
 ### Recent work (newest first)
 
+- 2026-12-08: The selected shell (the Header's) shows the blue outline, drawn
+  with the direct admin UI outer-ring tokens as the colour picker's ring
+  (ADR 0043).
+
 - 2026-12-07: Options menu Add New: a select of every kind and Create, opening
   a fresh blank editor with the template's path; only the Header's holds its
   one shell, every other kind's body shell stays empty. The body shell takes

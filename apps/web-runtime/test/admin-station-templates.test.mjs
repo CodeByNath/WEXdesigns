@@ -100,6 +100,8 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // The body shell takes no interaction in the editor: no click selects a field there.
   assert.doesNotMatch(editor, /formEditor\.select\(field\)/);
   assert.match(cards, /\.wex-admin-product-editor\[data-admin-template-editor\] \{\s*pointer-events: none;\s*user-select: none;/);
+  // The selected shell: the blue outline with the direct admin UI outer-ring tokens, as the colour picker.
+  assert.match(cards, /> \.wex-admin-template-canvas\[data-form-builder-selected\] \{\s*outline: var\(--wex-outer-ring-width\) solid var\(--wex-outer-ring-color\);\s*outline-offset: var\(--wex-outer-ring-gap\);/);
   assert.match(modal, /frame\.append\(header, content, \.\.\.\(withFooter \? \[footer\] : \[\]\)\);/);
   assert.match(cards, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 4 \/ -1;\s*margin-block-end: 0;/);
   assert.doesNotMatch(editor, /innerHTML|\.style\b/);

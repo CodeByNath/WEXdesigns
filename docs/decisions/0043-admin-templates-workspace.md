@@ -107,3 +107,12 @@ nothing is saved yet.
 
 While an editor is open the body shell takes no interaction: nothing in it can
 be clicked, selected, moved or dragged. Everything is controlled from the Editor.
+
+## Selected shell outline — 8 December 2026
+
+The selected shell in the body shell (the Header's) shows the blue outline of
+the Global Tokens' focus state. It is drawn with the direct admin UI tokens,
+the same as the colour picker's ring: `--wex-outer-ring-width` in
+`--wex-outer-ring-color`, offset by `--wex-outer-ring-gap`. No new token and no
+Foundation token; the admin UI keeps its direct tokens until the Owner moves it
+to the Foundation tokens.
