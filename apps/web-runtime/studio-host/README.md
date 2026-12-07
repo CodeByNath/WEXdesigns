@@ -154,3 +154,4 @@ Fixture proof: `fixture.html?services=host-test` supplies a replacement record f
 `service-record-test-snapshot.js`; it tests this exact mount path without QSD access.
 
 <!-- 2026-12-07: fresh Pages deployment retry for pointer 471 after run 47765100705 failed at deployment. -->
+<!-- 2026-12-08: fresh Pages deployment retry for pointer 473 after run 47842433238 failed at deployment. -->
