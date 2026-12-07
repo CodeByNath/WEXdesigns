@@ -7,9 +7,9 @@ const [templates, navigation, rows, rowsCss, productsCss, entryCss] = await Prom
   'admin-station-module-rows.css', 'admin-station-products.css', 'admin-station.css',
 ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
 
-test('Site lists Foundation, Templates and Pages, and selecting Templates mounts its workspace', () => {
+test('Site lists Foundation, Templates and Pages, and selecting Templates opens its modal', () => {
   assert.match(navigation, /Object\.freeze\(\{ id: FOUNDATION_OWNER, label: 'Foundation', active: true \}\),\s*Object\.freeze\(\{ id: TEMPLATES_OWNER, label: 'Templates' \}\),\s*Object\.freeze\(\{ id: 'pages', label: 'Pages' \}\)/);
-  assert.match(navigation, /if \(selected\.dataset\.sidebarTab === TEMPLATES_OWNER\) \{\s*mountTemplatesBody\(shell\);/);
+  assert.match(navigation, /if \(selected\.dataset\.sidebarTab === TEMPLATES_OWNER\) \{\s*openTemplatesWorkspace\(shell, selected\);/);
   // Foundation stays the landing page.
   assert.match(navigation, /The landing page is Foundation for now[\s\S]*mountFoundationBody\(shell\);\s*\}/);
 });
@@ -25,13 +25,10 @@ test('Templates has three modules in the Owner\'s order: Template Parts, Page Te
   ]);
 });
 
-test('the modules use the shared module frame and shared rows; the rows open nothing yet', () => {
-  assert.match(templates, /createOverviewFrame\(document, \{ title, titleId, onAddNew \}\)/);
-  assert.match(templates, /createRowList\(document, titleId, names\)/);
-  assert.match(templates, /modules\.className = 'wex-admin-modules'/);
-  assert.match(templates, /page\.className = 'wex-admin-templates'/);
+test('Templates clears the page body and opens the modal from its navigation trigger', () => {
+  assert.match(templates, /main\.replaceChildren\(\);\s*openTemplateEditor\(shell, templateGroups, trigger\);/);
+  assert.doesNotMatch(templates, /createOverviewFrame|createRowList|createElement|setTimeout/);
   assert.match(rows, /createSystemIcon\(document, 'pencil-square'\)/);
-  assert.doesNotMatch(templates, /addEventListener|openAdminModalEditor|innerHTML|\.style\b|localStorage|fetch\(/);
   assert.doesNotMatch(rows, /addEventListener|innerHTML|\.style\b/);
 });
 
@@ -43,12 +40,11 @@ test('the page and rows take their layout from shared rules with existing tokens
   assert.match(entryCss, /@import "\.\/admin-station-module-rows\.css";/);
 });
 
-test('Template Parts\' Add New opens the template editor in the Modal Editor on the service Drawer\'s frame', async () => {
+test('Templates navigation opens the template editor in the Modal Editor on the service Drawer\'s frame', async () => {
   const [editor, modal, drawerFull, cards] = await Promise.all([
     'admin-station-template-editor.js', 'admin-station-modal-editor.js', 'admin-station-drawer-full.css', 'admin-station-template-editor.css',
   ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
-  // Only Template Parts opens it, after the menu's click, with the plus button as its trigger.
-  assert.match(templates, /const onAddNew = place === 0 \? \(\) => document\.defaultView\?\.setTimeout\(\(\) => \{[\s\S]*openTemplateEditor\(shell, templateGroups, plus\);/);
+  assert.match(templates, /openTemplateEditor\(shell, templateGroups, trigger\);/);
   assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false,/);
   assert.match(editor, /state: \(\) => \(\{ dirty: false, publishable: false, saveable: false, canUndo: false \}\)/);
   // The three sections in the navigation; each section's kinds as wireframe cards under it.

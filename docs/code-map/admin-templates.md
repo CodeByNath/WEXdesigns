@@ -2,10 +2,14 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-06.
+- Last visited / updated: 2026-12-07.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
+
+- 2026-12-07: Site → Templates opens the existing modal directly. The former
+  page body and its three module shells and rows/cards are removed; closing
+  returns focus to Templates above an empty page body (ADR 0043).
 
 - 2026-12-06: A card opens its kind's own standalone Editor
   (`admin-station-template-form-editor.js`), built beside the locked service
@@ -22,8 +26,8 @@
 
 ## Purpose and scope
 
-Navigates the Admin Station page under Site → Templates. It prints the kinds of
-template only; nothing opens or saves yet.
+Navigates Site → Templates to its modal, sections, wireframe cards and standalone
+Editor. No host stores templates yet.
 
 ## Governing authority
 
@@ -33,7 +37,7 @@ template only; nothing opens or saves yet.
 ## Source and checks
 
 - `apps/web-runtime/src/admin-station-navigation.js`: Sidebar inputs and the page request.
-- `apps/web-runtime/src/admin-station-templates.js`: the groups and the page mount.
+- `apps/web-runtime/src/admin-station-templates.js`: the groups and direct modal entry, clearing the page body.
 - `apps/web-runtime/src/admin-station-module-rows.js` / `.css`: the name and edit
   rows and the row of three modules, shared with [Foundation](admin-foundation.md).
 - `apps/web-runtime/src/admin-station-overview.js`: `createOverviewFrame`, the module frame.

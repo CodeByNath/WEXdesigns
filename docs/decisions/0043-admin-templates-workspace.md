@@ -81,5 +81,13 @@ before anything inside them is built.
    take the WEX root tokens only, nothing of the Foundation. Nothing is built
    inside the shell yet and no host stores Save or Publish.
 
+8. **Direct navigation entry** (Owner-directed, 7 December 2026). Selecting
+   Site → Templates opens the existing Templates modal directly, using that
+   navigation button as its trigger and focus return target. The former page
+   body, its three module shells and their rows/cards are removed; closing the
+   modal leaves the Templates page body empty. The modal's sections, wireframe
+   cards and standalone Editor are unchanged. This supersedes the page-module
+   entry and Template Parts' Add New entry described above.
+
 Existing spacing tokens and shared rules only. No Global Component is
 registered, and no root or Global Token changes.
