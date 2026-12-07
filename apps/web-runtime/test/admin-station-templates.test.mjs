@@ -45,7 +45,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
     'admin-station-template-editor.js', 'admin-station-modal-editor.js', 'admin-station-drawer-full.css', 'admin-station-template-editor.css',
   ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
   assert.match(templates, /openTemplateEditor\(shell, templateGroups, trigger\);/);
-  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false,/);
+  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,/);
   assert.match(editor, /state: \(\) => \(\{ dirty: false, publishable: false, saveable: false, canUndo: false \}\)/);
   // The three sections in the navigation; each section's kinds as wireframe cards under it.
   // All Templates first (selected on opening), listing every card, then the three sections.
@@ -79,6 +79,13 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // With the editor open the navigation is hidden and the body shell takes its room.
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-product-sections \{\s*display: none;/);
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 1 \/ 5;\s*max-inline-size: none;\s*margin-block-end: 0;\s*padding-inline: var\(--wex-space-16\);/);
+  // Close is left out of this modal only: the option belongs to the requester, the default keeps it.
+  assert.match(modal, /footer: withFooter = true, dismiss: withDismiss = true \}\) \{/);
+  assert.match(modal, /headerActions\.append\(optionsRoot, \.\.\.\(withDismiss \? \[dismiss\] : \[\]\)\);/);
+  // Without Close, Escape, an outside click and the handle do not close it; choosing another page in the Sidebar does.
+  assert.match(modal, /if \(!withDismiss && !target\?\.closest\('\[data-admin-station-region="sidebar"\]'\)\) return;\s*close\(false\);/);
+  assert.match(modal, /else if \(withDismiss\) close\(\);/);
+  assert.match(modal, /close: \(\) => \{ if \(withDismiss\) close\(\); \},/);
   assert.match(modal, /frame\.append\(header, content, \.\.\.\(withFooter \? \[footer\] : \[\]\)\);/);
   assert.match(cards, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 4 \/ -1;\s*margin-block-end: 0;/);
   assert.doesNotMatch(editor, /innerHTML|\.style\b/);

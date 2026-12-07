@@ -7,6 +7,11 @@
 
 ### Recent work (newest first)
 
+- 2026-12-07: The Templates modal has no Close in its Header, and Escape, an
+  outside click or the handle do not close it; choosing another Sidebar place
+  does (`dismiss: false`, a per-requester Modal option; other modals keep
+  Close) (ADR 0041, 0043).
+
 - 2026-12-07: Site → Templates opens the existing modal directly. The former
   page body and its three module shells and rows/cards are removed; closing
   returns focus to Templates above an empty page body (ADR 0043).

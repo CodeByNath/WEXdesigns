@@ -16,7 +16,7 @@ import { createMoreActionIcon, createSystemIcon } from './admin-station-system-i
 /** @typedef {AdminModalChoiceState & { canUndo: boolean }} AdminModalState */
 /**
  * @typedef {{ owner: string, label: string, icon: import('./admin-station-system-icons.js').SystemIconName, body: Element | DocumentFragment,
- *   trigger?: HTMLElement, layout?: 'sections', mode?: AdminModalMode, footer?: boolean,
+ *   trigger?: HTMLElement, layout?: 'sections', mode?: AdminModalMode, footer?: boolean, dismiss?: boolean,
  *   actions: { state: () => AdminModalState, undo: () => void, menu: () => Array<{ action: AdminModalMenuAction, disabled: boolean }>,
  *     run: (action: AdminModalAction | AdminModalMenuAction) => unknown },
  *   onClose?: () => void }} AdminModalRequest
@@ -122,7 +122,7 @@ function menuItem(document, text) {
  * the same owner keeps the open one.
  * @param {HTMLElement} shell @param {AdminModalRequest} request
  */
-export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true }) {
+export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true, dismiss: withDismiss = true }) {
   const current = openModals.get(shell);
   if (current?.owner === owner) return null;
   current?.close(false);
@@ -157,7 +157,8 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
   optionsRoot.append(optionsToggle, optionsList);
   const dismiss = button(document, 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular', 'Close');
   dismiss.append(createSystemIcon(document, 'x'));
-  headerActions.append(optionsRoot, dismiss);
+  // Each requester chooses its own Header; one that leaves out Close (`dismiss: false`) changes no other modal.
+  headerActions.append(optionsRoot, ...(withDismiss ? [dismiss] : []));
   header.append(start, headerActions);
 
   const content = element(document, 'div', 'wex-admin-modal__body');
@@ -194,6 +195,8 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
   modal.append(surface);
 
   let busy = false;
+  /** Where focus goes when the control holding it becomes unavailable. */
+  const fallback = withDismiss ? dismiss : optionsToggle;
   const currentMode = () => /** @type {AdminModalMode} */ (surface.dataset.adminModalMode);
 
   const menuItems = actions.menu().map(({ action }) => {
@@ -220,7 +223,7 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
     const offered = actions.menu();
     for (const { action, item } of menuItems) item.disabled = busy || offered.find((entry) => entry.action === action)?.disabled !== false;
     // A control that just became unavailable would drop the focus out of the modal.
-    if (held && 'disabled' in held && held.disabled === true && frame.contains(held)) dismiss.focus();
+    if (held && 'disabled' in held && held.disabled === true && frame.contains(held)) fallback.focus();
   }
 
   /** Rendered width per mode, measured from the mode rules. */
@@ -259,6 +262,8 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
     if (path.includes(surface) || (trigger && path.includes(trigger))) return;
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest('[data-sidebar-control], .wex-admin-shell__sidebar-tab--group')) return;
+    // Without Close, only choosing another place in the Sidebar leaves it.
+    if (!withDismiss && !target?.closest('[data-admin-station-region="sidebar"]')) return;
     close(false);
   };
 
@@ -284,7 +289,7 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
       await actions.run(action);
     } finally {
       busy = false; refresh();
-      if (frame.isConnected && !frame.contains(document.activeElement)) (actionToggle.disabled ? dismiss : actionToggle).focus();
+      if (frame.isConnected && !frame.contains(document.activeElement)) (actionToggle.disabled ? fallback : actionToggle).focus();
     }
   }
 
@@ -309,7 +314,7 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
     if (event.key !== 'Escape') return;
     event.preventDefault(); event.stopPropagation();
     const menu = [options, commands].find(({ list }) => !list.hidden);
-    if (menu) { menu.close(); menu.toggle.focus(); } else close();
+    if (menu) { menu.close(); menu.toggle.focus(); } else if (withDismiss) close();
   });
   mountModeHandle(handle, {
     surface,
@@ -324,7 +329,8 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
       return candidates[0]?.mode ?? mode;
     },
     widthOf: (mode) => modeWidths().find((entry) => entry.mode === mode)?.width ?? 0,
-    close: () => close(),
+    // Without Close, narrowing past the narrowest mode does not close it either.
+    close: () => { if (withDismiss) close(); },
     // Centred: it grows evenly on both sides while the handle stays under the pointer.
     edges: 2,
   });

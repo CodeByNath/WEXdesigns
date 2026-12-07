@@ -101,7 +101,8 @@ function templateSection(document, title, names, place, total) {
  * Opens the template editor in the Admin Modal Editor, in Full mode, on the service Drawer's Full frame: All
  * Templates and the three sections in the section navigation (it moves above the content below the frame's 840px, as in the Drawer) and
  * the main content shell with the selected section's cards, stretched across the connections shell's room.
- * Nothing is saved, so there is no footer.
+ * Nothing is saved, so there is no footer. Templates opens straight from the main navigation, so there is no
+ * Close in its Header (closing would leave an empty page); no other modal changes.
  * @param {HTMLElement} shell @param {TemplateGroups} groups @param {HTMLElement} trigger
  */
 export function openTemplateEditor(shell, groups, trigger) {
@@ -125,7 +126,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   const body = document.createDocumentFragment();
   body.append(main, connections);
   const modal = openAdminModalEditor(shell, {
-    owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false,
+    owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,
     actions: {
       state: () => ({ dirty: false, publishable: false, saveable: false, canUndo: false }),
       undo: () => {},

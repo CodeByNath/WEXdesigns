@@ -56,3 +56,13 @@ First used by the template editor ([0043](0043-admin-templates-workspace.md)).
 A requester may also choose the opening `mode` (Default when it does not exist
 at that width); the template editor opens in Full.
 A requester that only presents may leave the footer out (`footer: false`).
+
+## Per-requester Header — 7 December 2026
+
+Each requester sets its own modal's options; one requester's choice changes no
+other modal and the defaults stay as above. A requester may leave Close out of
+the Header (`dismiss: false`); Escape, an outside click and narrowing past the
+narrowest mode then do not close it either, and only choosing another place in
+the Sidebar does. Templates does (Owner-directed): it opens straight from the
+main navigation, so closing would leave an empty page. The
+service Drawer is locked and has no such option.
