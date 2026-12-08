@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-08: The Main wrapper shell's `--wex-space-64` minimum height is
+  restored; added elements still have none (ADR 0044).
+
 - 2026-12-08: The Modal's Header label prints the open template's kind
   (Templates otherwise) (ADR 0043).
 

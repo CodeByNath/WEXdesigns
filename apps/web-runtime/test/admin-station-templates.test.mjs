@@ -102,6 +102,9 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(cards, /\.wex-admin-product-editor\[data-admin-template-editor\] \{\s*pointer-events: none;\s*user-select: none;/);
   // The selected shell: the blue outline with the direct admin UI outer-ring tokens, as the colour picker.
   assert.match(cards, /> \.wex-admin-template-canvas\[data-form-builder-selected\] \{\s*outline: var\(--wex-outer-ring-width\) solid var\(--wex-outer-ring-color\);\s*outline-offset: calc\(-1 \* var\(--wex-outer-ring-width\)\);/);
+  // The Main wrapper keeps its shell height; added elements get none until the Editor controls set it.
+  assert.match(cards, /\.wex-admin-template-canvas \{\s*box-sizing: border-box;\s*min-block-size: var\(--wex-space-64\);/);
+  assert.doesNotMatch(cards, /\.wex-admin-template-body-element \{[^}]*min-block-size/);
   // The Modal's Header label names the open template's kind, and Templates again on leaving.
   assert.match(editor, /editor\.dataset\.adminTemplateName = name;/);
   assert.match(editor, /setTitle\(editor\.dataset\.adminTemplateName \?\? 'Templates'\);/);

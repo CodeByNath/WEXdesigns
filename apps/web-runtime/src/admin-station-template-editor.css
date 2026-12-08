@@ -54,7 +54,8 @@
 
 /* The shell the part is built in. It is part of the editor, so it takes the WEX root tokens, as every service
  * editor frame (Owner-directed): nothing of the Foundation builds the editor or its frames. */
-/* Canvas element dimensions and spacing are supplied by the Editor controls. */
+/* Added element dimensions and spacing are supplied by the Editor controls; the Main wrapper keeps its shell
+ * height (Owner-directed) so it shows before anything is added. */
 .wex-admin-template-canvas,
 .wex-admin-template-body-element {
   outline: var(--wex-border-width-default) dashed var(--wex-color-border-subtle);
@@ -63,6 +64,7 @@
 
 .wex-admin-template-canvas {
   box-sizing: border-box;
+  min-block-size: var(--wex-space-64);
   border: 0;
   background: var(--wex-color-background-primary);
 }

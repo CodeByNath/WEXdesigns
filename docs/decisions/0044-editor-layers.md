@@ -69,8 +69,11 @@ subtle dashed inset outline with existing border width and colour tokens.
 These guides occupy no layout space. Selection uses only the
 existing blue focus outline and ring width, drawn inside the selected element.
 It adds no padding, border width, minimum height or typography changes.
-Main wrapper and inserted elements have no forced height, minimum height,
-padding or spacing. Those values will come from the Editor controls.
+Inserted elements have no forced height, minimum height, padding or spacing.
+Those values will come from the Editor controls. Owner-directed amendment
+(8 December 2026): the Main wrapper shell is restored to its earlier minimum
+height, `--wex-space-64`, so it shows before anything is added; it still has no
+padding or spacing.
 Selecting a descendant removes the wrapper selection.
 
 ## Evidence
