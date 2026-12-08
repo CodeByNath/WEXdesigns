@@ -7,6 +7,25 @@
 
 ### Recent work (newest first)
 
+- 2026-12-08: Full-width layer dividers, content-only indentation, per-type
+  glyphs, X deletion except Main wrapper, and empty element frames in the body
+  shell. Selection/deletion follows the actual Header hierarchy (ADR 0044).
+
+- 2026-12-08: Expanded empty Header layers offer + Add New, opening the existing
+  dropdown for Div/section, Text, Image and Icon. Selection inserts an empty
+  element under that parent; the tree reflects nested local elements (ADR 0044).
+
+- 2026-12-08: Dedicated Editor Layers navigator rows replace the body tab
+  styling: square, divided, full-width accent selection, disclosure column and
+  element icon (ADR 0044). Header still has only its empty Main wrapper.
+
+- 2026-12-08: Header Editor opens on Layers, before General and Global, with
+  its actual Main wrapper selected. Refine Header only; other parts and page
+  editing are deferred (ADR 0043).
+
+- 2026-12-08: Removed the template body shell's radius at Owner direction;
+  the selected outline has square corners and no body edit icon (ADR 0043).
+
 - 2026-12-08: The selected shell (the Header's) shows the blue outline, drawn
   with the direct admin UI outer-ring tokens as the colour picker's ring
   (ADR 0043).
@@ -59,6 +78,8 @@ Editor. No host stores templates yet.
 - `apps/web-runtime/src/admin-station-template-editor.js` / `.css`: the template
   editor, its sections and cards; `admin-station-template-wireframes.js`, the
   wireframes.
+- `admin-station-template-layers.js` / `.css`: Header's Layers tree;
+  `packages/wex/src/foundations/editor-layers.css`: Editor Layers tokens.
 - `apps/web-runtime/src/admin-station-product-sections.js`: `createSectionNav` and
   `createSectionHead`, shared with the service Drawer.
 - `apps/web-runtime/src/admin-station-modal-editor.js`: `layout: 'sections'` marks the

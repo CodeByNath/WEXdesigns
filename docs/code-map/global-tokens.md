@@ -12,6 +12,11 @@
 
 ### Recent work (newest first)
 
+- 2026-12-08: Owner-authorised Editor Layers mode, `--wex-editor-layers-*`,
+  references existing Editor and root tokens (ADR 0044). Dedicated Header
+  navigator rows, no Toggle track. Source `editor-layers.css`; focused proof
+  `packages/wex/test/editor-layers-foundation.test.mjs`.
+
 - 2026-11-18: Owner-approved WEX Action Button Label Only Small Menu uses
   Small Button geometry/type with a label and system chevron (ADR 0038). Source:
   `packages/wex/src/foundations/action-button-label-only.css`; focused proof:

@@ -113,6 +113,31 @@ be clicked, selected, moved or dragged. Everything is controlled from the Editor
 The selected shell in the body shell (the Header's) shows the blue outline of
 the Global Tokens' focus state. It is drawn with the direct admin UI tokens,
 the same as the colour picker's ring: `--wex-outer-ring-width` in
-`--wex-outer-ring-color`, offset by `--wex-outer-ring-gap`. No new token and no
+`--wex-outer-ring-color`, drawn inside the frame with a negative ring-width offset. No new token and no
 Foundation token; the admin UI keeps its direct tokens until the Owner moves it
 to the Foundation tokens.
+
+Owner-directed, 8 December 2026: the template body shell has square corners;
+its radius declaration is removed. The selected outline needs no edit icon on
+the body element; the standalone Editor remains its control surface.
+
+## Default selection and Layers — 8 December 2026
+
+Owner-directed: the Editor always opens with the default div selected and its
+controls loaded. That div is the main wrapper; for a page, it is the first
+section's main wrapper. A new editor starts with an empty div selected.
+Refine this workflow on Header only before applying it to other template parts
+or pages. Other kinds keep their existing empty-body behaviour for now.
+
+The Header Editor initially shows the new Layers tab, before General and
+Global: the hierarchy of the actual editable
+wrappers. The selected layer is identified in the tree and its ancestor path
+is expanded to reveal it. The reference illustrates future pages containing
+Headers and other sections; it does not introduce sample sections or content
+into an empty template. Page editing and persistence remain future work.
+At this stage the Header has one empty main wrapper, so Layers contains that
+single selected row, identified by the wrapper's field ID. There are no child
+layers to expand yet; no sample descendants are fabricated.
+
+The Layers tree presentation and dedicated Editor token mode follow
+[ADR 0044](0044-editor-layers.md). It is not a tab control inside the body.

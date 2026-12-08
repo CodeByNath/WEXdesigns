@@ -1,0 +1,24 @@
+/* Editor Layers mode, Owner-directed 8 December 2026. Dedicated tree rows,
+ * without the property controller's Toggle track or tab geometry. */
+:root {
+  --wex-editor-layers-background: var(--wex-color-background-primary);
+  --wex-editor-layers-foreground: var(--wex-tab-navigation-editor-foreground);
+  --wex-editor-layers-font-family: var(--wex-tab-navigation-editor-font-family);
+  --wex-editor-layers-font-size: var(--wex-tab-navigation-editor-font-size);
+  --wex-editor-layers-font-weight: var(--wex-tab-navigation-editor-font-weight);
+  --wex-editor-layers-line-height: var(--wex-tab-navigation-editor-line-height);
+  --wex-editor-layers-letter-spacing: var(--wex-tab-navigation-editor-letter-spacing);
+  --wex-editor-layers-target-size: var(--wex-size-editor-layer-row);
+  --wex-editor-layers-icon-size: var(--wex-tab-navigation-editor-icon-size);
+  --wex-editor-layers-gap: var(--wex-space-8);
+  --wex-editor-layers-indent: var(--wex-tab-navigation-editor-icon-size);
+  --wex-editor-layers-padding-block: var(--wex-tab-navigation-editor-padding-block);
+  --wex-editor-layers-padding-inline: var(--wex-space-24);
+  --wex-editor-layers-divider-width: var(--wex-tab-navigation-editor-border-width);
+  --wex-editor-layers-divider-color: var(--wex-color-border-subtle);
+  --wex-editor-layers-hover-background: var(--wex-tab-navigation-editor-hover-background);
+  --wex-editor-layers-selected-background: var(--wex-tab-navigation-editor-selected-background);
+  --wex-editor-layers-selected-foreground: var(--wex-color-text-accent);
+  --wex-editor-layers-focus-color: var(--wex-tab-navigation-editor-focus-color);
+  --wex-editor-layers-focus-width: var(--wex-tab-navigation-editor-focus-inner-width);
+}

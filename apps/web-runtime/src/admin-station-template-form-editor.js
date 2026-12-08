@@ -1,3 +1,4 @@
+import { createTemplateLayers } from './admin-station-template-layers.js';
 import { drawerActionChoices } from './admin-station-drawer-footer.js';
 import { ADMIN_FIELD_HISTORY_EVENT, fieldChangeCount, undoAllFieldChanges, undoFieldChange } from './admin-station-field-history.js';
 import { createFieldOptions } from './admin-station-field-options.js';
@@ -8,7 +9,7 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
  * same parts with the same classes: the Editor heading (edit icon, the field's name, its On / Off switch), the
- * General and Global tabs, the Layout and Advanced sections, the Editor footer (Cancel, the one-step back chevron,
+ * Layers, General and Global tabs, the Layout and Advanced sections, the Editor footer (Cancel, the one-step back chevron,
  * the Publish / Save / Discard button) and the x that closes it. The toolkit's pure parts (field options, the
  * status switch, the change history and the footer's action choices) are used unchanged.
  * @typedef {{ host: HTMLElement, unit: HTMLElement, footer: HTMLElement, close: HTMLButtonElement,
@@ -37,13 +38,18 @@ export function createTemplateFormEditor(document, host, leave) {
   header.append(heading);
   const panels = document.createElement('div');
   panels.className = 'wex-admin-form-tab-panels';
+  const layers = document.createElement('div');
+  layers.className = 'wex-admin-form-tab-panel wex-admin-template-layers';
+  layers.dataset.formTab = 'layers';
   const general = generalPanel(document);
+  general.hidden = true;
   const global = document.createElement('div');
   global.className = 'wex-admin-form-tab-panel';
   global.dataset.formTab = 'global';
   global.hidden = true;
-  panels.append(general, global);
-  unit.append(header, editorTabs(document, panels), panels);
+  panels.append(layers, general, global);
+  const tabs = editorTabs(document, panels);
+  unit.append(header, tabs, panels);
 
   const footer = editorFooter(document, leave);
   const close = document.createElement('button');
@@ -58,7 +64,7 @@ export function createTemplateFormEditor(document, host, leave) {
   /** @type {Element | null} */
   let selected = null;
   /** The form the selected field belongs to: its change history drives the footer. */
-  const form = () => selected?.parentElement ?? null;
+  const form = () => selected?.closest('[data-admin-template-editor]') ?? null;
 
   /** A field switched off has its tabs and panels disabled; its switch stays live. */
   const syncOff = () => {
@@ -76,6 +82,7 @@ export function createTemplateFormEditor(document, host, leave) {
     header.querySelector('.wex-admin-field-status')?.remove();
     const layout = unit.querySelector('[data-field-options-section="layout"]');
     layout?.replaceChildren();
+    layers.replaceChildren();
     if (selected) {
       const icon = createSystemIcon(document, 'pencil-square');
       icon.setAttribute('aria-hidden', 'false');
@@ -87,6 +94,12 @@ export function createTemplateFormEditor(document, host, leave) {
       heading.append(icon, name);
       heading.after(createFieldStatus(document, selected));
       layout?.append(createFieldOptions(document, selected));
+      layers.append(createTemplateLayers(document, selected, (field) => {
+        selected?.removeAttribute('data-form-builder-selected');
+        selected = field;
+        selected.setAttribute('data-form-builder-selected', '');
+        draw();
+      }));
     }
     syncOff();
     footer.refresh(form());
@@ -108,20 +121,22 @@ export function createTemplateFormEditor(document, host, leave) {
       selected?.removeAttribute('data-form-builder-selected');
       selected = field;
       selected?.setAttribute('data-form-builder-selected', '');
+      // Reopening the Header always lands on Layers with the main wrapper selected.
+      tabs.querySelector('button')?.click();
       draw();
     },
   };
 }
 
 /**
- * The General and Global tabs: the Tab Navigation Toggle in its Stretched mode, as the service Editor.
+ * Layers opens first, followed by General and Global, using the existing Toggle Stretched mode.
  * @param {Document} document @param {HTMLElement} panels
  */
 function editorTabs(document, panels) {
   const tabs = document.createElement('nav');
   tabs.className = 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-notifications__filters--toggle-stretched wex-admin-form-tabs';
   tabs.setAttribute('aria-label', 'Editor tabs');
-  for (const [index, label] of ['General', 'Global'].entries()) {
+  for (const [index, label] of ['Layers', 'General', 'Global'].entries()) {
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal';

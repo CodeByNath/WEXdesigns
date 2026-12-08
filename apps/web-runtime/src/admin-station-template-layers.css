@@ -1,0 +1,106 @@
+.wex-admin-drawer-section[data-admin-template-editor-unit]:has(.wex-admin-template-layers:not([hidden])) {
+  row-gap: 0;
+}
+
+.wex-admin-drawer-section[data-admin-template-editor-unit]:has(.wex-admin-template-layers:not([hidden])) > .wex-admin-quick-actions__header {
+  margin-block-end: var(--wex-space-12);
+}
+
+.wex-admin-template-layers {
+  background: var(--wex-editor-layers-background);
+  color: var(--wex-editor-layers-foreground);
+}
+
+.wex-admin-template-layer-tree,
+.wex-admin-template-layer-tree [role="group"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-template-layer-tree [role="group"][hidden] { display: none; }
+
+.wex-admin-template-layer {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--wex-editor-layers-gap);
+  inline-size: 100%;
+  min-block-size: var(--wex-editor-layers-target-size);
+  padding: var(--wex-editor-layers-padding-block) var(--wex-editor-layers-padding-inline);
+  border: 0;
+  border-block-end: var(--wex-editor-layers-divider-width) solid var(--wex-editor-layers-divider-color);
+  border-radius: 0;
+  background: var(--wex-editor-layers-background);
+  color: var(--wex-editor-layers-foreground);
+  font-family: var(--wex-editor-layers-font-family);
+  font-size: var(--wex-editor-layers-font-size);
+  font-weight: var(--wex-editor-layers-font-weight);
+  line-height: var(--wex-editor-layers-line-height);
+  letter-spacing: var(--wex-editor-layers-letter-spacing);
+  text-align: start;
+  cursor: pointer;
+}
+
+.wex-admin-template-layer:hover {
+  background: var(--wex-editor-layers-hover-background);
+}
+
+.wex-admin-template-layer[aria-selected="true"] {
+  background: var(--wex-editor-layers-selected-background);
+  color: var(--wex-editor-layers-selected-foreground);
+}
+
+.wex-admin-template-layer:focus-visible {
+  outline: var(--wex-editor-layers-focus-width) solid var(--wex-editor-layers-focus-color);
+  outline-offset: calc(-1 * var(--wex-editor-layers-focus-width));
+}
+
+.wex-admin-template-layer > svg,
+.wex-admin-template-layer__disclosure {
+  flex: 0 0 var(--wex-editor-layers-icon-size);
+  inline-size: var(--wex-editor-layers-icon-size);
+  block-size: var(--wex-editor-layers-icon-size);
+}
+
+.wex-admin-template-layer__disclosure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wex-admin-template-layer__disclosure > svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.wex-admin-template-layer__name { flex: 1; }
+
+.wex-admin-template-layer__indents {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-inline-end: calc(-1 * var(--wex-editor-layers-gap));
+}
+
+.wex-admin-template-layer__indents > span {
+  inline-size: var(--wex-editor-layers-indent);
+}
+
+.wex-admin-template-layer-add {
+  position: relative;
+}
+
+.wex-admin-template-element-menu {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 100%;
+  inset-inline-start: var(--wex-editor-layers-padding-inline);
+  max-inline-size: 100%;
+}
+
+.wex-admin-template-element-menu[hidden] { display: none; }

@@ -1,0 +1,5 @@
+/* Owner-specified Editor Layers row height, 8 December 2026.
+ * Dedicated editor geometry; it does not change the general three-tier scale. */
+:root {
+  --wex-size-editor-layer-row: 56px;
+}

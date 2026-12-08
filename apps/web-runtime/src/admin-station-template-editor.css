@@ -1,3 +1,7 @@
+@import "../../../packages/wex/src/foundations/editor-geometry.css";
+@import "../../../packages/wex/src/foundations/editor-layers.css";
+@import "./admin-station-template-layers.css";
+
 /* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
  * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */
 .wex-admin-template-cards {
@@ -50,12 +54,41 @@
 
 /* The shell the part is built in. It is part of the editor, so it takes the WEX root tokens, as every service
  * editor frame (Owner-directed): nothing of the Foundation builds the editor or its frames. */
+/* Canvas element dimensions and spacing are supplied by the Editor controls. */
+.wex-admin-template-canvas,
+.wex-admin-template-body-element {
+  outline: var(--wex-border-width-default) dashed var(--wex-color-border-subtle);
+  outline-offset: calc(-1 * var(--wex-border-width-default));
+}
+
 .wex-admin-template-canvas {
   box-sizing: border-box;
-  min-block-size: var(--wex-space-64);
-  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
-  border-radius: var(--wex-radius-default);
+  border: 0;
   background: var(--wex-color-background-primary);
+}
+
+.wex-admin-template-body-element {
+  box-sizing: border-box;
+  border: 0;
+  background: var(--wex-color-background-primary);
+  color: var(--wex-color-text-primary);
+}
+
+.wex-admin-template-body-element__placeholder {
+  display: flex;
+  align-items: center;
+}
+
+.wex-admin-template-body-element__placeholder[hidden] { display: none; }
+
+.wex-admin-template-body-element__placeholder > svg {
+  inline-size: var(--wex-editor-layers-icon-size);
+  block-size: var(--wex-editor-layers-icon-size);
+}
+
+.wex-admin-template-body-element[data-form-builder-selected] {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
 }
 
 /* While a template's editor is open the section navigation is hidden and the body shell takes its room
@@ -125,12 +158,14 @@
   opacity: 1;
 }
 
-/* The selected shell takes the blue outline of the Global Tokens' focus state, drawn with the direct admin UI
- * tokens as the colour picker's ring (no Foundation token): the outer ring width and colour, the outer ring gap off
- * its edge (Owner-directed). */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > .wex-admin-template-canvas:has([data-form-builder-selected]) {
+  opacity: 1;
+}
+
+/* Selection stays inside the wrapper's own frame, using the same ring tokens as inserted elements. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > .wex-admin-template-canvas[data-form-builder-selected] {
   outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
-  outline-offset: var(--wex-outer-ring-gap);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
 }
 
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name][data-field-status="off"] {
@@ -183,7 +218,7 @@
   /* The Editor track spans the whole Editor shell and the section lines run through its unit insets. */
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-section > .wex-admin-form-tabs {
     margin-inline: calc(-1 * var(--wex-space-24)) calc(-1 * var(--wex-space-16));
-    padding-inline: calc(var(--wex-space-24) + var(--wex-tab-navigation-toggle-padding)) calc(var(--wex-space-16) + var(--wex-tab-navigation-toggle-padding));
+    padding-inline: var(--wex-space-24) calc(var(--wex-space-16) + var(--wex-tab-navigation-toggle-padding));
   }
 
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-form-tab-panels {
