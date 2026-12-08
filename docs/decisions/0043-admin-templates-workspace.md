@@ -89,6 +89,12 @@ before anything inside them is built.
    cards and standalone Editor are unchanged. This supersedes the page-module
    entry and Template Parts' Add New entry described above.
 
+9. **Header label names the template** (Owner-directed, 8 December 2026).
+   While a template's editor is open, the Modal's Header label prints that
+   kind's name (Header, Footer, Single Page, and so on), whether opened from a
+   card or Add New. Leaving the editor restores Templates. The Modal itself
+   is unchanged; the template editor sets the label text.
+
 Existing spacing tokens and shared rules only. No Global Component is
 registered, and no root or Global Token changes.
 

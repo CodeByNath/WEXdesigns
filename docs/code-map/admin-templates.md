@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-08: The Modal's Header label prints the open template's kind
+  (Templates otherwise) (ADR 0043).
+
 - 2026-12-08: Full-width layer dividers, content-only indentation, per-type
   glyphs, X deletion except Main wrapper, and empty element frames in the body
   shell. Selection/deletion follows the actual Header hierarchy (ADR 0044).

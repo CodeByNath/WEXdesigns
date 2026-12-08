@@ -73,6 +73,7 @@ function templateEditor(document, name, path) {
     editor.dataset.adminTemplatePlace = id === 'footer' ? 'bottom' : 'top';
   }
   editor.dataset.adminTemplateEditor = '';
+  editor.dataset.adminTemplateName = name;
   editor.dataset.formId = `template-${id}`;
   editor.dataset.formScope = 'local';
   editor.hidden = true;
@@ -209,6 +210,11 @@ export function openTemplateEditor(shell, groups, trigger) {
   const nav = createSectionNav(content, sections.map(([title]) => ({ id: templateId(title), label: title })), { label: 'Template sections', onShow });
   content.prepend(nav);
   const section = content.dataset.adminProductSelected ?? '';
+  // The Modal's Header label names the open template's kind (Header, Footer, Single Page...), Templates otherwise
+  // (Owner-directed).
+  const title = surface.querySelector('.wex-admin-shell__drawer-header-label');
+  /** @param {string} text */
+  const setTitle = (text) => { if (title) title.textContent = text; };
 
   /** The new template Add New made, while its editor is open. @type {HTMLElement | null} */
   let created = null;
@@ -218,6 +224,7 @@ export function openTemplateEditor(shell, groups, trigger) {
     if (!surface.hasAttribute('data-admin-drawer-editing')) return;
     formEditor.select(null);
     surface.removeAttribute('data-admin-drawer-editing');
+    setTitle('Templates');
     editors.forEach((editor) => { editor.hidden = true; });
     created?.remove();
     created = null;
@@ -244,6 +251,7 @@ export function openTemplateEditor(shell, groups, trigger) {
     content.dataset.adminProductSection = editor.dataset.adminProductEditor;
     surface.toggleAttribute('data-admin-drawer-editing', true);
     formEditor.select(editor.querySelector(':scope > [data-field-name]:not([hidden])'));
+    setTitle(editor.dataset.adminTemplateName ?? 'Templates');
   };
   // Add New → Create: a fresh blank editor for the chosen kind, its path assigned, with its one shell.
   create = (path, name) => {
