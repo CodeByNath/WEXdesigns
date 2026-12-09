@@ -1,10 +1,11 @@
+import { createHeaderActionIcon } from './admin-station-nav-actions.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateBodyElement, createTemplateElementIcon } from './admin-station-template-element-icons.js';
 
 /** Local Header editor state only; no host records or persistence. */
 const expanded = new WeakMap();
 let nextElement = 0;
-const ELEMENTS = /** @type {const} */ ([['div', 'Div/section'], ['text', 'Text'], ['image', 'Image'], ['icon', 'Icon']]);
+const ELEMENTS = /** @type {const} */ ([['div', 'Div'], ['text', 'Text'], ['image', 'Image'], ['icon', 'Icon']]);
 
 /** The actual Header hierarchy. @param {Document} document @param {Element} selected
  * @param {(field: Element) => void} onSelect */
@@ -21,7 +22,7 @@ export function createTemplateLayers(document, selected, onSelect) {
 
   /** @param {Element} field @param {number} level */
   const build = (field, level) => {
-    const label = field === root ? 'Main wrapper' : field.getAttribute('data-field-label') ?? 'Div/section';
+    const label = field === root ? 'Main wrapper' : field.getAttribute('data-field-label') ?? 'Div';
     const item = document.createElement('li');
     item.setAttribute('role', 'none');
     const row = document.createElement('div');
@@ -55,12 +56,23 @@ export function createTemplateLayers(document, selected, onSelect) {
     name.className = 'wex-admin-template-layer__name';
     name.textContent = label;
     row.append(disclosure, createTemplateElementIcon(document, field === root ? 'root' : field.getAttribute('data-template-element') ?? 'div'), name);
+    // Icon only plus on every layer opens the element dropdown under that layer; added layers also have a trash
+    // can, the Main wrapper none because it is the default and cannot be deleted (Owner-directed).
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
+    add.setAttribute('aria-label', `Add New to ${label}`);
+    add.setAttribute('aria-haspopup', 'menu');
+    add.setAttribute('aria-expanded', 'false');
+    add.append(createSystemIcon(document, 'plus'));
+    add.addEventListener('click', (event) => event.stopPropagation());
+    row.append(add);
     if (field !== root) {
       const remove = document.createElement('button');
       remove.type = 'button';
-      remove.className = 'wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small';
+      remove.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
       remove.setAttribute('aria-label', `Delete ${label}`);
-      remove.append(createSystemIcon(document, 'x'));
+      remove.append(createSystemIcon(document, 'trash'));
       remove.addEventListener('click', (event) => {
         event.stopPropagation();
         const parent = field.parentElement ?? root;
@@ -94,72 +106,96 @@ export function createTemplateLayers(document, selected, onSelect) {
       }
     });
     const fields = [...field.children].filter((child) => child.hasAttribute('data-template-element'));
-    if (fields.length) fields.forEach((child) => children.append(build(child, level + 1)));
-    else children.append(addNew(document, field, level, () => {
+    const reveal = () => {
       expanded.set(field, true);
       tree.replaceWith(createTemplateLayers(document, selected, onSelect));
-    }));
-    item.append(row, children);
+    };
+    fields.forEach((child) => children.append(build(child, level + 1)));
+    // The row and its dropdown share one host, so a nested layer's menu never answers its parent's keys.
+    const head = document.createElement('div');
+    head.className = 'wex-admin-template-layer-item';
+    head.append(row, elementMenu(document, field, add, head, reveal));
+    item.append(head, children);
     return item;
   };
   tree.append(build(root, 1));
   return tree;
 }
 
-/** Empty-layer insertion, offered only in Layers. @param {Document} document
- * @param {Element} parent @param {number} level @param {() => void} redraw */
-function addNew(document, parent, level, redraw) {
-  const item = document.createElement('li');
-  item.className = 'wex-admin-template-layer-add';
-  item.setAttribute('role', 'none');
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'wex-admin-template-layer';
-  toggle.setAttribute('aria-haspopup', 'menu');
-  toggle.setAttribute('aria-expanded', 'false');
-  const leading = document.createElement('span');
-  leading.className = 'wex-admin-template-layer__indents';
-  for (let depth = 0; depth < level; depth++) leading.append(document.createElement('span'));
-  toggle.append(leading, createSystemIcon(document, 'plus'), document.createTextNode('Add New'));
+/** The element dropdown a plus control opens, laid out as the Owner's reference: a Search Input on top, the
+ * elements (Div, Text, Image, Icon) as icon-over-label tiles in three columns, and Browse all at the
+ * bottom. A chosen tile adds that element under `parent`. @param {Document} document @param {Element} parent
+ * @param {HTMLElement} toggle @param {HTMLElement} host @param {() => void} redraw */
+function elementMenu(document, parent, toggle, host, redraw) {
   const menu = document.createElement('div');
   menu.className = 'wex-dropdown-menu--default wex-admin-template-element-menu';
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', 'Elements');
   menu.hidden = true;
   const close = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
+  const field = document.createElement('label');
+  field.className = 'wex-search-input wex-search-input--small';
+  const input = document.createElement('input');
+  input.type = 'search';
+  input.placeholder = 'Search';
+  input.setAttribute('aria-label', 'Search elements');
+  // Icon first, then the text, as every WEX search input.
+  field.append(createHeaderActionIcon(document, 'search'), input);
+  const grid = document.createElement('div');
+  grid.className = 'wex-admin-template-element-grid';
+  grid.setAttribute('role', 'group');
+  grid.setAttribute('aria-label', 'Elements');
+  /** @type {HTMLButtonElement[]} */
+  const tiles = [];
   for (const [type, label] of ELEMENTS) {
-    const choice = document.createElement('button');
-    choice.type = 'button';
-    choice.className = 'wex-dropdown-menu__item--default';
-    choice.setAttribute('role', 'menuitem');
-    choice.textContent = label;
-    choice.addEventListener('click', () => {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-editor wex-action-button-editor--stacked wex-admin-template-element-tile';
+    tile.setAttribute('role', 'menuitem');
+    const name = document.createElement('span');
+    name.textContent = label;
+    tile.append(createTemplateElementIcon(document, type), name);
+    tile.addEventListener('click', () => {
       const element = createTemplateBodyElement(document, type, label);
       element.dataset.fieldName = `header-element-${++nextElement}`;
       parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.setAttribute('hidden', '');
       parent.append(element);
+      input.value = '';
+      for (const other of tiles) other.hidden = false;
       close();
       redraw();
     });
-    menu.append(choice);
+    tiles.push(tile);
+    grid.append(tile);
   }
+  input.addEventListener('input', () => {
+    const query = input.value.trim().toLowerCase();
+    for (const tile of tiles) tile.hidden = !(tile.textContent ?? '').toLowerCase().includes(query);
+  });
+  // Not connected yet: there is nothing further to browse.
+  const browse = document.createElement('button');
+  browse.type = 'button';
+  browse.className = 'wex-button wex-button--small wex-button--primary wex-action-button-editor wex-action-button-editor--stretched';
+  browse.textContent = 'Browse all';
+  menu.append(field, grid, browse);
   toggle.addEventListener('click', () => {
     if (!menu.hidden) { close(); return; }
     menu.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
-    menu.querySelector('button')?.focus();
+    input.focus();
   });
-  item.addEventListener('keydown', (event) => {
+  host.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') { event.preventDefault(); close(); toggle.focus(); }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      const choices = [...menu.querySelectorAll('button')];
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      const choices = [input, ...tiles.filter((tile) => !tile.hidden)];
       const index = choices.findIndex((choice) => choice === document.activeElement);
-      if (index < 0) return;
+      if (index < 0 || menu.hidden) return;
+      if (index === 0 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
       event.preventDefault();
-      choices[(index + (event.key === 'ArrowDown' ? 1 : choices.length - 1)) % choices.length]?.focus();
+      const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+      choices[(index + (forward ? 1 : choices.length - 1)) % choices.length]?.focus();
     }
   });
-  item.addEventListener('focusout', (event) => { if (!(event.relatedTarget instanceof Node) || !item.contains(event.relatedTarget)) close(); });
-  item.append(toggle, menu);
-  return item;
+  host.addEventListener('focusout', (event) => { if (!(event.relatedTarget instanceof Node) || !host.contains(event.relatedTarget)) close(); });
+  return menu;
 }

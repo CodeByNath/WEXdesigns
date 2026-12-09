@@ -124,3 +124,42 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(cards, /\.wex-wf \{[^}]*background: var\(--wex-color-white\);/);
   assert.match(cards, /background: var\(--wex-color-light-grey\);/);
 });
+
+test('Layers: a plus on every layer opens a full width, square dropdown; added layers have a trash can', async () => {
+  const layers = await readFile(new URL('../src/admin-station-template-layers.css', import.meta.url), 'utf8');
+  assert.match(layers, /\.wex-admin-template-element-menu \{[^}]*inset-inline: 0;[^}]*box-sizing: border-box;[^}]*inline-size: 100%;/);
+  assert.doesNotMatch(layers, /\.wex-admin-template-element-menu \{[^}]*inset-inline-start/);
+  // Square corners, like the Layers rows, so the menu reads as part of the Editor.
+  assert.match(layers, /\.wex-admin-template-element-menu \{[^}]*border-radius: 0;/);
+  // Search, tiles and Browse all sit on the Editor's content line, from existing tokens only.
+  assert.match(layers, /\.wex-admin-template-element-menu \{[^}]*padding: var\(--wex-space-24\) calc\(var\(--wex-editor-layers-padding-inline\) - var\(--wex-dropdown-menu-default-border-width\)\);/);
+  // The Header section, tabs, accordions and layers share spacing 24 left and right.
+  const editorCss = await readFile(new URL('../src/admin-station-template-editor.css', import.meta.url), 'utf8');
+  const layerTokens = await readFile(new URL('../../../packages/wex/src/foundations/editor-layers.css', import.meta.url), 'utf8');
+  assert.match(layerTokens, /--wex-editor-layers-padding-inline: var\(--wex-space-24\);/);
+  assert.match(editorCss, /\[data-admin-template-editor-unit\] \{\s*display: grid;\s*padding-block-end: 0;[^}]*padding-inline: var\(--wex-space-24\);/);
+  assert.match(editorCss, /\.wex-admin-form-tabs \{\s*margin-inline: calc\(-1 \* var\(--wex-space-24\)\);\s*padding-inline: var\(--wex-space-24\);/);
+  assert.match(editorCss, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-space-24\)\);/);
+  // Every layer has an icon only plus opening the element dropdown under its own row; there is no Add New row.
+  const layerSource = await readFile(new URL('../src/admin-station-template-layers.js', import.meta.url), 'utf8');
+  // The first element is named Div, with no "section".
+  assert.match(layerSource, /\['div', 'Div'\], \['text', 'Text'\]/);
+  assert.doesNotMatch(layerSource, /Div\/section/);
+  assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New to \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
+  assert.doesNotMatch(layerSource, /function addNew|wex-admin-template-layer-add/);
+  // The plus dropdown follows the reference: a Search Input, icon over label tiles in three columns, Browse all.
+  assert.match(layerSource, /field\.className = 'wex-search-input wex-search-input--small';/);
+  assert.match(layerSource, /field\.append\(createHeaderActionIcon\(document, 'search'\), input\);/);
+  assert.match(layerSource, /tile\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-editor wex-action-button-editor--stacked wex-admin-template-element-tile';/);
+  assert.match(layerSource, /browse\.className = 'wex-button wex-button--small wex-button--primary wex-action-button-editor wex-action-button-editor--stretched';/);
+  assert.match(layerSource, /browse\.textContent = 'Browse all';[\s\S]*menu\.append\(field, grid, browse\);/);
+  assert.match(layers, /\.wex-admin-template-element-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*justify-items: center;/);
+  // Tile and Browse all geometry comes from the Action Button Editor mode, never a local override.
+  assert.doesNotMatch(layers, /element-tile > svg|element-browse|element-tile \{/);
+  // Both actions are the borderless icon only button, as the Foundation rows and the Modal's own icon buttons.
+  assert.equal((layerSource.match(/wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small/g) ?? []).length, 2);
+  assert.doesNotMatch(layerSource, /wex-button--neutral/);
+  // Added layers have a trash can; the Main wrapper has none because it is the default and cannot be deleted.
+  assert.match(layerSource, /if \(field !== root\) \{\s*const remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
+  assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*inset-block-start: var\(--wex-editor-layers-target-size\);/);
+});

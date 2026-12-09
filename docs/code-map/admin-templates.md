@@ -7,6 +7,25 @@
 
 ### Recent work (newest first)
 
+- 2026-12-09: The Image and Icon element glyphs moved into the system icon
+  registry (`photo`, `star`); no inline SVG remains in the template files.
+
+- 2026-12-09: The first element is named Div, not Div/section.
+
+- 2026-12-09: The Layers plus dropdown follows the reference: a Search Input that
+  filters, Div, Text, Image and Icon as icon-over-label tiles in three
+  columns, and an unconnected Browse all (ADR 0044). The tiles and Browse all use the
+  Action Button Editor mode (ADR 0045).
+
+- 2026-12-09: The Header section, Editor tabs, accordions and Main wrapper layers
+  share spacing 24 left and right; the Editor Layers inline padding token is spacing
+  24 (ADR 0044).
+
+- 2026-12-09: Layer actions are borderless icon only buttons: a plus on every layer opens
+  the element dropdown under its row (no Add New rows), added layers also have a
+  trash can, the Main wrapper none. The dropdown is full width, square, with its
+  text on the Editor's content line (ADR 0044).
+
 - 2026-12-08: The Main wrapper shell's `--wex-space-64` minimum height is
   restored; added elements still have none (ADR 0044).
 
@@ -18,7 +37,7 @@
   shell. Selection/deletion follows the actual Header hierarchy (ADR 0044).
 
 - 2026-12-08: Expanded empty Header layers offer + Add New, opening the existing
-  dropdown for Div/section, Text, Image and Icon. Selection inserts an empty
+  dropdown for Div, Text, Image and Icon. Selection inserts an empty
   element under that parent; the tree reflects nested local elements (ADR 0044).
 
 - 2026-12-08: Dedicated Editor Layers navigator rows replace the body tab

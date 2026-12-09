@@ -110,6 +110,9 @@
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit] {
   display: grid;
   padding-block-end: 0;
+  /* The Header section, the tabs and the Main wrapper layers share one layout padding: spacing 24 left and right
+   * (Owner-directed, 9 December 2026). */
+  padding-inline: var(--wex-space-24);
 }
 
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
@@ -219,16 +222,16 @@
 
   /* The Editor track spans the whole Editor shell and the section lines run through its unit insets. */
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-section > .wex-admin-form-tabs {
-    margin-inline: calc(-1 * var(--wex-space-24)) calc(-1 * var(--wex-space-16));
-    padding-inline: var(--wex-space-24) calc(var(--wex-space-16) + var(--wex-tab-navigation-toggle-padding));
+    margin-inline: calc(-1 * var(--wex-space-24));
+    padding-inline: var(--wex-space-24);
   }
 
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-form-tab-panels {
-    margin-inline: calc(-1 * var(--wex-space-24)) calc(-1 * var(--wex-space-16));
+    margin-inline: calc(-1 * var(--wex-space-24));
   }
 
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] :is(.wex-admin-accordion__header, .wex-admin-accordion__panel) {
-    padding-inline: var(--wex-space-24) var(--wex-space-16);
+    padding-inline: var(--wex-space-24);
   }
 }
 

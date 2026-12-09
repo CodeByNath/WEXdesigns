@@ -91,16 +91,38 @@
   inline-size: var(--wex-editor-layers-indent);
 }
 
-.wex-admin-template-layer-add {
+.wex-admin-template-layer-item {
   position: relative;
+}
+
+/* A layer's plus opens its dropdown straight under that layer's own row. */
+.wex-admin-template-layer-item > .wex-admin-template-element-menu {
+  inset-block-start: var(--wex-editor-layers-target-size);
 }
 
 .wex-admin-template-element-menu {
   position: absolute;
   z-index: 1;
   inset-block-start: 100%;
-  inset-inline-start: var(--wex-editor-layers-padding-inline);
-  max-inline-size: 100%;
+  /* Full width of the Editor: the row's own width, whatever the layer's depth (Owner-directed). */
+  inset-inline: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  /* Square, like the Layers rows, so it reads as part of the Editor (Owner-directed). */
+  border-radius: 0;
+  /* Search, tiles and Browse all sit on the Editor's content line, both sides (Owner-directed). */
+  gap: var(--wex-space-24);
+  padding: var(--wex-space-24) calc(var(--wex-editor-layers-padding-inline) - var(--wex-dropdown-menu-default-border-width));
 }
+
+/* The reference: three columns of Editor action tiles (Action Button Editor mode, stacked). */
+.wex-admin-template-element-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  gap: var(--wex-action-button-editor-gap);
+}
+
+.wex-admin-template-element-tile[hidden] { display: none; }
 
 .wex-admin-template-element-menu[hidden] { display: none; }
