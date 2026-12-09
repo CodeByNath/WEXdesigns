@@ -13,6 +13,7 @@
 @import "./foundations/buttons.css";
 @import "./foundations/action-button-icon-only.css";
 @import "./foundations/action-button-label-only.css";
+@import "./foundations/action-button-editor.css";
 @import "./foundations/dropdown-menu.css";
 @import "./foundations/option-button.css";
 @import "./foundations/dropdown.css";

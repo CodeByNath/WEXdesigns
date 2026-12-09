@@ -12,6 +12,12 @@
 
 ### Recent work (newest first)
 
+- 2026-12-09: Owner-directed Action Button Editor mode,
+  `--wex-action-button-editor-*`, references existing Button, icon size and spacing
+  tokens (ADR 0045). Icon and label geometry from the Editor heading, with stacked and
+  stretched variants. Source `action-button-editor.css`; focused proof
+  `packages/wex/test/action-button-editor-foundation.test.mjs`.
+
 - 2026-12-08: Owner-authorised Editor Layers mode, `--wex-editor-layers-*`,
   references existing Editor and root tokens (ADR 0044). Dedicated Header
   navigator rows, no Toggle track. Source `editor-layers.css`; focused proof
@@ -122,6 +128,7 @@ does not define HTML semantics, component behaviour, or layout composition.
 - [WEX Icon Label Global Rule](../decisions/0037-wex-icon-label-global-rule.md)
 - [WEX Action Button Label Only Global Tokens](../decisions/0038-wex-action-button-label-only-global-tokens.md)
 - [WEX Action Button Icon Only Global Tokens](../decisions/0032-wex-action-button-icon-only-global-tokens.md)
+- [WEX Action Button Editor Mode](../decisions/0045-wex-action-button-editor-mode.md)
 - [WEX Dropdown Menu Global Tokens](../decisions/0033-wex-dropdown-menu-global-tokens.md)
 - [WEX Option Button Global Tokens](../decisions/0034-wex-option-button-global-tokens.md)
 - [WEX Dropdown Global Component](../decisions/0035-wex-dropdown-global-component.md)
@@ -158,6 +165,8 @@ They do not supply or approve Global Tokens values.
   [`icon-label.css`](../../packages/wex/src/foundations/icon-label.css)
 - WEX Action Button Icon Only component tokens:
   [`action-button-icon-only.css`](../../packages/wex/src/foundations/action-button-icon-only.css)
+- WEX Action Button Editor mode tokens:
+  [`action-button-editor.css`](../../packages/wex/src/foundations/action-button-editor.css)
 - WEX Dropdown Menu component tokens:
   [`dropdown-menu.css`](../../packages/wex/src/foundations/dropdown-menu.css)
 - WEX Option Button component tokens:

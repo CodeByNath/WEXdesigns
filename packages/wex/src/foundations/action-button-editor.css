@@ -1,0 +1,41 @@
+/**
+ * WEX Action Button Editor mode
+ *
+ * An icon and label action for Editor panels, such as the element tiles of the
+ * Layers plus dropdown and its Browse all action. Owner-directed (9 December
+ * 2026): icon and label geometry from the Editor's own values (the Small
+ * Button icon size every Editor icon uses, the Editor gap and target height, and
+ * the Navigation Small semibold style). The consumer selects the ordinary Button tone; this mode only supplies
+ * geometry. Stacked is a square with the icon above the label; Stretched fills the row.
+ */
+
+:root {
+  --wex-action-button-editor-target-size: var(--wex-button-small-target-size);
+  --wex-action-button-editor-icon-size: var(--wex-button-small-icon-size);
+  --wex-action-button-editor-gap: var(--wex-space-8);
+  --wex-action-button-editor-stacked-size: var(--wex-space-64);
+  --wex-action-button-editor-padding-inline: var(--wex-button-padding-inline);
+}
+
+.wex-action-button-editor {
+  min-block-size: var(--wex-action-button-editor-target-size);
+  padding-inline: var(--wex-action-button-editor-padding-inline);
+  gap: var(--wex-action-button-editor-gap);
+}
+
+.wex-action-button-editor > svg {
+  flex: 0 0 auto;
+  inline-size: var(--wex-action-button-editor-icon-size);
+  block-size: var(--wex-action-button-editor-icon-size);
+}
+
+.wex-action-button-editor--stacked {
+  flex-direction: column;
+  inline-size: var(--wex-action-button-editor-stacked-size);
+  block-size: var(--wex-action-button-editor-stacked-size);
+  text-align: center;
+}
+
+.wex-action-button-editor--stretched {
+  inline-size: 100%;
+}
