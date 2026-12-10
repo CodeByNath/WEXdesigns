@@ -139,7 +139,10 @@ its name, plus and trash can fit on its line it shows them; a row that does not 
 its chevron and icon and hides its name, and its plus and trash can fold into one
 three dots button (the template card's Actions button, small subtle Option Button) whose
 Dropdown Menu (the Modal header's Edit options list) offers Add New and Delete; the Main
-wrapper offers Add New only. Each item presses the action it stands for. A name never wraps;
+wrapper offers Add New only. Each item presses the action it stands for. Amended
+10 December 2026 (Owner-directed): every added layer shows the three dots menu by default,
+not its plus and trash can; the Main wrapper keeps its plus, and shows the three dots only
+when it does not fit. A name never wraps;
 rows are fitted again whenever the Editor's width or its layers change.
 The three dots menus open where the room is (Owner-directed, 10 December 2026): below
 their button, or above it when they do not fit before the Editor footer or the window's

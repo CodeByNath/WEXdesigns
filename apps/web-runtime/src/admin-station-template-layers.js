@@ -29,6 +29,8 @@ export function createTemplateLayers(document, selected, onSelect) {
     row.tabIndex = field === selected ? 0 : -1;
     row.className = 'wex-admin-template-layer';
     row.dataset.layerId = field.getAttribute('data-field-name') ?? '';
+    // The Main wrapper keeps its plus; every added layer shows its three dots menu (Owner-directed, 10 December 2026).
+    if (field === root) row.dataset.layerRoot = '';
     row.setAttribute('role', 'treeitem');
     row.setAttribute('aria-label', label);
     row.setAttribute('aria-selected', String(field === selected));
@@ -179,9 +181,9 @@ function placeMenu(menu, anchor) {
 }
 
 /**
- * A row too narrow for its actions folds its plus and trash can into one three dots button (the template card's Actions
+ * An added layer's actions, and a too narrow Main wrapper's, sit in one three dots button (the template card's Actions
  * button) whose Dropdown Menu (the Modal header's Edit options list) offers the same actions (Owner-directed,
- * 10 December 2026). Shown only while the row is compact; each item presses the action it stands for.
+ * 10 December 2026). Each item presses the action it stands for.
  * @param {Document} document @param {string} label @param {HTMLButtonElement} add @param {HTMLButtonElement | null} remove
  */
 function layerActions(document, label, add, remove) {

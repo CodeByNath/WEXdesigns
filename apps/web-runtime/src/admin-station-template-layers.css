@@ -137,9 +137,19 @@
   }
 }
 
-/* The three dots actions show only in a compact row. */
+/* Every added layer shows its actions in its three dots menu; the Main wrapper keeps its plus, and shows the three
+ * dots only when compact (Owner-directed, 10 December 2026). */
 .wex-admin-template-layer__more {
   display: none;
+}
+
+.wex-admin-template-layer:not([data-layer-root]) > .wex-action-button-icon-only--small {
+  display: none;
+}
+
+.wex-admin-template-layer:not([data-layer-root]) > .wex-admin-template-layer__more {
+  display: inline-flex;
+  margin-inline-start: auto;
 }
 
 /* A row whose name and actions do not fit on its line keeps its chevron and icon, hides its name, and folds its plus

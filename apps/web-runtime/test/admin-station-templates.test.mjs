@@ -210,6 +210,10 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layers, /\.wex-admin-template-layer\[data-layer-measure\] \{\s*inline-size: max-content;/);
   assert.match(layers, /\.wex-admin-template-layer\[data-layer-compact\] > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
   assert.doesNotMatch(layers, /\[data-editor-sized\]/);
+  // Added layers show their three dots menu by default; the Main wrapper keeps its plus.
+  assert.match(layerSource, /if \(field === root\) row\.dataset\.layerRoot = '';/);
+  assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-action-button-icon-only--small \{\s*display: none;/);
+  assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
   // Floating menus open where the room is: above their control when it does not fit before the footer or window.
   assert.match(layerSource, /function placeMenu\(menu, anchor\) \{[\s\S]*if \(height > below && above > below\) menu\.setAttribute\('data-menu-up', ''\);/);
   assert.match(layerSource, /list\.hidden = false;\s*placeMenu\(list, more\);/);
