@@ -10,9 +10,9 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
  * same parts with the same classes: the Editor heading (edit icon, the field's name, its On / Off switch), the
  * Layers, General and Global tabs, the Layout and Advanced sections, the Editor footer (Cancel, the one-step back chevron,
- * the Publish / Save / Discard button) and the x that closes it. The toolkit's pure parts (field options, the
+ * the Publish / Save / Discard button); the Modal header's x closes it (Owner-directed, 10 December 2026). The toolkit's pure parts (field options, the
  * status switch, the change history and the footer's action choices) are used unchanged.
- * @typedef {{ host: HTMLElement, unit: HTMLElement, footer: HTMLElement, close: HTMLButtonElement,
+ * @typedef {{ host: HTMLElement, unit: HTMLElement, footer: HTMLElement,
  *   select: (field: Element | null) => void }} TemplateFormEditor
  */
 
@@ -26,7 +26,7 @@ export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
 export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
 
 /**
- * Builds the Editor in the connections shell `host`. `leave` closes the editor (Cancel and the x).
+ * Builds the Editor in the connections shell `host`. `leave` closes the editor (Cancel).
  * @param {Document} document @param {HTMLElement} host @param {() => void} leave
  * @returns {TemplateFormEditor}
  */
@@ -57,13 +57,6 @@ export function createTemplateFormEditor(document, host, leave) {
   unit.append(header, tabs, panels);
 
   const footer = editorFooter(document, leave);
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small wex-action-button-icon-only--circular wex-admin-connections-toggle';
-  close.setAttribute('aria-label', 'Cancel editor');
-  close.title = 'Cancel editor';
-  close.append(createSystemIcon(document, 'x'));
-  close.addEventListener('click', leave);
   // The collapse handle: the Modal handle's pill (Owner-directed, 10 December 2026), on the Editor's top in one
   // column and its start line in two. It closes the Editor down to the handle alone, and opens it again.
   const handle = document.createElement('button');
@@ -171,7 +164,7 @@ export function createTemplateFormEditor(document, host, leave) {
     setSize(null);
     setCollapsed(!host.hasAttribute('data-editor-collapsed'));
   });
-  host.append(unit, footer.element, close, handle);
+  host.append(unit, footer.element, handle);
   // The layer rows are fitted again whenever the Editor's width changes (a drag, the Modal, the window).
   const View = host.ownerDocument.defaultView;
   if (View && 'ResizeObserver' in View) new View.ResizeObserver(() => fitLayerRows(host)).observe(host);
@@ -231,7 +224,7 @@ export function createTemplateFormEditor(document, host, leave) {
   footer.onDiscard(() => { const editor = form(); if (editor) undoAllFieldChanges(editor); });
 
   return {
-    host, unit, footer: footer.element, close,
+    host, unit, footer: footer.element,
     select: (field) => {
       selected?.removeAttribute('data-form-builder-selected');
       selected = field;

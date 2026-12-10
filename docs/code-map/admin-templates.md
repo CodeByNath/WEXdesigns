@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: The Editor's corner x is gone; while editing, the Modal header shows a
+  box-less x in place of its three dots (ADR 0043).
+
 - 2026-12-10: Added layers show the three dots menu by default; the Main wrapper keeps
   its plus (ADR 0044).
 

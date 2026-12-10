@@ -147,3 +147,10 @@ layers to expand yet; no sample descendants are fabricated.
 
 The Layers tree presentation and dedicated Editor token mode follow
 [ADR 0044](0044-editor-layers.md). It is not a tab control inside the body.
+
+## Amendment, 10 December 2026: the editor's close
+
+Owner-directed: the round x on the Editor's top corner is removed. While a template is
+edited, the Modal header's three dots (Add New, a cards view action) give way to a box-less x,
+the Modal's own Close button (small borderless circular icon only), which closes the editor
+back to the cards; the cards view keeps its three dots.

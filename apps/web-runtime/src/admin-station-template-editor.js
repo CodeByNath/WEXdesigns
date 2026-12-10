@@ -235,6 +235,16 @@ export function openTemplateEditor(shell, groups, trigger) {
     onShow(content.dataset.adminProductSelected);
   };
   leaveEditor = leave;
+  // While a template is edited, the Modal header shows a box-less x (the Modal's own Close button) in place of the
+  // three dots, and it closes the editor back to the cards (Owner-directed, 10 December 2026).
+  const closeEditor = document.createElement('button');
+  closeEditor.type = 'button';
+  closeEditor.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular wex-admin-template-editor-close';
+  closeEditor.setAttribute('aria-label', 'Close editor');
+  closeEditor.title = 'Close editor';
+  closeEditor.append(createSystemIcon(document, 'x'));
+  closeEditor.addEventListener('click', leave);
+  surface.querySelector('.wex-admin-shell__drawer-header-actions')?.append(closeEditor);
 
   /** A card opens its kind's editor straight in the Editor (no content editor): its first field, the shell the
    * part is built in, is selected and the Editor controls it. @param {string} id */

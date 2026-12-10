@@ -130,6 +130,13 @@
   display: none;
 }
 
+/* The Modal header: the three dots in the cards view, the box-less x while a template is edited (Owner-directed,
+ * 10 December 2026). */
+.wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-template-editor-close,
+.wex-admin-modal[data-admin-modal-owner="templates"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-shell__drawer-header-menu {
+  display: none;
+}
+
 /* As the Editor narrows, the heading's name gives way to the On / Off switch: it shortens with an ellipsis and never
  * runs under the switch, which keeps its size (Owner-directed, 10 December 2026). */
 [data-admin-template-editor-unit] .wex-admin-quick-actions__heading > span {
@@ -219,14 +226,6 @@
     overflow: visible;
     border-inline-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
     background: var(--wex-color-layer-02);
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-connections-toggle {
-    position: absolute;
-    z-index: 1;
-    inset-block-start: calc(var(--wex-action-button-icon-only-small-target-size) / -2);
-    inset-inline-start: calc(var(--wex-action-button-icon-only-small-target-size) / -2);
-    display: flex;
   }
 
   /* The Editor track spans the whole Editor shell and the section lines run through its unit insets. */

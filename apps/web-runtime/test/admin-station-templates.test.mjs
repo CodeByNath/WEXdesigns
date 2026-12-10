@@ -69,7 +69,11 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.doesNotMatch(editor, /admin-station-(form-builder|editor-footer|connections-toggle)\.js/);
   const formEditor = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
   assert.doesNotMatch(formEditor, /admin-station-(form-builder|editor-footer|connections-toggle|product-editors)\.js/);
-  assert.match(formEditor, /host\.append\(unit, footer\.element, close, handle\);/);
+  assert.match(formEditor, /host\.append\(unit, footer\.element, handle\);/);
+  assert.doesNotMatch(formEditor, /wex-admin-connections-toggle/);
+  // While a template is edited, the Modal header's three dots give way to a box-less x that closes the editor.
+  assert.match(editor, /closeEditor\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular wex-admin-template-editor-close';/);
+  assert.match(editor, /closeEditor\.addEventListener\('click', leave\);/);
   assert.match(cards, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-drawer-connections \{\s*display: none;/);
   // A card opens its kind's editor straight in the Form Editor: the shell is its one field.
   assert.match(editor, /shell\.dataset\.fieldName = id;\s*shell\.dataset\.fieldLabel = name;/);
@@ -214,6 +218,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layerSource, /if \(field === root\) row\.dataset\.layerRoot = '';/);
   assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-action-button-icon-only--small \{\s*display: none;/);
   assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
+  assert.match(editorCss, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-template-editor-close,\s*\.wex-admin-modal\[data-admin-modal-owner="templates"\] \.wex-admin-modal__surface\[data-admin-drawer-editing\] \.wex-admin-shell__drawer-header-menu \{\s*display: none;/);
   // Floating menus open where the room is: above their control when it does not fit before the footer or window.
   assert.match(layerSource, /function placeMenu\(menu, anchor\) \{[\s\S]*if \(height > below && above > below\) menu\.setAttribute\('data-menu-up', ''\);/);
   assert.match(layerSource, /list\.hidden = false;\s*placeMenu\(list, more\);/);
