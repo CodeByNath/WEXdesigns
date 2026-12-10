@@ -109,6 +109,7 @@ The Editor and its footer are one module at the bottom of the Modal, fitting its
 content and growing and shrinking with the dropdown; the design takes the room above
 and scrolls on its own, so it always shows. Only a module taller than the Modal body
 scrolls inside itself.
+In the single column Editor the element tiles run four across instead of three.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 

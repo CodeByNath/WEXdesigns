@@ -133,4 +133,10 @@
   .wex-admin-template-layer-item > .wex-admin-template-element-menu {
     position: static;
   }
+
+  /* The single column Editor is wider, so its element tiles run four across instead of three (Owner-directed,
+   * 10 December 2026). */
+  .wex-admin-template-element-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

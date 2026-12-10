@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Stacked, the dropdown's element tiles run four across (ADR 0044).
+
 - 2026-12-10: Stacked, the template Editor and its footer are one fit-content module
   docked at the Modal's bottom; the design scrolls above it (ADR 0044).
 

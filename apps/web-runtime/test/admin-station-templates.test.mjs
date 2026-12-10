@@ -177,4 +177,6 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorStacked, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\)/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
   assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
+  // Stacked, the element tiles run four across.
+  assert.match(layers.slice(layers.indexOf('@container wex-admin-drawer (width < 840px)')), /\.wex-admin-template-element-grid \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
 });
