@@ -168,9 +168,12 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   const editorStacked = editorCss.slice(editorCss.indexOf('@container wex-admin-drawer (width < 840px)'));
   assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\) calc\(-1 \* var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
   assert.match(editorStacked, /\[data-admin-template-editor-unit\] \{\s*--wex-editor-layers-padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\);\s*padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\) var\(--wex-admin-shell-drawer-body-end-inset\);/);
-  // Stacked, the Editor shell fills the room under the build shell so its footer sits at the Drawer's bottom.
-  assert.match(editorStacked, /\.wex-admin-modal__body:has\(\.wex-admin-template-main\) \{\s*grid-template-rows: max-content;\s*grid-auto-rows: minmax\(max-content, 1fr\);/);
-  assert.match(editorStacked, /body-end-inset\)\);\s*align-self: stretch;[^}]*padding-block-start: var\(--wex-space-16\);\s*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+  // Stacked, the Editor fits its content (growing with the dropdown) and its footer is placed at the Drawer's bottom.
+  assert.match(editorStacked, /\.wex-admin-modal__frame:has\(\.wex-admin-template-main\) \{\s*position: relative;/);
+  assert.match(editorStacked, /\.wex-admin-modal__body:has\(\.wex-admin-template-main\) \{\s*padding-block-end: calc\(var\(--wex-space-12\) \* 2 \+ var\(--wex-button-small-target-size\) \+ var\(--wex-border-width-default\)\);/);
+  assert.match(editorStacked, /> \.wex-admin-editor-footer \{\s*position: absolute;\s*inset-inline: 0;\s*inset-block-end: 0;/);
+  assert.doesNotMatch(editorStacked.slice(0, editorStacked.indexOf('\n}\n')), /align-self: stretch|grid-auto-rows: minmax\(max-content, 1fr\)/);
+  assert.match(editorStacked, /body-end-inset\)\);\s*\/\*[^*]*\*[\s\S]*?padding-block-start: var\(--wex-space-16\);\s*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(editorStacked, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\)/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
   assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);

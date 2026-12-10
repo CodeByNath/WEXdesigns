@@ -105,8 +105,10 @@ Stacked, the template Editor also follows the service Editor stacked: its conten
 keeps the Drawer body inset (spacing 16) instead of adding the side by side 24, and
 the tab track, Layers lines, dropdown and footer line run the full width of the
 Drawer (Owner-directed, 10 December 2026).
-The Editor shell fills the room under the build shell, so the Editor footer sits at
-the bottom of the Drawer and stays there while a taller Editor scrolls.
+The Editor fits its content, growing and shrinking with the dropdown, and the Editor
+footer is always at the bottom of the Drawer: placed on the frame as the service
+Editor stacked, with the body keeping the footer's height clear so nothing scrolls
+under it.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 

@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Stacked, the template Editor fits its content (growing with the dropdown)
+  and its footer is always at the Drawer's bottom (ADR 0044).
+
 - 2026-12-10: A click on a layer row opens or closes its tree and selects it (ADR 0044).
 
 - 2026-12-10: Stacked, a line across the Drawer separates the template Editor from
