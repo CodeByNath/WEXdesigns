@@ -9,7 +9,7 @@ asked for an Editor-based mode instead of a new family.
 ## Decision
 
 Add an Editor mode to the Action Button family, in
-`packages/wex/src/foundations/action-button-editor.css`. It carries five
+`packages/wex/src/foundations/action-button-editor.css`. It carries four
 tokens, `--wex-action-button-editor-*`, each a `var()` of an existing token and
 no new value:
 
@@ -17,9 +17,13 @@ no new value:
 - icon size: the Small Button icon size, the same as every Editor row, plus and
   search icon (amended 9 December 2026, replacing the heading's 16);
 - gap: spacing 8, the Editor's gap;
-- padding inline: the Button padding;
-- stacked size: spacing 64, the side of a stacked tile (Owner-directed,
-  9 December 2026: the icon and label button is a square).
+- padding inline: the Button padding.
+
+A stacked tile is a square (Owner-directed, 9 December 2026). Amended 10 December
+2026 (Owner-directed): the square fills its column instead of a fixed side of
+spacing 64, so three tiles fit across the Editor's dropdown at any Editor width
+(the dropdown has no maximum width; it is the Editor's width). The stacked size
+token is removed.
 
 The label keeps the Small Button type, Navigation Small semibold, which is the
 heading's text style. The consumer selects the ordinary Button tone (tiles

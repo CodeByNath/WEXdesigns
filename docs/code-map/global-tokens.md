@@ -12,6 +12,10 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Owner-directed, the Action Button Editor stacked tile is a square
+  that fills its column (three across the Editor dropdown at any width) instead of
+  a fixed spacing 64 side; the stacked size token is removed (ADR 0045 amended).
+
 - 2026-12-09: Owner-directed Action Button Editor mode,
   `--wex-action-button-editor-*`, references existing Button, icon size and spacing
   tokens (ADR 0045). Icon and label geometry from the Editor heading, with stacked and
