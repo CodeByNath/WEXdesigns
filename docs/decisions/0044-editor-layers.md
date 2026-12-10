@@ -123,7 +123,12 @@ stops at any height between its collapsed bar and its content, never taller than
 content, scrolling inside with its footer in view. Dragged fully down it collapses;
 pulled back to its content it fits its content again. The dragged height is a runtime
 measure carried in `--wex-admin-template-editor-block-size`, as the Header results
-carry theirs; it is not a design value. In two columns the handle stays click only.
+carry theirs; it is not a design value. In two columns the upright handle drags too
+(Owner-directed, 10 December 2026): left or right, the Editor column stops at any width
+between closed and its set width (the service Editor's three parts), never wider; dragged
+fully right it collapses, pulled back to its set width it takes it again. The width is
+carried on the frame in `--wex-admin-template-editor-inline-size`; content is clipped at
+the column's edge while narrower.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 

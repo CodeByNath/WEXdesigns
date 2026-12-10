@@ -280,6 +280,15 @@
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-collapsed] > .wex-admin-editor-handle {
     inset-inline-start: calc(-1 * var(--wex-space-8) - var(--wex-space-4));
   }
+
+  /* Dragged, the Editor column keeps the width it was left at; its content is clipped, never spilling past it. */
+  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:has([data-editor-sized]) {
+    grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 var(--wex-admin-template-editor-inline-size) 0 0;
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-sized] > :is([data-admin-template-editor-unit], .wex-admin-editor-footer) {
+    overflow-x: clip;
+  }
 }
 
 /* Side by side (the Drawer breakpoint) the cards' shell stretches from the navigation to the frame's end, past

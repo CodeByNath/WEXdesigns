@@ -16,8 +16,9 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  *   select: (field: Element | null) => void }} TemplateFormEditor
  */
 
-/** The Editor's dragged height, as the Header results carry their measured size. */
+/** The Editor's dragged height and width, as the Header results carry their measured size. */
 const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';
+const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';
 const EDITOR_ACTIONS = /** @type {const} */ ([['publish', 'Publish'], ['save', 'Save'], ['discard', 'Discard']]);
 export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
 export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
@@ -72,53 +73,66 @@ export function createTemplateFormEditor(document, host, leave) {
     handle.setAttribute('aria-expanded', String(!collapsed));
     handle.setAttribute('aria-label', collapsed ? 'Open editor' : 'Collapse editor');
   };
-  /** The dragged height (a runtime measure, never a design value), or none to fit the content. @param {number | null} size */
-  const setSize = (size) => {
+  /** The dragged size (a runtime measure, never a design value), or none for the Editor's own size: its height in
+   * one column (on the Editor), its width in two (on the frame, whose columns place it).
+   * @param {number | null} size @param {boolean} [across] */
+  const setSize = (size, across = false) => {
+    const frame = host.closest('.wex-admin-modal__frame');
     host.toggleAttribute('data-editor-sized', size !== null);
-    if (size === null) host.style.removeProperty(EDITOR_BLOCK_SIZE_PROPERTY);
+    host.style.removeProperty(EDITOR_BLOCK_SIZE_PROPERTY);
+    if (frame instanceof HTMLElement) frame.style.removeProperty(EDITOR_INLINE_SIZE_PROPERTY);
+    if (size === null) return;
+    if (across && frame instanceof HTMLElement) frame.style.setProperty(EDITOR_INLINE_SIZE_PROPERTY, `${size}px`);
     else host.style.setProperty(EDITOR_BLOCK_SIZE_PROPERTY, `${size}px`);
   };
   setCollapsed(false);
-  // One column, the flat handle also drags: pulled up or down, the Editor stops at any height between its collapsed
-  // bar and its content, never taller than its content (Owner-directed, 10 December 2026). A press without a move
-  // stays a click.
-  let drag = /** @type {{ y: number, height: number, min: number, max: number, moved: boolean } | null} */ (null);
+  // The handle also drags (Owner-directed, 10 December 2026): flat in one column it pulls the Editor up or down, upright
+  // in two it pulls it left or right. The Editor stops anywhere between its collapsed bar and its own size, never
+  // larger: one column its content's height, two columns its set width. A press without a move stays a click.
+  let drag = /** @type {{ at: number, size: number, min: number, max: number, across: boolean, moved: boolean } | null} */ (null);
   let dragged = false;
+  /** The Editor's size on the drag axis. @param {boolean} across */
+  const measure = (across) => { const box = host.getBoundingClientRect(); return across ? box.width : box.height; };
   handle.addEventListener('pointerdown', (event) => {
     const box = handle.getBoundingClientRect();
-    if (box.width <= box.height || !(host.parentElement instanceof HTMLElement)) return;
+    if (!(host.parentElement instanceof HTMLElement)) return;
+    const across = box.height > box.width;
     const style = host.ownerDocument.defaultView?.getComputedStyle(host);
-    const min = (parseFloat(style?.paddingTop ?? '0') || 0) + (parseFloat(style?.borderTopWidth ?? '0') || 0);
-    // Never taller than its content: measured open and unsized, then put back as it was.
+    const min = across
+      ? parseFloat(style?.borderLeftWidth ?? '0') || 0
+      : (parseFloat(style?.paddingTop ?? '0') || 0) + (parseFloat(style?.borderTopWidth ?? '0') || 0);
+    // Never larger than its own size: measured open and unsized, then put back as it was.
     const collapsed = host.hasAttribute('data-editor-collapsed');
-    const sized = host.style.getPropertyValue(EDITOR_BLOCK_SIZE_PROPERTY);
-    const height = host.getBoundingClientRect().height;
+    const sized = host.hasAttribute('data-editor-sized');
+    const size = measure(across);
     host.removeAttribute('data-editor-collapsed');
     host.removeAttribute('data-editor-sized');
-    const content = host.getBoundingClientRect().height;
+    const own = measure(across);
     host.toggleAttribute('data-editor-collapsed', collapsed);
-    host.toggleAttribute('data-editor-sized', sized !== '');
-    drag = { y: event.clientY, height, min, max: Math.min(content, host.parentElement.clientHeight), moved: false };
+    host.toggleAttribute('data-editor-sized', sized);
+    const max = across ? own : Math.min(own, host.parentElement.clientHeight);
+    drag = { at: across ? event.clientX : event.clientY, size, min, max, across, moved: false };
     handle.setPointerCapture(event.pointerId);
     handle.setAttribute('data-admin-drawer-mode-control-dragging', '');
   });
   handle.addEventListener('pointermove', (event) => {
     if (!drag) return;
-    const height = Math.min(drag.max, Math.max(drag.min, drag.height + drag.y - event.clientY));
-    if (!drag.moved && Math.abs(drag.y - event.clientY) < 3) return;
+    // Up (one column) or left (two columns) opens it.
+    const delta = drag.at - (drag.across ? event.clientX : event.clientY);
+    if (!drag.moved && Math.abs(delta) < 3) return;
     drag.moved = true;
     setCollapsed(false);
-    setSize(height);
+    setSize(Math.min(drag.max, Math.max(drag.min, drag.size + delta)), drag.across);
   });
   const release = () => {
     if (!drag) return;
     handle.removeAttribute('data-admin-drawer-mode-control-dragging');
     dragged = drag.moved;
-    // Pulled all the way down, it is the collapsed bar.
-    const height = host.getBoundingClientRect().height;
-    if (drag.moved && height <= drag.min + 1) { setSize(null); setCollapsed(true); }
-    // Pulled back to its full content, it fits its content again (and grows with the dropdown).
-    else if (drag.moved && height >= drag.max - 1) setSize(null);
+    const size = measure(drag.across);
+    // Pulled all the way in, it is the collapsed bar.
+    if (drag.moved && size <= drag.min + 1) { setSize(null); setCollapsed(true); }
+    // Pulled back to its own size, it takes its own size again (and, one column, grows with the dropdown).
+    else if (drag.moved && size >= drag.max - 1) setSize(null);
     drag = null;
   };
   handle.addEventListener('pointerup', release);

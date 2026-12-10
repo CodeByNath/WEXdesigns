@@ -182,9 +182,12 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(formEditorSource, /data-admin-drawer-mode-control['"]/);
   // One column the flat handle drags: stopping anywhere between the collapsed bar and the content, never taller.
   assert.match(formEditorSource, /const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';/);
-  assert.match(formEditorSource, /max: Math\.min\(content, host\.parentElement\.clientHeight\)/);
-  assert.match(formEditorSource, /if \(drag\.moved && height <= drag\.min \+ 1\) \{ setSize\(null\); setCollapsed\(true\); \}/);
-  assert.match(formEditorSource, /else if \(drag\.moved && height >= drag\.max - 1\) setSize\(null\);/);
+  assert.match(formEditorSource, /const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';/);
+  assert.match(formEditorSource, /const max = across \? own : Math\.min\(own, host\.parentElement\.clientHeight\);/);
+  assert.match(formEditorSource, /if \(drag\.moved && size <= drag\.min \+ 1\) \{ setSize\(null\); setCollapsed\(true\); \}/);
+  assert.match(formEditorSource, /else if \(drag\.moved && size >= drag\.max - 1\) setSize\(null\);/);
+  // Two columns the upright handle drags the Editor's width, up to its set width.
+  assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-sized\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 var\(--wex-admin-template-editor-inline-size\) 0 0;/);
   assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-sized\] \{\s*block-size: var\(--wex-admin-template-editor-block-size\);/);
   assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-collapsed\] > :not\(\.wex-admin-editor-handle\) \{\s*display: none;/);
   assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-collapsed\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 0 0 0;/);

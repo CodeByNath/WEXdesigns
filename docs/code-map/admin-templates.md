@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Two columns, the Editor handle drags the Editor's width, up to its set
+  width, never wider (ADR 0044).
+
 - 2026-12-10: One column, the Editor handle drags; the Editor stops at any height up
   to its content, never taller (ADR 0044).
 
