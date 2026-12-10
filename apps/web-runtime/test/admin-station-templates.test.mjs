@@ -202,9 +202,12 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layerSource, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
   assert.match(layerSource, /list\.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-header-menu-list';/);
   assert.match(layerSource, /list\.append\(item\('Add New', add\), \.\.\.\(remove \? \[item\('Delete', remove\)\] : \[\]\)\);/);
-  const compact = layers.slice(layers.indexOf('@container wex-admin-drawer (width >= 840px)'));
-  assert.match(compact, /\[data-editor-sized\] \.wex-admin-template-layer__name,\s*\.wex-admin-drawer-connections\[data-editor-sized\] \.wex-admin-template-layer > \.wex-action-button-icon-only--small \{\s*display: none;/);
-  assert.match(compact, /\[data-editor-sized\] \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
+  // Each row on its own: compact only when its full content does not fit its room; names never wrap.
+  assert.match(layerSource, /export function fitLayerRows\(scope\) \{[\s\S]*row\.setAttribute\('data-layer-measure', ''\);[\s\S]*if \(full > room \+ 1\) row\.setAttribute\('data-layer-compact', ''\);/);
+  assert.match(layers, /\.wex-admin-template-layer__name \{\s*white-space: nowrap;/);
+  assert.match(layers, /\.wex-admin-template-layer\[data-layer-measure\] \{\s*inline-size: max-content;/);
+  assert.match(layers, /\.wex-admin-template-layer\[data-layer-compact\] > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
+  assert.doesNotMatch(layers, /\[data-editor-sized\]/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
   assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
   // Stacked, the element tiles run four across.

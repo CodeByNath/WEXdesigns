@@ -1,4 +1,4 @@
-import { createTemplateLayers } from './admin-station-template-layers.js';
+import { createTemplateLayers, fitLayerRows } from './admin-station-template-layers.js';
 import { drawerActionChoices } from './admin-station-drawer-footer.js';
 import { ADMIN_FIELD_HISTORY_EVENT, fieldChangeCount, undoAllFieldChanges, undoFieldChange } from './admin-station-field-history.js';
 import { createFieldOptions } from './admin-station-field-options.js';
@@ -124,6 +124,7 @@ export function createTemplateFormEditor(document, host, leave) {
       const rows = [...host.querySelectorAll(EDITOR_ROWS)].filter((row) => row instanceof HTMLElement && row.offsetParent !== null);
       const fits = (/** @type {number} */ width) => {
         setSize(width, true);
+        fitLayerRows(host);
         return rows.every((row) => row.scrollWidth <= row.clientWidth + 1);
       };
       let low = min;
@@ -171,6 +172,9 @@ export function createTemplateFormEditor(document, host, leave) {
     setCollapsed(!host.hasAttribute('data-editor-collapsed'));
   });
   host.append(unit, footer.element, close, handle);
+  // The layer rows are fitted again whenever the Editor's width changes (a drag, the Modal, the window).
+  const View = host.ownerDocument.defaultView;
+  if (View && 'ResizeObserver' in View) new View.ResizeObserver(() => fitLayerRows(host)).observe(host);
 
   /** @type {Element | null} */
   let selected = null;

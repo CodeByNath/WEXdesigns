@@ -123,11 +123,31 @@ export function createTemplateLayers(document, selected, onSelect) {
     return item;
   };
   tree.append(build(root, 1));
+  // Once it is in the Editor, each row is fitted to the room it has.
+  document.defaultView?.requestAnimationFrame(() => fitLayerRows(tree));
   return tree;
 }
 
 /**
- * A narrowed Editor folds a layer's plus and trash can into one three dots button (the template card's Actions
+ * Each layer row on its own (Owner-directed, 10 December 2026): it shows its name, plus and trash can while they fit
+ * on its line, and only a row that does not fit becomes compact (chevron and icon, the actions in its three dots
+ * menu). Nothing in a row overlaps or wraps. Run whenever the Editor's width or its layers change.
+ * @param {ParentNode} scope
+ */
+export function fitLayerRows(scope) {
+  for (const row of scope.querySelectorAll('.wex-admin-template-layer')) {
+    row.removeAttribute('data-layer-compact');
+    const room = row.getBoundingClientRect().width;
+    // Its full content at its natural width (nothing squeezed), against the room it has.
+    row.setAttribute('data-layer-measure', '');
+    const full = row.getBoundingClientRect().width;
+    row.removeAttribute('data-layer-measure');
+    if (full > room + 1) row.setAttribute('data-layer-compact', '');
+  }
+}
+
+/**
+ * A row too narrow for its actions folds its plus and trash can into one three dots button (the template card's Actions
  * button) whose Dropdown Menu (the Modal header's Edit options list) offers the same actions (Owner-directed,
  * 10 December 2026). Shown only while the row is compact; each item presses the action it stands for.
  * @param {Document} document @param {string} label @param {HTMLButtonElement} add @param {HTMLButtonElement | null} remove

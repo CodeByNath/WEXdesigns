@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Layer rows go compact one by one, only when their own content does not fit
+  (ADR 0044).
+
 - 2026-12-10: Two columns, the Editor's least width is the narrowest at which its rows
   fit; dragged below it, it collapses (ADR 0044).
 

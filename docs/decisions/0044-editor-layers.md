@@ -134,11 +134,13 @@ or wraps. Dragged below it, the Editor is fully collapsed; pulled out from colla
 opens only once it reaches that width.
 As the Editor narrows, the heading's name shortens with an ellipsis and never runs under
 the On / Off switch, which keeps its size.
-In two columns, once the Editor is dragged narrower than its set width, each layer row
-keeps its chevron and icon and hides its name, and its plus and trash can fold into one
+Each layer row on its own (amended 10 December 2026: not the whole Editor at once): while
+its name, plus and trash can fit on its line it shows them; a row that does not fit keeps
+its chevron and icon and hides its name, and its plus and trash can fold into one
 three dots button (the template card's Actions button, small subtle Option Button) whose
 Dropdown Menu (the Modal header's Edit options list) offers Add New and Delete; the Main
-wrapper offers Add New only. Each item presses the action it stands for.
+wrapper offers Add New only. Each item presses the action it stands for. A name never wraps;
+rows are fitted again whenever the Editor's width or its layers change.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 
