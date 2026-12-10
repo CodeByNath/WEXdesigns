@@ -147,6 +147,8 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(layerSource, /Div\/section/);
   assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New to \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
   assert.doesNotMatch(layerSource, /function addNew|wex-admin-template-layer-add/);
+  // A click on the row opens or closes its tree and selects the layer.
+  assert.match(layerSource, /row\.addEventListener\('click', \(\) => \{ setOpen\(row\.getAttribute\('aria-expanded'\) !== 'true'\); onSelect\(field\); \}\);/);
   // The plus dropdown follows the reference: a Search Input, icon over label tiles in three columns, Browse all.
   assert.match(layerSource, /field\.className = 'wex-search-input wex-search-input--small';/);
   assert.match(layerSource, /field\.append\(createHeaderActionIcon\(document, 'search'\), input\);/);

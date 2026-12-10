@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: A click on a layer row opens or closes its tree and selects it (ADR 0044).
+
 - 2026-12-10: Stacked, a line across the Drawer separates the template Editor from
   the build shell, with spacing 16 above its content (ADR 0044).
 

@@ -110,6 +110,9 @@ the bottom of the Drawer and stays there while a taller Editor scrolls.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 
+A click on a layer row opens or closes its tree and selects that layer
+(Owner-directed, 10 December 2026); the chevron and the arrow keys behave as before.
+
 Owner-directed (9 December 2026): the first element's name is Div (the words
 "section" removed), in the dropdown tile and as the layer name.
 

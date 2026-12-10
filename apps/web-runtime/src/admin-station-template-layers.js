@@ -92,7 +92,8 @@ export function createTemplateLayers(document, selected, onSelect) {
       setOpen(row.getAttribute('aria-expanded') !== 'true');
       row.focus();
     });
-    row.addEventListener('click', openLayer);
+    // A click on the row opens or closes its tree and selects the layer (Owner-directed, 10 December 2026).
+    row.addEventListener('click', () => { setOpen(row.getAttribute('aria-expanded') !== 'true'); onSelect(field); });
     row.addEventListener('keydown', (event) => {
       if (event.target !== row) return;
       const rows = [...tree.querySelectorAll('[role="treeitem"]')].filter((node) => !node.closest('[hidden]'));
