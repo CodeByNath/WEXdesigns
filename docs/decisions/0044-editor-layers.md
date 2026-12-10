@@ -110,6 +110,14 @@ content and growing and shrinking with the dropdown; the design takes the room a
 and scrolls on its own, so it always shows. Only a module taller than the Modal body
 scrolls inside itself.
 In the single column Editor the element tiles run four across instead of three.
+
+A collapse handle opens and closes the Editor (Owner-directed, 10 December 2026). It
+takes the Modal handle's look unchanged (`drawer-handle.css`, the subtle small Button
+pill, reused by class and never edited): lying flat, centred in the spacing 16 under
+the Editor's top line in one column; upright, centred on the Editor's start line in
+two. Collapsed, the Editor shows the handle alone: in one column a bar at the Modal's
+bottom, in two the Editor column closes and the handle stays at the frame's end. A
+click opens it again; reopening a template always shows the Editor open.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 

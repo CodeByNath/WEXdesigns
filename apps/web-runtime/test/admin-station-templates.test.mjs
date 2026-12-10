@@ -69,7 +69,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.doesNotMatch(editor, /admin-station-(form-builder|editor-footer|connections-toggle)\.js/);
   const formEditor = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
   assert.doesNotMatch(formEditor, /admin-station-(form-builder|editor-footer|connections-toggle|product-editors)\.js/);
-  assert.match(formEditor, /host\.append\(unit, footer\.element, close\);/);
+  assert.match(formEditor, /host\.append\(unit, footer\.element, close, handle\);/);
   assert.match(cards, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-drawer-connections \{\s*display: none;/);
   // A card opens its kind's editor straight in the Form Editor: the shell is its one field.
   assert.match(editor, /shell\.dataset\.fieldName = id;\s*shell\.dataset\.fieldLabel = name;/);
@@ -175,6 +175,13 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(editorStacked.slice(0, editorStacked.indexOf('\n}\n')), /position: absolute|padding-block-end: calc/);
   assert.match(editorStacked, /body-end-inset\)\);\s*\/\*[^*]*\*[\s\S]*?padding-block-start: var\(--wex-space-16\);\s*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(editorStacked, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\)/);
+  // The Editor collapse handle is the Modal handle's pill, toggling the Editor down to the handle alone.
+  const formEditorSource = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
+  assert.match(formEditorSource, /handle\.className = 'wex-button wex-button--small wex-button--subtle wex-admin-shell__drawer-mode-control wex-admin-editor-handle';/);
+  assert.match(formEditorSource, /host\.toggleAttribute\('data-editor-collapsed', collapsed\);/);
+  assert.doesNotMatch(formEditorSource, /data-admin-drawer-mode-control['"]/);
+  assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-collapsed\] > :not\(\.wex-admin-editor-handle\) \{\s*display: none;/);
+  assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-collapsed\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 0 0 0;/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
   assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
   // Stacked, the element tiles run four across.

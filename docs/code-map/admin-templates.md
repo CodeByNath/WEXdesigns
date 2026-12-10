@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: An Editor collapse handle (the Modal handle's pill) on the Editor's top
+  in one column and its start line in two; collapsed, only the handle shows (ADR 0044).
+
 - 2026-12-10: Stacked, the dropdown's element tiles run four across (ADR 0044).
 
 - 2026-12-10: Stacked, the template Editor and its footer are one fit-content module

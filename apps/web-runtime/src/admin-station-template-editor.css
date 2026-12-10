@@ -235,6 +235,48 @@
   }
 }
 
+/* The Editor collapse handle takes the Modal handle's look (drawer-handle.css) and only its own place here. Collapsed,
+ * the Editor shows the handle alone (Owner-directed, 10 December 2026). */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-editor-handle {
+  transform: none;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-collapsed] > :not(.wex-admin-editor-handle) {
+  display: none;
+}
+
+/* One column: lying flat, centred in the spacing 16 above the Editor's content, under its top line. */
+@container wex-admin-drawer (width < 840px) {
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {
+    position: relative;
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-editor-handle {
+    inset-block-start: calc((var(--wex-space-16) - var(--wex-space-8)) / 2);
+    inset-inline-start: calc(50% - var(--wex-action-button-icon-only-small-target-size) / 2);
+    inline-size: var(--wex-action-button-icon-only-small-target-size);
+    min-block-size: 0;
+    block-size: var(--wex-space-8);
+  }
+}
+
+/* Two columns: upright, centred on the Editor's start line. Collapsed, the Editor column closes and the handle stays
+ * at the frame's end, inside it. */
+@container wex-admin-drawer (width >= 840px) {
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-editor-handle {
+    inset-block-start: calc(50% - var(--wex-action-button-icon-only-small-target-size) / 2);
+    inset-inline-start: calc(-1 * var(--wex-space-8) / 2);
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:has([data-editor-collapsed]) {
+    grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 0 0 0;
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-collapsed] > .wex-admin-editor-handle {
+    inset-inline-start: calc(-1 * var(--wex-space-8) - var(--wex-space-4));
+  }
+}
+
 /* Side by side (the Drawer breakpoint) the cards' shell stretches from the navigation to the frame's end, past
  * the Drawer's content maximum, and runs to the frame's bottom: the template editor has neither connections nor a
  * footer. The Header actions follow it to the end, keeping the shells' spacing 16 inset. */

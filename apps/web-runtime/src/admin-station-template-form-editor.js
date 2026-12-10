@@ -59,7 +59,20 @@ export function createTemplateFormEditor(document, host, leave) {
   close.title = 'Cancel editor';
   close.append(createSystemIcon(document, 'x'));
   close.addEventListener('click', leave);
-  host.append(unit, footer.element, close);
+  // The collapse handle: the Modal handle's pill (Owner-directed, 10 December 2026), on the Editor's top in one
+  // column and its start line in two. It closes the Editor down to the handle alone, and opens it again.
+  const handle = document.createElement('button');
+  handle.type = 'button';
+  handle.className = 'wex-button wex-button--small wex-button--subtle wex-admin-shell__drawer-mode-control wex-admin-editor-handle';
+  /** @param {boolean} collapsed */
+  const setCollapsed = (collapsed) => {
+    host.toggleAttribute('data-editor-collapsed', collapsed);
+    handle.setAttribute('aria-expanded', String(!collapsed));
+    handle.setAttribute('aria-label', collapsed ? 'Open editor' : 'Collapse editor');
+  };
+  setCollapsed(false);
+  handle.addEventListener('click', () => setCollapsed(!host.hasAttribute('data-editor-collapsed')));
+  host.append(unit, footer.element, close, handle);
 
   /** @type {Element | null} */
   let selected = null;
@@ -121,7 +134,8 @@ export function createTemplateFormEditor(document, host, leave) {
       selected?.removeAttribute('data-form-builder-selected');
       selected = field;
       selected?.setAttribute('data-form-builder-selected', '');
-      // Reopening the Header always lands on Layers with the main wrapper selected.
+      // Reopening the Header always lands on Layers with the main wrapper selected, the Editor open.
+      setCollapsed(false);
       tabs.querySelector('button')?.click();
       draw();
     },
