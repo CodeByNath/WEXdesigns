@@ -255,24 +255,22 @@
  * the Drawer body inset (spacing 16, not the side by side 24), and the tab track, Layers lines and footer line run
  * the full width (Owner-directed, 10 December 2026). */
 @container wex-admin-drawer (width < 840px) {
-  /* The Editor fits its content and its footer is always at the bottom of the Drawer, as the service Editor
-   * stacked: placed on the frame, with the body keeping the footer's height clear so nothing scrolls under it
-   * (Owner-directed, 10 December 2026). */
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:has(.wex-admin-template-main) {
-    position: relative;
-  }
-
+  /* The Editor and its footer are one module at the bottom of the Modal, fitting its content (it grows with the
+   * dropdown); the design takes the room above and scrolls on its own, so it always shows. Only a module taller
+   * than the Modal body scrolls inside itself (Owner-directed, 10 December 2026). */
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__body:has(.wex-admin-template-main) {
-    padding-block-end: calc(var(--wex-space-12) * 2 + var(--wex-button-small-target-size) + var(--wex-border-width-default));
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, max-content);
+    overflow: hidden;
   }
 
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) > .wex-admin-editor-footer {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
+    align-self: stretch;
+    overflow: auto;
   }
 
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {
+    overflow: auto;
     margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
     /* A line across the Drawer separates the Editor from the build shell, with spacing 16 above its content, as
      * the service Editor stacked and the Editor side by side (Owner-directed, 10 December 2026). */

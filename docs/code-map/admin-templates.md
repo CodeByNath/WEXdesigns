@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Stacked, the template Editor and its footer are one fit-content module
+  docked at the Modal's bottom; the design scrolls above it (ADR 0044).
+
 - 2026-12-10: Stacked, the template Editor fits its content (growing with the dropdown)
   and its footer is always at the Drawer's bottom (ADR 0044).
 
