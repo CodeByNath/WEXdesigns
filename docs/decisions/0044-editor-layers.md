@@ -98,6 +98,9 @@ all sit on the Editor's content line (spacing 24 both sides, less the menu borde
 with spacing 24 above, below and between them like the Editor's fields.
 The search field takes focus on opening, and Escape, arrows and an outside click
 behave as before.
+Stacked (tablet and below, Drawer width under 840), the dropdown sits in the
+Editor's flow instead of floating, so the Editor grows to hold it and the Editor
+footer stays below it (Owner-directed, 10 December 2026: it went under the footer).
 
 Owner-directed (9 December 2026): the first element's name is Div (the words
 "section" removed), in the dropdown tile and as the layer name.

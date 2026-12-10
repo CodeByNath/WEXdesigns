@@ -162,4 +162,6 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // Added layers have a trash can; the Main wrapper has none because it is the default and cannot be deleted.
   assert.match(layerSource, /if \(field !== root\) \{\s*const remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
   assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*inset-block-start: var\(--wex-editor-layers-target-size\);/);
+  // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
+  assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
 });

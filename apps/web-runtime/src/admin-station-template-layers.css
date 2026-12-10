@@ -126,3 +126,11 @@
 .wex-admin-template-element-tile[hidden] { display: none; }
 
 .wex-admin-template-element-menu[hidden] { display: none; }
+
+/* Stacked (tablet and below) the dropdown takes its place in the Editor instead of floating over it, so the
+ * Editor grows to hold it and the Editor footer sits below it, never over it (Owner-directed, 10 December 2026). */
+@container wex-admin-drawer (width < 840px) {
+  .wex-admin-template-layer-item > .wex-admin-template-element-menu {
+    position: static;
+  }
+}

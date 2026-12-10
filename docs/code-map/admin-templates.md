@@ -7,6 +7,12 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Stacked (tablet and below) the Layers plus dropdown sits in the
+  Editor's flow, so the Editor footer stays below it instead of covering it (ADR 0044).
+
+- 2026-12-10: The dropdown's element tiles are squares that fill their three columns
+  (ADR 0045 amended).
+
 - 2026-12-09: The Image and Icon element glyphs moved into the system icon
   registry (`photo`, `star`); no inline SVG remains in the template files.
 
