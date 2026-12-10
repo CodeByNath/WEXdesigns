@@ -251,6 +251,37 @@
   }
 }
 
+/* Stacked (tablet and below), as the service Editor stacked: the Editor shell spans the Drawer, its content keeps
+ * the Drawer body inset (spacing 16, not the side by side 24), and the tab track, Layers lines and footer line run
+ * the full width (Owner-directed, 10 December 2026). */
+@container wex-admin-drawer (width < 840px) {
+  /* The Editor shell takes the room left under the build shell, so its footer sits at the bottom of the Drawer
+   * (Owner-directed, 10 December 2026) and stays there while a taller Editor scrolls. */
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__body:has(.wex-admin-template-main) {
+    grid-template-rows: max-content;
+    grid-auto-rows: minmax(max-content, 1fr);
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {
+    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
+    align-self: stretch;
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit] {
+    --wex-editor-layers-padding-inline: var(--wex-admin-shell-drawer-body-start-inset);
+    padding-inline: var(--wex-admin-shell-drawer-body-start-inset) var(--wex-admin-shell-drawer-body-end-inset);
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-section > .wex-admin-form-tabs {
+    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
+    padding-inline: calc(var(--wex-admin-shell-drawer-body-start-inset) + var(--wex-tab-navigation-toggle-padding)) calc(var(--wex-admin-shell-drawer-body-end-inset) + var(--wex-tab-navigation-toggle-padding));
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-form-tab-panels {
+    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
+  }
+}
+
 .wex-admin-drawer-section[data-admin-template-unit][hidden] {
   display: none;
 }

@@ -7,6 +7,10 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Stacked, the template Editor content sits at the Drawer body inset
+  (spacing 16), its tab track, Layers lines and footer line run full width, and the
+  footer sits at the bottom of the Drawer (ADR 0044).
+
 - 2026-12-10: Stacked (tablet and below) the Layers plus dropdown sits in the
   Editor's flow, so the Editor footer stays below it instead of covering it (ADR 0044).
 

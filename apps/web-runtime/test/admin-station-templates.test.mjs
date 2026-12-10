@@ -119,7 +119,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   const modalSelectors = drawerFull.match(/(?<!:where\()\.wex-admin-modal\[data-admin-drawer-mode="full"\][^,{]*[,{]/g) ?? [];
   assert.equal(modalSelectors.length, drawerSelectors.length);
   // Only the Drawer's own 840px container breakpoint carries a px value.
-  assert.doesNotMatch(cards.replace(/@container wex-admin-drawer \(width >= 840px\)/g, ''), /#[0-9a-f]{3,8}\b|rgb\(|\d+px/i);
+  assert.doesNotMatch(cards.replace(/@container wex-admin-drawer \(width (?:>= |< )840px\)/g, ''), /#[0-9a-f]{3,8}\b|rgb\(|\d+px/i);
   // The wireframes use the Foundation colours directly.
   assert.match(cards, /\.wex-wf \{[^}]*background: var\(--wex-color-white\);/);
   assert.match(cards, /background: var\(--wex-color-light-grey\);/);
@@ -162,6 +162,14 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // Added layers have a trash can; the Main wrapper has none because it is the default and cannot be deleted.
   assert.match(layerSource, /if \(field !== root\) \{\s*const remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
   assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*inset-block-start: var\(--wex-editor-layers-target-size\);/);
+  // Stacked, the template Editor keeps the Drawer body inset (16) and its tab track, Layers lines and footer run full width.
+  const editorStacked = editorCss.slice(editorCss.indexOf('@container wex-admin-drawer (width < 840px)'));
+  assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\) calc\(-1 \* var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
+  assert.match(editorStacked, /\[data-admin-template-editor-unit\] \{\s*--wex-editor-layers-padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\);\s*padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\) var\(--wex-admin-shell-drawer-body-end-inset\);/);
+  // Stacked, the Editor shell fills the room under the build shell so its footer sits at the Drawer's bottom.
+  assert.match(editorStacked, /\.wex-admin-modal__body:has\(\.wex-admin-template-main\) \{\s*grid-template-rows: max-content;\s*grid-auto-rows: minmax\(max-content, 1fr\);/);
+  assert.match(editorStacked, /body-end-inset\)\);\s*align-self: stretch;/);
+  assert.match(editorStacked, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\)/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
   assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
 });

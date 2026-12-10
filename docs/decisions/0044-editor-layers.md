@@ -101,6 +101,12 @@ behave as before.
 Stacked (tablet and below, Drawer width under 840), the dropdown sits in the
 Editor's flow instead of floating, so the Editor grows to hold it and the Editor
 footer stays below it (Owner-directed, 10 December 2026: it went under the footer).
+Stacked, the template Editor also follows the service Editor stacked: its content
+keeps the Drawer body inset (spacing 16) instead of adding the side by side 24, and
+the tab track, Layers lines, dropdown and footer line run the full width of the
+Drawer (Owner-directed, 10 December 2026).
+The Editor shell fills the room under the build shell, so the Editor footer sits at
+the bottom of the Drawer and stays there while a taller Editor scrolls.
 
 Owner-directed (9 December 2026): the first element's name is Div (the words
 "section" removed), in the dropdown tile and as the layer name.
