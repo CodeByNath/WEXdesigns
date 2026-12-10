@@ -208,6 +208,12 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layers, /\.wex-admin-template-layer\[data-layer-measure\] \{\s*inline-size: max-content;/);
   assert.match(layers, /\.wex-admin-template-layer\[data-layer-compact\] > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
   assert.doesNotMatch(layers, /\[data-editor-sized\]/);
+  // Floating menus open where the room is: above their control when it does not fit before the footer or window.
+  assert.match(layerSource, /function placeMenu\(menu, anchor\) \{[\s\S]*if \(height > below && above > below\) menu\.setAttribute\('data-menu-up', ''\);/);
+  assert.match(layerSource, /menu\.hidden = false;\s*placeMenu\(menu, host\);/);
+  assert.match(layerSource, /list\.hidden = false;\s*placeMenu\(list, more\);/);
+  assert.match(layers, /\.wex-admin-template-element-menu\[data-menu-up\] \{\s*inset-block-start: auto;\s*inset-block-end: 100%;/);
+  assert.match(layers, /\.wex-admin-shell__drawer-header-menu-list\[data-menu-up\] \{\s*inset-block-start: auto;\s*inset-block-end: calc\(100% \+ var\(--wex-space-4\)\);/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
   assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
   // Stacked, the element tiles run four across.

@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: The element dropdown and three dots menus open upward when there is no room
+  below (ADR 0044).
+
 - 2026-12-10: Layer rows go compact one by one, only when their own content does not fit
   (ADR 0044).
 

@@ -147,6 +147,26 @@ export function fitLayerRows(scope) {
 }
 
 /**
+ * A floating menu opens where the room is (Owner-directed, 10 December 2026): below its control, or above it when
+ * it does not fit between the control and the Editor footer (or the window's bottom) and there is more room above.
+ * A menu laid out in the Editor's flow (one column's element dropdown) is left as it is.
+ * @param {HTMLElement} menu @param {Element} anchor
+ */
+function placeMenu(menu, anchor) {
+  menu.removeAttribute('data-menu-up');
+  const view = menu.ownerDocument.defaultView;
+  if (!view || view.getComputedStyle(menu).position !== 'absolute') return;
+  const editor = anchor.closest('.wex-admin-drawer-connections');
+  const footer = editor?.querySelector(':scope > .wex-admin-editor-footer');
+  const box = anchor.getBoundingClientRect();
+  const footerTop = footer instanceof HTMLElement && footer.offsetParent !== null ? footer.getBoundingClientRect().top : view.innerHeight;
+  const below = Math.min(footerTop, view.innerHeight) - box.bottom;
+  const above = box.top - Math.max(0, editor?.getBoundingClientRect().top ?? 0);
+  const height = menu.getBoundingClientRect().height;
+  if (height > below && above > below) menu.setAttribute('data-menu-up', '');
+}
+
+/**
  * A row too narrow for its actions folds its plus and trash can into one three dots button (the template card's Actions
  * button) whose Dropdown Menu (the Modal header's Edit options list) offers the same actions (Owner-directed,
  * 10 December 2026). Shown only while the row is compact; each item presses the action it stands for.
@@ -183,6 +203,7 @@ function layerActions(document, label, add, remove) {
   more.addEventListener('click', () => {
     if (!list.hidden) { close(); return; }
     list.hidden = false;
+    placeMenu(list, more);
     more.setAttribute('aria-expanded', 'true');
   });
   root.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.stopPropagation(); close(); more.focus(); } });
@@ -250,6 +271,7 @@ function elementMenu(document, parent, toggle, host, redraw) {
   toggle.addEventListener('click', () => {
     if (!menu.hidden) { close(); return; }
     menu.hidden = false;
+    placeMenu(menu, host);
     toggle.setAttribute('aria-expanded', 'true');
     input.focus();
   });

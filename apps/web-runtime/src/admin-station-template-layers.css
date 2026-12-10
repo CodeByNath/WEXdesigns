@@ -167,3 +167,15 @@
   display: inline-flex;
   margin-inline-start: auto;
 }
+
+/* Opened upward where there is no room below (placeMenu): the element dropdown sits right above its layer's row, the
+ * three dots list above its button with the same spacing 4 it keeps below (Owner-directed, 10 December 2026). */
+.wex-admin-template-layer-item > .wex-admin-template-element-menu[data-menu-up] {
+  inset-block-start: auto;
+  inset-block-end: 100%;
+}
+
+.wex-admin-template-layer__more > .wex-admin-shell__drawer-header-menu-list[data-menu-up] {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--wex-space-4));
+}
