@@ -95,9 +95,11 @@
   position: relative;
 }
 
-/* A layer's plus opens its dropdown straight under that layer's own row. */
+/* A layer's plus opens its dropdown straight under that layer's own row, in the Layers flow: the rows below move
+ * down and the dropdown is part of what the Editor scrolls, never floating over the tabs or the footer (Owner-
+ * directed, 10 December 2026). */
 .wex-admin-template-layer-item > .wex-admin-template-element-menu {
-  inset-block-start: var(--wex-editor-layers-target-size);
+  position: static;
 }
 
 .wex-admin-template-element-menu {
@@ -127,15 +129,9 @@
 
 .wex-admin-template-element-menu[hidden] { display: none; }
 
-/* Stacked (tablet and below) the dropdown takes its place in the Editor instead of floating over it, so the
- * Editor grows to hold it and the Editor footer sits below it, never over it (Owner-directed, 10 December 2026). */
+/* The single column Editor is wider, so its element tiles run four across instead of three (Owner-directed,
+ * 10 December 2026). */
 @container wex-admin-drawer (width < 840px) {
-  .wex-admin-template-layer-item > .wex-admin-template-element-menu {
-    position: static;
-  }
-
-  /* The single column Editor is wider, so its element tiles run four across instead of three (Owner-directed,
-   * 10 December 2026). */
   .wex-admin-template-element-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -168,13 +164,8 @@
   margin-inline-start: auto;
 }
 
-/* Opened upward where there is no room below (placeMenu): the element dropdown sits right above its layer's row, the
- * three dots list above its button with the same spacing 4 it keeps below (Owner-directed, 10 December 2026). */
-.wex-admin-template-layer-item > .wex-admin-template-element-menu[data-menu-up] {
-  inset-block-start: auto;
-  inset-block-end: 100%;
-}
-
+/* Opened upward where there is no room below (placeMenu): the three dots list sits above its button with the same
+ * spacing 4 it keeps below (Owner-directed, 10 December 2026). */
 .wex-admin-template-layer__more > .wex-admin-shell__drawer-header-menu-list[data-menu-up] {
   inset-block-start: auto;
   inset-block-end: calc(100% + var(--wex-space-4));

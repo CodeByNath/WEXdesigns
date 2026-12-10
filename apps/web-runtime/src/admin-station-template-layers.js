@@ -147,9 +147,21 @@ export function fitLayerRows(scope) {
 }
 
 /**
- * A floating menu opens where the room is (Owner-directed, 10 December 2026): below its control, or above it when
- * it does not fit between the control and the Editor footer (or the window's bottom) and there is more room above.
- * A menu laid out in the Editor's flow (one column's element dropdown) is left as it is.
+ * Scrolls the nearest scrolling area holding `item` so that `item` sits at its top.
+ * @param {HTMLElement} item
+ */
+function revealAtTop(item) {
+  const view = item.ownerDocument.defaultView;
+  for (let area = item.parentElement; area && view; area = area.parentElement) {
+    if (!/auto|scroll/.test(view.getComputedStyle(area).overflowY)) continue;
+    area.scrollTop += item.getBoundingClientRect().top - area.getBoundingClientRect().top;
+    return;
+  }
+}
+
+/**
+ * A three dots menu opens where the room is (Owner-directed, 10 December 2026): below its button, or above it when
+ * it does not fit between the button and the Editor footer (or the window's bottom) and there is more room above.
  * @param {HTMLElement} menu @param {Element} anchor
  */
 function placeMenu(menu, anchor) {
@@ -271,9 +283,11 @@ function elementMenu(document, parent, toggle, host, redraw) {
   toggle.addEventListener('click', () => {
     if (!menu.hidden) { close(); return; }
     menu.hidden = false;
-    placeMenu(menu, host);
+    // The layer moves to the top of the Editor's scrolling area and its dropdown opens below it, so the tabs above
+    // and the footer below never cover it (Owner-directed, 10 December 2026).
+    revealAtTop(host);
     toggle.setAttribute('aria-expanded', 'true');
-    input.focus();
+    input.focus({ preventScroll: true });
   });
   host.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') { event.preventDefault(); close(); toggle.focus(); }

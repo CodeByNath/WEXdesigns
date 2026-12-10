@@ -163,15 +163,17 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(layerSource, /wex-button--neutral/);
   // Added layers have a trash can; the Main wrapper has none because it is the default and cannot be deleted.
   assert.match(layerSource, /if \(field !== root\) \{\s*remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
-  assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*inset-block-start: var\(--wex-editor-layers-target-size\);/);
+  // A layer's dropdown sits in the Layers flow at every width; opening it brings its row to the top of what scrolls.
+  assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
+  assert.match(layerSource, /revealAtTop\(host\);[\s\S]*input\.focus\(\{ preventScroll: true \}\);/);
   // Stacked, the template Editor keeps the Drawer body inset (16) and its tab track, Layers lines and footer run full width.
   const editorStacked = editorCss.slice(editorCss.indexOf('@container wex-admin-drawer (width < 840px)'));
-  assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*overflow: auto;\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\) calc\(-1 \* var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
+  assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*\/\*[\s\S]*?\*\/\s*align-self: stretch;\s*overflow: auto;\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\) calc\(-1 \* var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
   assert.match(editorStacked, /\[data-admin-template-editor-unit\] \{\s*--wex-editor-layers-padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\);\s*padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\) var\(--wex-admin-shell-drawer-body-end-inset\);/);
   // Stacked, the Editor and its footer are one fit-content module at the Modal's bottom; the design scrolls above.
   assert.match(editorStacked, /\.wex-admin-modal__body:has\(\.wex-admin-template-main\) \{\s*grid-template-rows: minmax\(0, 1fr\);\s*grid-auto-rows: minmax\(0, max-content\);\s*overflow: hidden;/);
   assert.match(editorStacked, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*align-self: stretch;\s*overflow: auto;/);
-  assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*overflow: auto;/);
+  assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*\/\*[\s\S]*?\*\/\s*align-self: stretch;\s*overflow: auto;/);
   assert.doesNotMatch(editorStacked.slice(0, editorStacked.indexOf('\n}\n')), /position: absolute|padding-block-end: calc/);
   assert.match(editorStacked, /body-end-inset\)\);\s*\/\*[^*]*\*[\s\S]*?padding-block-start: var\(--wex-space-16\);\s*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(editorStacked, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\)/);
@@ -210,12 +212,9 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(layers, /\[data-editor-sized\]/);
   // Floating menus open where the room is: above their control when it does not fit before the footer or window.
   assert.match(layerSource, /function placeMenu\(menu, anchor\) \{[\s\S]*if \(height > below && above > below\) menu\.setAttribute\('data-menu-up', ''\);/);
-  assert.match(layerSource, /menu\.hidden = false;\s*placeMenu\(menu, host\);/);
   assert.match(layerSource, /list\.hidden = false;\s*placeMenu\(list, more\);/);
-  assert.match(layers, /\.wex-admin-template-element-menu\[data-menu-up\] \{\s*inset-block-start: auto;\s*inset-block-end: 100%;/);
+  assert.doesNotMatch(layers, /\.wex-admin-template-element-menu\[data-menu-up\]/);
   assert.match(layers, /\.wex-admin-shell__drawer-header-menu-list\[data-menu-up\] \{\s*inset-block-start: auto;\s*inset-block-end: calc\(100% \+ var\(--wex-space-4\)\);/);
-  // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
-  assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
   // Stacked, the element tiles run four across.
   assert.match(layers.slice(layers.indexOf('@container wex-admin-drawer (width < 840px)')), /\.wex-admin-template-element-grid \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
 });

@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Opening a layer's dropdown brings its row to the top of the Editor's
+  scroll, the dropdown below in the Layers flow (ADR 0044).
+
 - 2026-12-10: The element dropdown and three dots menus open upward when there is no room
   below (ADR 0044).
 

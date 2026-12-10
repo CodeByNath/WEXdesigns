@@ -332,6 +332,9 @@
   }
 
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {
+    /* Its row is never taller than its content, so stretched to it the Editor fits its content, and once taller than
+     * the Modal body it stops there and scrolls inside, its footer in view. */
+    align-self: stretch;
     overflow: auto;
     margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
     /* A line across the Drawer separates the Editor from the build shell, with spacing 16 above its content, as

@@ -141,11 +141,14 @@ three dots button (the template card's Actions button, small subtle Option Butto
 Dropdown Menu (the Modal header's Edit options list) offers Add New and Delete; the Main
 wrapper offers Add New only. Each item presses the action it stands for. A name never wraps;
 rows are fitted again whenever the Editor's width or its layers change.
-The element dropdown and the three dots menus open where the room is (Owner-directed,
-10 December 2026): below their control, or above it when they do not fit before the Editor
-footer or the window's bottom and there is more room above, so neither is hidden under the
-footer or the viewport. One column's element dropdown, laid out in the Editor's flow, is
-unchanged.
+The three dots menus open where the room is (Owner-directed, 10 December 2026): below
+their button, or above it when they do not fit before the Editor footer or the window's
+bottom and there is more room above. The element dropdown sits in the Layers flow at every
+width (amended 10 December 2026: opened upward it was covered by the tabs): opening it
+brings its layer's row to the top of the Editor's scrolling area, just under the tabs,
+and the dropdown opens below it, the rows beneath moving down, so the row and the
+dropdown are always in view. In one column the Editor, fitting its content, stops at the
+Modal body's height and scrolls inside with its footer in view.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 
