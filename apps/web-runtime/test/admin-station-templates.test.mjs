@@ -191,6 +191,8 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-sized\] \{\s*block-size: var\(--wex-admin-template-editor-block-size\);/);
   assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-collapsed\] > :not\(\.wex-admin-editor-handle\) \{\s*display: none;/);
   assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-collapsed\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 0 0 0;/);
+  // As the Editor narrows, the heading name shortens and never runs under the On / Off switch.
+  assert.match(editorCss, /\[data-admin-template-editor-unit\] \.wex-admin-quick-actions__heading > span \{\s*min-inline-size: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
   assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
   // Stacked, the element tiles run four across.

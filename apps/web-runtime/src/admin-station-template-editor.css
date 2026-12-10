@@ -130,6 +130,15 @@
   display: none;
 }
 
+/* As the Editor narrows, the heading's name gives way to the On / Off switch: it shortens with an ellipsis and never
+ * runs under the switch, which keeps its size (Owner-directed, 10 December 2026). */
+[data-admin-template-editor-unit] .wex-admin-quick-actions__heading > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Form Editor states on the form: every field at the disabled opacity, the hovered and the selected one at full;
  * a field switched off stays faint, hovered or selected. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name] {

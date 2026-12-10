@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: The Editor heading name shortens before the On / Off switch as the Editor
+  narrows (ADR 0044).
+
 - 2026-12-10: Two columns, the Editor handle drags the Editor's width, up to its set
   width, never wider (ADR 0044).
 

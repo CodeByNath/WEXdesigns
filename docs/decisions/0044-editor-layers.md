@@ -129,6 +129,8 @@ between closed and its set width (the service Editor's three parts), never wider
 fully right it collapses, pulled back to its set width it takes it again. The width is
 carried on the frame in `--wex-admin-template-editor-inline-size`; content is clipped at
 the column's edge while narrower.
+As the Editor narrows, the heading's name shortens with an ellipsis and never runs under
+the On / Off switch, which keeps its size.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 
