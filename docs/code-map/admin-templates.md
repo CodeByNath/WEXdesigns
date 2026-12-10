@@ -7,6 +7,12 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: Two columns, the Editor's least width is the narrowest at which its rows
+  fit; dragged below it, it collapses (ADR 0044).
+
+- 2026-12-10: Two columns narrowed, layer rows show chevron and icon only, with plus and
+  trash in a three dots menu (ADR 0044).
+
 - 2026-12-10: The Editor heading name shortens before the On / Off switch as the Editor
   narrows (ADR 0044).
 

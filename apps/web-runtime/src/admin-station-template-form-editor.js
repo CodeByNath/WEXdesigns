@@ -19,6 +19,8 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 /** The Editor's dragged height and width, as the Header results carry their measured size. */
 const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';
 const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';
+/** The Editor's rows that must never overflow as it narrows. */
+const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer, .wex-admin-editor-footer';
 const EDITOR_ACTIONS = /** @type {const} */ ([['publish', 'Publish'], ['save', 'Save'], ['discard', 'Discard']]);
 export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
 export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
@@ -89,7 +91,7 @@ export function createTemplateFormEditor(document, host, leave) {
   // The handle also drags (Owner-directed, 10 December 2026): flat in one column it pulls the Editor up or down, upright
   // in two it pulls it left or right. The Editor stops anywhere between its collapsed bar and its own size, never
   // larger: one column its content's height, two columns its set width. A press without a move stays a click.
-  let drag = /** @type {{ at: number, size: number, min: number, max: number, across: boolean, moved: boolean } | null} */ (null);
+  let drag = /** @type {{ at: number, size: number, min: number, least: number, max: number, across: boolean, moved: boolean } | null} */ (null);
   let dragged = false;
   /** The Editor's size on the drag axis. @param {boolean} across */
   const measure = (across) => { const box = host.getBoundingClientRect(); return across ? box.width : box.height; };
@@ -111,7 +113,30 @@ export function createTemplateFormEditor(document, host, leave) {
     host.toggleAttribute('data-editor-collapsed', collapsed);
     host.toggleAttribute('data-editor-sized', sized);
     const max = across ? own : Math.min(own, host.parentElement.clientHeight);
-    drag = { at: across ? event.clientX : event.clientY, size, min, max, across, moved: false };
+    // Two columns, the Editor's least width is the narrowest at which none of its rows (heading, tabs, layers,
+    // footer) overflows, so nothing overlaps or wraps: found by trying widths, then put back. Below it the Editor
+    // collapses.
+    let least = min;
+    if (across) {
+      const frame = host.closest('.wex-admin-modal__frame');
+      const held = frame instanceof HTMLElement ? frame.style.getPropertyValue(EDITOR_INLINE_SIZE_PROPERTY) : '';
+      host.removeAttribute('data-editor-collapsed');
+      const rows = [...host.querySelectorAll(EDITOR_ROWS)].filter((row) => row instanceof HTMLElement && row.offsetParent !== null);
+      const fits = (/** @type {number} */ width) => {
+        setSize(width, true);
+        return rows.every((row) => row.scrollWidth <= row.clientWidth + 1);
+      };
+      let low = min;
+      let high = Math.ceil(own);
+      while (high - low > 1) {
+        const middle = Math.floor((low + high) / 2);
+        if (fits(middle)) high = middle; else low = middle;
+      }
+      least = high;
+      setSize(held ? parseFloat(held) : null, true);
+      host.toggleAttribute('data-editor-collapsed', collapsed);
+    }
+    drag = { at: across ? event.clientX : event.clientY, size, min, least, max, across, moved: false };
     handle.setPointerCapture(event.pointerId);
     handle.setAttribute('data-admin-drawer-mode-control-dragging', '');
   });
@@ -121,8 +146,11 @@ export function createTemplateFormEditor(document, host, leave) {
     const delta = drag.at - (drag.across ? event.clientX : event.clientY);
     if (!drag.moved && Math.abs(delta) < 3) return;
     drag.moved = true;
+    const wanted = drag.size + delta;
+    // Two columns, narrower than its least width it is fully collapsed: nothing overlaps or wraps.
+    if (drag.across && wanted < drag.least) { setSize(null); setCollapsed(true); return; }
     setCollapsed(false);
-    setSize(Math.min(drag.max, Math.max(drag.min, drag.size + delta)), drag.across);
+    setSize(Math.min(drag.max, Math.max(drag.across ? drag.least : drag.min, wanted)), drag.across);
   });
   const release = () => {
     if (!drag) return;
@@ -130,7 +158,7 @@ export function createTemplateFormEditor(document, host, leave) {
     dragged = drag.moved;
     const size = measure(drag.across);
     // Pulled all the way in, it is the collapsed bar.
-    if (drag.moved && size <= drag.min + 1) { setSize(null); setCollapsed(true); }
+    if (drag.moved && (host.hasAttribute('data-editor-collapsed') || size <= drag.min + 1)) { setSize(null); setCollapsed(true); }
     // Pulled back to its own size, it takes its own size again (and, one column, grows with the dropdown).
     else if (drag.moved && size >= drag.max - 1) setSize(null);
     drag = null;

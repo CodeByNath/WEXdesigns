@@ -127,10 +127,18 @@ carry theirs; it is not a design value. In two columns the upright handle drags 
 (Owner-directed, 10 December 2026): left or right, the Editor column stops at any width
 between closed and its set width (the service Editor's three parts), never wider; dragged
 fully right it collapses, pulled back to its set width it takes it again. The width is
-carried on the frame in `--wex-admin-template-editor-inline-size`; content is clipped at
-the column's edge while narrower.
+carried on the frame in `--wex-admin-template-editor-inline-size`. The Editor has a least
+width (Owner-directed, 10 December 2026): the narrowest at which none of its rows (heading,
+tabs, layer rows, footer) overflows, found on each grab by trying widths, so nothing overlaps
+or wraps. Dragged below it, the Editor is fully collapsed; pulled out from collapsed, it
+opens only once it reaches that width.
 As the Editor narrows, the heading's name shortens with an ellipsis and never runs under
 the On / Off switch, which keeps its size.
+In two columns, once the Editor is dragged narrower than its set width, each layer row
+keeps its chevron and icon and hides its name, and its plus and trash can fold into one
+three dots button (the template card's Actions button, small subtle Option Button) whose
+Dropdown Menu (the Modal header's Edit options list) offers Add New and Delete; the Main
+wrapper offers Add New only. Each item presses the action it stands for.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 

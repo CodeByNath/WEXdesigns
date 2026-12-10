@@ -1,5 +1,5 @@
 import { createHeaderActionIcon } from './admin-station-nav-actions.js';
-import { createSystemIcon } from './admin-station-system-icons.js';
+import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateBodyElement, createTemplateElementIcon } from './admin-station-template-element-icons.js';
 
 /** Local Header editor state only; no host records or persistence. */
@@ -67,8 +67,10 @@ export function createTemplateLayers(document, selected, onSelect) {
     add.append(createSystemIcon(document, 'plus'));
     add.addEventListener('click', (event) => event.stopPropagation());
     row.append(add);
+    /** @type {HTMLButtonElement | null} */
+    let remove = null;
     if (field !== root) {
-      const remove = document.createElement('button');
+      remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
       remove.setAttribute('aria-label', `Delete ${label}`);
@@ -86,6 +88,7 @@ export function createTemplateLayers(document, selected, onSelect) {
       });
       row.append(remove);
     }
+    row.append(layerActions(document, label, add, remove));
     const openLayer = () => { setOpen(true); onSelect(field); };
     disclosure.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -121,6 +124,51 @@ export function createTemplateLayers(document, selected, onSelect) {
   };
   tree.append(build(root, 1));
   return tree;
+}
+
+/**
+ * A narrowed Editor folds a layer's plus and trash can into one three dots button (the template card's Actions
+ * button) whose Dropdown Menu (the Modal header's Edit options list) offers the same actions (Owner-directed,
+ * 10 December 2026). Shown only while the row is compact; each item presses the action it stands for.
+ * @param {Document} document @param {string} label @param {HTMLButtonElement} add @param {HTMLButtonElement | null} remove
+ */
+function layerActions(document, label, add, remove) {
+  const root = document.createElement('span');
+  root.className = 'wex-admin-shell__drawer-header-menu wex-admin-template-layer__more';
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';
+  more.setAttribute('aria-label', `Actions for ${label}`);
+  more.setAttribute('aria-haspopup', 'menu');
+  more.append(createMoreActionIcon(document, 'small'));
+  const list = document.createElement('div');
+  list.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-header-menu-list';
+  list.setAttribute('role', 'menu');
+  list.setAttribute('aria-label', `Actions for ${label}`);
+  const close = () => { list.hidden = true; more.setAttribute('aria-expanded', 'false'); };
+  /** @param {string} text @param {HTMLButtonElement} action */
+  const item = (text, action) => {
+    const entry = document.createElement('button');
+    entry.type = 'button';
+    entry.className = 'wex-dropdown-menu__item--default';
+    entry.setAttribute('role', 'menuitem');
+    entry.textContent = text;
+    entry.addEventListener('click', () => { close(); action.click(); });
+    return entry;
+  };
+  list.append(item('Add New', add), ...(remove ? [item('Delete', remove)] : []));
+  close();
+  // The row opens and closes its tree on a click; the menu's own clicks stay in the menu.
+  root.addEventListener('click', (event) => event.stopPropagation());
+  more.addEventListener('click', () => {
+    if (!list.hidden) { close(); return; }
+    list.hidden = false;
+    more.setAttribute('aria-expanded', 'true');
+  });
+  root.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.stopPropagation(); close(); more.focus(); } });
+  root.addEventListener('focusout', (event) => { if (!(event.relatedTarget instanceof Node && root.contains(event.relatedTarget))) close(); });
+  root.append(more, list);
+  return root;
 }
 
 /** The element dropdown a plus control opens, laid out as the Owner's reference: a Search Input on top, the

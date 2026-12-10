@@ -162,7 +162,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.equal((layerSource.match(/wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small/g) ?? []).length, 2);
   assert.doesNotMatch(layerSource, /wex-button--neutral/);
   // Added layers have a trash can; the Main wrapper has none because it is the default and cannot be deleted.
-  assert.match(layerSource, /if \(field !== root\) \{\s*const remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
+  assert.match(layerSource, /if \(field !== root\) \{\s*remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
   assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*inset-block-start: var\(--wex-editor-layers-target-size\);/);
   // Stacked, the template Editor keeps the Drawer body inset (16) and its tab track, Layers lines and footer run full width.
   const editorStacked = editorCss.slice(editorCss.indexOf('@container wex-admin-drawer (width < 840px)'));
@@ -184,7 +184,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(formEditorSource, /const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';/);
   assert.match(formEditorSource, /const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';/);
   assert.match(formEditorSource, /const max = across \? own : Math\.min\(own, host\.parentElement\.clientHeight\);/);
-  assert.match(formEditorSource, /if \(drag\.moved && size <= drag\.min \+ 1\) \{ setSize\(null\); setCollapsed\(true\); \}/);
+  assert.match(formEditorSource, /if \(drag\.moved && \(host\.hasAttribute\('data-editor-collapsed'\) \|\| size <= drag\.min \+ 1\)\) \{ setSize\(null\); setCollapsed\(true\); \}/);
   assert.match(formEditorSource, /else if \(drag\.moved && size >= drag\.max - 1\) setSize\(null\);/);
   // Two columns the upright handle drags the Editor's width, up to its set width.
   assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-sized\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 var\(--wex-admin-template-editor-inline-size\) 0 0;/);
@@ -193,6 +193,18 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-collapsed\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 0 0 0;/);
   // As the Editor narrows, the heading name shortens and never runs under the On / Off switch.
   assert.match(editorCss, /\[data-admin-template-editor-unit\] \.wex-admin-quick-actions__heading > span \{\s*min-inline-size: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
+  // Two columns, the Editor never narrows below the width at which its rows fit; dragged below it, it collapses.
+  assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer, \.wex-admin-editor-footer';/);
+  assert.match(formEditorSource, /return rows\.every\(\(row\) => row\.scrollWidth <= row\.clientWidth \+ 1\);/);
+  assert.match(formEditorSource, /if \(drag\.across && wanted < drag\.least\) \{ setSize\(null\); setCollapsed\(true\); return; \}/);
+  assert.doesNotMatch(editorCss, /overflow-x: clip/);
+  // Two columns narrowed, a layer row keeps chevron and icon; plus and trash fold into the three dots menu.
+  assert.match(layerSource, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
+  assert.match(layerSource, /list\.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-header-menu-list';/);
+  assert.match(layerSource, /list\.append\(item\('Add New', add\), \.\.\.\(remove \? \[item\('Delete', remove\)\] : \[\]\)\);/);
+  const compact = layers.slice(layers.indexOf('@container wex-admin-drawer (width >= 840px)'));
+  assert.match(compact, /\[data-editor-sized\] \.wex-admin-template-layer__name,\s*\.wex-admin-drawer-connections\[data-editor-sized\] \.wex-admin-template-layer > \.wex-action-button-icon-only--small \{\s*display: none;/);
+  assert.match(compact, /\[data-editor-sized\] \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.
   assert.match(layers, /@container wex-admin-drawer \(width < 840px\) \{\s*\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
   // Stacked, the element tiles run four across.
