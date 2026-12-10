@@ -16,6 +16,8 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  *   select: (field: Element | null) => void }} TemplateFormEditor
  */
 
+/** The Editor's dragged height, as the Header results carry their measured size. */
+const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';
 const EDITOR_ACTIONS = /** @type {const} */ ([['publish', 'Publish'], ['save', 'Save'], ['discard', 'Discard']]);
 export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
 export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
@@ -70,8 +72,62 @@ export function createTemplateFormEditor(document, host, leave) {
     handle.setAttribute('aria-expanded', String(!collapsed));
     handle.setAttribute('aria-label', collapsed ? 'Open editor' : 'Collapse editor');
   };
+  /** The dragged height (a runtime measure, never a design value), or none to fit the content. @param {number | null} size */
+  const setSize = (size) => {
+    host.toggleAttribute('data-editor-sized', size !== null);
+    if (size === null) host.style.removeProperty(EDITOR_BLOCK_SIZE_PROPERTY);
+    else host.style.setProperty(EDITOR_BLOCK_SIZE_PROPERTY, `${size}px`);
+  };
   setCollapsed(false);
-  handle.addEventListener('click', () => setCollapsed(!host.hasAttribute('data-editor-collapsed')));
+  // One column, the flat handle also drags: pulled up or down, the Editor stops at any height between its collapsed
+  // bar and its content, never taller than its content (Owner-directed, 10 December 2026). A press without a move
+  // stays a click.
+  let drag = /** @type {{ y: number, height: number, min: number, max: number, moved: boolean } | null} */ (null);
+  let dragged = false;
+  handle.addEventListener('pointerdown', (event) => {
+    const box = handle.getBoundingClientRect();
+    if (box.width <= box.height || !(host.parentElement instanceof HTMLElement)) return;
+    const style = host.ownerDocument.defaultView?.getComputedStyle(host);
+    const min = (parseFloat(style?.paddingTop ?? '0') || 0) + (parseFloat(style?.borderTopWidth ?? '0') || 0);
+    // Never taller than its content: measured open and unsized, then put back as it was.
+    const collapsed = host.hasAttribute('data-editor-collapsed');
+    const sized = host.style.getPropertyValue(EDITOR_BLOCK_SIZE_PROPERTY);
+    const height = host.getBoundingClientRect().height;
+    host.removeAttribute('data-editor-collapsed');
+    host.removeAttribute('data-editor-sized');
+    const content = host.getBoundingClientRect().height;
+    host.toggleAttribute('data-editor-collapsed', collapsed);
+    host.toggleAttribute('data-editor-sized', sized !== '');
+    drag = { y: event.clientY, height, min, max: Math.min(content, host.parentElement.clientHeight), moved: false };
+    handle.setPointerCapture(event.pointerId);
+    handle.setAttribute('data-admin-drawer-mode-control-dragging', '');
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const height = Math.min(drag.max, Math.max(drag.min, drag.height + drag.y - event.clientY));
+    if (!drag.moved && Math.abs(drag.y - event.clientY) < 3) return;
+    drag.moved = true;
+    setCollapsed(false);
+    setSize(height);
+  });
+  const release = () => {
+    if (!drag) return;
+    handle.removeAttribute('data-admin-drawer-mode-control-dragging');
+    dragged = drag.moved;
+    // Pulled all the way down, it is the collapsed bar.
+    const height = host.getBoundingClientRect().height;
+    if (drag.moved && height <= drag.min + 1) { setSize(null); setCollapsed(true); }
+    // Pulled back to its full content, it fits its content again (and grows with the dropdown).
+    else if (drag.moved && height >= drag.max - 1) setSize(null);
+    drag = null;
+  };
+  handle.addEventListener('pointerup', release);
+  handle.addEventListener('pointercancel', release);
+  handle.addEventListener('click', () => {
+    if (dragged) { dragged = false; return; }
+    setSize(null);
+    setCollapsed(!host.hasAttribute('data-editor-collapsed'));
+  });
   host.append(unit, footer.element, close, handle);
 
   /** @type {Element | null} */
@@ -135,6 +191,7 @@ export function createTemplateFormEditor(document, host, leave) {
       selected = field;
       selected?.setAttribute('data-form-builder-selected', '');
       // Reopening the Header always lands on Layers with the main wrapper selected, the Editor open.
+      setSize(null);
       setCollapsed(false);
       tabs.querySelector('button')?.click();
       draw();

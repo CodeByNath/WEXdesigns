@@ -258,6 +258,11 @@
     min-block-size: 0;
     block-size: var(--wex-space-8);
   }
+
+  /* Dragged, the Editor keeps the height it was left at and scrolls inside, its footer staying in view. */
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-sized] {
+    block-size: var(--wex-admin-template-editor-block-size);
+  }
 }
 
 /* Two columns: upright, centred on the Editor's start line. Collapsed, the Editor column closes and the handle stays

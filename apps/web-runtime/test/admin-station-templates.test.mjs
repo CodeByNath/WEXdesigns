@@ -180,6 +180,12 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(formEditorSource, /handle\.className = 'wex-button wex-button--small wex-button--subtle wex-admin-shell__drawer-mode-control wex-admin-editor-handle';/);
   assert.match(formEditorSource, /host\.toggleAttribute\('data-editor-collapsed', collapsed\);/);
   assert.doesNotMatch(formEditorSource, /data-admin-drawer-mode-control['"]/);
+  // One column the flat handle drags: stopping anywhere between the collapsed bar and the content, never taller.
+  assert.match(formEditorSource, /const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';/);
+  assert.match(formEditorSource, /max: Math\.min\(content, host\.parentElement\.clientHeight\)/);
+  assert.match(formEditorSource, /if \(drag\.moved && height <= drag\.min \+ 1\) \{ setSize\(null\); setCollapsed\(true\); \}/);
+  assert.match(formEditorSource, /else if \(drag\.moved && height >= drag\.max - 1\) setSize\(null\);/);
+  assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-sized\] \{\s*block-size: var\(--wex-admin-template-editor-block-size\);/);
   assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-collapsed\] > :not\(\.wex-admin-editor-handle\) \{\s*display: none;/);
   assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-collapsed\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 0 0 0;/);
   // Stacked, the dropdown sits in the Editor's flow so the Editor footer stays below it, never over it.

@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-10: One column, the Editor handle drags; the Editor stops at any height up
+  to its content, never taller (ADR 0044).
+
 - 2026-12-10: An Editor collapse handle (the Modal handle's pill) on the Editor's top
   in one column and its start line in two; collapsed, only the handle shows (ADR 0044).
 

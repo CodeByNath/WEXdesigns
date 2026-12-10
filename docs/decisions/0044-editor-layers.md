@@ -118,6 +118,12 @@ the Editor's top line in one column; upright, centred on the Editor's start line
 two. Collapsed, the Editor shows the handle alone: in one column a bar at the Modal's
 bottom, in two the Editor column closes and the handle stays at the frame's end. A
 click opens it again; reopening a template always shows the Editor open.
+In one column the handle also drags (Owner-directed, 10 December 2026): the Editor
+stops at any height between its collapsed bar and its content, never taller than its
+content, scrolling inside with its footer in view. Dragged fully down it collapses;
+pulled back to its content it fits its content again. The dragged height is a runtime
+measure carried in `--wex-admin-template-editor-block-size`, as the Header results
+carry theirs; it is not a design value. In two columns the handle stays click only.
 A line across the Drawer separates it from the build shell, with spacing 16 above
 the Editor's content, as the service Editor stacked.
 
