@@ -107,6 +107,8 @@ the tab track, Layers lines, dropdown and footer line run the full width of the
 Drawer (Owner-directed, 10 December 2026).
 The Editor shell fills the room under the build shell, so the Editor footer sits at
 the bottom of the Drawer and stays there while a taller Editor scrolls.
+A line across the Drawer separates it from the build shell, with spacing 16 above
+the Editor's content, as the service Editor stacked.
 
 Owner-directed (9 December 2026): the first element's name is Div (the words
 "section" removed), in the dropdown tile and as the layer name.

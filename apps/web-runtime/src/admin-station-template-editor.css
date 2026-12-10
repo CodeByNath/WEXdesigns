@@ -265,6 +265,10 @@
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {
     margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
     align-self: stretch;
+    /* A line across the Drawer separates the Editor from the build shell, with spacing 16 above its content, as
+     * the service Editor stacked and the Editor side by side (Owner-directed, 10 December 2026). */
+    padding-block-start: var(--wex-space-16);
+    border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
   }
 
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit] {
