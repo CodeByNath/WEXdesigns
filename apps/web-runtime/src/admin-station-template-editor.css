@@ -99,6 +99,20 @@
   display: none;
 }
 
+/* While a template's editor is open the body shell takes the main Header's room. The logo square stays, on top of the
+ * Sidebar, which keeps its place; compact, with no Sidebar, the body shell covers the whole Header (Owner-directed,
+ * 22 December 2026). */
+.wex-admin-shell[data-admin-modal="open"]:has([data-admin-modal-owner="templates"] [data-admin-drawer-editing]) :is(.wex-admin-shell__navigation, .wex-admin-shell__drawer-trigger) {
+  display: none;
+}
+
+.wex-admin-shell[data-admin-modal="open"]:has([data-admin-modal-owner="templates"] [data-admin-drawer-editing]) > .wex-admin-modal {
+  grid-row-start: 1;
+  /* The shell's own background, so nothing of the Header behind shows around the frame or at its corners. */
+  border-radius: 0;
+  background: var(--wex-color-layer-02);
+}
+
 /* The build shell stretches across the body shell at every width, up to the Foundation's Content Width, and is
  * centred past it (Owner-directed, 22 December 2026). */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main > * {

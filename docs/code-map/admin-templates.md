@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-22: While a template is edited the Modal takes the main Header's room; the logo
+  square stays on top of the Sidebar (`admin-station-template-editor.css`, ADR 0043).
 - 2026-12-22: Fixed: added layers show their three dots again; the rule that hides the
   Modal header's three dots while editing covers the header only (ADR 0043).
 

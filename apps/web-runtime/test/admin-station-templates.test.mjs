@@ -172,6 +172,9 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layerSource, /revealAtTop\(host\);[\s\S]*input\.focus\(\{ preventScroll: true \}\);/);
   // Stacked, the template Editor keeps the Drawer body inset (16) and its tab track, Layers lines and footer run full width.
   const editorStacked = editorCss.slice(editorCss.indexOf('@container wex-admin-drawer (width < 840px)'));
+  // While a template is edited the Modal takes the main Header's room; the logo square stays on top of the Sidebar.
+  assert.match(editorCss, /:has\(\[data-admin-modal-owner="templates"\] \[data-admin-drawer-editing\]\) :is\(\.wex-admin-shell__navigation, \.wex-admin-shell__drawer-trigger\) \{\s*display: none;/);
+  assert.match(editorCss, /:has\(\[data-admin-modal-owner="templates"\] \[data-admin-drawer-editing\]\) > \.wex-admin-modal \{\s*grid-row-start: 1;[^}]*background: var\(--wex-color-layer-02\);/);
   // The build shell stretches at every width, never past the Foundation's Content Width.
   assert.match(editorCss, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main > \* \{\s*inline-size: 100%;\s*max-inline-size: var\(--wex-layout-max-wide\);\s*margin-inline: auto;/);
   assert.match(editorCss, /\.wex-admin-drawer-main\.wex-admin-template-main \{[^}]*inline-size: calc\(100% \+ var\(--wex-admin-shell-drawer-body-start-inset\) \+ var\(--wex-admin-shell-drawer-body-end-inset\)\);/);

@@ -167,3 +167,10 @@ spacing 16 inset, the same as its icon at the start and as in one column.
 
 Corrected the same day: hiding the Modal header's three dots while editing applies to the header only. The
 layers' three dots menus share its class and had been hidden with it since the 10 December amendment.
+
+## Amendment, 22 December 2026: the main Header while editing
+
+Owner-directed: while a template is edited the Modal stretches up into the main Header's room, whose page title,
+Search and actions are hidden. The logo square stays, on top of the Sidebar, which keeps its place. Compact, where no
+Sidebar shows, it covers the whole Header. Closing the editor brings the Header back. The cards view and every other
+workspace keep it. No new token.
