@@ -154,3 +154,10 @@ Owner-directed: the round x on the Editor's top corner is removed. While a templ
 edited, the Modal header's three dots (Add New, a cards view action) give way to a box-less x,
 the Modal's own Close button (small borderless circular icon only), which closes the editor
 back to the cards; the cards view keeps its three dots.
+
+## Amendment, 22 December 2026: the build shell's width
+
+Owner-directed: while a template is edited its build shell stretches across the body shell at
+every width, less the spacing 16 insets; the service editor's content maximum no longer holds
+it narrower in one column. It never exceeds the Foundation's Content Width,
+`--wex-layout-max-wide` (1440px), and is centred past it. No new token.

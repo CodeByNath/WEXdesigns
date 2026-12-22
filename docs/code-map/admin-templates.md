@@ -2,10 +2,13 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-07.
+- Last visited / updated: 2026-12-22.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
+
+- 2026-12-22: The build shell stretches across the body shell at every width, up to the
+  Content Width (`--wex-layout-max-wide`), centred past it (ADR 0043).
 
 - 2026-12-10: The Editor's corner x is gone; while editing, the Modal header shows a
   box-less x in place of its three dots (ADR 0043).

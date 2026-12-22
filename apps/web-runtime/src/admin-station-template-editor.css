@@ -99,6 +99,14 @@
   display: none;
 }
 
+/* The build shell stretches across the body shell at every width, up to the Foundation's Content Width, and is
+ * centred past it (Owner-directed, 22 December 2026). */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main > * {
+  inline-size: 100%;
+  max-inline-size: var(--wex-layout-max-wide);
+  margin-inline: auto;
+}
+
 /* The template editor (standalone, beside the locked service Editor): it is always in the Form Editor style,
  * never a content editor. Its form shows in the editor view; the Editor unit and footer show in the connections
  * shell. The look is the service Form Editor's, drawn with the same WEX root tokens. */
@@ -214,11 +222,6 @@
     border-inline: 0;
   }
 
-  /* Its build shell takes the whole width too, past the editor's content maximum. */
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main > * {
-    max-inline-size: none;
-  }
-
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
     position: relative;
     grid-column: 5 / 8;
@@ -328,6 +331,8 @@
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
     align-self: stretch;
     overflow: auto;
+    /* The whole Modal body, past the service editor's content maximum (Owner-directed, 22 December 2026). */
+    inline-size: calc(100% + var(--wex-admin-shell-drawer-body-start-inset) + var(--wex-admin-shell-drawer-body-end-inset));
   }
 
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {

@@ -172,6 +172,9 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layerSource, /revealAtTop\(host\);[\s\S]*input\.focus\(\{ preventScroll: true \}\);/);
   // Stacked, the template Editor keeps the Drawer body inset (16) and its tab track, Layers lines and footer run full width.
   const editorStacked = editorCss.slice(editorCss.indexOf('@container wex-admin-drawer (width < 840px)'));
+  // The build shell stretches at every width, never past the Foundation's Content Width.
+  assert.match(editorCss, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main > \* \{\s*inline-size: 100%;\s*max-inline-size: var\(--wex-layout-max-wide\);\s*margin-inline: auto;/);
+  assert.match(editorCss, /\.wex-admin-drawer-main\.wex-admin-template-main \{[^}]*inline-size: calc\(100% \+ var\(--wex-admin-shell-drawer-body-start-inset\) \+ var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
   assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*\/\*[\s\S]*?\*\/\s*align-self: stretch;\s*overflow: auto;\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\) calc\(-1 \* var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
   assert.match(editorStacked, /\[data-admin-template-editor-unit\] \{\s*--wex-editor-layers-padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\);\s*padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\) var\(--wex-admin-shell-drawer-body-end-inset\);/);
   // Stacked, the Editor and its footer are one fit-content module at the Modal's bottom; the design scrolls above.
