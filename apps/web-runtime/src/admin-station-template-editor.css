@@ -139,9 +139,9 @@
 }
 
 /* The Modal header: the three dots in the cards view, the box-less x while a template is edited (Owner-directed,
- * 10 December 2026). */
+ * 10 December 2026). Only the header's own: the layers' three dots menus share its class and stay. */
 .wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-template-editor-close,
-.wex-admin-modal[data-admin-modal-owner="templates"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-shell__drawer-header-menu {
+.wex-admin-modal[data-admin-modal-owner="templates"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__header .wex-admin-shell__drawer-header-menu {
   display: none;
 }
 

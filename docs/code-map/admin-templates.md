@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-22: Fixed: added layers show their three dots again; the rule that hides the
+  Modal header's three dots while editing covers the header only (ADR 0043).
+
 - 2026-12-22: Side by side, the Modal header's x keeps the header's spacing 16
   inset, the same as its start and as in one column (ADR 0043).
 

@@ -164,3 +164,6 @@ it narrower in one column. It never exceeds the Foundation's Content Width,
 
 Owner-directed, the same day: side by side, the Modal header's x keeps the header's own
 spacing 16 inset, the same as its icon at the start and as in one column.
+
+Corrected the same day: hiding the Modal header's three dots while editing applies to the header only. The
+layers' three dots menus share its class and had been hidden with it since the 10 December amendment.
