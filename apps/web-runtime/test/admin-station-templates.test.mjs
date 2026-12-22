@@ -222,6 +222,8 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-action-button-icon-only--small \{\s*display: none;/);
   assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
   assert.match(editorCss, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-template-editor-close,\s*\.wex-admin-modal\[data-admin-modal-owner="templates"\] \.wex-admin-modal__surface\[data-admin-drawer-editing\] \.wex-admin-shell__drawer-header-menu \{\s*display: none;/);
+  // Side by side, the x keeps the header's spacing 16 inset, the same as its start.
+  assert.match(editorCss, /@container wex-admin-drawer \(width >= 840px\) \{[\s\S]*?__surface\[data-admin-drawer-editing\] \.wex-admin-template-editor-close \{\s*margin-inline-end: var\(--wex-space-16\);/);
   // Floating menus open where the room is: above their control when it does not fit before the footer or window.
   assert.match(layerSource, /function placeMenu\(menu, anchor\) \{[\s\S]*if \(height > below && above > below\) menu\.setAttribute\('data-menu-up', ''\);/);
   assert.match(layerSource, /list\.hidden = false;\s*placeMenu\(list, more\);/);

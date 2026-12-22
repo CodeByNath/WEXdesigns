@@ -213,6 +213,12 @@
     overflow: visible;
   }
 
+  /* The Modal header's x keeps the header's own spacing 16 inset, the same as its icon at the start and as in one
+   * column (Owner-directed, 22 December 2026). */
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-template-editor-close {
+    margin-inline-end: var(--wex-space-16);
+  }
+
   /* The build shell is inset spacing 16 on every side, the same as its top (Owner-directed). */
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
     grid-column: 1 / 5;

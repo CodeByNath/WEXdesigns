@@ -161,3 +161,6 @@ Owner-directed: while a template is edited its build shell stretches across the 
 every width, less the spacing 16 insets; the service editor's content maximum no longer holds
 it narrower in one column. It never exceeds the Foundation's Content Width,
 `--wex-layout-max-wide` (1440px), and is centred past it. No new token.
+
+Owner-directed, the same day: side by side, the Modal header's x keeps the header's own
+spacing 16 inset, the same as its icon at the start and as in one column.

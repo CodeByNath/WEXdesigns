@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-22: Side by side, the Modal header's x keeps the header's spacing 16
+  inset, the same as its start and as in one column (ADR 0043).
+
 - 2026-12-22: The build shell stretches across the body shell at every width, up to the
   Content Width (`--wex-layout-max-wide`), centred past it (ADR 0043).
 
