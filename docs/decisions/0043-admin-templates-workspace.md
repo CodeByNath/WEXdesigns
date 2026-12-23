@@ -174,3 +174,17 @@ Owner-directed: while a template is edited the Modal stretches up into the main 
 Search and actions are hidden. The logo square stays, on top of the Sidebar, which keeps its place. Compact, where no
 Sidebar shows, it covers the whole Header. Closing the editor brings the Header back. The cards view and every other
 workspace keep it. No new token.
+
+## Amendment, 23 December 2026: the device switcher
+
+Owner-directed, after Elementor's responsive control: the Editor heading's On / Off switch is replaced by separate
+round icon buttons at the right corner of the heading row, the selected part's name at the left, with no track. On
+Desktop only its pale circle shows; pressing it opens Tablet and Mobile beside it, pressing it while they are open,
+whichever is chosen, returns to Desktop alone. While the three are open the chosen one, Desktop included, is a
+white icon on the Modal header icon's blue (accent, on accent). Each circle is spacing 24 around a 16 icon, the
+heading's edit icon size, with spacing 4 between circles. The template editor has no On / Off; the locked service
+Editor keeps its own. Opening a template starts on Desktop, closed. The choice is held in `data-template-device`
+and is not a step in the change history. The build shell follows it: Desktop is the Content Width, Tablet and
+Mobile their widths in the Foundation's Break Points (1024px and 767px), read from the Foundation's own list. It is
+a most width: a narrower body shell still fills. Tried and reverted at Owner request: one joined tab track, and
+light blue (accent selected) on the chosen circle. No new token.

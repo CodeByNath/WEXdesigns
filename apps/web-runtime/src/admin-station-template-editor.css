@@ -1,6 +1,7 @@
 @import "../../../packages/wex/src/foundations/editor-geometry.css";
 @import "../../../packages/wex/src/foundations/editor-layers.css";
 @import "./admin-station-template-layers.css";
+@import "./admin-station-template-devices.css";
 
 /* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
  * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */
@@ -114,10 +115,11 @@
 }
 
 /* The build shell stretches across the body shell at every width, up to the Foundation's Content Width, and is
- * centred past it (Owner-directed, 22 December 2026). */
+ * centred past it (Owner-directed, 22 December 2026). On Tablet and Mobile it takes the device's Break Points width
+ * instead (Owner-directed, 23 December 2026). */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main > * {
   inline-size: 100%;
-  max-inline-size: var(--wex-layout-max-wide);
+  max-inline-size: var(--wex-admin-template-device-inline-size, var(--wex-layout-max-wide));
   margin-inline: auto;
 }
 
@@ -159,8 +161,8 @@
   display: none;
 }
 
-/* As the Editor narrows, the heading's name gives way to the On / Off switch: it shortens with an ellipsis and never
- * runs under the switch, which keeps its size (Owner-directed, 10 December 2026). */
+/* As the Editor narrows, the heading's name gives way to the device switcher: it shortens with an ellipsis and never
+ * runs under the switcher, which keeps its size (Owner-directed, 10 December 2026). */
 [data-admin-template-editor-unit] .wex-admin-quick-actions__heading > span {
   min-inline-size: 0;
   overflow: hidden;
@@ -168,8 +170,7 @@
   white-space: nowrap;
 }
 
-/* Form Editor states on the form: every field at the disabled opacity, the hovered and the selected one at full;
- * a field switched off stays faint, hovered or selected. */
+/* Form Editor states on the form: every field at the disabled opacity, the selected one at full. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name] {
   opacity: var(--wex-opacity-disabled);
 }
@@ -209,10 +210,6 @@
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > .wex-admin-template-canvas[data-form-builder-selected] {
   outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
   outline-offset: calc(-1 * var(--wex-outer-ring-width));
-}
-
-.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name][data-field-status="off"] {
-  opacity: var(--wex-opacity-disabled);
 }
 
 /* Side by side: no navigation shell; the body shell takes the room up to the Editor shell, which keeps the service

@@ -2,11 +2,15 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-22.
+- Last visited / updated: 2026-12-23.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
+- 2026-12-23: The Editor heading's On / Off switch is replaced by a device switcher after
+  Elementor's: a Desktop circle at the heading row's right corner that opens Tablet and Mobile
+  (`admin-station-template-devices.js` and `.css`, ADR 0043). The build shell takes
+  the chosen device's width from the Foundation's Break Points.
 - 2026-12-22: While a template is edited the Modal takes the main Header's room; the logo
   square stays on top of the Sidebar (`admin-station-template-editor.css`, ADR 0043).
 - 2026-12-22: Fixed: added layers show their three dots again; the rule that hides the

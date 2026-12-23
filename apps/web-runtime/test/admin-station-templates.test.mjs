@@ -176,7 +176,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorCss, /:has\(\[data-admin-modal-owner="templates"\] \[data-admin-drawer-editing\]\) :is\(\.wex-admin-shell__navigation, \.wex-admin-shell__drawer-trigger\) \{\s*display: none;/);
   assert.match(editorCss, /:has\(\[data-admin-modal-owner="templates"\] \[data-admin-drawer-editing\]\) > \.wex-admin-modal \{\s*grid-row-start: 1;[^}]*background: var\(--wex-color-layer-02\);/);
   // The build shell stretches at every width, never past the Foundation's Content Width.
-  assert.match(editorCss, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main > \* \{\s*inline-size: 100%;\s*max-inline-size: var\(--wex-layout-max-wide\);\s*margin-inline: auto;/);
+  assert.match(editorCss, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main > \* \{\s*inline-size: 100%;\s*max-inline-size: var\(--wex-admin-template-device-inline-size, var\(--wex-layout-max-wide\)\);\s*margin-inline: auto;/);
   assert.match(editorCss, /\.wex-admin-drawer-main\.wex-admin-template-main \{[^}]*inline-size: calc\(100% \+ var\(--wex-admin-shell-drawer-body-start-inset\) \+ var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
   assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*\/\*[\s\S]*?\*\/\s*align-self: stretch;\s*overflow: auto;\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\) calc\(-1 \* var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
   assert.match(editorStacked, /\[data-admin-template-editor-unit\] \{\s*--wex-editor-layers-padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\);\s*padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\) var\(--wex-admin-shell-drawer-body-end-inset\);/);
@@ -203,7 +203,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-sized\] \{\s*block-size: var\(--wex-admin-template-editor-block-size\);/);
   assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-collapsed\] > :not\(\.wex-admin-editor-handle\) \{\s*display: none;/);
   assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-collapsed\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 0 0 0;/);
-  // As the Editor narrows, the heading name shortens and never runs under the On / Off switch.
+  // As the Editor narrows, the heading name shortens and never runs under the device switcher.
   assert.match(editorCss, /\[data-admin-template-editor-unit\] \.wex-admin-quick-actions__heading > span \{\s*min-inline-size: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
   // Two columns, the Editor never narrows below the width at which its rows fit; dragged below it, it collapses.
   assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer, \.wex-admin-editor-footer';/);

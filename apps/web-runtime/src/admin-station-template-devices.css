@@ -1,0 +1,67 @@
+/* The template Editor's device switcher, after Elementor's (Owner-directed, 23 December 2026): separate circles, no track,
+ * at the right corner of the heading row, the selected part's name at the left.
+ * Each circle is spacing 24 around a 16 icon, the heading's edit icon size, so 4 clear on every side. */
+.wex-admin-template-devices {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--wex-space-4);
+  block-size: var(--wex-space-24);
+}
+
+.wex-admin-editor-control__item.wex-admin-template-devices__item {
+  inline-size: var(--wex-space-24);
+  min-block-size: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: var(--wex-action-button-icon-only-circular-radius);
+  background: var(--wex-color-surface-selected);
+}
+
+.wex-admin-editor-control__item.wex-admin-template-devices__item[hidden] {
+  display: none;
+}
+
+.wex-admin-template-devices__item > svg {
+  flex: 0 0 auto;
+  inline-size: var(--wex-space-16);
+  block-size: var(--wex-space-16);
+}
+
+/* With the three open the chosen device, Desktop included, is a white icon on the Modal header icon's blue (Owner-directed); Desktop
+ * alone, closed, is the pale circle. */
+.wex-admin-template-devices > .wex-admin-template-devices__item[aria-pressed="true"]:is(:not(:focus):not(:active), :focus, :active) {
+  background: var(--wex-color-background-accent);
+  color: var(--wex-color-on-accent);
+  box-shadow: none;
+}
+
+.wex-admin-template-devices > .wex-admin-template-devices__item[data-template-device-for="desktop"][aria-pressed="true"][aria-expanded="false"]:is(:not(:focus):not(:active), :focus, :active) {
+  background: var(--wex-color-background-secondary);
+  color: var(--wex-color-text-primary);
+}
+
+/* Plain circles, as Elementor's: the chosen one has no border of its own. */
+.wex-admin-template-devices > .wex-admin-template-devices__item[aria-pressed="true"]:not(:focus):not(:active) {
+  border-color: var(--wex-tab-navigation-editor-border-color);
+}
+
+/* The focus ring shows while pressed and on keyboard focus, never left behind by a click. */
+.wex-admin-template-devices > .wex-admin-template-devices__item:focus:not(:focus-visible):not(:active) {
+  border-color: var(--wex-tab-navigation-editor-border-color);
+}
+
+.wex-admin-template-devices > .wex-admin-template-devices__item:is(:active, :focus)::before,
+.wex-admin-template-devices > .wex-admin-template-devices__item:is(:active, :focus)::after {
+  border-radius: inherit;
+}
+
+.wex-admin-template-devices > .wex-admin-template-devices__item:focus:not(:focus-visible):not(:active)::before,
+.wex-admin-template-devices > .wex-admin-template-devices__item:focus:not(:focus-visible):not(:active)::after {
+  content: none;
+}
+
+/* With no field selected the Editor holds nothing, as its tabs. */
+[data-admin-template-editor-unit]:not([data-editor-active]) .wex-admin-template-devices {
+  display: none;
+}

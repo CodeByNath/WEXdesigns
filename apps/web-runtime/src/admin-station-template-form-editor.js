@@ -2,16 +2,16 @@ import { createTemplateLayers, fitLayerRows } from './admin-station-template-lay
 import { drawerActionChoices } from './admin-station-drawer-footer.js';
 import { ADMIN_FIELD_HISTORY_EVENT, fieldChangeCount, undoAllFieldChanges, undoFieldChange } from './admin-station-field-history.js';
 import { createFieldOptions } from './admin-station-field-options.js';
-import { createFieldStatus } from './admin-station-field-status.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
+import { createTemplateDevices } from './admin-station-template-devices.js';
 
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
- * same parts with the same classes: the Editor heading (edit icon, the field's name, its On / Off switch), the
+ * same parts with the same classes: the Editor heading (edit icon, the field's name, the device switcher), the
  * Layers, General and Global tabs, the Layout and Advanced sections, the Editor footer (Cancel, the one-step back chevron,
  * the Publish / Save / Discard button); the Modal header's x closes it (Owner-directed, 10 December 2026). The toolkit's pure parts (field options, the
- * status switch, the change history and the footer's action choices) are used unchanged.
+ * change history and the footer's action choices) are used unchanged.
  * @typedef {{ host: HTMLElement, unit: HTMLElement, footer: HTMLElement,
  *   select: (field: Element | null) => void }} TemplateFormEditor
  */
@@ -19,6 +19,8 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 /** The Editor's dragged height and width, as the Header results carry their measured size. */
 const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';
 const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';
+/** The chosen device's width, which the build shell never passes; unset on Desktop. */
+const DEVICE_INLINE_SIZE_PROPERTY = '--wex-admin-template-device-inline-size';
 /** The Editor's rows that must never overflow as it narrows. */
 const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer, .wex-admin-editor-footer';
 const EDITOR_ACTIONS = /** @type {const} */ ([['publish', 'Publish'], ['save', 'Save'], ['discard', 'Discard']]);
@@ -40,7 +42,13 @@ export function createTemplateFormEditor(document, host, leave) {
   header.className = 'wex-admin-quick-actions__header';
   const heading = document.createElement('h2');
   heading.className = 'wex-admin-quick-actions__heading wex-type-navigation-small-semibold';
-  header.append(heading);
+  const devices = createTemplateDevices(document, (width) => {
+    const frame = host.closest('.wex-admin-modal__frame');
+    if (!(frame instanceof HTMLElement)) return;
+    if (width) frame.style.setProperty(DEVICE_INLINE_SIZE_PROPERTY, width);
+    else frame.style.removeProperty(DEVICE_INLINE_SIZE_PROPERTY);
+  });
+  header.append(heading, devices.element);
   const panels = document.createElement('div');
   panels.className = 'wex-admin-form-tab-panels';
   const layers = document.createElement('div');
@@ -174,20 +182,10 @@ export function createTemplateFormEditor(document, host, leave) {
   /** The form the selected field belongs to: its change history drives the footer. */
   const form = () => selected?.closest('[data-admin-template-editor]') ?? null;
 
-  /** A field switched off has its tabs and panels disabled; its switch stays live. */
-  const syncOff = () => {
-    const off = selected?.getAttribute('data-field-status') === 'off';
-    unit.toggleAttribute('data-field-off', off);
-    for (const part of unit.querySelectorAll('.wex-admin-form-tabs, .wex-admin-form-tab-panels')) {
-      if (part instanceof HTMLElement) part.inert = off;
-    }
-  };
-
   /** The Editor names the selected field and holds its controls; with none it is empty. */
   const draw = () => {
     unit.toggleAttribute('data-editor-active', selected !== null);
     heading.replaceChildren();
-    header.querySelector('.wex-admin-field-status')?.remove();
     const layout = unit.querySelector('[data-field-options-section="layout"]');
     layout?.replaceChildren();
     layers.replaceChildren();
@@ -200,7 +198,6 @@ export function createTemplateFormEditor(document, host, leave) {
       // The selected part's name only, without the service Editor's "(Field)" label (Owner-directed).
       name.textContent = selected.getAttribute('data-field-label') ?? '';
       heading.append(icon, name);
-      heading.after(createFieldStatus(document, selected));
       layout?.append(createFieldOptions(document, selected));
       layers.append(createTemplateLayers(document, selected, (field) => {
         selected?.removeAttribute('data-form-builder-selected');
@@ -209,7 +206,6 @@ export function createTemplateFormEditor(document, host, leave) {
         draw();
       }));
     }
-    syncOff();
     footer.refresh(form());
   };
 
@@ -218,7 +214,7 @@ export function createTemplateFormEditor(document, host, leave) {
     const editor = form();
     if (!editor || !(event.target instanceof Node) || (event.target !== editor && !editor.contains(event.target))) return;
     if (event instanceof CustomEvent && event.detail?.restored) draw();
-    else { syncOff(); footer.refresh(editor); }
+    else footer.refresh(editor);
   });
   footer.onUndo(() => { const editor = form(); if (editor) undoFieldChange(editor); });
   footer.onDiscard(() => { const editor = form(); if (editor) undoAllFieldChanges(editor); });
@@ -229,9 +225,10 @@ export function createTemplateFormEditor(document, host, leave) {
       selected?.removeAttribute('data-form-builder-selected');
       selected = field;
       selected?.setAttribute('data-form-builder-selected', '');
-      // Reopening the Header always lands on Layers with the main wrapper selected, the Editor open.
+      // Reopening the Header always lands on Layers with the main wrapper selected, on Desktop, the Editor open.
       setSize(null);
       setCollapsed(false);
+      devices.reset();
       tabs.querySelector('button')?.click();
       draw();
     },
