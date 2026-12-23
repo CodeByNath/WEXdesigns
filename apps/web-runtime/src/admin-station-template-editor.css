@@ -172,6 +172,12 @@
   display: none;
 }
 
+/* While the Editor controls a template there is no Modal header; the Editor's Cancel returns to the cards. A kind with
+ * no Editor yet has no Cancel, so it keeps the header and its x (Owner-directed, 24 December 2026). */
+.wex-admin-modal[data-admin-modal-owner="templates"] .wex-admin-modal__surface[data-admin-drawer-editing]:has([data-editor-active]) .wex-admin-modal__header {
+  display: none;
+}
+
 /* As the Editor narrows, the heading's name gives way to the device switcher: it shortens with an ellipsis and never
  * runs under the switcher, which keeps its size (Owner-directed, 10 December 2026). */
 [data-admin-template-editor-unit] .wex-admin-quick-actions__heading > span {

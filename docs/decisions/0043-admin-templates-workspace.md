@@ -192,3 +192,9 @@ light blue (accent selected) on the chosen circle. No new token.
 
 Owner-directed, the same day: the Modal's handle changes the template editor's width only. In the Default and Wide
 modes it keeps the full height, not those modes' 14 : 11 shape, which had squeezed the body shell in one column.
+
+## Amendment, 24 December 2026: no Modal header while editing
+
+Owner-directed: while the Editor controls a template there is no Modal header (icon, label, x); the body shell and the
+Editor start at the frame's top. The Editor's Cancel returns to the cards. A kind not built yet shows no Editor and so
+no Cancel; it keeps the header with its x. The cards view is unchanged. Tried first: a spacing 4 stripe. No new token.
