@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-23: The body shell has no padding while a template is edited; the build shell
+  meets its edges (`admin-station-template-editor.css`, ADR 0043).
 - 2026-12-23: The Editor heading's On / Off switch is replaced by a device switcher after
   Elementor's: a Desktop circle at the heading row's right corner that opens Tablet and Mobile
   (`admin-station-template-devices.js` and `.css`, ADR 0043). The build shell takes

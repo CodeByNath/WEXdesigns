@@ -82,7 +82,9 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.doesNotMatch(cards.slice(0, cards.indexOf('.wex-wf {')), /--wex-color-(white|light|light-grey|dark|dark-grey|black|accent-\d)\b/);
   // With the editor open the navigation is hidden and the body shell takes its room.
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-product-sections \{\s*display: none;/);
-  assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 1 \/ 5;\s*max-inline-size: none;\s*margin-block-end: 0;\s*padding-inline: var\(--wex-space-16\);/);
+  assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 1 \/ 5;\s*max-inline-size: none;\s*margin-block-end: 0;\s*border-inline: 0;/);
+  // The body shell has no padding, in one column and in two.
+  assert.match(cards, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main \{\s*padding: 0;\s*\}/);
   // Close is left out of this modal only: the option belongs to the requester, the default keeps it.
   assert.match(modal, /footer: withFooter = true, dismiss: withDismiss = true, options: extraOptions \}\) \{/);
   assert.match(modal, /headerActions\.append\(optionsRoot, \.\.\.\(withDismiss \? \[dismiss\] : \[\]\)\);/);
@@ -181,7 +183,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*\/\*[\s\S]*?\*\/\s*align-self: stretch;\s*overflow: auto;\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\) calc\(-1 \* var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
   assert.match(editorStacked, /\[data-admin-template-editor-unit\] \{\s*--wex-editor-layers-padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\);\s*padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\) var\(--wex-admin-shell-drawer-body-end-inset\);/);
   // Stacked, the Editor and its footer are one fit-content module at the Modal's bottom; the design scrolls above.
-  assert.match(editorStacked, /\.wex-admin-modal__body:has\(\.wex-admin-template-main\) \{\s*grid-template-rows: minmax\(0, 1fr\);\s*grid-auto-rows: minmax\(0, max-content\);\s*overflow: hidden;/);
+  assert.match(editorStacked, /\.wex-admin-modal__body:has\(\.wex-admin-template-main\) \{\s*grid-template-rows: minmax\(0, 1fr\);\s*grid-auto-rows: minmax\(0, max-content\);\s*padding-block-start: 0;\s*overflow: hidden;/);
   assert.match(editorStacked, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*align-self: stretch;\s*overflow: auto;/);
   assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*\/\*[\s\S]*?\*\/\s*align-self: stretch;\s*overflow: auto;/);
   assert.doesNotMatch(editorStacked.slice(0, editorStacked.indexOf('\n}\n')), /position: absolute|padding-block-end: calc/);

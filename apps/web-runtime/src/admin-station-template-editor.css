@@ -114,6 +114,11 @@
   background: var(--wex-color-layer-02);
 }
 
+/* The body shell has no padding: the build shell meets its edges (Owner-directed, 23 December 2026). */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
+  padding: 0;
+}
+
 /* The build shell stretches across the body shell at every width, up to the Foundation's Content Width, and is
  * centred past it (Owner-directed, 22 December 2026). On Tablet and Mobile it takes the device's Break Points width
  * instead (Owner-directed, 23 December 2026). */
@@ -230,12 +235,10 @@
     margin-inline-end: var(--wex-space-16);
   }
 
-  /* The build shell is inset spacing 16 on every side, the same as its top (Owner-directed). */
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
     grid-column: 1 / 5;
     max-inline-size: none;
     margin-block-end: 0;
-    padding-inline: var(--wex-space-16);
     border-inline: 0;
   }
 
@@ -342,6 +345,7 @@
   .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__body:has(.wex-admin-template-main) {
     grid-template-rows: minmax(0, 1fr);
     grid-auto-rows: minmax(0, max-content);
+    padding-block-start: 0;
     overflow: hidden;
   }
 
