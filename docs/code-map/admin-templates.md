@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-23: Fixed: the Modal's handle no longer squeezes the template editor's height;
+  Default and Wide change its width only (`admin-station-template-editor.css`, ADR 0043).
 - 2026-12-23: The body shell has no padding while a template is edited; the build shell
   meets its edges (`admin-station-template-editor.css`, ADR 0043).
 - 2026-12-23: The Editor heading's On / Off switch is replaced by a device switcher after

@@ -189,3 +189,6 @@ and is not a step in the change history. The build shell follows it: Desktop is 
 Mobile their widths in the Foundation's Break Points (1024px and 767px), read from the Foundation's own list. It is
 a most width: a narrower body shell still fills. Tried and reverted at Owner request: one joined tab track, and
 light blue (accent selected) on the chosen circle. No new token.
+
+Owner-directed, the same day: the Modal's handle changes the template editor's width only. In the Default and Wide
+modes it keeps the full height, not those modes' 14 : 11 shape, which had squeezed the body shell in one column.

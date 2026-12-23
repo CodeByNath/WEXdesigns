@@ -83,6 +83,8 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // With the editor open the navigation is hidden and the body shell takes its room.
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-product-sections \{\s*display: none;/);
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 1 \/ 5;\s*max-inline-size: none;\s*margin-block-end: 0;\s*border-inline: 0;/);
+  // The Modal's handle changes the template editor's width only, never its height.
+  assert.match(cards, /\.wex-admin-modal\[data-admin-modal-owner="templates"\] > \.wex-admin-modal__surface\[data-admin-drawer-editing\] \{\s*block-size: 100%;/);
   // The body shell has no padding, in one column and in two.
   assert.match(cards, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main \{\s*padding: 0;\s*\}/);
   // Close is left out of this modal only: the option belongs to the requester, the default keeps it.

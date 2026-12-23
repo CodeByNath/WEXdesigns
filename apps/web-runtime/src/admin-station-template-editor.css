@@ -114,6 +114,12 @@
   background: var(--wex-color-layer-02);
 }
 
+/* The Modal's handle changes the template editor's width only: in every mode it keeps the full height, never the
+ * Default and Wide modes' own shape (Owner-directed, 23 December 2026). */
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] {
+  block-size: 100%;
+}
+
 /* The body shell has no padding: the build shell meets its edges (Owner-directed, 23 December 2026). */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
   padding: 0;
