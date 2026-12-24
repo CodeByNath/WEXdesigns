@@ -1,7 +1,7 @@
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const OUTLINE_STROKE_WIDTH = '1.5';
 
-/** @typedef {'list' | 'table' | 'columns' | 'filter' | 'plus' | 'user' | 'x' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'calendar' | 'clock' | 'tag' | 'layers' | 'tool' | 'cart' | 'user-group' | 'presentation-chart-bar' | 'pencil-square' | 'position-start' | 'position-center' | 'position-end' | 'position-stretch' | 'alignment-left' | 'alignment-center' | 'alignment-right' | 'alignment-justify' | 'row-up' | 'row-down' | 'row-reverse' | 'adjustments-horizontal' | 'link' | 'eye-dropper' | 'square-2-stack' | 'check' | 'tv' | 'computer-desktop' | 'device-tablet' | 'device-phone-mobile' | 'trash' | 'photo' | 'star'} SystemIconName */
+/** @typedef {'list' | 'table' | 'columns' | 'filter' | 'plus' | 'user' | 'x' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'calendar' | 'clock' | 'tag' | 'layers' | 'tool' | 'cart' | 'user-group' | 'presentation-chart-bar' | 'pencil-square' | 'position-start' | 'position-center' | 'position-end' | 'position-stretch' | 'alignment-left' | 'alignment-center' | 'alignment-right' | 'alignment-justify' | 'row-up' | 'row-down' | 'row-reverse' | 'adjustments-horizontal' | 'link' | 'eye-dropper' | 'square-2-stack' | 'check' | 'tv' | 'computer-desktop' | 'device-tablet' | 'device-phone-mobile' | 'trash' | 'photo' | 'star' | 'move'} SystemIconName */
 
 /* Heroicons 24/outline system glyphs, MIT License, Copyright Tailwind Labs. */
 /** @type {Record<SystemIconName, ReadonlyArray<readonly [string, Readonly<Record<string, string>>]>>} */
@@ -47,6 +47,8 @@ const systemIconShapes = {
   plus: [
     ['path', { d: 'M12 4.5v15m7.5-7.5h-15' }],
   ],
+  // Six dots, the grip an element is moved by; filled, as the three dots icon.
+  move: ['6', '12', '18'].flatMap((cx) => ['9', '15'].map((cy) => /** @type {const} */ (['circle', { cx, cy, r: '1.5', fill: 'currentColor', stroke: 'none' }]))),
   user: [
     ['circle', { cx: '12', cy: '8.25', r: '3.25' }],
     ['path', { d: 'M5.25 20.25a6.75 6.75 0 0 1 13.5 0' }],

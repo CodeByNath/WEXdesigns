@@ -272,3 +272,28 @@ buttons show no ring when pressed or clicked; keyboard focus still shows it. No 
 Owner-directed. The element dropdown shows neither its Search Input nor Browse all while every element is in view. They
 return when there are more elements than fit. Adding, removing and moving an element are shared actions, each one step in
 the change history whatever parents it touches.
+
+## Amendment, 24 December 2026: add, move and remove on the canvas
+
+Owner-directed, from an Elementor reference, superseding "the body shell takes no interaction" (above). Pointing at an
+element outlines it; a click selects it and shows the General tab. A small tab with slanted sides hangs from the top
+centre of its outline: plus (the Layers' element dropdown, adding inside it), six dots (move) and x (remove). It is the
+accent blue with white icons and shows on the selected and the pointed-at element; where the two would meet, only the
+selected one's shows. The Main wrapper has only the plus. The whole tab answers as one shape: pointed at, all
+of it takes the darker accent; pressed, open or focused it keeps the outline's blue.
+
+The plus opens the dropdown inside the element's blue outline. The outline grows to the height it needs as an overlay: the
+template keeps its size beneath. The overlay is the top bar's solid dark blue, its icons and labels white,
+with a gloss: a white shine from both lower corners at the existing Overlay Glass tint, kept to
+the two sides so nothing in the dropdown stands on it, and fading out with no visible edge.
+
+Opening the plus, adding, moving and removing on the canvas show the Layers tab; only a click on an element itself jumps
+to General.
+
+An element narrower than the dropdown is outlined as wide as it.
+The outline is the dropdown's frame there: it has no border or shadow of its own, and its elements stand four in a row.
+
+The six dots drag an element before or after another, or into a Div; a line, or a dashed box in an empty Div, shows where
+it lands. Escape drops it where it was. With the keyboard, the arrows move it among the elements beside it. Layers keeps
+its own add and delete; both use the same actions, each one step in the change history. A move that parts a shared row
+makes both fields rows of their own. Preview has none of this. No new token; `move` joins the system icons.

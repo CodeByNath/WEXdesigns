@@ -65,7 +65,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // No footer; the connections shell shows only in the editor view, so the cards' shell stretches across.
   assert.match(editor, /main\.className = 'wex-admin-drawer-main wex-admin-template-main';/);
   // The template's own Editor (standalone): built beside the locked service Editor, never importing it.
-  assert.match(editor, /const formEditor = createTemplateFormEditor\(document, connections, \(\) => leaveEditor\(\)\);/);
+  assert.match(editor, /const formEditor = createTemplateFormEditor\(document, connections, main, \(\) => leaveEditor\(\)\);/);
   assert.doesNotMatch(editor, /admin-station-(form-builder|editor-footer|connections-toggle)\.js/);
   const formEditor = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
   assert.doesNotMatch(formEditor, /admin-station-(form-builder|editor-footer|connections-toggle|product-editors)\.js/);
@@ -103,9 +103,9 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(editor, /editor\.dataset\.adminTemplatePath = path;\s*editor\.dataset\.adminTemplatePlace = id === 'footer' \? 'bottom' : 'top';/);
   assert.match(editor, /if \(BUILT_KINDS\.includes\(name\)\) editor\.append\(shell\);/);
   assert.match(cards, /\[data-admin-template-place="bottom"\]:not\(\[hidden\]\) \{\s*align-content: end;/);
-  // The body shell takes no interaction in the editor: no click selects a field there.
+  // The canvas answers clicks itself (admin-station-template-canvas.test.mjs); its text is never selected.
   assert.doesNotMatch(editor, /formEditor\.select\(field\)/);
-  assert.match(cards, /\.wex-admin-product-editor\[data-admin-template-editor\] \{\s*pointer-events: none;\s*user-select: none;/);
+  assert.match(cards, /\.wex-admin-product-editor\[data-admin-template-editor\] \{\s*user-select: none;/);
   // The selected shell: the blue outline with the direct admin UI outer-ring tokens, as the colour picker.
   assert.match(cards, /> \.wex-admin-template-canvas\[data-form-builder-selected\] \{\s*outline: var\(--wex-outer-ring-width\) solid var\(--wex-outer-ring-color\);\s*outline-offset: calc\(-1 \* var\(--wex-outer-ring-width\)\);/);
   // The Main wrapper keeps its shell height; added elements get none until the Editor controls set it.

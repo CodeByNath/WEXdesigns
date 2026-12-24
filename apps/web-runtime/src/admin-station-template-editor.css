@@ -4,6 +4,7 @@
 @import "./admin-station-template-devices.css";
 @import "./admin-station-template-bar.css";
 @import "./admin-station-template-preview.css";
+@import "./admin-station-template-canvas.css";
 
 /* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
  * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */
@@ -184,10 +185,9 @@
   opacity: var(--wex-opacity-disabled);
 }
 
-/* The body shell takes no interaction while the editor is open (Owner-directed): nothing in it is clicked,
- * selected, moved or dragged; everything is controlled from the Editor. */
+/* Elements are pointed at, selected, added, moved and removed on the canvas (Owner-directed, 24 December 2026;
+ * admin-station-template-canvas.css); its text is never selected. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] {
-  pointer-events: none;
   user-select: none;
 }
 

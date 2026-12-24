@@ -1,0 +1,219 @@
+/* Working on the canvas (Owner-directed, 24 December 2026): the pointed-at element's outline, the tab that adds, moves and
+ * removes, and the drop line. They lie over the page; admin-station-template-canvas.js measures their places. */
+.wex-admin-drawer-main.wex-admin-template-main {
+  position: relative;
+  isolation: isolate;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main > :is(.wex-admin-template-control, .wex-admin-template-drop) {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--wex-admin-template-control-y);
+  inset-inline-start: var(--wex-admin-template-control-x);
+  box-sizing: border-box;
+  inline-size: var(--wex-admin-template-control-width);
+  max-inline-size: none;
+  block-size: var(--wex-admin-template-control-height);
+  margin: 0;
+  pointer-events: none;
+}
+
+.wex-admin-template-main > :is(.wex-admin-template-control, .wex-admin-template-drop)[hidden],
+.wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-template-control {
+  display: none;
+}
+
+/* The plus opens its dropdown inside the element's own blue outline (Owner-directed): the outline grows to the height it
+ * needs, as an overlay in the top bar's dark blue, so the page under it keeps its size. An element narrower than the
+ * dropdown is outlined as wide as the dropdown. Its gloss (Owner-directed) is a white shine rising from both lower
+ * corners, at the Overlay Glass tint; its top stays the bar's plain blue, so the two still meet as one. The shine keeps
+ * to the two sides: icons and labels stand on the plain blue (Owner-directed). It is round and
+ * fades ever slower, by the square of the distance, so no line shows where it ends (Owner-directed). */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main > .wex-admin-template-control:has(> .wex-admin-template-element-menu:not([hidden])) {
+  --wex-admin-template-control-left: var(--wex-admin-template-control-open-x);
+  --wex-admin-template-control-shine:
+    color-mix(in srgb, var(--wex-color-on-accent) var(--wex-overlay-glass-tint), transparent),
+    color-mix(in srgb, var(--wex-color-on-accent) calc(var(--wex-overlay-glass-tint) * 9 / 16), transparent) 25%,
+    color-mix(in srgb, var(--wex-color-on-accent) calc(var(--wex-overlay-glass-tint) / 4), transparent) 50%,
+    color-mix(in srgb, var(--wex-color-on-accent) calc(var(--wex-overlay-glass-tint) / 16), transparent) 75%,
+    transparent;
+  inset-inline-start: var(--wex-admin-template-control-open-x);
+  inline-size: var(--wex-admin-template-control-open-width);
+  block-size: auto;
+  min-block-size: var(--wex-admin-template-control-height);
+  padding-block: var(--wex-space-40) var(--wex-space-16);
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
+  --wex-admin-template-control-side: calc(50% - var(--wex-admin-shell-sidebar-expanded) / 2 + var(--wex-space-24));
+  background:
+    radial-gradient(farthest-side at bottom left, var(--wex-admin-template-control-shine)) left / var(--wex-admin-template-control-side) 100% no-repeat,
+    radial-gradient(farthest-side at bottom right, var(--wex-admin-template-control-shine)) right / var(--wex-admin-template-control-side) 100% no-repeat,
+    var(--wex-color-background-accent-hover);
+  pointer-events: auto;
+}
+
+/* The element's own ring gives way to the grown one. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main:has(> .wex-admin-template-control > .wex-admin-template-element-menu:not([hidden])) > .wex-admin-product-editor[data-admin-template-editor] [data-form-builder-selected],
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main:has(> .wex-admin-template-control > .wex-admin-template-element-menu:not([hidden])) > .wex-admin-product-editor[data-admin-template-editor] > .wex-admin-template-canvas[data-form-builder-selected] {
+  outline: 0;
+}
+
+/* The selected element draws its own ring; the pointed-at one is outlined here, thinner. */
+.wex-admin-template-control[data-template-control="hover"] {
+  outline: var(--wex-border-width-default) solid var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-border-width-default));
+}
+
+/* The tab hangs from the outline's top centre, after the Owner's reference: slanted sides and rounded lower corners. Each
+ * half of its shape is a leaning box, spacing 12 in over the tab's height. */
+.wex-admin-template-control__tab {
+  --wex-admin-template-control-size: var(--wex-space-24);
+  position: absolute;
+  inset-block-start: 0;
+  z-index: 1;
+  inset-inline-start: calc(var(--wex-admin-template-control-tab-x) - var(--wex-admin-template-control-left, var(--wex-admin-template-control-x)));
+  display: flex;
+  block-size: var(--wex-admin-template-control-size);
+  color: var(--wex-color-on-accent);
+  pointer-events: auto;
+}
+
+.wex-admin-template-control__tab::before,
+.wex-admin-template-control__tab::after {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  border-end-start-radius: var(--wex-radius-small);
+  border-end-end-radius: var(--wex-radius-small);
+  background: var(--wex-outer-ring-color);
+  content: '';
+}
+
+.wex-admin-template-control__tab::before {
+  inset-inline: 0 50%;
+  transform: skewX(atan2(var(--wex-space-12), var(--wex-admin-template-control-size)));
+  transform-origin: top;
+}
+
+.wex-admin-template-control__tab::after {
+  inset-inline: 50% 0;
+  transform: skewX(calc(-1 * atan2(var(--wex-space-12), var(--wex-admin-template-control-size))));
+  transform-origin: top;
+}
+
+/* The whole shape answers as one button: pointed at, all of it turns dark blue, never a square in it. Pressed, open or
+ * focused it keeps its default blue (Owner-directed). Its first and last actions reach the slanted sides. */
+.wex-admin-template-control__tab:has(> .wex-admin-template-control__button:hover:not(:active, [aria-expanded="true"]))::before,
+.wex-admin-template-control__tab:has(> .wex-admin-template-control__button:hover:not(:active, [aria-expanded="true"]))::after {
+  background: var(--wex-color-background-accent-hover);
+}
+
+.wex-admin-template-control__button {
+  box-sizing: content-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--wex-admin-template-control-size);
+  block-size: var(--wex-admin-template-control-size);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wex-admin-template-control__button:first-child {
+  padding-inline-start: var(--wex-space-12);
+}
+
+.wex-admin-template-control__button:nth-last-child(1 of :not([hidden])) {
+  padding-inline-end: var(--wex-space-12);
+}
+
+.wex-admin-template-control__button[hidden],
+.wex-admin-template-control[data-template-control-plain] > .wex-admin-template-control__tab {
+  display: none;
+}
+
+.wex-admin-template-control__button > svg {
+  inline-size: var(--wex-button-small-icon-size);
+  block-size: var(--wex-button-small-icon-size);
+}
+
+/* Keyboard focus also rings its icon, to tell it from the other two; never a square round the button. */
+.wex-admin-template-control__button:focus-visible {
+  outline: 0;
+}
+
+.wex-admin-template-control__button:focus-visible > svg {
+  border-radius: 50%;
+  outline: var(--wex-border-width-default) solid var(--wex-color-on-accent);
+  outline-offset: var(--wex-border-width-default);
+}
+
+.wex-admin-template-control__button[data-template-move] {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* The same dropdown as the Layers plus, centred under the tab. The blue outline is its frame, so it has no border or
+ * shadow of its own, and its elements stand four in a row (Owner-directed); the Layers' keeps its three columns. */
+.wex-admin-template-control > .wex-admin-template-element-menu {
+  --wex-color-focus: var(--wex-color-on-accent);
+  position: relative;
+  inset: auto;
+  inline-size: var(--wex-admin-shell-sidebar-expanded);
+  margin-inline: auto;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+.wex-admin-template-control > .wex-admin-template-element-menu > .wex-admin-template-element-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* White on the dark blue, as the top bar's own buttons; pointed at or pressed, a tile takes the accent blue. */
+.wex-admin-template-control > .wex-admin-template-element-menu .wex-button {
+  --wex-outer-ring-color: var(--wex-color-on-accent);
+  --wex-outer-ring-gap-color: var(--wex-color-background-accent-hover);
+  --wex-button-background-hover: var(--wex-color-background-accent);
+  --wex-button-background-pressed: var(--wex-color-background-accent);
+  --wex-button-foreground-default: var(--wex-color-on-accent);
+  --wex-button-foreground-hover: var(--wex-color-on-accent);
+  --wex-button-foreground-pressed: var(--wex-color-on-accent);
+}
+
+/* While an element moves: it is dimmed where it was, and the line or box shows where it lands. */
+.wex-admin-template-main[data-template-dragging],
+.wex-admin-template-main[data-template-dragging] .wex-admin-template-control__button {
+  cursor: grabbing;
+}
+
+.wex-admin-template-body-element[data-template-moving] {
+  opacity: var(--wex-opacity-disabled);
+}
+
+.wex-admin-template-main > .wex-admin-template-drop[data-template-drop="into"] {
+  outline: var(--wex-outer-ring-width) dashed var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
+}
+
+.wex-admin-template-main > .wex-admin-template-drop[data-template-drop="row"] {
+  border-block-start: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+}
+
+.wex-admin-template-main > .wex-admin-template-drop[data-template-drop="column"] {
+  border-inline-start: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+}
+
+/* Preview is the page alone: nothing on it can be pointed at or changed. */
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-main > .wex-admin-template-control {
+  display: none;
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-main > .wex-admin-product-editor {
+  pointer-events: none;
+}

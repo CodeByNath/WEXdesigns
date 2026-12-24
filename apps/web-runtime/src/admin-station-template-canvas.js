@@ -1,0 +1,273 @@
+import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
+import { moveTemplateElement, removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
+import { createSystemIcon } from './admin-station-system-icons.js';
+
+/**
+ * Working on the canvas itself (Owner-directed, 24 December 2026), after Elementor's: pointing at an element outlines it,
+ * a click selects it, and a small tab at the top centre of its outline adds an element inside it, moves it or removes it.
+ * The Main wrapper only adds. The tab, the outline and the drop line lie over the page, never in it, so the template and
+ * its change history hold elements only. Their places are runtime measures, handed to the stylesheet as properties.
+ * @typedef {{ frame: HTMLElement, tab: HTMLElement, add: HTMLButtonElement, move: HTMLButtonElement,
+ *   remove: HTMLButtonElement, menu: HTMLElement, field: Element | null }} Control
+ */
+const PLACE = '--wex-admin-template-control-';
+const OVERLAY = '.wex-admin-template-control, .wex-admin-template-drop';
+/** A press that moves less than this is a click, as the Editor's handle. */
+const DRAG_START = 3;
+/** The share of a Div's height, at either end, that drops beside it; its middle drops into it. */
+const EDGE = 0.25;
+
+/**
+ * @param {Document} document @param {HTMLElement} main the body shell, which scrolls
+ * @param {{ selected: () => Element | null, choose: (field: Element, settings: boolean) => void }} editor `choose` selects
+ *   `field` and draws the Editor again; with `settings` it shows the field's settings, else the Layers.
+ */
+export function createTemplateCanvas(document, main, editor) {
+  /** @param {Element | null} target the element of the open template at `target` */
+  const fieldAt = (target) => {
+    const field = target?.closest('[data-template-element], .wex-admin-template-canvas') ?? null;
+    const form = editor.selected()?.closest('[data-admin-template-editor]');
+    return field && form?.contains(field) ? field : null;
+  };
+  /** @param {Element} field */
+  const isRoot = (field) => field.classList.contains('wex-admin-template-canvas');
+
+  /** @param {'hover' | 'selected'} kind @returns {Control} */
+  const createControl = (kind) => {
+    const frame = document.createElement('div');
+    frame.className = 'wex-admin-template-control';
+    frame.dataset.templateControl = kind;
+    frame.hidden = true;
+    const tab = document.createElement('div');
+    tab.className = 'wex-admin-template-control__tab';
+    tab.setAttribute('role', 'group');
+    /** @param {'plus' | 'move' | 'x'} icon */
+    const button = (icon) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'wex-admin-template-control__button';
+      item.append(createSystemIcon(document, icon));
+      tab.append(item);
+      return item;
+    };
+    const add = button('plus');
+    add.setAttribute('aria-haspopup', 'menu');
+    add.setAttribute('aria-expanded', 'false');
+    const move = button('move');
+    move.dataset.templateMove = '';
+    move.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown');
+    const remove = button('x');
+    /** @type {Control} */
+    const control = { frame, tab, add, move, remove, menu: tab, field: null };
+    control.menu = createTemplateElementMenu(document, () => control.field, add, frame, {
+      opened: () => { if (control.field) editor.choose(control.field, false); place(control); frame.scrollIntoView({ block: 'nearest' }); },
+      added: () => { if (control.field) editor.choose(control.field, false); add.focus({ preventScroll: true }); },
+    });
+    frame.append(tab, control.menu);
+    main.append(frame);
+    return control;
+  };
+
+  const drop = document.createElement('div');
+  drop.className = 'wex-admin-template-drop';
+  drop.hidden = true;
+
+  /** @param {HTMLElement} box @param {{ x: number, y: number, width: number, height: number }} at from the window's corner */
+  const setPlace = (box, at) => {
+    const shell = main.getBoundingClientRect();
+    const values = { x: at.x - shell.x + main.scrollLeft, y: at.y - shell.y + main.scrollTop, width: at.width, height: at.height };
+    for (const [name, value] of Object.entries(values)) box.style.setProperty(`${PLACE}${name}`, `${value}px`);
+  };
+
+  /** Lays the control over its field; its tab, and the outline its dropdown opens in, are centred on it and never pass the
+   * body shell's sides.
+   * @param {Control} control */
+  const place = (control) => {
+    const { frame, tab, menu, field } = control;
+    frame.hidden = !field?.isConnected;
+    if (!field || frame.hidden) return;
+    const label = isRoot(field) ? 'Main wrapper' : field.getAttribute('data-field-label') ?? 'Div';
+    tab.setAttribute('aria-label', `${label} actions`);
+    for (const [button, text] of /** @type {const} */ ([[control.add, 'Add New to'], [control.move, 'Move'], [control.remove, 'Delete']])) {
+      button.setAttribute('aria-label', `${text} ${label}`);
+      button.title = `${text} ${label}`;
+    }
+    control.move.hidden = isRoot(field);
+    control.remove.hidden = isRoot(field);
+    const at = field.getBoundingClientRect();
+    const shell = main.getBoundingClientRect();
+    setPlace(frame, at);
+    const openWidth = Math.max(at.width, menu.offsetWidth);
+    for (const [name, width] of /** @type {const} */ ([['tab', tab.offsetWidth], ['open', openWidth]])) {
+      const centred = at.x - shell.x + (at.width - width) / 2;
+      const start = Math.max(0, Math.min(centred, main.clientWidth - width));
+      frame.style.setProperty(`${PLACE}${name}-x`, `${start + main.scrollLeft}px`);
+    }
+    frame.style.setProperty(`${PLACE}open-width`, `${openWidth}px`);
+  };
+
+  const chosen = createControl('selected');
+  const hovered = createControl('hover');
+  main.append(drop);
+
+  /** Points at `field`. The selected element keeps its own tab, and where the two tabs would meet only its tab shows.
+   * @param {Element | null} field */
+  const hover = (field) => {
+    if (field === hovered.field && field) return;
+    hovered.field = field === chosen.field ? null : field;
+    hovered.frame.removeAttribute('data-template-control-plain');
+    place(hovered);
+    if (hovered.frame.hidden || chosen.frame.hidden) return;
+    const a = hovered.tab.getBoundingClientRect();
+    const b = chosen.tab.getBoundingClientRect();
+    const meet = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    hovered.frame.toggleAttribute('data-template-control-plain', meet);
+  };
+
+  /** The selected element or its place changed. */
+  const refresh = () => {
+    const field = editor.selected();
+    const form = field?.closest('[data-admin-template-editor]');
+    chosen.field = field && form?.querySelector('.wex-admin-template-canvas') ? field : null;
+    place(chosen);
+    hover(null);
+    const canvas = form?.querySelector('.wex-admin-template-canvas');
+    if (canvas) observer?.observe(canvas);
+  };
+  const View = document.defaultView;
+  const observer = View && 'ResizeObserver' in View ? new View.ResizeObserver(() => { place(chosen); hover(null); }) : null;
+  observer?.observe(main);
+
+  main.addEventListener('pointermove', (event) => {
+    if (drag || event.pointerType === 'touch' || !chosen.menu.hidden || !(event.target instanceof Element) || event.target.closest(OVERLAY)) return;
+    hover(fieldAt(event.target));
+  });
+  main.addEventListener('pointerleave', () => { if (!drag) hover(null); });
+  main.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || event.target.closest(OVERLAY)) return;
+    const field = fieldAt(event.target);
+    if (field) editor.choose(field, true);
+  });
+
+  /** Two elements share a line when one stands beside the other. @param {Element} field */
+  const besideOthers = (field) => {
+    const at = field.getBoundingClientRect();
+    return templateElementsIn(field.parentElement ?? field).some((other) => {
+      const box = other.getBoundingClientRect();
+      return other !== field && box.top < at.bottom && at.top < box.bottom;
+    });
+  };
+
+  /** Where `field` lands at a point: a parent and the element it goes before, or none for its end.
+   * @param {Element} field @param {number} x @param {number} y @returns {{ parent: Element, before: Element | null } | null} */
+  const landing = (field, x, y) => {
+    const under = document.elementsFromPoint(x, y).find((node) => !node.closest(OVERLAY)) ?? null;
+    const root = field.closest('.wex-admin-template-canvas');
+    // The empty room around the page belongs to the Main wrapper.
+    const target = fieldAt(under) ?? (under && main.contains(under) ? root : null);
+    if (!target || field.contains(target)) return null;
+    const others = (/** @type {Element} */ parent) => templateElementsIn(parent).filter((other) => other !== field);
+    const holds = isRoot(target) || target.getAttribute('data-template-element') === 'div';
+    if (!isRoot(target) && target.parentElement) {
+      const at = target.getBoundingClientRect();
+      const share = besideOthers(target) ? (x - at.left) / at.width : (y - at.top) / at.height;
+      const edge = holds ? EDGE : 0.5;
+      if (share < edge) return { parent: target.parentElement, before: target };
+      if (share >= 1 - edge) {
+        const row = others(target.parentElement);
+        return { parent: target.parentElement, before: row[row.indexOf(target) + 1] ?? null };
+      }
+    }
+    const before = others(target).find((other) => {
+      const at = other.getBoundingClientRect();
+      if (y < at.top) return true;
+      return y <= at.bottom && (besideOthers(other) ? x < at.left + at.width / 2 : y < at.top + at.height / 2);
+    });
+    return { parent: target, before: before ?? null };
+  };
+
+  /** A line where it lands, or the whole of an empty element. @param {Element} field @param {ReturnType<typeof landing>} at */
+  const showDrop = (field, at) => {
+    drop.hidden = !at;
+    if (!at) return;
+    const others = templateElementsIn(at.parent).filter((other) => other !== field);
+    const beside = at.before ?? others.at(-1);
+    const box = (beside ?? at.parent).getBoundingClientRect();
+    const across = beside ? besideOthers(beside) : false;
+    drop.dataset.templateDrop = beside ? (across ? 'column' : 'row') : 'into';
+    const end = beside && !at.before;
+    setPlace(drop, { x: end && across ? box.right : box.x, y: end && !across ? box.bottom : box.y, width: box.width, height: box.height });
+  };
+
+  /** @type {{ field: Element, x: number, y: number, moved: boolean, at: ReturnType<typeof landing> } | null} */
+  let drag = null;
+  const endDrag = () => {
+    drag?.field.removeAttribute('data-template-moving');
+    main.removeAttribute('data-template-dragging');
+    drop.hidden = true;
+    drag = null;
+  };
+  for (const control of [chosen, hovered]) {
+    control.move.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || !control.field) return;
+      drag = { field: control.field, x: event.clientX, y: event.clientY, moved: false, at: null };
+      control.move.setPointerCapture(event.pointerId);
+    });
+    control.move.addEventListener('pointermove', (event) => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_START) return;
+      drag.moved = true;
+      drag.field.setAttribute('data-template-moving', '');
+      main.setAttribute('data-template-dragging', '');
+      drag.at = landing(drag.field, event.clientX, event.clientY);
+      showDrop(drag.field, drag.at);
+    });
+    control.move.addEventListener('pointerup', () => {
+      if (!drag) return;
+      const { field, at, moved } = drag;
+      endDrag();
+      if (moved && at) moveTemplateElement(field, at.parent, at.before);
+      editor.choose(field, false);
+    });
+    control.move.addEventListener('pointercancel', endDrag);
+    // The keyboard moves it among the elements beside it.
+    control.move.addEventListener('keydown', (event) => {
+      const back = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+      const field = control.field;
+      const parent = field?.parentElement;
+      if (!field || !parent || (!back && event.key !== 'ArrowDown' && event.key !== 'ArrowRight')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const row = templateElementsIn(parent);
+      const index = row.indexOf(field);
+      if (back ? index === 0 : index === row.length - 1) return;
+      moveTemplateElement(field, parent, (back ? row[index - 1] : row[index + 2]) ?? null);
+      editor.choose(field, false);
+    });
+    control.remove.addEventListener('click', () => {
+      const field = control.field;
+      const parent = field?.parentElement;
+      const selected = editor.selected();
+      if (!field || !parent || !selected) return;
+      removeTemplateElement(field);
+      editor.choose(field.contains(selected) ? parent : selected, false);
+      chosen.add.focus({ preventScroll: true });
+    });
+  }
+  // The pointed-at element is selected first, then the selected element's own dropdown opens.
+  hovered.add.addEventListener('click', (event) => {
+    event.stopImmediatePropagation();
+    if (!hovered.field) return;
+    editor.choose(hovered.field, false);
+    chosen.add.click();
+  }, true);
+  // Escape drops the element where it was; it leaves nothing else to close.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !drag) return;
+    event.preventDefault();
+    event.stopPropagation();
+    endDrag();
+  }, true);
+
+  return { refresh };
+}

@@ -186,7 +186,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   connections.className = 'wex-admin-drawer-connections';
   /** @type {() => void} */
   let leaveEditor = () => {};
-  const formEditor = createTemplateFormEditor(document, connections, () => leaveEditor());
+  const formEditor = createTemplateFormEditor(document, connections, main, () => leaveEditor());
   /** @type {(path: string, name: string) => void} */
   let create = () => {};
   const body = document.createDocumentFragment();
@@ -279,7 +279,7 @@ export function openTemplateEditor(shell, groups, trigger) {
     const target = event.target instanceof Element ? event.target : null;
     const card = target?.closest('[data-admin-template-open]');
     if (card instanceof HTMLElement && card.dataset.adminTemplateOpen) open(card.dataset.adminTemplateOpen);
-    // The body shell takes no interaction in the editor (Owner-directed): everything is controlled from the Editor.
+    // In the editor the canvas answers clicks itself (admin-station-template-canvas.js).
   });
   // Choosing a section in the navigation while editing leaves the editor for that section's cards.
   nav.addEventListener('click', () => leave());

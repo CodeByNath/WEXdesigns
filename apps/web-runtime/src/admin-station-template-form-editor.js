@@ -3,6 +3,7 @@ import { ADMIN_FIELD_HISTORY_EVENT } from './admin-station-field-history.js';
 import { createFieldOptions } from './admin-station-field-options.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateBar } from './admin-station-template-bar.js';
+import { createTemplateCanvas } from './admin-station-template-canvas.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
 import { noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './admin-station-template-history.js';
 
@@ -27,11 +28,12 @@ const COMPACT_QUERY = '(max-width: 767px)';
 const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer';
 
 /**
- * Builds the Editor in the connections shell `host`. `leave` closes the editor (Cancel).
- * @param {Document} document @param {HTMLElement} host @param {() => void} leave
+ * Builds the Editor in the connections shell `host`, and what works on the canvas in the body shell `main`. `leave` closes
+ * the editor (Cancel).
+ * @param {Document} document @param {HTMLElement} host @param {HTMLElement} main @param {() => void} leave
  * @returns {TemplateFormEditor}
  */
-export function createTemplateFormEditor(document, host, leave) {
+export function createTemplateFormEditor(document, host, main, leave) {
   const unit = document.createElement('section');
   unit.className = 'wex-admin-drawer-section';
   unit.dataset.adminDrawerUnit = 'quick-actions';
@@ -192,15 +194,27 @@ export function createTemplateFormEditor(document, host, leave) {
       name.textContent = selected.getAttribute('data-field-label') ?? '';
       heading.append(icon, name);
       layout?.append(createFieldOptions(document, selected));
-      layers.append(createTemplateLayers(document, selected, (field) => {
-        selected?.removeAttribute('data-form-builder-selected');
-        selected = field;
-        selected.setAttribute('data-form-builder-selected', '');
-        draw();
-      }));
+      layers.append(createTemplateLayers(document, selected, choose));
     }
     bar.refresh(form());
+    canvas.refresh();
   };
+  /** Selects an element, from its layer or on the canvas. @param {Element} field */
+  const choose = (field) => {
+    selected?.removeAttribute('data-form-builder-selected');
+    selected = field;
+    selected.setAttribute('data-form-builder-selected', '');
+    draw();
+  };
+  const canvas = createTemplateCanvas(document, main, {
+    selected: () => selected,
+    // Working on the canvas (adding, moving, removing) shows Layers; only a click on an element itself jumps to its
+    // settings, the General tab (Owner-directed).
+    choose: (field, settings) => {
+      choose(field);
+      tabs.querySelector(`[data-form-tab-for="${settings ? 'general' : 'layers'}"]`)?.dispatchEvent(new Event('click'));
+    },
+  });
 
   /* Every change reports through the change history; going back redraws once it is done, below. */
   host.ownerDocument.addEventListener(ADMIN_FIELD_HISTORY_EVENT, (event) => {
@@ -209,6 +223,7 @@ export function createTemplateFormEditor(document, host, leave) {
     if (event instanceof CustomEvent && event.detail?.restored) return;
     if (event.target instanceof Element) noteLayoutChange(editor, event.target);
     bar.refresh(editor);
+    canvas.refresh();
   });
   /** Goes back, then shows it. When the selected element is gone, the Main wrapper is selected.
    * @param {(editor: Element) => void} back */

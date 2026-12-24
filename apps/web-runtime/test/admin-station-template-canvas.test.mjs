@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { moveTemplateElement } from '../src/admin-station-template-elements.js';
+import { systemIconNames } from '../src/admin-station-system-icons.js';
+
+const read = (name) => readFileSync(new URL(`../src/admin-station-template-${name}`, import.meta.url), 'utf8');
+const canvas = read('canvas.js');
+const css = read('canvas.css');
+
+/** Just enough of an element to be moved: its parent, its children and its shared row. */
+function element(name, ...children) {
+  const attributes = new Map([['data-template-element', 'div']]);
+  const self = {
+    name, parentElement: null, children: [], childNodes: [],
+    getAttribute: (key) => attributes.get(key) ?? null,
+    hasAttribute: (key) => attributes.has(key),
+    setAttribute: (key, value) => attributes.set(key, value),
+    removeAttribute: (key) => attributes.delete(key),
+    querySelector: () => null,
+    closest: () => null,
+    contains: (other) => { for (let at = other; at; at = at.parentElement) if (at === self) return true; return false; },
+    insertBefore: (child, before) => {
+      if (child.parentElement) child.parentElement.children = child.parentElement.children.filter((other) => other !== child);
+      self.children.splice(before ? self.children.indexOf(before) : self.children.length, 0, child);
+      child.parentElement = self;
+    },
+  };
+  children.forEach((child) => self.insertBefore(child, null));
+  return self;
+}
+const names = (parent) => parent.children.map((child) => child.name).join();
+
+test('an element moves within its parent and into another, never into itself or onto its own place', () => {
+  const inner = element('inner');
+  const [a, b, c] = [element('a', inner), element('b'), element('c')];
+  const root = element('root', a, b, c);
+  assert.equal(moveTemplateElement(a, root, b), false);
+  assert.equal(moveTemplateElement(a, root, a), false);
+  assert.equal(moveTemplateElement(c, root, null), false);
+  assert.equal(moveTemplateElement(a, inner, null), false);
+  assert.equal(names(root), 'a,b,c');
+  assert.equal(moveTemplateElement(c, root, a), true);
+  assert.equal(names(root), 'c,a,b');
+  assert.equal(moveTemplateElement(b, a, inner), true);
+  assert.equal(names(root), 'c,a');
+  assert.equal(names(a), 'b,inner');
+});
+
+test('a shared row ends when one of its two fields moves away or something lands between them', () => {
+  const [a, b, c] = [element('a'), element('b'), element('c')];
+  a.setAttribute('data-field-row', 'first');
+  b.setAttribute('data-field-row', 'second');
+  const root = element('root', a, b, c);
+  moveTemplateElement(c, root, a);
+  assert.equal(a.getAttribute('data-field-row'), 'first');
+  moveTemplateElement(c, root, b);
+  assert.equal(a.getAttribute('data-field-row'), null);
+  assert.equal(b.getAttribute('data-field-row'), null);
+});
+
+test('the canvas tab adds, moves and removes with the Layers\' own actions; the Main wrapper only adds', () => {
+  assert.match(canvas, /createTemplateElementMenu\(document, \(\) => control\.field, add, frame, /);
+  assert.match(canvas, /control\.move\.hidden = isRoot\(field\);\s*control\.remove\.hidden = isRoot\(field\);/);
+  for (const icon of ['plus', 'move', 'x']) assert.ok(systemIconNames.has(icon), icon);
+  // A click selects and shows the settings; the same press on the tab never does.
+  assert.match(canvas, /if \(field\) editor\.choose\(field, true\);/);
+  // Everything else done on the canvas shows Layers: opening the plus, adding, moving and removing (Owner-directed).
+  assert.match(read('form-editor.js'), /data-form-tab-for="\$\{settings \? 'general' : 'layers'\}"/);
+  assert.match(canvas, /opened: \(\) => \{ if \(control\.field\) editor\.choose\(control\.field, false\);/);
+  assert.equal((canvas.match(/editor\.choose\([^;]*, true\);/g) ?? []).length, 1);
+  // Keyboard: the arrows move it, Escape drops a dragged one where it was.
+  assert.match(canvas, /event\.key === 'ArrowUp' \|\| event\.key === 'ArrowLeft'/);
+  assert.match(canvas, /if \(event\.key !== 'Escape' \|\| !drag\) return;/);
+});
+
+test('the tab answers as one shape, and its dropdown opens inside the outline, which grows to hold it', () => {
+  // The state colours the shape's two halves; no button in it has a background of its own.
+  assert.match(css, /__tab:has\(> \.wex-admin-template-control__button:hover:not\(:active, \[aria-expanded="true"\]\)\)::after \{\s*background: var\(--wex-color-background-accent-hover\);/);
+  assert.doesNotMatch(css, /__button[^{,]*\{[^}]*background: var/);
+  assert.match(css, /__button:focus-visible \{\s*outline: 0;/);
+  // At rest it is the outline's own blue, by the same token (Owner-directed).
+  assert.match(css, /border-end-end-radius: var\(--wex-radius-small\);\s*background: var\(--wex-outer-ring-color\);/);
+  // Both halves round both lower corners, so neither pokes out of the other.
+  assert.match(css, /border-end-start-radius: var\(--wex-radius-small\);\s*border-end-end-radius: var\(--wex-radius-small\);/);
+  assert.match(css, /:has\(> \.wex-admin-template-element-menu:not\(\[hidden\]\)\) \{[^}]*block-size: auto;\s*min-block-size: var\(--wex-admin-template-control-height\);/);
+});
+
+test('on the canvas the dropdown has no border of its own and its elements stand four in a row', () => {
+  assert.match(css, /template-control > \.wex-admin-template-element-menu \{[^}]*border-color: transparent;\s*background: transparent;\s*box-shadow: none;/);
+  // The overlay is the top bar's dark blue, solid, with white icons and labels.
+  assert.match(css, /min-block-size: var\(--wex-admin-template-control-height\);[^}]*background:[^;}]*var\(--wex-color-background-accent-hover\);/);
+  // Its gloss is white at the Overlay Glass tint, from both lower corners.
+  assert.match(css, /control-shine:\s*color-mix\(in srgb, var\(--wex-color-on-accent\) var\(--wex-overlay-glass-tint\), transparent\),/);
+  // It keeps to the sides, never behind the icons or labels.
+  assert.match(css, /radial-gradient\(farthest-side at bottom left, [^;]* left \/ var\(--wex-admin-template-control-side\) 100% no-repeat,\s*radial-gradient\(farthest-side at bottom right, [^;]* right \/ var\(--wex-admin-template-control-side\) 100% no-repeat,/);
+  assert.match(css, /element-menu \.wex-button \{[^}]*--wex-button-foreground-default: var\(--wex-color-on-accent\);/);
+  assert.match(css, /element-menu > \.wex-admin-template-element-grid \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+  assert.match(read('layers.css'), /element-grid \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
+});
+
+test('every element opens the one shared frame at its full size, however narrow the element is', () => {
+  // One frame for all: the selected element's; a pointed-at one is selected first and opens the same.
+  assert.equal((canvas.match(/createTemplateElementMenu\(/g) ?? []).length, 1);
+  assert.match(canvas, /editor\.choose\(hovered\.field, false\);\s*chosen\.add\.click\(\);/);
+  // The dropdown keeps its own width, which the frame grows to; never the other way round.
+  assert.match(css, /template-control > \.wex-admin-template-element-menu \{[^}]*inline-size: var\(--wex-admin-shell-sidebar-expanded\);/);
+  assert.doesNotMatch(css, /template-control > \.wex-admin-template-element-menu \{[^}]*max-inline-size/);
+  assert.match(canvas, /Math\.max\(at\.width, menu\.offsetWidth\)/);
+  assert.match(read('layers.css'), /\.wex-dropdown-menu--default\.wex-admin-template-element-menu:focus-visible \{ outline: 0; \}/);
+});
+
+test('the canvas controls lie over the page, take their colours and sizes from tokens, and are gone in preview', () => {
+  assert.match(canvas, /main\.append\(frame\);/);
+  assert.match(css, /> :is\(\.wex-admin-template-control, \.wex-admin-template-drop\) \{\s*position: absolute;[^}]*pointer-events: none;/);
+  assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b[1-9]\d*(px|rem|deg)\b/);
+  assert.match(css, /:has\(\[data-template-previewing\]\) \.wex-admin-template-main > \.wex-admin-template-control \{\s*display: none;/);
+  assert.match(css, /:has\(\[data-template-previewing\]\) \.wex-admin-template-main > \.wex-admin-product-editor \{\s*pointer-events: none;/);
+});

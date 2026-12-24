@@ -77,9 +77,9 @@ test('moving an element from one parent to another is one step, its shared row a
 });
 
 test('the template editor uses its own history for the bar, the layers and going back', () => {
-  // Adding, removing and moving, shared by whatever offers them.
+  // Adding, removing and moving, for the Layers tab and the canvas alike.
   assert.equal((read('admin-station-template-elements.js').match(/  trackElementChange\(/g) ?? []).length, 3);
-  assert.doesNotMatch(read('admin-station-template-layers.js'), /trackElementChange|\.append\(element\)|field\.remove\(\)/);
+  assert.doesNotMatch(read('admin-station-template-layers.js') + read('admin-station-template-canvas.js'), /trackElementChange|\.append\(element\)|field\.remove\(\)/);
   assert.match(read('admin-station-template-bar.js'), /!form \|\| templateChangeCount\(form\) === 0/);
   const formEditor = read('admin-station-template-form-editor.js');
   assert.match(formEditor, /noteLayoutChange\(editor, event\.target\);/);
