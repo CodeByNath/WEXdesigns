@@ -1,9 +1,10 @@
 import { createTemplateLayers, fitLayerRows } from './admin-station-template-layers.js';
-import { ADMIN_FIELD_HISTORY_EVENT, undoAllFieldChanges, undoFieldChange } from './admin-station-field-history.js';
+import { ADMIN_FIELD_HISTORY_EVENT } from './admin-station-field-history.js';
 import { createFieldOptions } from './admin-station-field-options.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateBar } from './admin-station-template-bar.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
+import { noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './admin-station-template-history.js';
 
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
@@ -201,15 +202,29 @@ export function createTemplateFormEditor(document, host, leave) {
     bar.refresh(form());
   };
 
-  /* A press, a step back and Discard all report through the change history. */
+  /* Every change reports through the change history; going back redraws once it is done, below. */
   host.ownerDocument.addEventListener(ADMIN_FIELD_HISTORY_EVENT, (event) => {
     const editor = form();
     if (!editor || !(event.target instanceof Node) || (event.target !== editor && !editor.contains(event.target))) return;
-    if (event instanceof CustomEvent && event.detail?.restored) draw();
-    else bar.refresh(editor);
+    if (event instanceof CustomEvent && event.detail?.restored) return;
+    if (event.target instanceof Element) noteLayoutChange(editor, event.target);
+    bar.refresh(editor);
   });
-  bar.onUndo(() => { const editor = form(); if (editor) undoFieldChange(editor); });
-  bar.onDiscard(() => { const editor = form(); if (editor) undoAllFieldChanges(editor); });
+  /** Goes back, then shows it. When the selected element is gone, the Main wrapper is selected.
+   * @param {(editor: Element) => void} back */
+  const goBack = (back) => {
+    const editor = form();
+    if (!editor) return;
+    back(editor);
+    if (!editor.contains(selected)) {
+      selected?.removeAttribute('data-form-builder-selected');
+      selected = editor.querySelector(':scope > [data-field-name]:not([hidden])');
+      selected?.setAttribute('data-form-builder-selected', '');
+    }
+    draw();
+  };
+  bar.onUndo(() => goBack(undoTemplateChange));
+  bar.onDiscard(() => goBack(undoAllTemplateChanges));
 
   return {
     host, unit, bar: bar.element,

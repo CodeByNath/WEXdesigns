@@ -1,6 +1,7 @@
 import { createHeaderActionIcon } from './admin-station-nav-actions.js';
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateBodyElement, createTemplateElementIcon } from './admin-station-template-element-icons.js';
+import { trackElementChange } from './admin-station-template-history.js';
 
 /** Local Header editor state only; no host records or persistence. */
 const expanded = new WeakMap();
@@ -81,10 +82,12 @@ export function createTemplateLayers(document, selected, onSelect) {
         event.stopPropagation();
         const parent = field.parentElement ?? root;
         const removingSelected = field === selected || field.contains(selected);
-        field.remove();
-        if (![...parent.children].some((child) => child.hasAttribute('data-template-element'))) {
-          parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.removeAttribute('hidden');
-        }
+        trackElementChange(parent, () => {
+          field.remove();
+          if (![...parent.children].some((child) => child.hasAttribute('data-template-element'))) {
+            parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.removeAttribute('hidden');
+          }
+        });
         if (removingSelected) onSelect(parent);
         else redraw();
       });
@@ -262,8 +265,10 @@ function elementMenu(document, parent, toggle, host, redraw) {
     tile.addEventListener('click', () => {
       const element = createTemplateBodyElement(document, type, label);
       element.dataset.fieldName = `header-element-${++nextElement}`;
-      parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.setAttribute('hidden', '');
-      parent.append(element);
+      trackElementChange(parent, () => {
+        parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.setAttribute('hidden', '');
+        parent.append(element);
+      });
       input.value = '';
       for (const other of tiles) other.hidden = false;
       close();

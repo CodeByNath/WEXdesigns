@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: Added and removed elements, and an added element's settings, count as changes for
+  Publish, Save, Undo and Discard (`admin-station-template-history.js`, ADR 0043).
 - 2026-12-24: Preview, first in the Publish menu, shows the page alone; Edit or Escape goes back
   (`admin-station-template-preview.css`, `admin-station-template-bar.js`, ADR 0043).
 - 2026-12-24: The template editor is two columns at every width; at 767px and below the Editor

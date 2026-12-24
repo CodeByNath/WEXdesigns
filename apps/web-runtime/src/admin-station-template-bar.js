@@ -1,5 +1,5 @@
 import { drawerActionChoices } from './admin-station-drawer-footer.js';
-import { fieldChangeCount } from './admin-station-field-history.js';
+import { templateChangeCount } from './admin-station-template-history.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
 const EDITOR_ACTIONS = /** @type {const} */ ([['publish', 'Publish'], ['save', 'Save'], ['discard', 'Discard']]);
@@ -127,7 +127,7 @@ export function createTemplateBar(document, devices, leave) {
 
   /** Untouched: a disabled Publish above Cancel; once edited, Publish leads with Save and Discard listed. @param {Element | null} form */
   const refresh = (form) => {
-    const steps = form ? fieldChangeCount(form) : 0;
+    const steps = form ? templateChangeCount(form) : 0;
     const choices = drawerActionChoices({ dirty: steps > 0, publishable: steps > 0, viewEdit: true, editing: true });
     const enabled = choices.filter((choice) => !choice.disabled);
     const main = enabled[0] ?? choices[0];

@@ -244,3 +244,10 @@ bar: no Editor, no Sidebar or logo square, no selection ring, dashed frames or d
 name stay until elements hold content of their own. It is the canvas itself, so unsaved changes show. The devices still work. Edit, plain beside Publish, and Escape go back to the
 Editor as it was; opening or leaving a template ends the preview. A separate preview page waits until templates are
 stored. No new token.
+
+## Amendment, 24 December 2026: added and removed elements are changes
+
+Owner-directed. Adding or removing an element, at any depth, is a change like a layout setting: Publish and Save are
+offered, Undo goes back one change and Discard all of them, the latest first. The settings of an added element count too;
+they did not before. The template editor keeps this order in its own history; the service Editor's history (a locked
+file) is used unchanged for the layout steps. When the selected element is undone the Main wrapper is selected.
