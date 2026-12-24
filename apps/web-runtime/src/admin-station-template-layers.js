@@ -1,7 +1,7 @@
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
 import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
-import { removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
+import { holdsTemplateElements, removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
 
 /** Local Header editor state only; no host records or persistence. */
 const expanded = new WeakMap();
@@ -62,7 +62,7 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     const add = document.createElement('button');
     add.type = 'button';
     add.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
-    add.setAttribute('aria-label', `Add New to ${label}`);
+    add.setAttribute('aria-label', `Add New ${holdsTemplateElements(field) ? 'to' : 'after'} ${label}`);
     add.setAttribute('aria-haspopup', 'menu');
     add.setAttribute('aria-expanded', 'false');
     add.append(createSystemIcon(document, 'plus'));

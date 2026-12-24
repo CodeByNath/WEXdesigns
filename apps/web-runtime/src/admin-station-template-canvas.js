@@ -1,10 +1,11 @@
 import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
-import { moveTemplateElement, removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
+import { holdsTemplateElements, moveTemplateElement, removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
 /**
  * Working on the canvas itself (Owner-directed, 24 December 2026), after Elementor's: pointing at an element outlines it,
- * a click selects it, and a small tab at the top centre of its outline adds an element inside it, moves it or removes it.
+ * a click selects it, and a small tab at the top centre of its outline adds an element inside it (after it
+ * when it may hold nothing), moves it or removes it.
  * The Main wrapper only adds. The tab, the outline and the drop line lie over the page, never in it, so the template and
  * its change history hold elements only. Their places are runtime measures, handed to the stylesheet as properties.
  * @typedef {{ frame: HTMLElement, tab: HTMLElement, add: HTMLButtonElement, move: HTMLButtonElement,
@@ -89,7 +90,7 @@ export function createTemplateCanvas(document, main, editor) {
     if (!field || frame.hidden) return;
     const label = isRoot(field) ? 'Main wrapper' : field.getAttribute('data-field-label') ?? 'Div';
     tab.setAttribute('aria-label', `${label} actions`);
-    for (const [button, text] of /** @type {const} */ ([[control.add, 'Add New to'], [control.move, 'Move'], [control.remove, 'Delete']])) {
+    for (const [button, text] of /** @type {const} */ ([[control.add, holdsTemplateElements(field) ? 'Add New to' : 'Add New after'], [control.move, 'Move'], [control.remove, 'Delete']])) {
       button.setAttribute('aria-label', `${text} ${label}`);
       button.title = `${text} ${label}`;
     }
@@ -168,7 +169,7 @@ export function createTemplateCanvas(document, main, editor) {
     const target = fieldAt(under) ?? (under && main.contains(under) ? root : null);
     if (!target || field.contains(target)) return null;
     const others = (/** @type {Element} */ parent) => templateElementsIn(parent).filter((other) => other !== field);
-    const holds = isRoot(target) || target.getAttribute('data-template-element') === 'div';
+    const holds = holdsTemplateElements(target);
     if (!isRoot(target) && target.parentElement) {
       const at = target.getBoundingClientRect();
       const share = besideOthers(target) ? (x - at.left) / at.width : (y - at.top) / at.height;

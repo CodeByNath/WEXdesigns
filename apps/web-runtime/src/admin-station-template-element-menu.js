@@ -2,11 +2,11 @@ import { createTemplateElementIcon } from './admin-station-template-element-icon
 import { TEMPLATE_ELEMENTS, addTemplateElement } from './admin-station-template-elements.js';
 
 /** The element dropdown a plus control opens, the elements (Div, Text, Image, Icon) as icon-over-label tiles. It
- * has no search and no Browse all while every element is in view (Owner-directed). A chosen tile adds that element under the parent
- * `parentOf` gives, then `added` runs with it. `opened` runs once the menu shows. @param {Document} document
- * @param {() => Element | null} parentOf @param {HTMLElement} toggle @param {HTMLElement} host
+ * has no search and no Browse all while every element is in view (Owner-directed). A chosen tile adds that element from the one
+ * `targetOf` gives (inside it, or after it when it may hold nothing), then `added` runs with it. `opened` runs once the menu shows. @param {Document} document
+ * @param {() => Element | null} targetOf @param {HTMLElement} toggle @param {HTMLElement} host
  * @param {{ opened: (menu: HTMLElement) => void, added: (element: HTMLElement) => void }} on */
-export function createTemplateElementMenu(document, parentOf, toggle, host, on) {
+export function createTemplateElementMenu(document, targetOf, toggle, host, on) {
   const menu = document.createElement('div');
   menu.className = 'wex-dropdown-menu--default wex-admin-template-element-menu';
   menu.setAttribute('role', 'menu');
@@ -30,8 +30,8 @@ export function createTemplateElementMenu(document, parentOf, toggle, host, on) 
     name.textContent = label;
     tile.append(createTemplateElementIcon(document, type), name);
     tile.addEventListener('click', () => {
-      const parent = parentOf();
-      const element = parent ? addTemplateElement(parent, type, label) : null;
+      const target = targetOf();
+      const element = target ? addTemplateElement(target, type, label) : null;
       close();
       if (element) on.added(element);
     });

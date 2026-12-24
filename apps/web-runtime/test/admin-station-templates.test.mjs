@@ -151,7 +151,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // The first element is named Div, with no "section".
   assert.match(layerSource, /\['div', 'Div'\], \['text', 'Text'\]/);
   assert.doesNotMatch(layerSource, /Div\/section/);
-  assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New to \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
+  assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New \$\{holdsTemplateElements\(field\) \? 'to' : 'after'\} \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
   assert.doesNotMatch(layerSource, /function addNew|wex-admin-template-layer-add/);
   // A click on the row opens or closes its tree and selects the layer.
   assert.match(layerSource, /row\.addEventListener\('click', \(\) => \{ setOpen\(row\.getAttribute\('aria-expanded'\) !== 'true'\); onSelect\(field\); \}\);/);

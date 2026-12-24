@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { moveTemplateElement } from '../src/admin-station-template-elements.js';
+import { holdsTemplateElements, moveTemplateElement, newElementPlace } from '../src/admin-station-template-elements.js';
 import { systemIconNames } from '../src/admin-station-system-icons.js';
 
 const read = (name) => readFileSync(new URL(`../src/admin-station-template-${name}`, import.meta.url), 'utf8');
@@ -47,6 +47,29 @@ test('an element moves within its parent and into another, never into itself or 
   assert.equal(names(a), 'b,inner');
 });
 
+test('only the Main wrapper and a Div hold elements; from Text, Image or Icon a new one goes right after it', () => {
+  const div = element('div');
+  const leaves = ['text', 'image', 'icon'].map((type) => {
+    const leaf = element(type);
+    leaf.setAttribute('data-template-element', type);
+    return leaf;
+  });
+  const root = element('root', ...leaves, div);
+  root.removeAttribute('data-template-element');
+  for (const [index, leaf] of leaves.entries()) {
+    assert.equal(holdsTemplateElements(leaf), false);
+    assert.deepEqual(newElementPlace(leaf), { parent: root, before: leaves[index + 1] ?? div });
+    assert.equal(moveTemplateElement(div, leaf, null), false);
+  }
+  assert.equal(names(root), 'text,image,icon,div');
+  for (const holder of [root, div]) assert.deepEqual(newElementPlace(holder), { parent: holder, before: null });
+  const last = root.children[2];
+  moveTemplateElement(last, div, null);
+  assert.deepEqual(newElementPlace(last), { parent: div, before: null });
+  // Dropping on the canvas follows the same rule.
+  assert.match(canvas, /const holds = holdsTemplateElements\(target\);/);
+});
+
 test('a shared row ends when one of its two fields moves away or something lands between them', () => {
   const [a, b, c] = [element('a'), element('b'), element('c')];
   a.setAttribute('data-field-row', 'first');
@@ -75,7 +98,7 @@ test('the canvas tab adds, moves and removes with the Layers\' own actions; the 
 });
 
 test('a new element is the selected one, added on the canvas or from Layers', () => {
-  assert.match(read('element-menu.js'), /const element = parent \? addTemplateElement\(parent, type, label\) : null;\s*close\(\);\s*if \(element\) on\.added\(element\);/);
+  assert.match(read('element-menu.js'), /const element = target \? addTemplateElement\(target, type, label\) : null;\s*close\(\);\s*if \(element\) on\.added\(element\);/);
   assert.match(canvas, /added: \(element\) => \{ editor\.choose\(element, false\);/);
   assert.match(read('layers.js'), /added: onSelect \}/);
 });
