@@ -94,6 +94,17 @@
   --wex-button-foreground-pressed: var(--wex-color-on-accent-selected);
 }
 
+/* The chevron, More actions, is the darker action blue with a white icon; Publish keeps its light blue (Owner-directed). */
+.wex-admin-template-bar .wex-button--primary + .wex-button--primary {
+  --wex-button-background-default: var(--wex-color-background-accent);
+  --wex-button-background-hover: var(--wex-color-background-accent);
+  --wex-button-background-pressed: var(--wex-color-background-accent);
+  --wex-button-foreground-default: var(--wex-color-on-accent);
+  --wex-button-foreground-hover: var(--wex-color-on-accent);
+  --wex-button-foreground-pressed: var(--wex-color-on-accent);
+  margin-inline-start: var(--wex-border-width-default);
+}
+
 /* With nothing to publish the block is the bar's own dark blue, Publish still readable; the chevron still opens the menu, so it is white. */
 .wex-admin-template-bar .wex-button--primary:disabled,
 .wex-admin-template-bar .wex-button--primary:disabled + .wex-button--primary {
@@ -112,10 +123,6 @@
 
 .wex-admin-template-bar .wex-admin-shell__drawer-action-menu {
   background: var(--wex-color-background-accent);
-}
-
-.wex-admin-template-bar .wex-button--primary + .wex-button--primary {
-  margin-inline-start: var(--wex-border-width-default);
 }
 
 .wex-admin-template-bar[hidden],

@@ -259,6 +259,8 @@ menu: Preview, Save, Undo, Discard, Cancel. Publish is no longer in the menu. Th
 Menu button (ADR 0038) here only; the Drawer and Modal footers keep it. The two are the existing Small and Small Icon
 Only buttons, a thin accent blue line between them. With nothing changed Publish is disabled, both are dark blue
 and the menu offers Preview and Cancel. No new token.
+With changes, Publish is light blue and the chevron alone the darker action blue
+(`--wex-color-background-accent`) with a white icon (Owner-directed, later the same day).
 
 ## Amendment, 24 December 2026: the top bar is dark blue
 

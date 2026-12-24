@@ -33,6 +33,8 @@ test('the bar is the frame\'s first row, outside what scrolls, and the Editor ha
   assert.equal((bar.match(/wex-button wex-button--small/g) ?? []).length, 3);
   // Button paddings and gaps are the shared button's own (ADR 0010, ADR 0032): the bar sets none.
   assert.doesNotMatch(css, /padding-(?:block|inline)|\bgap:/);
+  // The chevron alone is the darker action blue, after Publish's light blue and before the nothing-to-publish colours.
+  assert.match(css, /\.wex-button--primary \+ \.wex-button--primary \{\s*--wex-button-background-default: var\(--wex-color-background-accent\);[^}]*--wex-button-foreground-default: var\(--wex-color-on-accent\);/);
   // Publish never turns white, hovered or pressed.
   assert.doesNotMatch(css, /--wex-button-background-\w+: var\(--wex-color-on-accent\)/);
   assert.doesNotMatch(formEditor, /editor-footer|editorFooter/);
