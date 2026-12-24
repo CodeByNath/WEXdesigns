@@ -1,12 +1,10 @@
-import { createHeaderActionIcon } from './admin-station-nav-actions.js';
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
-import { createTemplateBodyElement, createTemplateElementIcon } from './admin-station-template-element-icons.js';
-import { trackElementChange } from './admin-station-template-history.js';
+import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
+import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
+import { removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
 
 /** Local Header editor state only; no host records or persistence. */
 const expanded = new WeakMap();
-let nextElement = 0;
-const ELEMENTS = /** @type {const} */ ([['div', 'Div'], ['text', 'Text'], ['image', 'Image'], ['icon', 'Icon']]);
 
 /** The actual Header hierarchy. @param {Document} document @param {Element} selected
  * @param {(field: Element) => void} onSelect */
@@ -82,12 +80,7 @@ export function createTemplateLayers(document, selected, onSelect) {
         event.stopPropagation();
         const parent = field.parentElement ?? root;
         const removingSelected = field === selected || field.contains(selected);
-        trackElementChange(parent, () => {
-          field.remove();
-          if (![...parent.children].some((child) => child.hasAttribute('data-template-element'))) {
-            parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.removeAttribute('hidden');
-          }
-        });
+        removeTemplateElement(field);
         if (removingSelected) onSelect(parent);
         else redraw();
       });
@@ -114,7 +107,7 @@ export function createTemplateLayers(document, selected, onSelect) {
         if (next instanceof HTMLElement) next.focus();
       }
     });
-    const fields = [...field.children].filter((child) => child.hasAttribute('data-template-element'));
+    const fields = templateElementsIn(field);
     const reveal = () => {
       expanded.set(field, true);
       tree.replaceWith(createTemplateLayers(document, selected, onSelect));
@@ -123,7 +116,9 @@ export function createTemplateLayers(document, selected, onSelect) {
     // The row and its dropdown share one host, so a nested layer's menu never answers its parent's keys.
     const head = document.createElement('div');
     head.className = 'wex-admin-template-layer-item';
-    head.append(row, elementMenu(document, field, add, head, reveal));
+    // The layer moves to the top of the Editor's scrolling area and its dropdown opens below it, so the tabs above
+    // and the footer below never cover it (Owner-directed, 10 December 2026).
+    head.append(row, createTemplateElementMenu(document, () => field, add, head, { opened: () => revealAtTop(head), added: reveal }));
     item.append(head, children);
     return item;
   };
@@ -227,87 +222,4 @@ function layerActions(document, label, add, remove) {
   root.addEventListener('focusout', (event) => { if (!(event.relatedTarget instanceof Node && root.contains(event.relatedTarget))) close(); });
   root.append(more, list);
   return root;
-}
-
-/** The element dropdown a plus control opens, laid out as the Owner's reference: a Search Input on top, the
- * elements (Div, Text, Image, Icon) as icon-over-label tiles in three columns, and Browse all at the
- * bottom. A chosen tile adds that element under `parent`. @param {Document} document @param {Element} parent
- * @param {HTMLElement} toggle @param {HTMLElement} host @param {() => void} redraw */
-function elementMenu(document, parent, toggle, host, redraw) {
-  const menu = document.createElement('div');
-  menu.className = 'wex-dropdown-menu--default wex-admin-template-element-menu';
-  menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', 'Elements');
-  menu.hidden = true;
-  const close = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
-  const field = document.createElement('label');
-  field.className = 'wex-search-input wex-search-input--small';
-  const input = document.createElement('input');
-  input.type = 'search';
-  input.placeholder = 'Search';
-  input.setAttribute('aria-label', 'Search elements');
-  // Icon first, then the text, as every WEX search input.
-  field.append(createHeaderActionIcon(document, 'search'), input);
-  const grid = document.createElement('div');
-  grid.className = 'wex-admin-template-element-grid';
-  grid.setAttribute('role', 'group');
-  grid.setAttribute('aria-label', 'Elements');
-  /** @type {HTMLButtonElement[]} */
-  const tiles = [];
-  for (const [type, label] of ELEMENTS) {
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-editor wex-action-button-editor--stacked wex-admin-template-element-tile';
-    tile.setAttribute('role', 'menuitem');
-    const name = document.createElement('span');
-    name.textContent = label;
-    tile.append(createTemplateElementIcon(document, type), name);
-    tile.addEventListener('click', () => {
-      const element = createTemplateBodyElement(document, type, label);
-      element.dataset.fieldName = `header-element-${++nextElement}`;
-      trackElementChange(parent, () => {
-        parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.setAttribute('hidden', '');
-        parent.append(element);
-      });
-      input.value = '';
-      for (const other of tiles) other.hidden = false;
-      close();
-      redraw();
-    });
-    tiles.push(tile);
-    grid.append(tile);
-  }
-  input.addEventListener('input', () => {
-    const query = input.value.trim().toLowerCase();
-    for (const tile of tiles) tile.hidden = !(tile.textContent ?? '').toLowerCase().includes(query);
-  });
-  // Not connected yet: there is nothing further to browse.
-  const browse = document.createElement('button');
-  browse.type = 'button';
-  browse.className = 'wex-button wex-button--small wex-button--primary wex-action-button-editor wex-action-button-editor--stretched';
-  browse.textContent = 'Browse all';
-  menu.append(field, grid, browse);
-  toggle.addEventListener('click', () => {
-    if (!menu.hidden) { close(); return; }
-    menu.hidden = false;
-    // The layer moves to the top of the Editor's scrolling area and its dropdown opens below it, so the tabs above
-    // and the footer below never cover it (Owner-directed, 10 December 2026).
-    revealAtTop(host);
-    toggle.setAttribute('aria-expanded', 'true');
-    input.focus({ preventScroll: true });
-  });
-  host.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); close(); toggle.focus(); }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      const choices = [input, ...tiles.filter((tile) => !tile.hidden)];
-      const index = choices.findIndex((choice) => choice === document.activeElement);
-      if (index < 0 || menu.hidden) return;
-      if (index === 0 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
-      event.preventDefault();
-      const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
-      choices[(index + (forward ? 1 : choices.length - 1)) % choices.length]?.focus();
-    }
-  });
-  host.addEventListener('focusout', (event) => { if (!(event.relatedTarget instanceof Node) || !host.contains(event.relatedTarget)) close(); });
-  return menu;
 }

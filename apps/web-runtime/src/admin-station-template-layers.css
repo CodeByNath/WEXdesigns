@@ -112,7 +112,7 @@
   inline-size: 100%;
   /* Square, like the Layers rows, so it reads as part of the Editor (Owner-directed). */
   border-radius: 0;
-  /* Search, tiles and Browse all sit on the Editor's content line, both sides (Owner-directed). */
+  /* The tiles sit on the Editor's content line, both sides (Owner-directed). */
   gap: var(--wex-space-24);
   padding: var(--wex-space-24) calc(var(--wex-editor-layers-padding-inline) - var(--wex-dropdown-menu-default-border-width));
 }
@@ -125,9 +125,10 @@
   gap: var(--wex-action-button-editor-gap);
 }
 
-.wex-admin-template-element-tile[hidden] { display: none; }
-
 .wex-admin-template-element-menu[hidden] { display: none; }
+
+/* The menu only holds the focus until a tile takes it; the tiles show their own ring. */
+.wex-dropdown-menu--default.wex-admin-template-element-menu:focus-visible { outline: 0; }
 
 /* Every added layer shows its actions in its three dots menu; the Main wrapper keeps its plus, and shows the three
  * dots only when compact (Owner-directed, 10 December 2026). */

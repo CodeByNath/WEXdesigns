@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: The element dropdown shows only its tiles: no Search Input or Browse all while every element is in
+  view. It (`admin-station-template-element-menu.js`) and the add, remove and move actions
+  (`admin-station-template-elements.js`) are files of their own. ADR 0043.
 - 2026-12-24: The top bar and the logo square are dark blue while a template is edited
   (`admin-station-template-bar.css`, `admin-station-template-devices.css`, ADR 0043).
 - 2026-12-24: Publish is a split button: it acts at once, its chevron opens the menu without

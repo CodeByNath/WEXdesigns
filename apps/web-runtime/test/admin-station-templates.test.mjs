@@ -137,7 +137,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(layers, /\.wex-admin-template-element-menu \{[^}]*inset-inline-start/);
   // Square corners, like the Layers rows, so the menu reads as part of the Editor.
   assert.match(layers, /\.wex-admin-template-element-menu \{[^}]*border-radius: 0;/);
-  // Search, tiles and Browse all sit on the Editor's content line, from existing tokens only.
+  // The tiles sit on the Editor's content line, from existing tokens only.
   assert.match(layers, /\.wex-admin-template-element-menu \{[^}]*padding: var\(--wex-space-24\) calc\(var\(--wex-editor-layers-padding-inline\) - var\(--wex-dropdown-menu-default-border-width\)\);/);
   // The Header section, tabs, accordions and layers share spacing 24 left and right.
   const editorCss = await readFile(new URL('../src/admin-station-template-editor.css', import.meta.url), 'utf8');
@@ -147,7 +147,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorCss, /\.wex-admin-form-tabs \{\s*margin-inline: calc\(-1 \* var\(--wex-space-24\)\);\s*padding-inline: var\(--wex-space-24\);/);
   assert.match(editorCss, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-space-24\)\);/);
   // Every layer has an icon only plus opening the element dropdown under its own row; there is no Add New row.
-  const layerSource = await readFile(new URL('../src/admin-station-template-layers.js', import.meta.url), 'utf8');
+  const layerSource = (await Promise.all(['layers', 'element-menu', 'elements'].map((part) => readFile(new URL(`../src/admin-station-template-${part}.js`, import.meta.url), 'utf8')))).join('\n');
   // The first element is named Div, with no "section".
   assert.match(layerSource, /\['div', 'Div'\], \['text', 'Text'\]/);
   assert.doesNotMatch(layerSource, /Div\/section/);
@@ -155,14 +155,13 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(layerSource, /function addNew|wex-admin-template-layer-add/);
   // A click on the row opens or closes its tree and selects the layer.
   assert.match(layerSource, /row\.addEventListener\('click', \(\) => \{ setOpen\(row\.getAttribute\('aria-expanded'\) !== 'true'\); onSelect\(field\); \}\);/);
-  // The plus dropdown follows the reference: a Search Input, icon over label tiles in three columns, Browse all.
-  assert.match(layerSource, /field\.className = 'wex-search-input wex-search-input--small';/);
-  assert.match(layerSource, /field\.append\(createHeaderActionIcon\(document, 'search'\), input\);/);
+  // The plus dropdown shows icon over label tiles in three columns.
   assert.match(layerSource, /tile\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-editor wex-action-button-editor--stacked wex-admin-template-element-tile';/);
-  assert.match(layerSource, /browse\.className = 'wex-button wex-button--small wex-button--primary wex-action-button-editor wex-action-button-editor--stretched';/);
-  assert.match(layerSource, /browse\.textContent = 'Browse all';[\s\S]*menu\.append\(field, grid, browse\);/);
+  // No search and no Browse all while every element is in view (Owner-directed).
+  assert.match(layerSource, /menu\.append\(grid\);/);
+  assert.doesNotMatch(layerSource, /Browse all'|wex-search-input/);
   assert.match(layers, /\.wex-admin-template-element-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*justify-items: center;/);
-  // Tile and Browse all geometry comes from the Action Button Editor mode, never a local override.
+  // Tile geometry comes from the Action Button Editor mode, never a local override.
   assert.doesNotMatch(layers, /element-tile > svg|element-browse|element-tile \{/);
   // Both actions are the borderless icon only button, as the Foundation rows and the Modal's own icon buttons.
   assert.equal((layerSource.match(/wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small/g) ?? []).length, 2);
@@ -171,7 +170,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layerSource, /if \(field !== root\) \{\s*remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
   // A layer's dropdown sits in the Layers flow at every width; opening it brings its row to the top of what scrolls.
   assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
-  assert.match(layerSource, /revealAtTop\(host\);[\s\S]*input\.focus\(\{ preventScroll: true \}\);/);
+  assert.match(layerSource, /opened: \(\) => revealAtTop\(head\)[\s\S]*on\.opened\(menu\);[\s\S]*menu\.focus\(\{ preventScroll: true \}\);/);
   // Two columns at every width: the editing surface is a container of its own name, so the Drawer's 840px layout never applies.
   assert.match(editorCss, /__surface\[data-admin-drawer-editing\] \{\s*container-name: wex-admin-template-editor;/);
   assert.match(editorCss, /grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 max\(calc\(var\(--wex-admin-shell-drawer-full-part\) \* 3 \+ var\(--wex-space-24\) \+ var\(--wex-space-16\)\), var\(--wex-admin-shell-sidebar-expanded\)\) 0 0;/);

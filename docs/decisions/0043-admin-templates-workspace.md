@@ -266,3 +266,9 @@ Owner-directed, superseding the bar's accent blue. The whole bar is the dark blu
 (`--wex-color-background-accent-hover`), and the logo square takes it while a template is edited. The bar's thin lines
 and its hover colour are the accent blue, so they show on it. Black was tried and returned at Owner request. The bar's
 buttons show no ring when pressed or clicked; keyboard focus still shows it. No new token.
+
+## Amendment, 24 December 2026: the element dropdown shows only its elements
+
+Owner-directed. The element dropdown shows neither its Search Input nor Browse all while every element is in view. They
+return when there are more elements than fit. Adding, removing and moving an element are shared actions, each one step in
+the change history whatever parents it touches.
