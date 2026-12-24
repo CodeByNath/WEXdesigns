@@ -27,8 +27,8 @@
   background: var(--wex-color-layer-02);
 }
 
-/* The bar is the frame's first row and outside everything that scrolls. It is one colour from end to end, the logo
- * square's accent blue (Owner-directed). It lies over the body, so its menu opens above the canvas and the Editor. */
+/* The bar is the frame's first row and outside everything that scrolls. It is one colour from end to end, the dark
+ * blue Publish has with nothing to publish, and the logo square takes it too (Owner-directed). It lies over the body, so its menu opens above the canvas and the Editor. */
 .wex-admin-template-bar {
   position: relative;
   z-index: 3;
@@ -37,7 +37,7 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   box-sizing: border-box;
   block-size: var(--wex-admin-shell-header-size);
-  background: var(--wex-color-background-accent);
+  background: var(--wex-color-background-accent-hover);
   color: var(--wex-color-on-accent);
 }
 
@@ -47,11 +47,21 @@
   --wex-admin-shell-header-size: var(--wex-space-48);
 }
 
+.wex-admin-shell[data-admin-modal="open"]:has([data-admin-modal-owner="templates"] [data-admin-drawer-editing] [data-editor-active]) .wex-admin-shell__brand {
+  background: var(--wex-color-background-accent-hover);
+}
+
 /* The controls are flat and as tall as the bar, after Elementor's: no radius, no border, nothing between them. The menu is
  * not on the blue and keeps its own look. */
 .wex-admin-template-bar :is(.wex-button, .wex-admin-template-devices__item) {
   --wex-outer-ring-color: var(--wex-color-on-accent);
-  --wex-outer-ring-gap-color: var(--wex-color-background-accent);
+  --wex-outer-ring-gap-color: var(--wex-color-background-accent-hover);
+}
+
+/* A press or a click leaves no ring on the bar's buttons (Owner-directed); keyboard focus still shows it. */
+.wex-admin-template-bar .wex-button:not(:focus-visible) {
+  --wex-outer-ring-color: transparent;
+  --wex-outer-ring-gap-color: transparent;
 }
 
 .wex-admin-template-bar .wex-button {
@@ -61,9 +71,9 @@
 
 /* Edit, shown while previewing, is plain on the blue. */
 .wex-admin-template-bar .wex-button--neutral {
-  --wex-button-background-default: var(--wex-color-background-accent);
-  --wex-button-background-hover: var(--wex-color-background-accent-hover);
-  --wex-button-background-pressed: var(--wex-color-background-accent-hover);
+  --wex-button-background-default: var(--wex-color-background-accent-hover);
+  --wex-button-background-hover: var(--wex-color-background-accent);
+  --wex-button-background-pressed: var(--wex-color-background-accent);
   --wex-button-foreground-default: var(--wex-color-on-accent);
   --wex-button-foreground-hover: var(--wex-color-on-accent-hover);
   --wex-button-foreground-pressed: var(--wex-color-on-accent-hover);
@@ -72,21 +82,40 @@
   --wex-button-border-pressed: transparent;
 }
 
-/* Publish is a solid block in the bar's corner, the light accent, in its colours only: its paddings and the gap to
- * its chevron are the shared button's own (ADR 0010, ADR 0038), never set here. */
+/* Publish and its chevron are one solid block in the bar's corner, two Small buttons with a thin accent blue line
+ * between them. Only their colours are set here: paddings and sizes are the shared buttons' own (ADR 0010, ADR 0032).
+ * They keep their colour hovered and pressed, never white (Owner-directed). */
 .wex-admin-template-bar .wex-button--primary {
   --wex-button-background-default: var(--wex-color-background-accent-selected);
-  --wex-button-background-hover: var(--wex-color-on-accent);
-  --wex-button-background-pressed: var(--wex-color-on-accent);
+  --wex-button-background-hover: var(--wex-color-background-accent-selected);
+  --wex-button-background-pressed: var(--wex-color-background-accent-selected);
   --wex-button-foreground-default: var(--wex-color-on-accent-selected);
   --wex-button-foreground-hover: var(--wex-color-on-accent-selected);
   --wex-button-foreground-pressed: var(--wex-color-on-accent-selected);
 }
 
-/* With nothing to publish the block is darker, its label still readable; it still opens its menu, for Cancel. */
-.wex-admin-template-bar .wex-button--primary[data-template-unchanged] {
+/* With nothing to publish the block is the bar's own dark blue, Publish still readable; the chevron still opens the menu, so it is white. */
+.wex-admin-template-bar .wex-button--primary:disabled,
+.wex-admin-template-bar .wex-button--primary:disabled + .wex-button--primary {
   --wex-button-background-default: var(--wex-color-background-accent-hover);
+  --wex-button-background-hover: var(--wex-color-background-accent-hover);
+  --wex-button-background-pressed: var(--wex-color-background-accent-hover);
+  --wex-button-foreground-default: var(--wex-color-on-accent);
+  --wex-button-foreground-hover: var(--wex-color-on-accent);
+  --wex-button-foreground-pressed: var(--wex-color-on-accent);
+}
+
+.wex-admin-template-bar .wex-button--primary:disabled {
   --wex-button-foreground-default: var(--wex-color-background-accent-selected);
+  --wex-button-disabled-opacity: 1;
+}
+
+.wex-admin-template-bar .wex-admin-shell__drawer-action-menu {
+  background: var(--wex-color-background-accent);
+}
+
+.wex-admin-template-bar .wex-button--primary + .wex-button--primary {
+  margin-inline-start: var(--wex-border-width-default);
 }
 
 .wex-admin-template-bar[hidden],

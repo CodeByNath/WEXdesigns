@@ -3,7 +3,7 @@
 .wex-admin-template-devices {
   display: flex;
   flex: 0 0 auto;
-  border-inline: var(--wex-border-width-default) solid var(--wex-color-background-accent-hover);
+  border-inline: var(--wex-border-width-default) solid var(--wex-color-background-accent);
 }
 
 .wex-admin-template-devices > .wex-admin-editor-control__item.wex-admin-template-devices__item {
@@ -32,7 +32,7 @@
 
 .wex-admin-template-devices > .wex-admin-template-devices__item[aria-pressed]:is(:hover, :active):not(:disabled) {
   border-color: transparent;
-  background: var(--wex-color-background-accent-hover);
+  background: var(--wex-color-background-accent);
   color: var(--wex-color-on-accent);
 }
 

@@ -1,15 +1,12 @@
-import { drawerActionChoices } from './admin-station-drawer-footer.js';
 import { templateChangeCount } from './admin-station-template-history.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
-const EDITOR_ACTIONS = /** @type {const} */ ([['publish', 'Publish'], ['save', 'Save'], ['discard', 'Discard']]);
 export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
 export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
 
 /**
- * The template editor's top bar (Owner-directed, 24 December 2026): the device switcher in the middle, and at the end the
- * Publish button whose menu lists Preview, Publish, Save, Undo (one step back) and Discard, offered as the service Editor offers
- * them (`drawerActionChoices`, editing), and Cancel last, always there to leave the editor. It is the
+ * The template editor's top bar (Owner-directed, 24 December 2026): the device switcher in the middle, and at the end a
+ * split button: Publish, and beside it a chevron whose menu lists Preview, Save, Undo, Discard and Cancel. It is the
  * frame's first row, outside everything that scrolls, so it is always in view.
  * No template host stores anything yet: Save and Publish only announce themselves.
  * @param {Document} document @param {HTMLElement} devices @param {() => void} leave
@@ -20,59 +17,52 @@ export function createTemplateBar(document, devices, leave) {
   element.setAttribute('role', 'group');
   element.setAttribute('aria-label', 'Template actions');
   element.hidden = true;
+  // A split button: Publish acts at once; the chevron beside it only opens the menu, which does not list Publish.
+  const publish = document.createElement('button');
+  publish.type = 'button';
+  publish.className = 'wex-button wex-button--small wex-button--primary';
+  publish.textContent = 'Publish';
+  publish.disabled = true;
   const root = document.createElement('div');
   root.className = 'wex-admin-shell__drawer-action-menu';
   const toggle = document.createElement('button');
   toggle.type = 'button';
-  toggle.className = 'wex-button wex-button--small wex-button--primary wex-action-button-label-only--small-menu';
+  toggle.className = 'wex-button wex-button--small wex-button--primary wex-action-button-icon-only--small';
+  toggle.setAttribute('aria-label', 'More actions');
+  toggle.title = 'More actions';
   toggle.setAttribute('aria-haspopup', 'menu');
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', 'admin-template-editor-action-choices');
-  const label = document.createElement('span');
-  toggle.append(label, createSystemIcon(document, 'chevron-down'));
+  toggle.append(createSystemIcon(document, 'chevron-down'));
   const menu = document.createElement('div');
   menu.id = 'admin-template-editor-action-choices';
   menu.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-action-choices';
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', 'Editor actions');
   menu.hidden = true;
-  // Preview leads the menu and is always offered; while previewing, Edit in the bar goes back.
-  const preview = document.createElement('button');
-  preview.type = 'button';
-  preview.className = 'wex-dropdown-menu__item--default';
-  preview.setAttribute('role', 'menuitem');
-  preview.textContent = 'Preview';
-  menu.append(preview);
+  /** @param {string} text */
+  const menuItem = (text) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'wex-dropdown-menu__item--default';
+    item.setAttribute('role', 'menuitem');
+    item.textContent = text;
+    menu.append(item);
+    return item;
+  };
+  // Preview leads the menu and is always offered; while previewing, Edit in the bar goes back. Undo is one step back,
+  // Discard all of them. Cancel is last and always there, to leave the editor.
+  const preview = menuItem('Preview');
+  const save = menuItem('Save');
+  const undo = menuItem('Undo');
+  const discardAll = menuItem('Discard');
+  const cancel = menuItem('Cancel');
   const edit = document.createElement('button');
   edit.type = 'button';
   edit.className = 'wex-button wex-button--small wex-button--neutral';
   edit.textContent = 'Edit';
   edit.hidden = true;
-  for (const [action, text] of EDITOR_ACTIONS) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'wex-dropdown-menu__item--default';
-    item.setAttribute('role', 'menuitem');
-    item.dataset.adminEditorAction = action;
-    item.textContent = text;
-    item.hidden = true;
-    menu.append(item);
-  }
-  // Undo sits above Discard: one step back, then all of them.
-  const undo = document.createElement('button');
-  undo.type = 'button';
-  undo.className = 'wex-dropdown-menu__item--default';
-  undo.setAttribute('role', 'menuitem');
-  undo.textContent = 'Undo';
-  undo.hidden = true;
-  menu.querySelector('[data-admin-editor-action="discard"]')?.before(undo);
-  const cancel = document.createElement('button');
-  cancel.type = 'button';
-  cancel.className = 'wex-dropdown-menu__item--default';
-  cancel.setAttribute('role', 'menuitem');
-  cancel.textContent = 'Cancel';
-  menu.append(cancel);
-  root.append(toggle, menu);
+  root.append(publish, toggle, menu);
   const actions = document.createElement('div');
   actions.className = 'wex-admin-template-bar__actions';
   actions.append(edit, root);
@@ -113,35 +103,23 @@ export function createTemplateBar(document, devices, leave) {
   // The menu stays open for another step back; with none left it closes.
   undo.addEventListener('click', () => { undoStep(); if (menu.hidden) toggle.focus(); });
   cancel.addEventListener('click', () => { closeMenu(); leave(); });
-  const choiceItems = /** @type {HTMLButtonElement[]} */ ([...menu.querySelectorAll('[data-admin-editor-action]')]);
-  for (const item of choiceItems) {
-    item.addEventListener('click', () => {
-      if (item.disabled || item.hidden) return;
-      closeMenu();
-      const action = item.dataset.adminEditorAction;
-      if (action === 'discard') discard();
-      else element.dispatchEvent(new CustomEvent(action === 'publish' ? ADMIN_TEMPLATE_PUBLISH_EVENT : ADMIN_TEMPLATE_SAVE_EVENT, { bubbles: true }));
-      toggle.focus();
-    });
-  }
+  publish.addEventListener('click', () => {
+    closeMenu();
+    element.dispatchEvent(new CustomEvent(ADMIN_TEMPLATE_PUBLISH_EVENT, { bubbles: true }));
+  });
+  save.addEventListener('click', () => {
+    closeMenu();
+    element.dispatchEvent(new CustomEvent(ADMIN_TEMPLATE_SAVE_EVENT, { bubbles: true }));
+    toggle.focus();
+  });
+  discardAll.addEventListener('click', () => { closeMenu(); discard(); toggle.focus(); });
 
-  /** Untouched: a disabled Publish above Cancel; once edited, Publish leads with Save and Discard listed. @param {Element | null} form */
+  /** Untouched: Publish is disabled and the menu offers Preview and Cancel only. @param {Element | null} form */
   const refresh = (form) => {
-    const steps = form ? templateChangeCount(form) : 0;
-    const choices = drawerActionChoices({ dirty: steps > 0, publishable: steps > 0, viewEdit: true, editing: true });
-    const enabled = choices.filter((choice) => !choice.disabled);
-    const main = enabled[0] ?? choices[0];
-    for (const item of choiceItems) {
-      const choice = choices.find((candidate) => candidate.action === item.dataset.adminEditorAction);
-      item.hidden = !choice;
-      item.disabled = choice?.disabled === true;
-      item.toggleAttribute('data-admin-drawer-action-main', enabled[0]?.action === item.dataset.adminEditorAction);
-    }
-    label.textContent = main?.label ?? '';
-    // The button always opens its menu, for Cancel; with nothing to publish it only looks darker.
-    toggle.toggleAttribute('data-template-unchanged', enabled.length === 0);
-    undo.hidden = steps === 0;
-    if (steps === 0) closeMenu();
+    const untouched = !form || templateChangeCount(form) === 0;
+    publish.disabled = untouched;
+    for (const item of [save, undo, discardAll]) item.hidden = untouched;
+    if (untouched) closeMenu();
   };
 
   return {

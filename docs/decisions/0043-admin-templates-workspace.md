@@ -214,7 +214,7 @@ logo square and the Sidebar's start are at that height too. Its controls are fla
 as tall as the bar, after Elementor's: the devices sit between two thin lines with a white line under the chosen one,
 and Publish is a solid light accent block in the corner with
 the shared button's own paddings and gap (ADR 0010, ADR 0038), dark blue while there is nothing to
-publish; the menu keeps its look. It is a Small button (tried: Default). The bar holds the device switcher
+publish. Hovered or pressed it keeps its colour, never white (Owner-directed); the menu keeps its look. It is a Small button (tried: Default). The bar holds the device switcher
 in the middle and Publish at the end. Its menu lists Publish, Save, Undo, Discard and, last, Cancel
 (Owner-directed; tried first: Undo and Cancel in the bar). It stays open on Undo, for another step back. Cancel is always there, so that menu opens even with nothing to publish. It shows no name: the Editor's heading does. The
 Editor has no footer; it keeps its place, its heading with the selected part's name and its tabs. In the bar the device switcher shows all three
@@ -251,3 +251,18 @@ Owner-directed. Adding or removing an element, at any depth, is a change like a 
 offered, Undo goes back one change and Discard all of them, the latest first. The settings of an added element count too;
 they did not before. The template editor keeps this order in its own history; the service Editor's history (a locked
 file) is used unchanged for the layout steps. When the selected element is undone the Main wrapper is selected.
+
+## Amendment, 24 December 2026: Publish is a split button
+
+Owner-directed. In the top bar Publish is a button of its own and acts at once; beside it a chevron button opens the
+menu: Preview, Save, Undo, Discard, Cancel. Publish is no longer in the menu. This supersedes the one Label Only Small
+Menu button (ADR 0038) here only; the Drawer and Modal footers keep it. The two are the existing Small and Small Icon
+Only buttons, a thin accent blue line between them. With nothing changed Publish is disabled, both are dark blue
+and the menu offers Preview and Cancel. No new token.
+
+## Amendment, 24 December 2026: the top bar is dark blue
+
+Owner-directed, superseding the bar's accent blue. The whole bar is the dark blue Publish has with nothing to publish
+(`--wex-color-background-accent-hover`), and the logo square takes it while a template is edited. The bar's thin lines
+and its hover colour are the accent blue, so they show on it. Black was tried and returned at Owner request. The bar's
+buttons show no ring when pressed or clicked; keyboard focus still shows it. No new token.

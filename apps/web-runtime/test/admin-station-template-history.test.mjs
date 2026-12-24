@@ -62,7 +62,7 @@ test('adding, changing and removing an element are steps, undone latest first', 
 
 test('the template editor uses its own history for the bar, the layers and going back', () => {
   assert.equal((read('admin-station-template-layers.js').match(/trackElementChange\(parent, /g) ?? []).length, 2);
-  assert.match(read('admin-station-template-bar.js'), /form \? templateChangeCount\(form\) : 0/);
+  assert.match(read('admin-station-template-bar.js'), /!form \|\| templateChangeCount\(form\) === 0/);
   const formEditor = read('admin-station-template-form-editor.js');
   assert.match(formEditor, /noteLayoutChange\(editor, event\.target\);/);
   assert.match(formEditor, /bar\.onUndo\(\(\) => goBack\(undoTemplateChange\)\);/);

@@ -7,6 +7,10 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: The top bar and the logo square are dark blue while a template is edited
+  (`admin-station-template-bar.css`, `admin-station-template-devices.css`, ADR 0043).
+- 2026-12-24: Publish is a split button: it acts at once, its chevron opens the menu without
+  Publish (`admin-station-template-bar.js` and `.css`, ADR 0043).
 - 2026-12-24: Added and removed elements, and an added element's settings, count as changes for
   Publish, Save, Undo and Discard (`admin-station-template-history.js`, ADR 0043).
 - 2026-12-24: Preview, first in the Publish menu, shows the page alone; Edit or Escape goes back
