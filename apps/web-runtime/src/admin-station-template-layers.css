@@ -129,14 +129,6 @@
 
 .wex-admin-template-element-menu[hidden] { display: none; }
 
-/* The single column Editor is wider, so its element tiles run four across instead of three (Owner-directed,
- * 10 December 2026). */
-@container wex-admin-drawer (width < 840px) {
-  .wex-admin-template-element-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* Every added layer shows its actions in its three dots menu; the Main wrapper keeps its plus, and shows the three
  * dots only when compact (Owner-directed, 10 December 2026). */
 .wex-admin-template-layer__more {

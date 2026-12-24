@@ -198,3 +198,41 @@ modes it keeps the full height, not those modes' 14 : 11 shape, which had squeez
 Owner-directed: while the Editor controls a template there is no Modal header (icon, label, x); the body shell and the
 Editor start at the frame's top. The Editor's Cancel returns to the cards. A kind not built yet shows no Editor and so
 no Cancel; it keeps the header with its x. The cards view is unchanged. Tried first: a spacing 4 stripe. No new token.
+
+## Amendment, 24 December 2026: flush frame, canvas and top bar
+
+Owner-directed. While a template is edited the Modal has no gap, border or radius: the Sidebar, the canvas and the
+Editor meet edge to edge, a thin line between them. It is always the full width, so the Modal's own handle is hidden;
+the Editor's collapse handle stays. The cards view keeps its frame, radius and handle. The Sidebar is unchanged: hovered
+it lies over the canvas, pinned it narrows it.
+
+The canvas (the body shell) is white on Desktop, after Elementor's. On Tablet and Mobile it is the Sidebar's grey,
+`--wex-color-layer-01`, so the device's width shows. Tried first: grey on every device.
+
+A bar is the frame's first row and always in view, in the logo square's accent blue and spacing 48 tall; while it shows the
+logo square and the Sidebar's start are at that height too. Its controls are flat and
+as tall as the bar, after Elementor's: the devices sit between two thin lines with a white line under the chosen one,
+and Publish is a solid light accent block in the corner with
+the shared button's own paddings and gap (ADR 0010, ADR 0038), dark blue while there is nothing to
+publish; the menu keeps its look. It is a Small button (tried: Default). The bar holds the device switcher
+in the middle and Publish at the end. Its menu lists Publish, Save, Undo, Discard and, last, Cancel
+(Owner-directed; tried first: Undo and Cancel in the bar). It stays open on Undo, for another step back. Cancel is always there, so that menu opens even with nothing to publish. It shows no name: the Editor's heading does. The
+Editor has no footer; it keeps its place, its heading with the selected part's name and its tabs. In the bar the device switcher shows all three
+devices, no longer opened from Desktop. On Mobile they are at the bar's start. A kind
+not built yet keeps the Modal header with its x. This supersedes the footer, the closed device switcher and "no Modal
+header" row above where they differ. No new token.
+
+## Amendment, 24 December 2026: two columns at every width
+
+Owner-directed, after Elementor's. While a template is edited the body shell and the Editor are always side by side; the
+Editor is never stacked under the body shell. This supersedes the one column layout above (the module at the bottom, its
+flat handle and dragged height, and element tiles four across).
+
+- From 768px: the Editor keeps its 3-part width, never narrower than the open Sidebar, and stays in the frame.
+- At 767px and below, the Sidebar's own compact breakpoint: the Editor comes and goes over the body shell from the end, as
+  the Sidebar does from the start, as wide as it. Its handle opens and closes it; a press on the body shell or Escape
+  closes it. It is open when a template opens.
+- The heading and the tabs stay in view; the open tab scrolls below them.
+
+The editing surface is a container of its own name, `wex-admin-template-editor`, so the service Drawer's 840px layout
+(locked files) never applies to it. The cards view keeps that layout. No new token.

@@ -2,6 +2,7 @@
 @import "../../../packages/wex/src/foundations/editor-layers.css";
 @import "./admin-station-template-layers.css";
 @import "./admin-station-template-devices.css";
+@import "./admin-station-template-bar.css";
 
 /* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
  * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */
@@ -114,12 +115,6 @@
   background: var(--wex-color-layer-02);
 }
 
-/* The Modal's handle changes the template editor's width only: in every mode it keeps the full height, never the
- * Default and Wide modes' own shape (Owner-directed, 23 December 2026). */
-.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] {
-  block-size: 100%;
-}
-
 /* The body shell has no padding: the build shell meets its edges (Owner-directed, 23 December 2026). */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
   padding: 0;
@@ -151,12 +146,8 @@
 }
 
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   row-gap: 0;
-}
-
-.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) > .wex-admin-editor-footer {
-  display: flex;
 }
 
 /* With no field selected (a kind whose body shell is still empty) the Editor holds nothing, as the service Editor
@@ -229,58 +220,82 @@
   outline-offset: calc(-1 * var(--wex-outer-ring-width));
 }
 
-/* Side by side: no navigation shell; the body shell takes the room up to the Editor shell, which keeps the service
- * Editor's 3-part width at the frame's end with its start line as the one divider. The x sits centred on the
- * Editor shell's top-start corner. */
-@container wex-admin-drawer (width >= 840px) {
-  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame {
-    grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 calc(var(--wex-admin-shell-drawer-full-part) * 3 + var(--wex-space-24) + var(--wex-space-16)) 0 0;
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__body {
-    overflow: visible;
-  }
-
-  /* The Modal header's x keeps the header's own spacing 16 inset, the same as its icon at the start and as in one
-   * column (Owner-directed, 22 December 2026). */
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-template-editor-close {
-    margin-inline-end: var(--wex-space-16);
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
-    grid-column: 1 / 5;
-    max-inline-size: none;
-    margin-block-end: 0;
-    border-inline: 0;
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
-    position: relative;
-    grid-column: 5 / 8;
-    margin-block-end: 0;
-    overflow: visible;
-    border-inline-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
-    background: var(--wex-color-layer-02);
-  }
-
-  /* The Editor track spans the whole Editor shell and the section lines run through its unit insets. */
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-section > .wex-admin-form-tabs {
-    margin-inline: calc(-1 * var(--wex-space-24));
-    padding-inline: var(--wex-space-24);
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-form-tab-panels {
-    margin-inline: calc(-1 * var(--wex-space-24));
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] :is(.wex-admin-accordion__header, .wex-admin-accordion__panel) {
-    padding-inline: var(--wex-space-24);
-  }
+/* The template editor is two columns at every width (Owner-directed, 24 December 2026): the body shell and, at the frame's
+ * end, the Editor. Its surface is a container of its own name, so the service Drawer's 840px layout never applies to it. */
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] {
+  container-name: wex-admin-template-editor;
 }
 
-/* The Editor collapse handle takes the Modal handle's look (drawer-handle.css) and only its own place here. Collapsed,
- * the Editor shows the handle alone (Owner-directed, 10 December 2026). */
+/* The Editor keeps the service Editor's 3-part width, never narrower than the open Sidebar. */
+.wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame {
+  grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 max(calc(var(--wex-admin-shell-drawer-full-part) * 3 + var(--wex-space-24) + var(--wex-space-16)), var(--wex-admin-shell-sidebar-expanded)) 0 0;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__body {
+  position: relative;
+  grid-row: 3 / span 2;
+  grid-template-rows: minmax(0, 1fr);
+  padding-block: 0;
+  overflow: visible;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
+  grid-column: 1 / 5;
+  max-inline-size: none;
+  margin-block-end: 0;
+  border-inline: 0;
+  display: block;
+  grid-row: 1;
+  align-self: stretch;
+  min-block-size: 0;
+  margin-inline: 0;
+  border-block-end: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
+  position: relative;
+  box-sizing: border-box;
+  grid-column: 5 / 8;
+  grid-row: 1;
+  align-self: stretch;
+  min-block-size: 0;
+  margin-block-end: 0;
+  overflow: visible;
+  border-inline-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  background: var(--wex-color-layer-02);
+}
+
+/* The heading and the tabs stay in view; the open tab scrolls below them. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit] {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-block-size: 0;
+  margin-inline: 0;
+  padding-block-start: var(--wex-space-16);
+}
+
+/* The Editor track spans the whole Editor shell and the section lines run through its unit insets. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-section > .wex-admin-form-tabs {
+  margin-inline: calc(-1 * var(--wex-space-24));
+  padding-inline: var(--wex-space-24);
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-form-tab-panels {
+  margin-inline: calc(-1 * var(--wex-space-24));
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] :is(.wex-admin-accordion__header, .wex-admin-accordion__panel) {
+  padding-inline: var(--wex-space-24);
+}
+
+/* The Editor collapse handle takes the Modal handle's look (drawer-handle.css) and only its own place here: upright,
+ * centred on the Editor's start line. Collapsed, the Editor column closes and the handle alone stays at the frame's end,
+ * inside it (Owner-directed, 10 December 2026). */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-editor-handle {
+  inset-block-start: calc(50% - var(--wex-action-button-icon-only-small-target-size) / 2);
+  inset-inline-start: calc(-1 * var(--wex-space-8) / 2);
   transform: none;
 }
 
@@ -288,46 +303,51 @@
   display: none;
 }
 
-/* One column: lying flat, centred in the spacing 16 above the Editor's content, under its top line. */
-@container wex-admin-drawer (width < 840px) {
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {
-    position: relative;
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-editor-handle {
-    inset-block-start: calc((var(--wex-space-16) - var(--wex-space-8)) / 2);
-    inset-inline-start: calc(50% - var(--wex-action-button-icon-only-small-target-size) / 2);
-    inline-size: var(--wex-action-button-icon-only-small-target-size);
-    min-block-size: 0;
-    block-size: var(--wex-space-8);
-  }
-
-  /* Dragged, the Editor keeps the height it was left at and scrolls inside, its footer staying in view. */
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-sized] {
-    block-size: var(--wex-admin-template-editor-block-size);
-  }
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-collapsed] > .wex-admin-editor-handle {
+  inset-inline-start: calc(-1 * var(--wex-space-8) - var(--wex-space-4));
 }
 
-/* Two columns: upright, centred on the Editor's start line. Collapsed, the Editor column closes and the handle stays
- * at the frame's end, inside it. */
-@container wex-admin-drawer (width >= 840px) {
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > .wex-admin-editor-handle {
-    inset-block-start: calc(50% - var(--wex-action-button-icon-only-small-target-size) / 2);
-    inset-inline-start: calc(-1 * var(--wex-space-8) / 2);
-  }
+/* Dragged, the Editor column keeps the width it was left at; the drag never leaves it below the least width at which its
+ * rows fit, so nothing in it overlaps or wraps (Owner-directed, 10 December 2026). */
+.wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:has([data-editor-sized]) {
+  grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 var(--wex-admin-template-editor-inline-size) 0 0;
+}
 
-  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:has([data-editor-collapsed]) {
+.wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:has([data-editor-collapsed]) {
+  grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 0 0 0;
+}
+
+/* A kind not built yet has no Editor: no column, no handle. */
+.wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:not(:has([data-editor-active])) {
+  grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 0 0 0;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:not(:has([data-editor-active])) {
+  display: none;
+}
+
+/* Mobile: the Editor comes and goes over the body shell, as the Sidebar does at the other side and as wide as it
+ * (Owner-directed, 24 December 2026). The body shell always has the whole frame. */
+@media (max-width: 767px) {
+  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame {
     grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 0 0 0;
   }
 
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-collapsed] > .wex-admin-editor-handle {
-    inset-inline-start: calc(-1 * var(--wex-space-8) - var(--wex-space-4));
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
+    position: absolute;
+    z-index: 2;
+    grid-area: 1 / 1 / -1 / -1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: min(var(--wex-admin-shell-sidebar-expanded), calc(100% - var(--wex-admin-shell-sidebar-collapsed)));
   }
 
-  /* Dragged, the Editor column keeps the width it was left at; the drag never leaves it below the least width at
-   * which its rows fit, so nothing in it overlaps or wraps (Owner-directed, 10 December 2026). */
-  .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:has([data-editor-sized]) {
-    grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 var(--wex-admin-template-editor-inline-size) 0 0;
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-sized] {
+    inline-size: min(var(--wex-admin-template-editor-inline-size), var(--wex-admin-shell-sidebar-expanded), calc(100% - var(--wex-admin-shell-sidebar-collapsed)));
+  }
+
+  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections[data-editor-collapsed] {
+    inline-size: 0;
   }
 }
 
@@ -344,54 +364,6 @@
   .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-modal__header :is(.wex-admin-shell__drawer-header-start, .wex-admin-shell__drawer-header-actions) {
     grid-column: 2 / -1;
     padding-inline-end: var(--wex-space-16);
-  }
-}
-
-/* Stacked (tablet and below), as the service Editor stacked: the Editor shell spans the Drawer, its content keeps
- * the Drawer body inset (spacing 16, not the side by side 24), and the tab track, Layers lines and footer line run
- * the full width (Owner-directed, 10 December 2026). */
-@container wex-admin-drawer (width < 840px) {
-  /* The Editor and its footer are one module at the bottom of the Modal, fitting its content (it grows with the
-   * dropdown); the design takes the room above and scrolls on its own, so it always shows. Only a module taller
-   * than the Modal body scrolls inside itself (Owner-directed, 10 December 2026). */
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__body:has(.wex-admin-template-main) {
-    grid-template-rows: minmax(0, 1fr);
-    grid-auto-rows: minmax(0, max-content);
-    padding-block-start: 0;
-    overflow: hidden;
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
-    align-self: stretch;
-    overflow: auto;
-    /* The whole Modal body, past the service editor's content maximum (Owner-directed, 22 December 2026). */
-    inline-size: calc(100% + var(--wex-admin-shell-drawer-body-start-inset) + var(--wex-admin-shell-drawer-body-end-inset));
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections:has([data-editor-active]) {
-    /* Its row is never taller than its content, so stretched to it the Editor fits its content, and once taller than
-     * the Modal body it stops there and scrolls inside, its footer in view. */
-    align-self: stretch;
-    overflow: auto;
-    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
-    /* A line across the Drawer separates the Editor from the build shell, with spacing 16 above its content, as
-     * the service Editor stacked and the Editor side by side (Owner-directed, 10 December 2026). */
-    padding-block-start: var(--wex-space-16);
-    border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit] {
-    --wex-editor-layers-padding-inline: var(--wex-admin-shell-drawer-body-start-inset);
-    padding-inline: var(--wex-admin-shell-drawer-body-start-inset) var(--wex-admin-shell-drawer-body-end-inset);
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-section > .wex-admin-form-tabs {
-    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
-    padding-inline: calc(var(--wex-admin-shell-drawer-body-start-inset) + var(--wex-tab-navigation-toggle-padding)) calc(var(--wex-admin-shell-drawer-body-end-inset) + var(--wex-tab-navigation-toggle-padding));
-  }
-
-  .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-form-tab-panels {
-    margin-inline: calc(-1 * var(--wex-admin-shell-drawer-body-start-inset)) calc(-1 * var(--wex-admin-shell-drawer-body-end-inset));
   }
 }
 

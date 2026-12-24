@@ -292,7 +292,7 @@ function elementMenu(document, parent, toggle, host, redraw) {
     input.focus({ preventScroll: true });
   });
   host.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') { event.preventDefault(); close(); toggle.focus(); }
+    if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); close(); toggle.focus(); }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       const choices = [input, ...tiles.filter((tile) => !tile.hidden)];
       const index = choices.findIndex((choice) => choice === document.activeElement);

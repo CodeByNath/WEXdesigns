@@ -1,31 +1,29 @@
 import { createTemplateLayers, fitLayerRows } from './admin-station-template-layers.js';
-import { drawerActionChoices } from './admin-station-drawer-footer.js';
-import { ADMIN_FIELD_HISTORY_EVENT, fieldChangeCount, undoAllFieldChanges, undoFieldChange } from './admin-station-field-history.js';
+import { ADMIN_FIELD_HISTORY_EVENT, undoAllFieldChanges, undoFieldChange } from './admin-station-field-history.js';
 import { createFieldOptions } from './admin-station-field-options.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
+import { createTemplateBar } from './admin-station-template-bar.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
 
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
- * same parts with the same classes: the Editor heading (edit icon, the field's name, the device switcher), the
- * Layers, General and Global tabs, the Layout and Advanced sections, the Editor footer (Cancel, the one-step back chevron,
- * the Publish / Save / Discard button); the Modal header's x closes it (Owner-directed, 10 December 2026). The toolkit's pure parts (field options, the
+ * same parts with the same classes: the Editor heading (edit icon, the field's name), the Layers, General and Global
+ * tabs, and the Layout and Advanced sections. The device switcher, Cancel, the one-step back chevron and the Publish /
+ * Save / Discard button are in the top bar (Owner-directed, 24 December 2026). The toolkit's pure parts (field options, the
  * change history and the footer's action choices) are used unchanged.
- * @typedef {{ host: HTMLElement, unit: HTMLElement, footer: HTMLElement,
+ * @typedef {{ host: HTMLElement, unit: HTMLElement, bar: HTMLElement,
  *   select: (field: Element | null) => void }} TemplateFormEditor
  */
 
-/** The Editor's dragged height and width, as the Header results carry their measured size. */
-const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';
+/** The Editor's dragged width, as the Header results carry their measured size. */
 const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';
 /** The chosen device's width, which the build shell never passes; unset on Desktop. */
 const DEVICE_INLINE_SIZE_PROPERTY = '--wex-admin-template-device-inline-size';
+/** The Sidebar's compact view: here the Editor comes and goes over the body shell, as the Sidebar does. */
+const COMPACT_QUERY = '(max-width: 767px)';
 /** The Editor's rows that must never overflow as it narrows. */
-const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer, .wex-admin-editor-footer';
-const EDITOR_ACTIONS = /** @type {const} */ ([['publish', 'Publish'], ['save', 'Save'], ['discard', 'Discard']]);
-export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
-export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
+const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer';
 
 /**
  * Builds the Editor in the connections shell `host`. `leave` closes the editor (Cancel).
@@ -48,7 +46,7 @@ export function createTemplateFormEditor(document, host, leave) {
     if (width) frame.style.setProperty(DEVICE_INLINE_SIZE_PROPERTY, width);
     else frame.style.removeProperty(DEVICE_INLINE_SIZE_PROPERTY);
   });
-  header.append(heading, devices.element);
+  header.append(heading);
   const panels = document.createElement('div');
   panels.className = 'wex-admin-form-tab-panels';
   const layers = document.createElement('div');
@@ -64,9 +62,9 @@ export function createTemplateFormEditor(document, host, leave) {
   const tabs = editorTabs(document, panels);
   unit.append(header, tabs, panels);
 
-  const footer = editorFooter(document, leave);
-  // The collapse handle: the Modal handle's pill (Owner-directed, 10 December 2026), on the Editor's top in one
-  // column and its start line in two. It closes the Editor down to the handle alone, and opens it again.
+  const bar = createTemplateBar(document, devices.element, leave);
+  // The collapse handle: the Modal handle's pill, upright on the Editor's start line (Owner-directed, 10 December 2026).
+  // It closes the Editor down to the handle alone, and opens it again.
   const handle = document.createElement('button');
   handle.type = 'button';
   handle.className = 'wex-button wex-button--small wex-button--subtle wex-admin-shell__drawer-mode-control wex-admin-editor-handle';
@@ -76,93 +74,72 @@ export function createTemplateFormEditor(document, host, leave) {
     handle.setAttribute('aria-expanded', String(!collapsed));
     handle.setAttribute('aria-label', collapsed ? 'Open editor' : 'Collapse editor');
   };
-  /** The dragged size (a runtime measure, never a design value), or none for the Editor's own size: its height in
-   * one column (on the Editor), its width in two (on the frame, whose columns place it).
-   * @param {number | null} size @param {boolean} [across] */
-  const setSize = (size, across = false) => {
+  /** The dragged width (a runtime measure, never a design value; on the frame, whose columns place the Editor), or none
+   * for the Editor's own width. @param {number | null} size */
+  const setSize = (size) => {
     const frame = host.closest('.wex-admin-modal__frame');
     host.toggleAttribute('data-editor-sized', size !== null);
-    host.style.removeProperty(EDITOR_BLOCK_SIZE_PROPERTY);
-    if (frame instanceof HTMLElement) frame.style.removeProperty(EDITOR_INLINE_SIZE_PROPERTY);
-    if (size === null) return;
-    if (across && frame instanceof HTMLElement) frame.style.setProperty(EDITOR_INLINE_SIZE_PROPERTY, `${size}px`);
-    else host.style.setProperty(EDITOR_BLOCK_SIZE_PROPERTY, `${size}px`);
+    if (!(frame instanceof HTMLElement)) return;
+    if (size === null) frame.style.removeProperty(EDITOR_INLINE_SIZE_PROPERTY);
+    else frame.style.setProperty(EDITOR_INLINE_SIZE_PROPERTY, `${size}px`);
   };
   setCollapsed(false);
-  // The handle also drags (Owner-directed, 10 December 2026): flat in one column it pulls the Editor up or down, upright
-  // in two it pulls it left or right. The Editor stops anywhere between its collapsed bar and its own size, never
-  // larger: one column its content's height, two columns its set width. A press without a move stays a click.
-  let drag = /** @type {{ at: number, size: number, min: number, least: number, max: number, across: boolean, moved: boolean } | null} */ (null);
+  // The handle also drags the Editor left or right (Owner-directed, 10 December 2026), anywhere between collapsed and its
+  // own width, never wider. A press without a move stays a click.
+  let drag = /** @type {{ at: number, size: number, least: number, max: number, moved: boolean } | null} */ (null);
   let dragged = false;
-  /** The Editor's size on the drag axis. @param {boolean} across */
-  const measure = (across) => { const box = host.getBoundingClientRect(); return across ? box.width : box.height; };
+  const isCompact = () => document.defaultView?.matchMedia(COMPACT_QUERY).matches === true;
+  const measure = () => host.getBoundingClientRect().width;
   handle.addEventListener('pointerdown', (event) => {
-    const box = handle.getBoundingClientRect();
-    if (!(host.parentElement instanceof HTMLElement)) return;
-    const across = box.height > box.width;
-    const style = host.ownerDocument.defaultView?.getComputedStyle(host);
-    const min = across
-      ? parseFloat(style?.borderLeftWidth ?? '0') || 0
-      : (parseFloat(style?.paddingTop ?? '0') || 0) + (parseFloat(style?.borderTopWidth ?? '0') || 0);
-    // Never larger than its own size: measured open and unsized, then put back as it was.
+    const frame = host.closest('.wex-admin-modal__frame');
+    if (!(frame instanceof HTMLElement)) return;
+    // Never wider than its own width: measured open and unsized, then put back as it was.
     const collapsed = host.hasAttribute('data-editor-collapsed');
-    const sized = host.hasAttribute('data-editor-sized');
-    const size = measure(across);
+    const held = host.hasAttribute('data-editor-sized') ? parseFloat(frame.style.getPropertyValue(EDITOR_INLINE_SIZE_PROPERTY)) : null;
+    const size = measure();
     host.removeAttribute('data-editor-collapsed');
-    host.removeAttribute('data-editor-sized');
-    const own = measure(across);
-    host.toggleAttribute('data-editor-collapsed', collapsed);
-    host.toggleAttribute('data-editor-sized', sized);
-    const max = across ? own : Math.min(own, host.parentElement.clientHeight);
-    // Two columns, the Editor's least width is the narrowest at which none of its rows (heading, tabs, layers,
-    // footer) overflows, so nothing overlaps or wraps: found by trying widths, then put back. Below it the Editor
-    // collapses.
-    let least = min;
-    if (across) {
-      const frame = host.closest('.wex-admin-modal__frame');
-      const held = frame instanceof HTMLElement ? frame.style.getPropertyValue(EDITOR_INLINE_SIZE_PROPERTY) : '';
-      host.removeAttribute('data-editor-collapsed');
-      const rows = [...host.querySelectorAll(EDITOR_ROWS)].filter((row) => row instanceof HTMLElement && row.offsetParent !== null);
-      const fits = (/** @type {number} */ width) => {
-        setSize(width, true);
-        fitLayerRows(host);
-        return rows.every((row) => row.scrollWidth <= row.clientWidth + 1);
-      };
-      let low = min;
-      let high = Math.ceil(own);
-      while (high - low > 1) {
-        const middle = Math.floor((low + high) / 2);
-        if (fits(middle)) high = middle; else low = middle;
-      }
-      least = high;
-      setSize(held ? parseFloat(held) : null, true);
-      host.toggleAttribute('data-editor-collapsed', collapsed);
+    setSize(null);
+    const max = measure();
+    // The least width is the narrowest at which none of its rows (heading, tabs, layers) overflows, so nothing overlaps
+    // or wraps: found by trying widths, then put back. Below it the Editor collapses.
+    const rows = [...host.querySelectorAll(EDITOR_ROWS)].filter((row) => row instanceof HTMLElement && row.offsetParent !== null);
+    const fits = (/** @type {number} */ width) => {
+      setSize(width);
+      fitLayerRows(host);
+      return rows.every((row) => row.scrollWidth <= row.clientWidth + 1);
+    };
+    let low = 0;
+    let least = Math.ceil(max);
+    while (least - low > 1) {
+      const middle = Math.floor((low + least) / 2);
+      if (fits(middle)) least = middle; else low = middle;
     }
-    drag = { at: across ? event.clientX : event.clientY, size, min, least, max, across, moved: false };
+    setSize(held);
+    host.toggleAttribute('data-editor-collapsed', collapsed);
+    drag = { at: event.clientX, size, least, max, moved: false };
     handle.setPointerCapture(event.pointerId);
     handle.setAttribute('data-admin-drawer-mode-control-dragging', '');
   });
   handle.addEventListener('pointermove', (event) => {
     if (!drag) return;
-    // Up (one column) or left (two columns) opens it.
-    const delta = drag.at - (drag.across ? event.clientX : event.clientY);
+    // Left opens it.
+    const delta = drag.at - event.clientX;
     if (!drag.moved && Math.abs(delta) < 3) return;
     drag.moved = true;
     const wanted = drag.size + delta;
-    // Two columns, narrower than its least width it is fully collapsed: nothing overlaps or wraps.
-    if (drag.across && wanted < drag.least) { setSize(null); setCollapsed(true); return; }
+    // Mobile, it is only open or closed: past half its own width it is open.
+    if (isCompact()) { setSize(null); setCollapsed(wanted < drag.max / 2); return; }
+    // Narrower than its least width it is fully collapsed: nothing overlaps or wraps.
+    if (wanted < drag.least) { setSize(null); setCollapsed(true); return; }
     setCollapsed(false);
-    setSize(Math.min(drag.max, Math.max(drag.across ? drag.least : drag.min, wanted)), drag.across);
+    setSize(Math.min(drag.max, wanted));
   });
   const release = () => {
     if (!drag) return;
     handle.removeAttribute('data-admin-drawer-mode-control-dragging');
     dragged = drag.moved;
-    const size = measure(drag.across);
-    // Pulled all the way in, it is the collapsed bar.
-    if (drag.moved && (host.hasAttribute('data-editor-collapsed') || size <= drag.min + 1)) { setSize(null); setCollapsed(true); }
-    // Pulled back to its own size, it takes its own size again (and, one column, grows with the dropdown).
-    else if (drag.moved && size >= drag.max - 1) setSize(null);
+    // Pulled back to its own width, it takes its own width again.
+    if (drag.moved && !host.hasAttribute('data-editor-collapsed') && measure() >= drag.max - 1) setSize(null);
     drag = null;
   };
   handle.addEventListener('pointerup', release);
@@ -172,19 +149,33 @@ export function createTemplateFormEditor(document, host, leave) {
     setSize(null);
     setCollapsed(!host.hasAttribute('data-editor-collapsed'));
   });
-  host.append(unit, footer.element, handle);
+  host.append(unit, handle);
+  // Mobile, the Editor lies over the body shell: a press on the body shell or Escape closes it, as the Sidebar.
+  const isOver = () => unit.hasAttribute('data-editor-active') && !host.hasAttribute('data-editor-collapsed') && isCompact();
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Element && event.target.closest('.wex-admin-template-main') && isOver()) setCollapsed(true);
+  });
+  /** The Modal keeps Escape from the page, so the Editor listens on itself too. @param {KeyboardEvent} event */
+  const onEscape = (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !isOver()) return;
+    setCollapsed(true);
+    handle.focus();
+  };
+  host.addEventListener('keydown', onEscape);
+  document.addEventListener('keydown', onEscape);
   // The layer rows are fitted again whenever the Editor's width changes (a drag, the Modal, the window).
   const View = host.ownerDocument.defaultView;
   if (View && 'ResizeObserver' in View) new View.ResizeObserver(() => fitLayerRows(host)).observe(host);
 
   /** @type {Element | null} */
   let selected = null;
-  /** The form the selected field belongs to: its change history drives the footer. */
+  /** The form the selected field belongs to: its change history drives the bar's actions. */
   const form = () => selected?.closest('[data-admin-template-editor]') ?? null;
 
   /** The Editor names the selected field and holds its controls; with none it is empty. */
   const draw = () => {
     unit.toggleAttribute('data-editor-active', selected !== null);
+    bar.show(selected?.closest('[data-admin-template-editor]')?.getAttribute('data-admin-template-name') ?? null);
     heading.replaceChildren();
     const layout = unit.querySelector('[data-field-options-section="layout"]');
     layout?.replaceChildren();
@@ -206,7 +197,7 @@ export function createTemplateFormEditor(document, host, leave) {
         draw();
       }));
     }
-    footer.refresh(form());
+    bar.refresh(form());
   };
 
   /* A press, a step back and Discard all report through the change history. */
@@ -214,13 +205,13 @@ export function createTemplateFormEditor(document, host, leave) {
     const editor = form();
     if (!editor || !(event.target instanceof Node) || (event.target !== editor && !editor.contains(event.target))) return;
     if (event instanceof CustomEvent && event.detail?.restored) draw();
-    else footer.refresh(editor);
+    else bar.refresh(editor);
   });
-  footer.onUndo(() => { const editor = form(); if (editor) undoFieldChange(editor); });
-  footer.onDiscard(() => { const editor = form(); if (editor) undoAllFieldChanges(editor); });
+  bar.onUndo(() => { const editor = form(); if (editor) undoFieldChange(editor); });
+  bar.onDiscard(() => { const editor = form(); if (editor) undoAllFieldChanges(editor); });
 
   return {
-    host, unit, footer: footer.element,
+    host, unit, bar: bar.element,
     select: (field) => {
       selected?.removeAttribute('data-form-builder-selected');
       selected = field;
@@ -292,110 +283,4 @@ function generalPanel(document) {
     panel.append(section);
   }
   return panel;
-}
-
-/**
- * The Editor footer: Cancel at the start; at the end the one-step back chevron and the split button whose menu
- * lists Publish, Save and Discard, offered as the service Editor offers them (`drawerActionChoices`, editing).
- * No template host stores anything yet: Save and Publish only announce themselves.
- * @param {Document} document @param {() => void} leave
- */
-function editorFooter(document, leave) {
-  const element = document.createElement('div');
-  element.className = 'wex-admin-editor-footer';
-  element.dataset.adminTemplateEditorFooter = '';
-  const cancel = document.createElement('button');
-  cancel.type = 'button';
-  cancel.className = 'wex-button wex-button--small wex-button--neutral';
-  cancel.textContent = 'Cancel';
-  cancel.addEventListener('click', leave);
-  const undo = document.createElement('button');
-  undo.type = 'button';
-  undo.className = 'wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small';
-  undo.setAttribute('aria-label', 'Undo last change');
-  undo.title = 'Undo last change';
-  undo.disabled = true;
-  undo.append(createSystemIcon(document, 'chevron-left'));
-  const root = document.createElement('div');
-  root.className = 'wex-admin-shell__drawer-action-menu';
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'wex-button wex-button--small wex-button--primary wex-action-button-label-only--small-menu';
-  toggle.setAttribute('aria-haspopup', 'menu');
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-controls', 'admin-template-editor-action-choices');
-  const label = document.createElement('span');
-  toggle.append(label, createSystemIcon(document, 'chevron-down'));
-  const menu = document.createElement('div');
-  menu.id = 'admin-template-editor-action-choices';
-  menu.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-action-choices';
-  menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', 'Editor actions');
-  menu.hidden = true;
-  for (const [action, text] of EDITOR_ACTIONS) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'wex-dropdown-menu__item--default';
-    item.setAttribute('role', 'menuitem');
-    item.dataset.adminEditorAction = action;
-    item.textContent = text;
-    item.hidden = true;
-    menu.append(item);
-  }
-  root.append(toggle, menu);
-  const actions = document.createElement('div');
-  actions.className = 'wex-admin-editor-footer__actions';
-  actions.append(undo, root);
-  element.append(cancel, actions);
-
-  const closeMenu = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
-  toggle.addEventListener('click', () => {
-    if (toggle.disabled) return;
-    if (menu.hidden) { menu.hidden = false; toggle.setAttribute('aria-expanded', 'true'); } else closeMenu();
-  });
-  root.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    closeMenu();
-    toggle.focus();
-  });
-  document.addEventListener('click', (event) => { if (!(event.target instanceof Node) || !root.contains(event.target)) closeMenu(); });
-
-  /** @type {() => void} */ let undoStep = () => {};
-  /** @type {() => void} */ let discard = () => {};
-  undo.addEventListener('click', () => undoStep());
-  for (const item of menu.querySelectorAll('button')) {
-    item.addEventListener('click', () => {
-      if (item.disabled || item.hidden) return;
-      closeMenu();
-      const action = item.dataset.adminEditorAction;
-      if (action === 'discard') discard();
-      else element.dispatchEvent(new CustomEvent(action === 'publish' ? ADMIN_TEMPLATE_PUBLISH_EVENT : ADMIN_TEMPLATE_SAVE_EVENT, { bubbles: true }));
-      toggle.focus();
-    });
-  }
-
-  /** Untouched: only a disabled Publish; once edited, Publish leads with Save and Discard listed. @param {Element | null} form */
-  const refresh = (form) => {
-    const steps = form ? fieldChangeCount(form) : 0;
-    const choices = drawerActionChoices({ dirty: steps > 0, publishable: steps > 0, viewEdit: true, editing: true });
-    const enabled = choices.filter((choice) => !choice.disabled);
-    const main = enabled[0] ?? choices[0];
-    for (const item of menu.querySelectorAll('button')) {
-      const choice = choices.find((candidate) => candidate.action === item.dataset.adminEditorAction);
-      item.hidden = !choice;
-      item.disabled = choice?.disabled === true;
-      item.toggleAttribute('data-admin-drawer-action-main', main?.action === item.dataset.adminEditorAction);
-    }
-    label.textContent = main?.label ?? '';
-    toggle.disabled = enabled.length === 0;
-    undo.disabled = steps === 0;
-    if (steps === 0) closeMenu();
-  };
-
-  return {
-    element, refresh,
-    /** @param {() => void} run */ onUndo: (run) => { undoStep = run; },
-    /** @param {() => void} run */ onDiscard: (run) => { discard = run; },
-  };
 }

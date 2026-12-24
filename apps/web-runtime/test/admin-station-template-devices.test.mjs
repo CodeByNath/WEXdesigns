@@ -7,27 +7,21 @@ const [source, css, formEditor, editorCss] = await Promise.all([
   'admin-station-template-form-editor.js', 'admin-station-template-editor.css',
 ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
 
-test('the template Editor heading holds Desktop, Tablet and Mobile icon buttons in place of the On / Off switch', () => {
+test('the top bar holds Desktop, Tablet and Mobile icon buttons, all three always shown', () => {
   assert.match(source, /\['desktop', 'computer-desktop', 'Desktop'\], \['tablet', 'device-tablet', 'Tablet'\], \['mobile', 'device-phone-mobile', 'Mobile'\]/);
   assert.match(source, /button\.setAttribute\('aria-label', label\);/);
-  assert.match(formEditor, /header\.append\(heading, devices\.element\);/);
+  assert.match(source, /button\.setAttribute\('aria-pressed', String\(button\.dataset\.templateDeviceFor === device\)\);/);
+  assert.match(source, /const reset = \(\) => draw\('desktop'\);/);
+  assert.doesNotMatch(source, /aria-expanded|\.hidden/);
+  assert.match(formEditor, /createTemplateBar\(document, devices\.element, leave\);/);
   assert.match(formEditor, /devices\.reset\(\);/);
   assert.doesNotMatch(formEditor, /createFieldStatus|data-field-off/);
 });
 
-test('Desktop alone shows until it is pressed, then Tablet and Mobile open beside it', () => {
-  assert.match(source, /const reset = \(\) => draw\('desktop', false\);/);
-  assert.match(source, /if \(own === 'desktop'\) button\.setAttribute\('aria-expanded', String\(open\)\);\s*else button\.hidden = !open;/);
-  assert.match(source, /draw\(device, device !== 'desktop' \|\| button\.getAttribute\('aria-expanded'\) !== 'true'\);/);
-  assert.match(css, /__item\[hidden\] \{\s*display: none;/);
-});
-
-test('the device switcher is separate circles from existing tokens only', () => {
+test('the device switcher is flat, a line under the chosen device, from existing tokens only', () => {
   assert.match(editorCss, /@import "\.\/admin-station-template-devices\.css";/);
   assert.doesNotMatch(source, /wex-admin-editor-control /);
-  assert.match(css, /border-radius: var\(--wex-action-button-icon-only-circular-radius\);/);
-  assert.match(css, /background: var\(--wex-color-background-accent\);\s*color: var\(--wex-color-on-accent\);/);
-  assert.match(css, /\[data-template-device-for="desktop"\]\[aria-pressed="true"\]\[aria-expanded="false"\][^{]*\{\s*background: var\(--wex-color-background-secondary\);/);
+  assert.match(css, /aria-pressed="true"\][^{]*\{[^}]*box-shadow: inset 0 calc\(-1 \* var\(--wex-outer-ring-width\)\) 0 0 var\(--wex-color-on-accent\);/);
   assert.doesNotMatch(css, /\d(?:px|rem)\b|#[0-9a-f]{3,8}\b/i);
 });
 

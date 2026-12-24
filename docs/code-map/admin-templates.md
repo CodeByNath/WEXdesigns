@@ -7,6 +7,12 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: The template editor is two columns at every width; at 767px and below the Editor
+  comes and goes over the body shell, as the Sidebar (`admin-station-template-editor.css`,
+  `admin-station-template-form-editor.js`, ADR 0043).
+- 2026-12-24: While a template is edited the frame is flush (no gap, border or radius), the
+  canvas is white (grey on Tablet and Mobile), and a blue top bar, spacing 48 tall, holds the devices and Publish (Undo and Cancel are in its menu); the
+  Editor has no footer (`admin-station-template-bar.js` and `.css`, ADR 0043).
 - 2026-12-24: While the Editor controls a template there is no Modal header; Cancel
   closes the editor (`admin-station-template-editor.css`, ADR 0043).
 - 2026-12-23: Fixed: the Modal's handle no longer squeezes the template editor's height;

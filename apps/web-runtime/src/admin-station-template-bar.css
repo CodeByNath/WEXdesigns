@@ -1,0 +1,114 @@
+/* The template editor's flush frame, canvas and top bar (Owner-directed, 24 December 2026). */
+
+/* While a template is edited the Modal has no gap, border or radius, in every mode: the Sidebar, the canvas and the
+ * Editor meet edge to edge. Its own handle has nothing to resize then, so it is hidden; the cards view keeps both. */
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] {
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] > .wex-admin-modal__frame {
+  border: 0;
+  border-radius: 0;
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] > .wex-admin-shell__drawer-mode-control {
+  display: none;
+}
+
+/* The canvas is white on Desktop, after Elementor's; on Tablet and Mobile it is the Sidebar's grey, so the device's own
+ * width shows (Owner-directed). */
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main {
+  background: var(--wex-color-layer-01);
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] > .wex-admin-modal__frame:has([data-template-device="desktop"]) .wex-admin-drawer-main.wex-admin-template-main {
+  background: var(--wex-color-layer-02);
+}
+
+/* The bar is the frame's first row and outside everything that scrolls. It is one colour from end to end, the logo
+ * square's accent blue (Owner-directed). It lies over the body, so its menu opens above the canvas and the Editor. */
+.wex-admin-template-bar {
+  position: relative;
+  z-index: 3;
+  grid-area: header;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  box-sizing: border-box;
+  block-size: var(--wex-admin-shell-header-size);
+  background: var(--wex-color-background-accent);
+  color: var(--wex-color-on-accent);
+}
+
+/* Shorter than the main Header: while the bar shows, the Header's height is spacing 48, so the logo square and the
+ * Sidebar's start stay level with it. */
+.wex-admin-shell[data-admin-modal="open"]:has([data-admin-modal-owner="templates"] [data-admin-drawer-editing] [data-editor-active]) {
+  --wex-admin-shell-header-size: var(--wex-space-48);
+}
+
+/* The controls are flat and as tall as the bar, after Elementor's: no radius, no border, nothing between them. The menu is
+ * not on the blue and keeps its own look. */
+.wex-admin-template-bar :is(.wex-button, .wex-admin-template-devices__item) {
+  --wex-outer-ring-color: var(--wex-color-on-accent);
+  --wex-outer-ring-gap-color: var(--wex-color-background-accent);
+}
+
+.wex-admin-template-bar .wex-button {
+  --wex-button-radius: 0;
+  block-size: 100%;
+}
+
+/* Publish is a solid block in the bar's corner, the light accent, in its colours only: its paddings and the gap to
+ * its chevron are the shared button's own (ADR 0010, ADR 0038), never set here. */
+.wex-admin-template-bar .wex-button--primary {
+  --wex-button-background-default: var(--wex-color-background-accent-selected);
+  --wex-button-background-hover: var(--wex-color-on-accent);
+  --wex-button-background-pressed: var(--wex-color-on-accent);
+  --wex-button-foreground-default: var(--wex-color-on-accent-selected);
+  --wex-button-foreground-hover: var(--wex-color-on-accent-selected);
+  --wex-button-foreground-pressed: var(--wex-color-on-accent-selected);
+}
+
+/* With nothing to publish the block is darker, its label still readable; it still opens its menu, for Cancel. */
+.wex-admin-template-bar .wex-button--primary[data-template-unchanged] {
+  --wex-button-background-default: var(--wex-color-background-accent-hover);
+  --wex-button-foreground-default: var(--wex-color-background-accent-selected);
+}
+
+.wex-admin-template-bar[hidden],
+.wex-admin-template-bar [hidden] {
+  display: none;
+}
+
+.wex-admin-template-bar > .wex-admin-template-devices {
+  grid-column: 2;
+}
+
+.wex-admin-template-bar__actions {
+  display: flex;
+  align-items: stretch;
+  justify-self: end;
+}
+
+/* The action menu opens down from the bar, not up as from a footer. */
+.wex-admin-template-bar .wex-admin-shell__drawer-action-choices {
+  inset-block: calc(100% + var(--wex-space-4)) auto;
+  inset-inline-end: var(--wex-space-4);
+}
+
+/* Mobile: the devices start the bar, leaving the actions their room. */
+@media (max-width: 767px) {
+  .wex-admin-template-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .wex-admin-template-bar > .wex-admin-template-devices {
+    grid-column: 1;
+    border-inline-start: 0;
+  }
+
+  .wex-admin-template-bar .wex-admin-template-devices__item {
+    inline-size: var(--wex-space-40);
+  }
+}

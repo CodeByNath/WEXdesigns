@@ -180,7 +180,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   const kinds = groups.flatMap(([, names]) => names);
   const editors = kinds.map((name) => templateEditor(document, name));
   main.append(...units, ...editors);
-  // The connections shell holds the template's own Editor (its heading, tabs, Layout, footer and x), shown only in
+  // The connections shell holds the template's own Editor (its heading, tabs and Layout), shown only in
   // the editor view; it is built beside the locked service Editor, never through it.
   const connections = document.createElement('div');
   connections.className = 'wex-admin-drawer-connections';
@@ -209,6 +209,8 @@ export function openTemplateEditor(shell, groups, trigger) {
   const onShow = (id) => units.forEach((unit) => { unit.hidden = unit.dataset.adminTemplateUnit !== id; });
   const nav = createSectionNav(content, sections.map(([title]) => ({ id: templateId(title), label: title })), { label: 'Template sections', onShow });
   content.prepend(nav);
+  // The top bar is the frame's first row, in the Modal header's place while the Editor controls a template.
+  content.before(formEditor.bar);
   const section = content.dataset.adminProductSelected ?? '';
   // The Modal's Header label names the open template's kind (Header, Footer, Single Page...), Templates otherwise
   // (Owner-directed).

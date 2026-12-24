@@ -5,11 +5,10 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 const TEMPLATE_DEVICES = /** @type {const} */ ([['desktop', 'computer-desktop', 'Desktop'], ['tablet', 'device-tablet', 'Tablet'], ['mobile', 'device-phone-mobile', 'Mobile']]);
 
 /**
- * The template Editor's device switcher (Owner-directed, 23 December 2026), after Elementor's: separate round icon
- * buttons at the right corner of the heading row. On Desktop it is one circle; pressing it opens Tablet and Mobile
- * beside it, and pressing it while they are open, whichever is chosen, returns to Desktop alone. It holds the
- * chosen device in `data-template-device`; it is a view choice, never a step in the change history. `show` gets
- * the chosen device's width from the Foundation's Break Points, or null on Desktop, the Content Width.
+ * The template editor's device switcher (Owner-directed, 23 December 2026), after Elementor's: flat icon
+ * buttons, all three shown in the middle of the top bar (24 December 2026). It holds the chosen device in
+ * `data-template-device`; it is a view choice, never a step in the change history. `show` gets the chosen device's
+ * width from the Foundation's Break Points, or null on Desktop, the Content Width.
  * @param {Document} document @param {(width: string | null) => void} show
  * @returns {{ element: HTMLElement, reset: () => void }}
  */
@@ -18,14 +17,11 @@ export function createTemplateDevices(document, show) {
   element.className = 'wex-admin-template-devices';
   element.setAttribute('role', 'group');
   element.setAttribute('aria-label', 'Device');
-  /** @param {string} device @param {boolean} open */
-  const draw = (device, open) => {
+  /** @param {string} device */
+  const draw = (device) => {
     element.dataset.templateDevice = device;
     for (const button of element.querySelectorAll('button')) {
-      const own = button.dataset.templateDeviceFor;
-      button.setAttribute('aria-pressed', String(own === device));
-      if (own === 'desktop') button.setAttribute('aria-expanded', String(open));
-      else button.hidden = !open;
+      button.setAttribute('aria-pressed', String(button.dataset.templateDeviceFor === device));
     }
     show(device === 'desktop' ? null : breakPoints.find(([, name]) => name.toLowerCase() === device)?.[2] ?? null);
   };
@@ -37,12 +33,10 @@ export function createTemplateDevices(document, show) {
     button.setAttribute('aria-label', label);
     button.title = label;
     button.append(createSystemIcon(document, icon));
-    button.addEventListener('click', () => {
-      draw(device, device !== 'desktop' || button.getAttribute('aria-expanded') !== 'true');
-    });
+    button.addEventListener('click', () => draw(device));
     element.append(button);
   }
-  const reset = () => draw('desktop', false);
+  const reset = () => draw('desktop');
   reset();
   return { element, reset };
 }

@@ -69,7 +69,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.doesNotMatch(editor, /admin-station-(form-builder|editor-footer|connections-toggle)\.js/);
   const formEditor = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
   assert.doesNotMatch(formEditor, /admin-station-(form-builder|editor-footer|connections-toggle|product-editors)\.js/);
-  assert.match(formEditor, /host\.append\(unit, footer\.element, handle\);/);
+  assert.match(formEditor, /host\.append\(unit, handle\);/);
   assert.doesNotMatch(formEditor, /wex-admin-connections-toggle/);
   // While a template is edited, the Modal header's three dots give way to a box-less x that closes the editor.
   assert.match(editor, /closeEditor\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular wex-admin-template-editor-close';/);
@@ -83,8 +83,6 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // With the editor open the navigation is hidden and the body shell takes its room.
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-product-sections \{\s*display: none;/);
   assert.match(cards, /__surface\[data-admin-drawer-editing\] \.wex-admin-drawer-main\.wex-admin-template-main \{\s*grid-column: 1 \/ 5;\s*max-inline-size: none;\s*margin-block-end: 0;\s*border-inline: 0;/);
-  // The Modal's handle changes the template editor's width only, never its height.
-  assert.match(cards, /\.wex-admin-modal\[data-admin-modal-owner="templates"\] > \.wex-admin-modal__surface\[data-admin-drawer-editing\] \{\s*block-size: 100%;/);
   // The body shell has no padding, in one column and in two.
   assert.match(cards, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main \{\s*padding: 0;\s*\}/);
   // Close is left out of this modal only: the option belongs to the requester, the default keeps it.
@@ -126,8 +124,8 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   const drawerSelectors = drawerFull.match(/\.wex-admin-shell\[data-admin-drawer-mode="full"\][^,{]*[,{]/g) ?? [];
   const modalSelectors = drawerFull.match(/(?<!:where\()\.wex-admin-modal\[data-admin-drawer-mode="full"\][^,{]*[,{]/g) ?? [];
   assert.equal(modalSelectors.length, drawerSelectors.length);
-  // Only the Drawer's own 840px container breakpoint carries a px value.
-  assert.doesNotMatch(cards.replace(/@container wex-admin-drawer \(width (?:>= |< )840px\)/g, ''), /#[0-9a-f]{3,8}\b|rgb\(|\d+px/i);
+  // Only the Drawer's own 840px container breakpoint and the Sidebar's compact breakpoint carry a px value.
+  assert.doesNotMatch(cards.replace(/@container wex-admin-drawer \(width >= 840px\)|@media \(max-width: 767px\)|840px layout/g, ''), /#[0-9a-f]{3,8}\b|rgb\(|\d+px/i);
   // The wireframes use the Foundation colours directly.
   assert.match(cards, /\.wex-wf \{[^}]*background: var\(--wex-color-white\);/);
   assert.match(cards, /background: var\(--wex-color-light-grey\);/);
@@ -174,45 +172,48 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // A layer's dropdown sits in the Layers flow at every width; opening it brings its row to the top of what scrolls.
   assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
   assert.match(layerSource, /revealAtTop\(host\);[\s\S]*input\.focus\(\{ preventScroll: true \}\);/);
-  // Stacked, the template Editor keeps the Drawer body inset (16) and its tab track, Layers lines and footer run full width.
-  const editorStacked = editorCss.slice(editorCss.indexOf('@container wex-admin-drawer (width < 840px)'));
+  // Two columns at every width: the editing surface is a container of its own name, so the Drawer's 840px layout never applies.
+  assert.match(editorCss, /__surface\[data-admin-drawer-editing\] \{\s*container-name: wex-admin-template-editor;/);
+  assert.match(editorCss, /grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 max\(calc\(var\(--wex-admin-shell-drawer-full-part\) \* 3 \+ var\(--wex-space-24\) \+ var\(--wex-space-16\)\), var\(--wex-admin-shell-sidebar-expanded\)\) 0 0;/);
+  assert.doesNotMatch(editorCss + layers, /width < 840px/);
+  // The heading and tabs stay in view; the open tab scrolls.
+  assert.match(editorCss, /\[data-admin-template-editor-unit\] \{\s*grid-template-rows: auto auto minmax\(0, 1fr\);/);
+  // A kind not built yet has no Editor.
+  assert.match(editorCss, /\.wex-admin-drawer-connections:not\(:has\(\[data-editor-active\]\)\) \{\s*display: none;/);
+  // Mobile, the Editor comes and goes over the body shell, as wide as the Sidebar's own compact overlay.
+  const compact = editorCss.slice(editorCss.indexOf('@media (max-width: 767px)'));
+  assert.match(compact, /\.wex-admin-drawer-connections \{\s*position: absolute;[^}]*inset-inline-end: 0;\s*inline-size: min\(var\(--wex-admin-shell-sidebar-expanded\), calc\(100% - var\(--wex-admin-shell-sidebar-collapsed\)\)\);/);
+  // A width dragged on a wider view never passes it.
+  assert.match(compact, /\[data-editor-sized\] \{\s*inline-size: min\(var\(--wex-admin-template-editor-inline-size\), var\(--wex-admin-shell-sidebar-expanded\), /);
+  assert.match(compact, /\[data-editor-collapsed\] \{\s*inline-size: 0;/);
   // While a template is edited the Modal takes the main Header's room; the logo square stays on top of the Sidebar.
   assert.match(editorCss, /:has\(\[data-admin-modal-owner="templates"\] \[data-admin-drawer-editing\]\) :is\(\.wex-admin-shell__navigation, \.wex-admin-shell__drawer-trigger\) \{\s*display: none;/);
   assert.match(editorCss, /:has\(\[data-admin-modal-owner="templates"\] \[data-admin-drawer-editing\]\) > \.wex-admin-modal \{\s*grid-row-start: 1;[^}]*background: var\(--wex-color-layer-02\);/);
   // The build shell stretches at every width, never past the Foundation's Content Width.
   assert.match(editorCss, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main > \* \{\s*inline-size: 100%;\s*max-inline-size: var\(--wex-admin-template-device-inline-size, var\(--wex-layout-max-wide\)\);\s*margin-inline: auto;/);
-  assert.match(editorCss, /\.wex-admin-drawer-main\.wex-admin-template-main \{[^}]*inline-size: calc\(100% \+ var\(--wex-admin-shell-drawer-body-start-inset\) \+ var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
-  assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*\/\*[\s\S]*?\*\/\s*align-self: stretch;\s*overflow: auto;\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\) calc\(-1 \* var\(--wex-admin-shell-drawer-body-end-inset\)\);/);
-  assert.match(editorStacked, /\[data-admin-template-editor-unit\] \{\s*--wex-editor-layers-padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\);\s*padding-inline: var\(--wex-admin-shell-drawer-body-start-inset\) var\(--wex-admin-shell-drawer-body-end-inset\);/);
-  // Stacked, the Editor and its footer are one fit-content module at the Modal's bottom; the design scrolls above.
-  assert.match(editorStacked, /\.wex-admin-modal__body:has\(\.wex-admin-template-main\) \{\s*grid-template-rows: minmax\(0, 1fr\);\s*grid-auto-rows: minmax\(0, max-content\);\s*padding-block-start: 0;\s*overflow: hidden;/);
-  assert.match(editorStacked, /\.wex-admin-drawer-main\.wex-admin-template-main \{\s*align-self: stretch;\s*overflow: auto;/);
-  assert.match(editorStacked, /\.wex-admin-drawer-connections:has\(\[data-editor-active\]\) \{\s*\/\*[\s\S]*?\*\/\s*align-self: stretch;\s*overflow: auto;/);
-  assert.doesNotMatch(editorStacked.slice(0, editorStacked.indexOf('\n}\n')), /position: absolute|padding-block-end: calc/);
-  assert.match(editorStacked, /body-end-inset\)\);\s*\/\*[^*]*\*[\s\S]*?padding-block-start: var\(--wex-space-16\);\s*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
-  assert.match(editorStacked, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-admin-shell-drawer-body-start-inset\)\)/);
   // The Editor collapse handle is the Modal handle's pill, toggling the Editor down to the handle alone.
   const formEditorSource = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
   assert.match(formEditorSource, /handle\.className = 'wex-button wex-button--small wex-button--subtle wex-admin-shell__drawer-mode-control wex-admin-editor-handle';/);
   assert.match(formEditorSource, /host\.toggleAttribute\('data-editor-collapsed', collapsed\);/);
   assert.doesNotMatch(formEditorSource, /data-admin-drawer-mode-control['"]/);
-  // One column the flat handle drags: stopping anywhere between the collapsed bar and the content, never taller.
-  assert.match(formEditorSource, /const EDITOR_BLOCK_SIZE_PROPERTY = '--wex-admin-template-editor-block-size';/);
   assert.match(formEditorSource, /const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';/);
-  assert.match(formEditorSource, /const max = across \? own : Math\.min\(own, host\.parentElement\.clientHeight\);/);
-  assert.match(formEditorSource, /if \(drag\.moved && \(host\.hasAttribute\('data-editor-collapsed'\) \|\| size <= drag\.min \+ 1\)\) \{ setSize\(null\); setCollapsed\(true\); \}/);
-  assert.match(formEditorSource, /else if \(drag\.moved && size >= drag\.max - 1\) setSize\(null\);/);
-  // Two columns the upright handle drags the Editor's width, up to its set width.
-  assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-sized\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 var\(--wex-admin-template-editor-inline-size\) 0 0;/);
-  assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-sized\] \{\s*block-size: var\(--wex-admin-template-editor-block-size\);/);
+  // The handle drags the Editor's width, up to its own width; below its least width it collapses.
+  assert.match(formEditorSource, /if \(wanted < drag\.least\) \{ setSize\(null\); setCollapsed\(true\); return; \}/);
+  assert.match(formEditorSource, /setSize\(Math\.min\(drag\.max, wanted\)\);/);
+  // Mobile, a press on the body shell or Escape closes it, as the Sidebar.
+  assert.match(formEditorSource, /const COMPACT_QUERY = '\(max-width: 767px\)';/);
+  assert.match(formEditorSource, /closest\('\.wex-admin-template-main'\) && isOver\(\)\) setCollapsed\(true\);/);
+  assert.match(formEditorSource, /event\.key !== 'Escape' \|\| event\.defaultPrevented \|\| !isOver\(\)/);
+  assert.match(formEditorSource, /host\.addEventListener\('keydown', onEscape\);/);
+  assert.match(formEditorSource, /if \(isCompact\(\)\) \{ setSize\(null\); setCollapsed\(wanted < drag\.max \/ 2\); return; \}/);
+  assert.match(editorCss, /__frame:has\(\[data-editor-sized\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 var\(--wex-admin-template-editor-inline-size\) 0 0;/);
   assert.match(editorCss, /\.wex-admin-drawer-connections\[data-editor-collapsed\] > :not\(\.wex-admin-editor-handle\) \{\s*display: none;/);
   assert.match(editorCss, /\.wex-admin-modal__frame:has\(\[data-editor-collapsed\]\) \{\s*grid-template-columns: var\(--wex-space-16\) 0 0 minmax\(0, 1fr\) 0 0 0 0;/);
   // As the Editor narrows, the heading name shortens and never runs under the device switcher.
   assert.match(editorCss, /\[data-admin-template-editor-unit\] \.wex-admin-quick-actions__heading > span \{\s*min-inline-size: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
   // Two columns, the Editor never narrows below the width at which its rows fit; dragged below it, it collapses.
-  assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer, \.wex-admin-editor-footer';/);
+  assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer';/);
   assert.match(formEditorSource, /return rows\.every\(\(row\) => row\.scrollWidth <= row\.clientWidth \+ 1\);/);
-  assert.match(formEditorSource, /if \(drag\.across && wanted < drag\.least\) \{ setSize\(null\); setCollapsed\(true\); return; \}/);
   assert.doesNotMatch(editorCss, /overflow-x: clip/);
   // Two columns narrowed, a layer row keeps chevron and icon; plus and trash fold into the three dots menu.
   assert.match(layerSource, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
@@ -231,16 +232,12 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorCss, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-template-editor-close,\s*\.wex-admin-modal\[data-admin-modal-owner="templates"\] \.wex-admin-modal__surface\[data-admin-drawer-editing\] \.wex-admin-modal__header \.wex-admin-shell__drawer-header-menu \{\s*display: none;/);
   // Only the Modal header's three dots give way to the x: the layers' three dots share the class and stay.
   assert.doesNotMatch(editorCss, /\[data-admin-drawer-editing\] \.wex-admin-shell__drawer-header-menu/);
-  // Side by side, the x keeps the header's spacing 16 inset, the same as its start.
-  assert.match(editorCss, /@container wex-admin-drawer \(width >= 840px\) \{[\s\S]*?__surface\[data-admin-drawer-editing\] \.wex-admin-template-editor-close \{\s*margin-inline-end: var\(--wex-space-16\);/);
   // With the Editor active there is no Modal header; Cancel closes the editor.
   assert.match(editorCss, /__surface\[data-admin-drawer-editing\]:has\(\[data-editor-active\]\) \.wex-admin-modal__header \{\s*display: none;/);
-  assert.match(formEditorSource, /cancel\.addEventListener\('click', leave\);/);
   // Floating menus open where the room is: above their control when it does not fit before the footer or window.
   assert.match(layerSource, /function placeMenu\(menu, anchor\) \{[\s\S]*if \(height > below && above > below\) menu\.setAttribute\('data-menu-up', ''\);/);
   assert.match(layerSource, /list\.hidden = false;\s*placeMenu\(list, more\);/);
   assert.doesNotMatch(layers, /\.wex-admin-template-element-menu\[data-menu-up\]/);
   assert.match(layers, /\.wex-admin-shell__drawer-header-menu-list\[data-menu-up\] \{\s*inset-block-start: auto;\s*inset-block-end: calc\(100% \+ var\(--wex-space-4\)\);/);
-  // Stacked, the element tiles run four across.
-  assert.match(layers.slice(layers.indexOf('@container wex-admin-drawer (width < 840px)')), /\.wex-admin-template-element-grid \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+  // The element tiles run three across at every width.
 });
