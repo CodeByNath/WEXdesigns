@@ -59,6 +59,19 @@
   block-size: 100%;
 }
 
+/* Edit, shown while previewing, is plain on the blue. */
+.wex-admin-template-bar .wex-button--neutral {
+  --wex-button-background-default: var(--wex-color-background-accent);
+  --wex-button-background-hover: var(--wex-color-background-accent-hover);
+  --wex-button-background-pressed: var(--wex-color-background-accent-hover);
+  --wex-button-foreground-default: var(--wex-color-on-accent);
+  --wex-button-foreground-hover: var(--wex-color-on-accent-hover);
+  --wex-button-foreground-pressed: var(--wex-color-on-accent-hover);
+  --wex-button-border-default: transparent;
+  --wex-button-border-hover: transparent;
+  --wex-button-border-pressed: transparent;
+}
+
 /* Publish is a solid block in the bar's corner, the light accent, in its colours only: its paddings and the gap to
  * its chevron are the shared button's own (ADR 0010, ADR 0038), never set here. */
 .wex-admin-template-bar .wex-button--primary {

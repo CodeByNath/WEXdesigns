@@ -151,7 +151,8 @@ export function createTemplateFormEditor(document, host, leave) {
   });
   host.append(unit, handle);
   // Mobile, the Editor lies over the body shell: a press on the body shell or Escape closes it, as the Sidebar.
-  const isOver = () => unit.hasAttribute('data-editor-active') && !host.hasAttribute('data-editor-collapsed') && isCompact();
+  const isOver = () => unit.hasAttribute('data-editor-active') && !bar.element.hasAttribute('data-template-previewing')
+    && !host.hasAttribute('data-editor-collapsed') && isCompact();
   document.addEventListener('pointerdown', (event) => {
     if (event.target instanceof Element && event.target.closest('.wex-admin-template-main') && isOver()) setCollapsed(true);
   });
@@ -220,6 +221,7 @@ export function createTemplateFormEditor(document, host, leave) {
       setSize(null);
       setCollapsed(false);
       devices.reset();
+      bar.setPreview(false);
       tabs.querySelector('button')?.click();
       draw();
     },

@@ -8,7 +8,7 @@ export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
 
 /**
  * The template editor's top bar (Owner-directed, 24 December 2026): the device switcher in the middle, and at the end the
- * Publish button whose menu lists Publish, Save, Undo (one step back) and Discard, offered as the service Editor offers
+ * Publish button whose menu lists Preview, Publish, Save, Undo (one step back) and Discard, offered as the service Editor offers
  * them (`drawerActionChoices`, editing), and Cancel last, always there to leave the editor. It is the
  * frame's first row, outside everything that scrolls, so it is always in view.
  * No template host stores anything yet: Save and Publish only announce themselves.
@@ -36,6 +36,18 @@ export function createTemplateBar(document, devices, leave) {
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', 'Editor actions');
   menu.hidden = true;
+  // Preview leads the menu and is always offered; while previewing, Edit in the bar goes back.
+  const preview = document.createElement('button');
+  preview.type = 'button';
+  preview.className = 'wex-dropdown-menu__item--default';
+  preview.setAttribute('role', 'menuitem');
+  preview.textContent = 'Preview';
+  menu.append(preview);
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'wex-button wex-button--small wex-button--neutral';
+  edit.textContent = 'Edit';
+  edit.hidden = true;
   for (const [action, text] of EDITOR_ACTIONS) {
     const item = document.createElement('button');
     item.type = 'button';
@@ -63,7 +75,7 @@ export function createTemplateBar(document, devices, leave) {
   root.append(toggle, menu);
   const actions = document.createElement('div');
   actions.className = 'wex-admin-template-bar__actions';
-  actions.append(root);
+  actions.append(edit, root);
   element.append(devices, actions);
 
   const closeMenu = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
@@ -77,6 +89,24 @@ export function createTemplateBar(document, devices, leave) {
     toggle.focus();
   });
   document.addEventListener('click', (event) => { if (!(event.target instanceof Node) || !root.contains(event.target)) closeMenu(); });
+
+  /** Shows the page alone (admin-station-template-preview.css), or the Editor again. @param {boolean} on */
+  const setPreview = (on) => {
+    element.toggleAttribute('data-template-previewing', on);
+    edit.hidden = !on;
+    preview.hidden = on;
+  };
+  const leavePreview = () => { setPreview(false); toggle.focus(); };
+  preview.addEventListener('click', () => { closeMenu(); setPreview(true); edit.focus(); });
+  edit.addEventListener('click', leavePreview);
+  /** The Modal keeps Escape from the page, so the bar listens on itself too. @param {KeyboardEvent} event */
+  const onEscape = (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !element.hasAttribute('data-template-previewing')) return;
+    event.preventDefault();
+    leavePreview();
+  };
+  element.addEventListener('keydown', onEscape);
+  document.addEventListener('keydown', onEscape);
 
   /** @type {() => void} */ let undoStep = () => {};
   /** @type {() => void} */ let discard = () => {};
@@ -115,7 +145,7 @@ export function createTemplateBar(document, devices, leave) {
   };
 
   return {
-    element, refresh,
+    element, refresh, setPreview,
     /** The open template's name is for screen readers only: the Editor's heading shows it. With none the bar is hidden. @param {string | null} template */
     show: (template) => { element.hidden = template === null; element.setAttribute('aria-label', `${template ?? 'Template'} actions`); },
     /** @param {() => void} run */ onUndo: (run) => { undoStep = run; },

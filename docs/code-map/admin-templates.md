@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: Preview, first in the Publish menu, shows the page alone; Edit or Escape goes back
+  (`admin-station-template-preview.css`, `admin-station-template-bar.js`, ADR 0043).
 - 2026-12-24: The template editor is two columns at every width; at 767px and below the Editor
   comes and goes over the body shell, as the Sidebar (`admin-station-template-editor.css`,
   `admin-station-template-form-editor.js`, ADR 0043).

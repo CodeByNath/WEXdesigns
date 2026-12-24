@@ -12,7 +12,7 @@ test('the top bar holds the devices and Publish, with Undo above Discard and Can
   // The Editor's heading shows the name; the bar has it for screen readers only.
   assert.doesNotMatch(bar + css, /template-bar__name/);
   assert.match(bar, /setAttribute\('aria-label', `\$\{template/);
-  assert.match(bar, /actions\.append\(root\);/);
+  assert.match(bar, /actions\.append\(edit, root\);/);
   assert.match(bar, /\[data-admin-editor-action="discard"\]'\)\?\.before\(undo\);/);
   assert.match(bar, /undo\.hidden = steps === 0;/);
   assert.match(bar, /menu\.append\(cancel\);\s*root\.append\(toggle, menu\);/);
@@ -27,8 +27,8 @@ test('the bar is the frame\'s first row, outside what scrolls, and the Editor ha
   assert.match(editor, /content\.before\(formEditor\.bar\);/);
   assert.match(css, /\.wex-admin-template-bar \{[^}]*grid-area: header;[^}]*block-size: var\(--wex-admin-shell-header-size\);/);
   assert.match(css, /\.wex-admin-shell__drawer-action-choices \{\s*inset-block: calc\(100% \+ var\(--wex-space-4\)\) auto;/);
-  // Publish is a Small button.
-  assert.equal((bar.match(/wex-button wex-button--small/g) ?? []).length, 1);
+  // Edit and Publish are Small buttons.
+  assert.equal((bar.match(/wex-button wex-button--small/g) ?? []).length, 2);
   // Button paddings and gaps are the shared button's own (ADR 0010, ADR 0038): the bar sets none.
   assert.doesNotMatch(css, /padding-(?:block|inline)|\bgap:/);
   assert.doesNotMatch(formEditor, /editor-footer|editorFooter/);
@@ -48,4 +48,18 @@ test('while a template is edited the frame is flush, its handle hidden and the c
   // Every flush rule is the editing view's only: the cards view keeps its frame.
   assert.equal((css.match(/data-admin-modal-owner="templates"/g) ?? []).length, (css.match(/\[data-admin-drawer-editing\]/g) ?? []).length);
   assert.doesNotMatch(css.replace(/@media \(max-width: 767px\)/g, ''), /\d(?:px|rem)\b|#[0-9a-f]{3,8}\b/i);
+});
+
+test('Preview leads the Publish menu and shows the page alone, with Edit and Escape going back', async () => {
+  const preview = await readFile(new URL('../src/admin-station-template-preview.css', import.meta.url), 'utf8');
+  assert.match(editorCss, /@import "\.\/admin-station-template-preview\.css";/);
+  assert.ok(bar.indexOf('menu.append(preview);') < bar.indexOf('of EDITOR_ACTIONS)'));
+  assert.match(bar, /edit\.addEventListener\('click', leavePreview\);/);
+  assert.match(bar, /element\.addEventListener\('keydown', onEscape\);/);
+  // Opening or leaving a template always ends the preview.
+  assert.match(formEditor, /bar\.setPreview\(false\);/);
+  assert.match(preview, /> \.wex-admin-shell__sidebar \{\s*display: none;/);
+  assert.match(preview, /\.wex-admin-drawer-connections \{\s*display: none;/);
+  assert.match(preview, /outline: 0;\s*opacity: 1;/);
+  assert.doesNotMatch(preview, /\d(?:px|rem)\b|#[0-9a-f]{3,8}\b/i);
 });

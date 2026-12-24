@@ -1,0 +1,29 @@
+/* The template editor's preview (Owner-directed, 24 December 2026): the page alone, under the top bar. The Editor, the
+ * Sidebar and the logo square are out of the way, and nothing of the editor is drawn on the page: no selection ring, no
+ * dashed frames, no dimming. An element's stand-in icon and name stay until elements hold content of their own. The page is the canvas itself, so it always has the unsaved changes. */
+.wex-admin-shell[data-admin-modal="open"]:has([data-template-previewing]) > .wex-admin-shell__sidebar {
+  display: none;
+}
+
+/* The Header keeps its row, which the bar lies over. */
+.wex-admin-shell[data-admin-modal="open"]:has([data-template-previewing]) > .wex-admin-shell__header {
+  visibility: hidden;
+}
+
+.wex-admin-shell[data-admin-modal="open"]:has([data-template-previewing]) > .wex-admin-modal {
+  grid-column: 1 / -1;
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"][data-admin-drawer-mode="full"]:has([data-template-previewing]) > .wex-admin-modal__surface[data-admin-drawer-editing] > .wex-admin-modal__frame:has(.wex-admin-template-main) {
+  grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 0 0 0;
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"][data-admin-drawer-mode="full"]:has([data-template-previewing]) > .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections {
+  display: none;
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"][data-admin-drawer-mode="full"]:has([data-template-previewing]) > .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name],
+.wex-admin-modal[data-admin-modal-owner="templates"][data-admin-drawer-mode="full"]:has([data-template-previewing]) > .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] .wex-admin-template-body-element {
+  outline: 0;
+  opacity: 1;
+}

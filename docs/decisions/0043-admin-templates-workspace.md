@@ -236,3 +236,11 @@ flat handle and dragged height, and element tiles four across).
 
 The editing surface is a container of its own name, `wex-admin-template-editor`, so the service Drawer's 840px layout
 (locked files) never applies to it. The cards view keeps that layout. No new token.
+
+## Amendment, 24 December 2026: preview in the editor
+
+Owner-directed. Preview is the first item of the Publish menu and always offered. It shows the page alone under the top
+bar: no Editor, no Sidebar or logo square, no selection ring, dashed frames or dimming. An element's stand-in icon and
+name stay until elements hold content of their own. It is the canvas itself, so unsaved changes show. The devices still work. Edit, plain beside Publish, and Escape go back to the
+Editor as it was; opening or leaving a template ends the preview. A separate preview page waits until templates are
+stored. No new token.
