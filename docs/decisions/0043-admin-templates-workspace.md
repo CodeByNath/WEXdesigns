@@ -288,7 +288,7 @@ with a gloss: a white shine from both lower corners at the existing Overlay Glas
 the two sides so nothing in the dropdown stands on it, and fading out with no visible edge.
 
 Opening the plus, adding, moving and removing on the canvas show the Layers tab; only a click on an element itself jumps
-to General.
+to General. A new element, added on the canvas or from Layers, becomes the selected one.
 
 An element narrower than the dropdown is outlined as wide as it.
 The outline is the dropdown's frame there: it has no border or shadow of its own, and its elements stand four in a row.

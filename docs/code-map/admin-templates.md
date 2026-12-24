@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: A new element becomes the selected one, added on the canvas or from Layers
+  (`admin-station-template-element-menu.js`, ADR 0043).
 - 2026-12-24: Elements are pointed at, selected, added, moved and removed on the canvas:
   `admin-station-template-canvas.js` and `.css`, with the Layers tab's own dropdown and actions. ADR 0043.
 - 2026-12-24: The element dropdown shows only its tiles: no Search Input or Browse all while every element is in

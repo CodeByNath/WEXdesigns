@@ -108,17 +108,13 @@ export function createTemplateLayers(document, selected, onSelect) {
       }
     });
     const fields = templateElementsIn(field);
-    const reveal = () => {
-      expanded.set(field, true);
-      tree.replaceWith(createTemplateLayers(document, selected, onSelect));
-    };
     fields.forEach((child) => children.append(build(child, level + 1)));
     // The row and its dropdown share one host, so a nested layer's menu never answers its parent's keys.
     const head = document.createElement('div');
     head.className = 'wex-admin-template-layer-item';
     // The layer moves to the top of the Editor's scrolling area and its dropdown opens below it, so the tabs above
-    // and the footer below never cover it (Owner-directed, 10 December 2026).
-    head.append(row, createTemplateElementMenu(document, () => field, add, head, { opened: () => revealAtTop(head), added: reveal }));
+    // and the footer below never cover it (Owner-directed, 10 December 2026). The new element is the selected one.
+    head.append(row, createTemplateElementMenu(document, () => field, add, head, { opened: () => revealAtTop(head), added: onSelect }));
     item.append(head, children);
     return item;
   };

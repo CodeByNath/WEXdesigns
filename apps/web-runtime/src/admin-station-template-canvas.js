@@ -61,7 +61,8 @@ export function createTemplateCanvas(document, main, editor) {
     const control = { frame, tab, add, move, remove, menu: tab, field: null };
     control.menu = createTemplateElementMenu(document, () => control.field, add, frame, {
       opened: () => { if (control.field) editor.choose(control.field, false); place(control); frame.scrollIntoView({ block: 'nearest' }); },
-      added: () => { if (control.field) editor.choose(control.field, false); add.focus({ preventScroll: true }); },
+      // The new element is the selected one (Owner-directed).
+      added: (element) => { editor.choose(element, false); add.focus({ preventScroll: true }); },
     });
     frame.append(tab, control.menu);
     main.append(frame);

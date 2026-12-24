@@ -74,6 +74,12 @@ test('the canvas tab adds, moves and removes with the Layers\' own actions; the 
   assert.match(canvas, /if \(event\.key !== 'Escape' \|\| !drag\) return;/);
 });
 
+test('a new element is the selected one, added on the canvas or from Layers', () => {
+  assert.match(read('element-menu.js'), /const element = parent \? addTemplateElement\(parent, type, label\) : null;\s*close\(\);\s*if \(element\) on\.added\(element\);/);
+  assert.match(canvas, /added: \(element\) => \{ editor\.choose\(element, false\);/);
+  assert.match(read('layers.js'), /added: onSelect \}/);
+});
+
 test('the tab answers as one shape, and its dropdown opens inside the outline, which grows to hold it', () => {
   // The state colours the shape's two halves; no button in it has a background of its own.
   assert.match(css, /__tab:has\(> \.wex-admin-template-control__button:hover:not\(:active, \[aria-expanded="true"\]\)\)::after \{\s*background: var\(--wex-color-background-accent-hover\);/);
