@@ -186,7 +186,7 @@
   --wex-button-foreground-pressed: var(--wex-color-on-accent);
 }
 
-/* While an element moves: it is dimmed where it was, and the line or box shows where it lands. */
+/* While an element moves: it is dimmed where it was, and the line or box, and its new parent's outline, show where it lands. */
 .wex-admin-template-main[data-template-dragging],
 .wex-admin-template-main[data-template-dragging] .wex-admin-template-control__button {
   cursor: grabbing;
@@ -198,6 +198,12 @@
 
 .wex-admin-template-main > .wex-admin-template-drop[data-template-drop="into"] {
   outline: var(--wex-outer-ring-width) dashed var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
+}
+
+/* The element that receives it has the blue outline, so inside a Div and beside it are told apart (Owner-directed). */
+.wex-admin-template-main > .wex-admin-template-drop[data-template-drop="holder"] {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
   outline-offset: calc(-1 * var(--wex-outer-ring-width));
 }
 

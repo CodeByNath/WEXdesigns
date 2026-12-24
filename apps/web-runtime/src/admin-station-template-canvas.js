@@ -99,6 +99,11 @@ export function createTemplateCanvas(document, main, editor) {
   const drop = document.createElement('div');
   drop.className = 'wex-admin-template-drop';
   drop.hidden = true;
+  // The outline of the element it lands in (Owner-directed).
+  const holder = document.createElement('div');
+  holder.className = 'wex-admin-template-drop';
+  holder.dataset.templateDrop = 'holder';
+  holder.hidden = true;
 
   /** @param {HTMLElement} box @param {{ x: number, y: number, width: number, height: number }} at from the window's corner */
   const setPlace = (box, at) => {
@@ -136,7 +141,7 @@ export function createTemplateCanvas(document, main, editor) {
 
   const chosen = createControl('selected');
   const hovered = createControl('hover');
-  main.append(drop);
+  main.append(holder, drop);
 
   /** Points at `field`. The selected element keeps its own tab, and where the two tabs would meet only its tab shows.
    * @param {Element | null} field */
@@ -211,15 +216,18 @@ export function createTemplateCanvas(document, main, editor) {
     return { parent: target, before: before ?? null };
   };
 
-  /** A line where it lands, or the whole of an empty element. @param {Element} field @param {ReturnType<typeof landing>} at */
+  /** A line where it lands and the outline of the element that holds it, or the whole of an empty element. @param {Element} field @param {ReturnType<typeof landing>} at */
   const showDrop = (field, at) => {
     drop.hidden = !at;
+    holder.hidden = !at;
     if (!at) return;
     const others = templateElementsIn(at.parent).filter((other) => other !== field);
     const beside = at.before ?? others.at(-1);
     const box = (beside ?? at.parent).getBoundingClientRect();
     const across = beside ? besideOthers(beside) : false;
     drop.dataset.templateDrop = beside ? (across ? 'column' : 'row') : 'into';
+    holder.hidden = !beside;
+    setPlace(holder, at.parent.getBoundingClientRect());
     const end = beside && !at.before;
     setPlace(drop, { x: end && across ? box.right : box.x, y: end && !across ? box.bottom : box.y, width: box.width, height: box.height });
   };
@@ -230,6 +238,7 @@ export function createTemplateCanvas(document, main, editor) {
     drag?.field.removeAttribute('data-template-moving');
     main.removeAttribute('data-template-dragging');
     drop.hidden = true;
+    holder.hidden = true;
     drag = null;
   };
   for (const control of [chosen, hovered]) {

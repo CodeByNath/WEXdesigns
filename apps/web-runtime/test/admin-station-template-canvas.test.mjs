@@ -95,6 +95,12 @@ test('at a filled Div\'s edge a drop lands beside it, though its own elements co
   assert.equal(found(b, 25, 38), null);
 });
 
+test('while an element is dragged, the element that receives it has the blue outline', () => {
+  assert.match(canvas, /setPlace\(holder, at\.parent\.getBoundingClientRect\(\)\);/);
+  assert.match(canvas, /holder\.hidden = true;\s*drag = null;/);
+  assert.match(css, /\[data-template-drop="holder"\] \{\s*outline: var\(--wex-outer-ring-width\) solid var\(--wex-outer-ring-color\);/);
+});
+
 test('a shared row ends when one of its two fields moves away or something lands between them', () => {
   const [a, b, c] = [element('a'), element('b'), element('c')];
   a.setAttribute('data-field-row', 'first');

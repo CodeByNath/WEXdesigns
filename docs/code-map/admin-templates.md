@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: While an element is dragged on the canvas, the element that receives it has the blue
+  outline (`admin-station-template-canvas.js` and `.css`, ADR 0043).
 - 2026-12-24: A filled Div's outer edge drops an element beside it (`filledDivEdge` in
   `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-24: The Publish split button's chevron is the darker action blue; Publish stays light
