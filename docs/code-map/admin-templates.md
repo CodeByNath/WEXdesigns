@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: A filled Div's outer edge drops an element beside it (`filledDivEdge` in
+  `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-24: The Publish split button's chevron is the darker action blue; Publish stays light
   (`admin-station-template-bar.css`, ADR 0043).
 - 2026-12-24: Only the Main wrapper and a Div hold elements; from Text, Image and Icon a new one

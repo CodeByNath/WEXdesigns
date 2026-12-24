@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { holdsTemplateElements, moveTemplateElement, newElementPlace } from '../src/admin-station-template-elements.js';
+import { filledDivEdge } from '../src/admin-station-template-canvas.js';
 import { systemIconNames } from '../src/admin-station-system-icons.js';
 
 const read = (name) => readFileSync(new URL(`../src/admin-station-template-${name}`, import.meta.url), 'utf8');
@@ -68,6 +69,30 @@ test('only the Main wrapper and a Div hold elements; from Text, Image or Icon a 
   assert.deepEqual(newElementPlace(last), { parent: div, before: null });
   // Dropping on the canvas follows the same rule.
   assert.match(canvas, /const holds = holdsTemplateElements\(target\);/);
+});
+
+test('at a filled Div\'s edge a drop lands beside it, though its own elements cover that edge', () => {
+  const at = (field, top, bottom, left = 0, right = 100) => Object.assign(field, { getBoundingClientRect: () => ({ top, bottom, left, right }) });
+  const [a, b, c] = [at(element('a'), 0, 20), at(element('b'), 20, 40), at(element('c'), 40, 60)];
+  const inner = at(element('inner', a), 0, 20);
+  const outer = at(element('outer', inner, b), 0, 40);
+  const root = at(element('root', outer, c), 0, 60);
+  root.removeAttribute('data-template-element');
+  const found = (inside, x, y) => { const edge = filledDivEdge(inside, x, y); return edge && `${edge.end ? 'after' : 'before'} ${edge.div.name}`; };
+  // Where two Divs' edges meet, each has its own strip; past them the drop stays inside.
+  assert.equal(found(a, 50, 2), 'before outer');
+  assert.equal(found(a, 50, 6), 'before inner');
+  assert.equal(found(a, 50, 10), null);
+  assert.equal(found(b, 50, 30), null);
+  assert.equal(found(b, 50, 38), 'after outer');
+  // An element of the Main wrapper has no Div around it.
+  assert.equal(found(c, 50, 41), null);
+  // Beside another element, the Div's sides are its edges.
+  at(outer, 0, 40, 0, 50);
+  at(c, 0, 40, 50, 100);
+  assert.equal(found(b, 2, 30), 'before outer');
+  assert.equal(found(b, 48, 30), 'after outer');
+  assert.equal(found(b, 25, 38), null);
 });
 
 test('a shared row ends when one of its two fields moves away or something lands between them', () => {

@@ -17,6 +17,32 @@ const OVERLAY = '.wex-admin-template-control, .wex-admin-template-drop';
 const DRAG_START = 3;
 /** The share of a Div's height, at either end, that drops beside it; its middle drops into it. */
 const EDGE = 0.25;
+/** How near a filled Div's edge drops beside it, though its own elements cover that edge. */
+const OUTER_EDGE = 4;
+
+/** Two elements share a line when one stands beside the other. @param {Element} field */
+const besideOthers = (field) => {
+  const at = field.getBoundingClientRect();
+  return templateElementsIn(field.parentElement ?? field).some((other) => {
+    const box = other.getBoundingClientRect();
+    return other !== field && box.top < at.bottom && at.top < box.bottom;
+  });
+};
+
+/** The Div around `inside` whose edge the point is at, and which end. The outermost Div has the outermost strip, and each
+ * Div within it the next one, so where their edges meet every one can still be reached.
+ * @param {Element} inside @param {number} x @param {number} y @returns {{ div: Element, end: boolean } | null} */
+export function filledDivEdge(inside, x, y) {
+  /** @type {Element[]} */
+  const around = [];
+  for (let at = inside.parentElement; at?.hasAttribute('data-template-element'); at = at.parentElement) around.unshift(at);
+  for (const [depth, div] of around.entries()) {
+    const at = div.getBoundingClientRect();
+    const [start, end] = besideOthers(div) ? [x - at.left, at.right - x] : [y - at.top, at.bottom - y];
+    if (Math.min(start, end) < OUTER_EDGE * (depth + 1)) return { div, end: end < start };
+  }
+  return null;
+}
 
 /**
  * @param {Document} document @param {HTMLElement} main the body shell, which scrolls
@@ -151,15 +177,6 @@ export function createTemplateCanvas(document, main, editor) {
     if (field) editor.choose(field, true);
   });
 
-  /** Two elements share a line when one stands beside the other. @param {Element} field */
-  const besideOthers = (field) => {
-    const at = field.getBoundingClientRect();
-    return templateElementsIn(field.parentElement ?? field).some((other) => {
-      const box = other.getBoundingClientRect();
-      return other !== field && box.top < at.bottom && at.top < box.bottom;
-    });
-  };
-
   /** Where `field` lands at a point: a parent and the element it goes before, or none for its end.
    * @param {Element} field @param {number} x @param {number} y @returns {{ parent: Element, before: Element | null } | null} */
   const landing = (field, x, y) => {
@@ -167,15 +184,21 @@ export function createTemplateCanvas(document, main, editor) {
     const root = field.closest('.wex-admin-template-canvas');
     // The empty room around the page belongs to the Main wrapper.
     const target = fieldAt(under) ?? (under && main.contains(under) ? root : null);
-    if (!target || field.contains(target)) return null;
+    if (!target) return null;
     const others = (/** @type {Element} */ parent) => templateElementsIn(parent).filter((other) => other !== field);
+    const edge = filledDivEdge(field.contains(target) ? field : target, x, y);
+    if (edge?.div.parentElement) {
+      const row = others(edge.div.parentElement);
+      return { parent: edge.div.parentElement, before: edge.end ? row[row.indexOf(edge.div) + 1] ?? null : edge.div };
+    }
+    if (field.contains(target)) return null;
     const holds = holdsTemplateElements(target);
     if (!isRoot(target) && target.parentElement) {
       const at = target.getBoundingClientRect();
       const share = besideOthers(target) ? (x - at.left) / at.width : (y - at.top) / at.height;
-      const edge = holds ? EDGE : 0.5;
-      if (share < edge) return { parent: target.parentElement, before: target };
-      if (share >= 1 - edge) {
+      const side = holds ? EDGE : 0.5;
+      if (share < side) return { parent: target.parentElement, before: target };
+      if (share >= 1 - side) {
         const row = others(target.parentElement);
         return { parent: target.parentElement, before: row[row.indexOf(target) + 1] ?? null };
       }

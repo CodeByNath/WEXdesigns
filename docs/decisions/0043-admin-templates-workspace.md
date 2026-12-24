@@ -300,6 +300,8 @@ An element narrower than the dropdown is outlined as wide as it.
 The outline is the dropdown's frame there: it has no border or shadow of its own, and its elements stand four in a row.
 
 The six dots drag an element before or after another, or into a Div; a line, or a dashed box in an empty Div, shows where
-it lands. Escape drops it where it was. With the keyboard, the arrows move it among the elements beside it. Layers keeps
+it lands. At the outer edge of a Div, 4 pixels, it lands beside that
+Div even when the Div's own elements cover the edge; where the edges of Divs in one another meet, each Div has its own 4
+pixels, the outermost first. Escape drops it where it was. With the keyboard, the arrows move it among the elements beside it. Layers keeps
 its own add and delete; both use the same actions, each one step in the change history. A move that parts a shared row
 makes both fields rows of their own. Preview has none of this. No new token; `move` joins the system icons.
