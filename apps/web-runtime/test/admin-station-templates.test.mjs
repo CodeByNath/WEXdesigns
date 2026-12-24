@@ -163,8 +163,8 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layers, /\.wex-admin-template-element-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*justify-items: center;/);
   // Tile geometry comes from the Action Button Editor mode, never a local override.
   assert.doesNotMatch(layers, /element-tile > svg|element-browse|element-tile \{/);
-  // Both actions are the borderless icon only button, as the Foundation rows and the Modal's own icon buttons.
-  assert.equal((layerSource.match(/wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small/g) ?? []).length, 2);
+  // Its actions and the selected layer's pencil are the borderless icon only button, as the Foundation rows and the Modal's own icon buttons.
+  assert.equal((layerSource.match(/wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small/g) ?? []).length, 3);
   assert.doesNotMatch(layerSource, /wex-button--neutral/);
   // Added layers have a trash can; the Main wrapper has none because it is the default and cannot be deleted.
   assert.match(layerSource, /if \(field !== root\) \{\s*remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
@@ -226,7 +226,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(layers, /\[data-editor-sized\]/);
   // Added layers show their three dots menu by default; the Main wrapper keeps its plus.
   assert.match(layerSource, /if \(field === root\) row\.dataset\.layerRoot = '';/);
-  assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-action-button-icon-only--small \{\s*display: none;/);
+  assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-action-button-icon-only--small:not\(\.wex-admin-template-layer__edit\) \{\s*display: none;/);
   assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
   assert.match(editorCss, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-template-editor-close,\s*\.wex-admin-modal\[data-admin-modal-owner="templates"\] \.wex-admin-modal__surface\[data-admin-drawer-editing\] \.wex-admin-modal__header \.wex-admin-shell__drawer-header-menu \{\s*display: none;/);
   // Only the Modal header's three dots give way to the x: the layers' three dots share the class and stay.

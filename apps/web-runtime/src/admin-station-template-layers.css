@@ -136,7 +136,7 @@
   display: none;
 }
 
-.wex-admin-template-layer:not([data-layer-root]) > .wex-action-button-icon-only--small {
+.wex-admin-template-layer:not([data-layer-root]) > .wex-action-button-icon-only--small:not(.wex-admin-template-layer__edit) {
   display: none;
 }
 
@@ -158,7 +158,7 @@
 }
 
 .wex-admin-template-layer[data-layer-compact] > .wex-admin-template-layer__name,
-.wex-admin-template-layer[data-layer-compact] > .wex-action-button-icon-only--small {
+.wex-admin-template-layer[data-layer-compact] > .wex-action-button-icon-only--small:not(.wex-admin-template-layer__edit) {
   display: none;
 }
 

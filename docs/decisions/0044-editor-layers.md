@@ -158,6 +158,10 @@ the Editor's content, as the service Editor stacked.
 A click on a layer row opens or closes its tree and selects that layer
 (Owner-directed, 10 December 2026); the chevron and the arrow keys behave as before.
 
+The selected layer's row, the Main wrapper's included, ends with a pencil icon button after
+its plus or three dots (Owner-directed, 24 December 2026). It shows the layer's settings,
+the General tab, and stays when the row is compact.
+
 Owner-directed (9 December 2026): the first element's name is Div (the words
 "section" removed), in the dropdown tile and as the layer name.
 

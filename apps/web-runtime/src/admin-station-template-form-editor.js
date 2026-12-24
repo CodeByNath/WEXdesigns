@@ -194,11 +194,17 @@ export function createTemplateFormEditor(document, host, main, leave) {
       name.textContent = selected.getAttribute('data-field-label') ?? '';
       heading.append(icon, name);
       layout?.append(createFieldOptions(document, selected));
-      layers.append(createTemplateLayers(document, selected, choose));
+      layers.append(createTemplateLayers(document, selected, choose, () => {
+        showTab('general');
+        const tab = tabs.querySelector('[data-form-tab-for="general"]');
+        if (tab instanceof HTMLElement) tab.focus();
+      }));
     }
     bar.refresh(form());
     canvas.refresh();
   };
+  /** @param {'layers' | 'general'} name */
+  const showTab = (name) => tabs.querySelector(`[data-form-tab-for="${name}"]`)?.dispatchEvent(new Event('click'));
   /** Selects an element, from its layer or on the canvas. @param {Element} field */
   const choose = (field) => {
     selected?.removeAttribute('data-form-builder-selected');
@@ -212,7 +218,7 @@ export function createTemplateFormEditor(document, host, main, leave) {
     // settings, the General tab (Owner-directed).
     choose: (field, settings) => {
       choose(field);
-      tabs.querySelector(`[data-form-tab-for="${settings ? 'general' : 'layers'}"]`)?.dispatchEvent(new Event('click'));
+      showTab(settings ? 'general' : 'layers');
     },
   });
 

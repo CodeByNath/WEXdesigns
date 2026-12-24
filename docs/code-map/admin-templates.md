@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-24: The selected layer's row ends with a pencil that shows the General tab
+  (`admin-station-template-layers.js` and `.css`, ADR 0044).
 - 2026-12-24: A new element becomes the selected one, added on the canvas or from Layers
   (`admin-station-template-element-menu.js`, ADR 0043).
 - 2026-12-24: Elements are pointed at, selected, added, moved and removed on the canvas:

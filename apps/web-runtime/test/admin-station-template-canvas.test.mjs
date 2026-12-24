@@ -66,7 +66,7 @@ test('the canvas tab adds, moves and removes with the Layers\' own actions; the 
   // A click selects and shows the settings; the same press on the tab never does.
   assert.match(canvas, /if \(field\) editor\.choose\(field, true\);/);
   // Everything else done on the canvas shows Layers: opening the plus, adding, moving and removing (Owner-directed).
-  assert.match(read('form-editor.js'), /data-form-tab-for="\$\{settings \? 'general' : 'layers'\}"/);
+  assert.match(read('form-editor.js'), /showTab\(settings \? 'general' : 'layers'\);/);
   assert.match(canvas, /opened: \(\) => \{ if \(control\.field\) editor\.choose\(control\.field, false\);/);
   assert.equal((canvas.match(/editor\.choose\([^;]*, true\);/g) ?? []).length, 1);
   // Keyboard: the arrows move it, Escape drops a dragged one where it was.
@@ -78,6 +78,13 @@ test('a new element is the selected one, added on the canvas or from Layers', ()
   assert.match(read('element-menu.js'), /const element = parent \? addTemplateElement\(parent, type, label\) : null;\s*close\(\);\s*if \(element\) on\.added\(element\);/);
   assert.match(canvas, /added: \(element\) => \{ editor\.choose\(element, false\);/);
   assert.match(read('layers.js'), /added: onSelect \}/);
+});
+
+test('the selected layer ends with a pencil that shows its settings, whatever its other actions fold into', () => {
+  const layers = read('layers.js');
+  assert.match(layers, /row\.append\(layerActions\([^;]*;[^;]*?if \(field === selected\) \{[\s\S]*?createSystemIcon\(document, 'pencil-square'\)[\s\S]*?onEdit\(\);[\s\S]*?row\.append\(edit\);/);
+  assert.equal((read('layers.css').match(/icon-only--small:not\(\.wex-admin-template-layer__edit\) \{\s*display: none;/g) ?? []).length, 2);
+  assert.match(read('form-editor.js'), /showTab\('general'\);/);
 });
 
 test('the tab answers as one shape, and its dropdown opens inside the outline, which grows to hold it', () => {

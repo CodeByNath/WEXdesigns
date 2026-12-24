@@ -7,8 +7,8 @@ import { removeTemplateElement, templateElementsIn } from './admin-station-templ
 const expanded = new WeakMap();
 
 /** The actual Header hierarchy. @param {Document} document @param {Element} selected
- * @param {(field: Element) => void} onSelect */
-export function createTemplateLayers(document, selected, onSelect) {
+ * @param {(field: Element) => void} onSelect @param {() => void} onEdit shows the selected layer's settings */
+export function createTemplateLayers(document, selected, onSelect, onEdit) {
   const editor = selected.closest('[data-admin-template-editor]');
   const root = editor?.querySelector(':scope > .wex-admin-template-canvas') ?? selected;
   // Reveal the selected layer whenever its controls are loaded.
@@ -17,7 +17,7 @@ export function createTemplateLayers(document, selected, onSelect) {
   tree.className = 'wex-admin-template-layer-tree';
   tree.setAttribute('role', 'tree');
   tree.setAttribute('aria-label', 'Layers');
-  const redraw = () => tree.replaceWith(createTemplateLayers(document, selected, onSelect));
+  const redraw = () => tree.replaceWith(createTemplateLayers(document, selected, onSelect, onEdit));
 
   /** @param {Element} field @param {number} level */
   const build = (field, level) => {
@@ -87,6 +87,16 @@ export function createTemplateLayers(document, selected, onSelect) {
       row.append(remove);
     }
     row.append(layerActions(document, label, add, remove));
+    // The selected layer ends with a pencil, after its plus or three dots, that shows its settings (Owner-directed).
+    if (field === selected) {
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-admin-template-layer__edit';
+      edit.setAttribute('aria-label', `Edit ${label}`);
+      edit.append(createSystemIcon(document, 'pencil-square'));
+      edit.addEventListener('click', (event) => { event.stopPropagation(); onEdit(); });
+      row.append(edit);
+    }
     const openLayer = () => { setOpen(true); onSelect(field); };
     disclosure.addEventListener('click', (event) => {
       event.stopPropagation();
