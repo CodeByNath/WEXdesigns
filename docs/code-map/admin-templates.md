@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: Text, Image and Icon have no plus, on the canvas or in Layers; only the Main wrapper and a
+  Div add, last inside themselves (`holdsTemplateElements`, ADR 0043).
 - 2026-12-25: A small square tile with the moved element's icon and name follows the pointer while it is
   dragged on the canvas (`carry` in `admin-station-template-canvas.js` and `.css`, ADR 0043).
 - 2026-12-25: The drop point of a dragged element is a thick blue bar inside the edge it lands at

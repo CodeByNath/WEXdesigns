@@ -23,23 +23,12 @@ function drawPlaceholder(parent) {
   parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.toggleAttribute('hidden', templateElementsIn(parent).length > 0);
 }
 
-/** Where an element added from `target` goes: last inside it, or right after it when it may hold nothing (Owner-directed).
- * @param {Element} target @returns {{ parent: Element, before: Element | null }} */
-export function newElementPlace(target) {
-  const parent = target.parentElement;
-  if (holdsTemplateElements(target) || !parent) return { parent: target, before: null };
-  const siblings = templateElementsIn(parent);
-  return { parent, before: siblings[siblings.indexOf(target) + 1] ?? null };
-}
-
-/** @param {Element} target @param {string} type @param {string} label */
-export function addTemplateElement(target, type, label) {
-  const { parent, before } = newElementPlace(target);
-  const element = createTemplateBodyElement(target.ownerDocument, type, label);
+/** Adds an element last inside `parent`, which holds elements. @param {Element} parent @param {string} type @param {string} label */
+export function addTemplateElement(parent, type, label) {
+  const element = createTemplateBodyElement(parent.ownerDocument, type, label);
   element.dataset.fieldName = `header-element-${++nextElement}`;
   trackElementChange([parent], () => {
-    parent.insertBefore(element, before);
-    settleRows(parent);
+    parent.append(element);
     drawPlaceholder(parent);
   });
   return element;

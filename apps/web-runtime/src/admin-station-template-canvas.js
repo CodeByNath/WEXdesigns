@@ -5,8 +5,8 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 
 /**
  * Working on the canvas itself (Owner-directed, 24 December 2026), after Elementor's: pointing at an element outlines it,
- * a click selects it, and a small tab at the top centre of its outline adds an element inside it (after it
- * when it may hold nothing), moves it or removes it.
+ * a click selects it, and a small tab at the top centre of its outline adds an element inside it (only where it
+ * may hold one), moves it or removes it.
  * The Main wrapper only adds. The tab, the outline and the drop line lie over the page, never in it, so the template and
  * its change history hold elements only. Their places are runtime measures, handed to the stylesheet as properties.
  * @typedef {{ frame: HTMLElement, tab: HTMLElement, add: HTMLButtonElement, move: HTMLButtonElement,
@@ -60,6 +60,9 @@ export function createTemplateCanvas(document, main, editor) {
   /** @param {Element} field */
   const isRoot = (field) => field.classList.contains('wex-admin-template-canvas');
 
+  /** Focuses the first action the tab shows. @param {Control} control */
+  const focusTab = ({ add, move }) => (add.hidden ? move : add).focus({ preventScroll: true });
+
   /** @param {'hover' | 'selected'} kind @returns {Control} */
   const createControl = (kind) => {
     const frame = document.createElement('div');
@@ -90,7 +93,7 @@ export function createTemplateCanvas(document, main, editor) {
     control.menu = createTemplateElementMenu(document, () => control.field, add, frame, {
       opened: () => { if (control.field) editor.choose(control.field, false); place(control); frame.scrollIntoView({ block: 'nearest' }); },
       // The new element is the selected one (Owner-directed).
-      added: (element) => { editor.choose(element, false); add.focus({ preventScroll: true }); },
+      added: (element) => { editor.choose(element, false); focusTab(control); },
     });
     frame.append(tab, control.menu);
     main.append(frame);
@@ -128,10 +131,12 @@ export function createTemplateCanvas(document, main, editor) {
     if (!field || frame.hidden) return;
     const label = isRoot(field) ? 'Main wrapper' : field.getAttribute('data-field-label') ?? 'Div';
     tab.setAttribute('aria-label', `${label} actions`);
-    for (const [button, text] of /** @type {const} */ ([[control.add, holdsTemplateElements(field) ? 'Add New to' : 'Add New after'], [control.move, 'Move'], [control.remove, 'Delete']])) {
+    for (const [button, text] of /** @type {const} */ ([[control.add, 'Add New to'], [control.move, 'Move'], [control.remove, 'Delete']])) {
       button.setAttribute('aria-label', `${text} ${label}`);
       button.title = `${text} ${label}`;
     }
+    // Only what holds elements has a plus (Owner-directed).
+    control.add.hidden = !holdsTemplateElements(field);
     control.move.hidden = isRoot(field);
     control.remove.hidden = isRoot(field);
     const at = field.getBoundingClientRect();
@@ -314,7 +319,7 @@ export function createTemplateCanvas(document, main, editor) {
       if (!field || !parent || !selected) return;
       removeTemplateElement(field);
       editor.choose(field.contains(selected) ? parent : selected, false);
-      chosen.add.focus({ preventScroll: true });
+      focusTab(chosen);
     });
   }
   // The pointed-at element is selected first, then the selected element's own dropdown opens.

@@ -292,9 +292,10 @@ the two sides so nothing in the dropdown stands on it, and fading out with no vi
 Opening the plus, adding, moving and removing on the canvas show the Layers tab; only a click on an element itself jumps
 to General. A new element, added on the canvas or from Layers, becomes the selected one.
 
-Only the Main wrapper and a Div hold elements (Owner-directed, 24 December 2026). Text, Image and Icon hold nothing: they
-keep their plus, on the canvas and in Layers, and an element added from it goes right after them, beside them in the same
-parent. Nothing can be dropped into them. One rule, `holdsTemplateElements`, decides it for adding and moving alike.
+Only the Main wrapper and a Div hold elements (Owner-directed, 24 December 2026). Text, Image and Icon hold nothing, so
+they have no plus, on the canvas or in Layers (Owner-directed, 25 December 2026, replacing the plus that added after
+them): their tab has the six dots and the x, their Layers menu only Delete. A plus always adds last inside its own
+element, and the new element is then dragged where it belongs. Nothing can be dropped into them. One rule, `holdsTemplateElements`, decides it for adding and moving alike.
 
 An element narrower than the dropdown is outlined as wide as it.
 The outline is the dropdown's frame there: it has no border or shadow of its own, and its elements stand four in a row.

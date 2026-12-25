@@ -57,17 +57,22 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     name.className = 'wex-admin-template-layer__name';
     name.textContent = label;
     row.append(disclosure, createTemplateElementIcon(document, field === root ? 'root' : field.getAttribute('data-template-element') ?? 'div'), name);
-    // Icon only plus on every layer opens the element dropdown under that layer; added layers also have a trash
-    // can, the Main wrapper none because it is the default and cannot be deleted (Owner-directed).
-    const add = document.createElement('button');
-    add.type = 'button';
-    add.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
-    add.setAttribute('aria-label', `Add New ${holdsTemplateElements(field) ? 'to' : 'after'} ${label}`);
-    add.setAttribute('aria-haspopup', 'menu');
-    add.setAttribute('aria-expanded', 'false');
-    add.append(createSystemIcon(document, 'plus'));
-    add.addEventListener('click', (event) => event.stopPropagation());
-    row.append(add);
+    // An icon only plus on every layer that holds elements (the Main wrapper and a Div; Owner-directed) opens the element
+    // dropdown under that layer; added layers also have a trash can, the Main wrapper none because it is the default and
+    // cannot be deleted (Owner-directed).
+    /** @type {HTMLButtonElement | null} */
+    let add = null;
+    if (holdsTemplateElements(field)) {
+      add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
+      add.setAttribute('aria-label', `Add New to ${label}`);
+      add.setAttribute('aria-haspopup', 'menu');
+      add.setAttribute('aria-expanded', 'false');
+      add.append(createSystemIcon(document, 'plus'));
+      add.addEventListener('click', (event) => event.stopPropagation());
+      row.append(add);
+    }
     /** @type {HTMLButtonElement | null} */
     let remove = null;
     if (field !== root) {
@@ -124,7 +129,8 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     head.className = 'wex-admin-template-layer-item';
     // The layer moves to the top of the Editor's scrolling area and its dropdown opens below it, so the tabs above
     // and the footer below never cover it (Owner-directed, 10 December 2026). The new element is the selected one.
-    head.append(row, createTemplateElementMenu(document, () => field, add, head, { opened: () => revealAtTop(head), added: onSelect }));
+    head.append(row);
+    if (add) head.append(createTemplateElementMenu(document, () => field, add, head, { opened: () => revealAtTop(head), added: onSelect }));
     item.append(head, children);
     return item;
   };
@@ -188,7 +194,7 @@ function placeMenu(menu, anchor) {
  * An added layer's actions, and a too narrow Main wrapper's, sit in one three dots button (the template card's Actions
  * button) whose Dropdown Menu (the Modal header's Edit options list) offers the same actions (Owner-directed,
  * 10 December 2026). Each item presses the action it stands for.
- * @param {Document} document @param {string} label @param {HTMLButtonElement} add @param {HTMLButtonElement | null} remove
+ * @param {Document} document @param {string} label @param {HTMLButtonElement | null} add @param {HTMLButtonElement | null} remove
  */
 function layerActions(document, label, add, remove) {
   const root = document.createElement('span');
@@ -214,7 +220,7 @@ function layerActions(document, label, add, remove) {
     entry.addEventListener('click', () => { close(); action.click(); });
     return entry;
   };
-  list.append(item('Add New', add), ...(remove ? [item('Delete', remove)] : []));
+  list.append(...(add ? [item('Add New', add)] : []), ...(remove ? [item('Delete', remove)] : []));
   close();
   // The row opens and closes its tree on a click; the menu's own clicks stay in the menu.
   root.addEventListener('click', (event) => event.stopPropagation());

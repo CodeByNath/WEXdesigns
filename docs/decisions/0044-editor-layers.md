@@ -170,3 +170,6 @@ Owner-directed (9 December 2026): the first element's name is Div (the words
 - Consumer: `admin-station-template-layers.js` and `.css`.
 - Token reference verification: `editor-layers-foundation.test.mjs`.
 - Existing Templates and service-layout lock checks remain required.
+
+25 December 2026 (Owner-directed), superseding "every layer has a plus" above: only the Main wrapper and a Div add
+elements. Text, Image and Icon layers have no plus and no Add New; their three dots menu holds Delete (ADR 0043).

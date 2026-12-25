@@ -146,12 +146,12 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorCss, /\[data-admin-template-editor-unit\] \{\s*display: grid;\s*padding-block-end: 0;[^}]*padding-inline: var\(--wex-space-24\);/);
   assert.match(editorCss, /\.wex-admin-form-tabs \{\s*margin-inline: calc\(-1 \* var\(--wex-space-24\)\);\s*padding-inline: var\(--wex-space-24\);/);
   assert.match(editorCss, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-space-24\)\);/);
-  // Every layer has an icon only plus opening the element dropdown under its own row; there is no Add New row.
+  // Every layer that holds elements has an icon only plus opening the element dropdown under its own row; there is no Add New row.
   const layerSource = (await Promise.all(['layers', 'element-menu', 'elements'].map((part) => readFile(new URL(`../src/admin-station-template-${part}.js`, import.meta.url), 'utf8')))).join('\n');
   // The first element is named Div, with no "section".
   assert.match(layerSource, /\['div', 'Div'\], \['text', 'Text'\]/);
   assert.doesNotMatch(layerSource, /Div\/section/);
-  assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New \$\{holdsTemplateElements\(field\) \? 'to' : 'after'\} \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
+  assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New to \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
   assert.doesNotMatch(layerSource, /function addNew|wex-admin-template-layer-add/);
   // A click on the row opens or closes its tree and selects the layer.
   assert.match(layerSource, /row\.addEventListener\('click', \(\) => \{ setOpen\(row\.getAttribute\('aria-expanded'\) !== 'true'\); onSelect\(field\); \}\);/);
@@ -217,7 +217,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // Two columns narrowed, a layer row keeps chevron and icon; plus and trash fold into the three dots menu.
   assert.match(layerSource, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
   assert.match(layerSource, /list\.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-header-menu-list';/);
-  assert.match(layerSource, /list\.append\(item\('Add New', add\), \.\.\.\(remove \? \[item\('Delete', remove\)\] : \[\]\)\);/);
+  assert.match(layerSource, /list\.append\(\.\.\.\(add \? \[item\('Add New', add\)\] : \[\]\), \.\.\.\(remove \? \[item\('Delete', remove\)\] : \[\]\)\);/);
   // Each row on its own: compact only when its full content does not fit its room; names never wrap.
   assert.match(layerSource, /export function fitLayerRows\(scope\) \{[\s\S]*row\.setAttribute\('data-layer-measure', ''\);[\s\S]*if \(full > room \+ 1\) row\.setAttribute\('data-layer-compact', ''\);/);
   assert.match(layers, /\.wex-admin-template-layer__name \{\s*white-space: nowrap;/);
