@@ -16,9 +16,7 @@ const PLACE = '--wex-admin-template-control-';
 const OVERLAY = '.wex-admin-template-control, .wex-admin-template-drop';
 /** A press that moves less than this is a click, as the Editor's handle. */
 const DRAG_START = 3;
-/** The share of a Div's height, at either end, that drops beside it; its middle drops into it. */
-const EDGE = 0.25;
-/** How near a filled Div's edge drops beside it, though its own elements cover that edge. */
+/** How near a Div's edge drops beside it, though its own elements cover that edge; the rest of it drops into it. */
 const OUTER_EDGE = 4;
 
 /** Two elements share a line when one stands beside the other. @param {Element} field */
@@ -212,10 +210,9 @@ export function createTemplateCanvas(document, main, editor) {
     const holds = holdsTemplateElements(target);
     if (!isRoot(target) && target.parentElement) {
       const at = target.getBoundingClientRect();
-      const share = besideOthers(target) ? (x - at.left) / at.width : (y - at.top) / at.height;
-      const side = holds ? EDGE : 0.5;
-      if (share < side) return { parent: target.parentElement, before: target };
-      if (share >= 1 - side) {
+      const [start, end] = besideOthers(target) ? [x - at.left, at.right - x] : [y - at.top, at.bottom - y];
+      if (start < (holds ? OUTER_EDGE : end)) return { parent: target.parentElement, before: target };
+      if (!holds || end < OUTER_EDGE) {
         const row = others(target.parentElement);
         return { parent: target.parentElement, before: row[row.indexOf(target) + 1] ?? null };
       }

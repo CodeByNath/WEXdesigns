@@ -297,6 +297,9 @@ they have no plus, on the canvas or in Layers (Owner-directed, 25 December 2026,
 them): their tab has the six dots and the x, their Layers menu only Delete. A plus always adds last inside its own
 element, and the new element is then dragged where it belongs. Nothing can be dropped into them. One rule, `holdsTemplateElements`, decides it for adding and moving alike.
 
+A Div keeps its icon and name in the body shell when it holds elements, above them (Owner-directed, 25 December 2026), so
+it is always seen, pointed at and dropped into. Preview leaves them out and shows only what it holds.
+
 An element narrower than the dropdown is outlined as wide as it.
 The outline is the dropdown's frame there: it has no border or shadow of its own, and its elements stand four in a row.
 
@@ -306,6 +309,7 @@ where it lands. A small square tile (`--wex-space-64`) with the moved element's 
 (Owner-directed), beside it so the bar stays in view. The element that receives it, the Main wrapper included, has the blue outline while the element is dragged
 (Owner-directed), so inside a Div and beside it are told apart. At the outer edge of a Div, 4 pixels, it lands beside that
 Div even when the Div's own elements cover the edge; where the edges of Divs in one another meet, each Div has its own 4
-pixels, the outermost first. Escape drops it where it was. With the keyboard, the arrows move it among the elements beside it. Layers keeps
+pixels, the outermost first. An empty Div has the
+same 4 pixels, not a quarter of its height, so the rest of it drops inside (25 December 2026). Escape drops it where it was. With the keyboard, the arrows move it among the elements beside it. Layers keeps
 its own add and delete; both use the same actions, each one step in the change history. A move that parts a shared row
 makes both fields rows of their own. Preview has none of this. No new token; `move` joins the system icons.

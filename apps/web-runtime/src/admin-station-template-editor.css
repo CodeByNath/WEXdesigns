@@ -80,12 +80,11 @@
   color: var(--wex-color-text-primary);
 }
 
+/* Its icon and name, which a Div keeps above the elements it holds, so it is always seen (Owner-directed). */
 .wex-admin-template-body-element__placeholder {
   display: flex;
   align-items: center;
 }
-
-.wex-admin-template-body-element__placeholder[hidden] { display: none; }
 
 .wex-admin-template-body-element__placeholder > svg {
   inline-size: var(--wex-editor-layers-icon-size);

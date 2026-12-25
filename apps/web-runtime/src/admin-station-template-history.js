@@ -5,12 +5,10 @@ import { ADMIN_FIELD_HISTORY_EVENT, endChangeGroup, fieldChangeCount, undoFieldC
  * every change in a template. The shared field history (`admin-station-field-history.js`, used unchanged) keeps the
  * layout steps of one parent's fields; here each of those steps takes its place beside the elements added, removed and
  * moved, at any depth, so a step back always undoes the latest change. Nothing is persisted.
- * @typedef {{ parent: Element, nodes: ChildNode[], placeholder: boolean, rows: Array<[Element, string | null, boolean]> }} Held
+ * @typedef {{ parent: Element, nodes: ChildNode[], rows: Array<[Element, string | null, boolean]> }} Held
  *   What a parent held before an element was added, removed or moved, and those elements' shared rows.
  * @typedef {{ parent: Element, held: Held[] | null }} TemplateStep `held` null is a layout step, kept by the shared history.
  */
-const PLACEHOLDER = ':scope > .wex-admin-template-body-element__placeholder';
-
 /** @type {WeakMap<Element, { steps: TemplateStep[], counts: Map<Element, number> }>} */
 const histories = new WeakMap();
 
@@ -38,7 +36,7 @@ function hold(parent) {
   const nodes = [...parent.childNodes];
   const elements = /** @type {Element[]} */ (nodes.filter((node) => 'getAttribute' in node));
   return {
-    parent, nodes, placeholder: parent.querySelector(PLACEHOLDER)?.hasAttribute('hidden') === true,
+    parent, nodes,
     rows: elements.map((element) => [element, element.getAttribute('data-field-row'), element.hasAttribute('data-field-row-reverse')]),
   };
 }
@@ -63,9 +61,8 @@ export function undoTemplateChange(editor) {
   const step = steps.pop();
   if (!step) return false;
   if (step.held) {
-    for (const { parent, nodes, placeholder, rows } of step.held) {
+    for (const { parent, nodes, rows } of step.held) {
       parent.replaceChildren(...nodes);
-      parent.querySelector(PLACEHOLDER)?.toggleAttribute('hidden', placeholder);
       for (const [element, row, reverse] of rows) {
         if (row === null) element.removeAttribute('data-field-row');
         else element.setAttribute('data-field-row', row);

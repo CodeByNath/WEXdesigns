@@ -18,18 +18,12 @@ export function templateElementsIn(parent) {
   return [...parent.children].filter((child) => child.hasAttribute('data-template-element'));
 }
 
-/** An element's own stand-in shows only while it holds nothing. @param {Element} parent */
-function drawPlaceholder(parent) {
-  parent.querySelector(':scope > .wex-admin-template-body-element__placeholder')?.toggleAttribute('hidden', templateElementsIn(parent).length > 0);
-}
-
 /** Adds an element last inside `parent`, which holds elements. @param {Element} parent @param {string} type @param {string} label */
 export function addTemplateElement(parent, type, label) {
   const element = createTemplateBodyElement(parent.ownerDocument, type, label);
   element.dataset.fieldName = `header-element-${++nextElement}`;
   trackElementChange([parent], () => {
     parent.append(element);
-    drawPlaceholder(parent);
   });
   return element;
 }
@@ -40,7 +34,6 @@ export function removeTemplateElement(field) {
   if (!parent) return;
   trackElementChange([parent], () => {
     field.remove();
-    drawPlaceholder(parent);
   });
 }
 
@@ -66,10 +59,7 @@ export function moveTemplateElement(field, parent, before) {
   if (from === parent && (siblings[siblings.indexOf(field) + 1] ?? null) === before) return false;
   trackElementChange(from === parent ? [parent] : [from, parent], () => {
     parent.insertBefore(field, before);
-    for (const holder of new Set([from, parent])) {
-      settleRows(holder);
-      drawPlaceholder(holder);
-    }
+    new Set([from, parent]).forEach(settleRows);
   });
   return true;
 }

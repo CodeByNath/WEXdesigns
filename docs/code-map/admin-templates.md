@@ -7,6 +7,10 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: A Div keeps its icon and name in the body shell when it holds elements; Preview leaves them
+  out (`admin-station-template-preview.css`, ADR 0043).
+- 2026-12-25: Only an empty Div's outer 4 pixels drop beside it; the rest drops inside (`landing` in
+  `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-25: Text, Image and Icon have no plus, on the canvas or in Layers; only the Main wrapper and a
   Div add, last inside themselves (`holdsTemplateElements`, ADR 0043).
 - 2026-12-25: A small square tile with the moved element's icon and name follows the pointer while it is

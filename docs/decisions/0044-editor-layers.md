@@ -173,3 +173,4 @@ Owner-directed (9 December 2026): the first element's name is Div (the words
 
 25 December 2026 (Owner-directed), superseding "every layer has a plus" above: only the Main wrapper and a Div add
 elements. Text, Image and Icon layers have no plus and no Add New; their three dots menu holds Delete (ADR 0043).
+A filled Div also keeps its icon and name in the body shell, superseding the placeholder that hid and was restored.

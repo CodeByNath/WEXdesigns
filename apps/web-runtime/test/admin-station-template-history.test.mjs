@@ -33,18 +33,17 @@ test('adding, changing and removing an element are steps, undone latest first', 
   const placeholder = node(editor);
   const div = node(editor, placeholder);
   const text = node(editor);
-  trackElementChange([div], () => { placeholder.setAttribute('hidden', ''); div.append(text); });
+  trackElementChange([div], () => { div.append(text); });
   assert.deepEqual(editor.sent.at(-1), { steps: 1, restored: false });
   trackFieldChange(div, () => text.setAttribute('data-field-position', 'center'));
   noteLayoutChange(editor, div);
   // Reported again without a new step (a drag), it stays one.
   noteLayoutChange(editor, div);
-  trackElementChange([div], () => { div.drop(text); placeholder.removeAttribute('hidden'); });
+  trackElementChange([div], () => { div.drop(text); });
   assert.equal(templateChangeCount(editor), 3);
 
   assert.equal(undoTemplateChange(editor), true);
   assert.deepEqual(div.childNodes, [placeholder, text]);
-  assert.equal(placeholder.hasAttribute('hidden'), true);
   assert.equal(text.getAttribute('data-field-position'), 'center');
   undoTemplateChange(editor);
   assert.equal(text.getAttribute('data-field-position'), null);
@@ -55,7 +54,6 @@ test('adding, changing and removing an element are steps, undone latest first', 
 
   undoAllTemplateChanges(editor);
   assert.deepEqual(div.childNodes, [placeholder]);
-  assert.equal(placeholder.hasAttribute('hidden'), false);
   assert.equal(templateChangeCount(editor), 0);
   assert.equal(undoTemplateChange(editor), false);
 });

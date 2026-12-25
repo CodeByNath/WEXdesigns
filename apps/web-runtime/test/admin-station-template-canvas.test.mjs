@@ -69,6 +69,14 @@ test('only the Main wrapper and a Div hold elements, so only they have a plus, o
   assert.match(read('layers.js'), /let add = null;\s*if \(holdsTemplateElements\(field\)\) \{/);
   // Dropping on the canvas follows the same rule.
   assert.match(canvas, /const holds = holdsTemplateElements\(target\);/);
+  // Only a Div's outer 4 pixels drop beside it, empty or filled; the rest of it drops into it.
+  assert.match(canvas, /if \(start < \(holds \? OUTER_EDGE : end\)\)[\s\S]*?if \(!holds \|\| end < OUTER_EDGE\)/);
+});
+
+test('a Div keeps its icon and name when it holds elements, and only the preview leaves them out', () => {
+  for (const file of ['elements.js', 'history.js']) assert.doesNotMatch(read(file), /placeholder/i);
+  assert.doesNotMatch(read('editor.css'), /__placeholder\[hidden\]/);
+  assert.match(read('preview.css'), /:has\(\[data-template-previewing\]\) \.wex-admin-template-body-element:has\(> \.wex-admin-template-body-element\) > \.wex-admin-template-body-element__placeholder \{\s*display: none;/);
 });
 
 test('at a filled Div\'s edge a drop lands beside it, though its own elements cover that edge', () => {
