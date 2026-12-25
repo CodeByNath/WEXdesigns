@@ -7,6 +7,11 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: While an element is edited the heading reads Editing and its name, and Content, Style and Advanced replace
+  the Editor's own tabs in the same Toggle Stretched mode, panels empty; its back chevron returns to Layers (`editingTabs` and `nameHeading` in
+  `admin-station-template-form-editor.js`, ADR 0043).
+- 2026-12-25: The template Editor's Editor tab is empty; Layout and Advanced are out. Their look stays: the
+  `wex-admin-accordion` classes in `admin-station-form-builder.css` and `admin-station-template-editor.css` (ADR 0043).
 - 2026-12-25: The icon buttons in Layers are Circular, as the three dots beside them
   (`admin-station-template-layers.js`, ADR 0043).
 - 2026-12-25: A collapsed Editor opens on Editor from a click on an element, on Layers from its handle

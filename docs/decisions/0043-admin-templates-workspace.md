@@ -295,8 +295,21 @@ to General, whose tab is labelled Editor (Owner-directed, 25 December 2026; the 
 When the Editor is collapsed, a click on an element opens it on its Editor tab; opened with its handle, dragged or clicked,
 it is on Layers (Owner-directed, 25 December 2026). On mobile the press that closes the Editor never opens it again.
 
-The icon buttons in Layers (plus, trash can, pencil) are Circular, the shape of the three dots beside them (Owner-directed,
-25 December 2026).
+The Editor tab is empty (Owner-directed, 25 December 2026): Layout (Width, Position, Alignment, Row) and Advanced are taken
+out of the template Editor. Its heading, the Layers, Editor and Global tabs and the accordion's styles stay for what comes
+next. The service Form Editor keeps its own.
+
+While an element is edited, the Editor's heading says so (Editing Main wrapper, Editing Text) and the element's own tabs,
+Content, Style and Advanced, take the place of Layers, Editor and Global (Owner-directed, 25 December 2026). They are the
+same Tab Navigation Toggle Stretched row, from the same builder; an underlined icon tab layout after Elementor's was tried
+and rejected by the Owner: WEX's own design is used, never a copy. An element always opens on Content. The panels are empty.
+The heading then takes the full width: a back chevron at the start, in place of the edit icon, leaves editing for Layers,
+and the label stands at the end (Owner-directed). The chevron is the same button as the plus
+and the pencil in Layers, with its states; the service Editor's circular button was tried and was too big, and a layer's own
+small chevron has no hover state. The row keeps the 24px content line on both sides: the
+chevron's circle starts with the tabs, and the label ends where the pencil's circle does.
+The Editor's icon buttons (plus, trash can, pencil and the back chevron) are Circular, the shape of the three dots beside
+them (Owner-directed).
 
 Only the Main wrapper and a Div hold elements (Owner-directed, 24 December 2026). Text, Image and Icon hold nothing, so
 they have no plus, on the canvas or in Layers (Owner-directed, 25 December 2026, replacing the plus that added after

@@ -185,6 +185,25 @@ test('a collapsed Editor opens on Editor from a click on an element, and on Laye
   assert.match(editor, /if \(collapsed\) showTab\('layers'\);\s*setCollapsed\(!collapsed\);/);
 });
 
+test('while an element is edited, the heading says so and its own tabs replace the Editor\'s, in the same WEX mode', () => {
+  const editor = read('form-editor.js');
+  assert.match(editor, /\['content', 'Content'\], \['style', 'Style'\], \['advanced', 'Advanced'\]/);
+  assert.match(editor, /tabs\.hidden = key === 'general';\s*editingTabs\.hidden = !tabs\.hidden;/);
+  assert.match(editor, /name\.textContent = editing \? `Editing \$\{selected\.parentElement === form\(\) \? 'Main wrapper' : label\}` : label;/);
+  // The heading takes the full width: a back chevron that returns to Layers, then the label at the end.
+  assert.match(editor, /'Back to Layers'\);\s*back\.append\(createSystemIcon\(document, 'chevron-left'\)\);\s*back\.addEventListener\('click', \(event\) => \{\s*showTab\('layers'\);/);
+  assert.match(editor, /back\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';/);
+  assert.match(editor, /heading\.append\(back, name\);/);
+  assert.match(read('editor.css'), /\.wex-admin-template-editing-heading \{\s*inline-size: 100%;\s*justify-content: space-between;/);
+  // The chevron's circle starts on the content line, with the tabs: nothing shifts it.
+  assert.doesNotMatch(read('editor.css'), /\.wex-admin-template-editing-heading > \.wex-button/);
+  // One builder makes both rows, so they never differ; no layout of its own.
+  assert.equal((editor.match(/= editorTabs\(document, /g) ?? []).length, 2);
+  // Layout and Advanced sections stay out; their styles are kept.
+  assert.doesNotMatch(editor, /createFieldOptions|wex-admin-accordion/);
+  assert.match(read('editor.css'), /:is\(\.wex-admin-accordion__header, \.wex-admin-accordion__panel\)/);
+});
+
 test('a new element is the selected one, added on the canvas or from Layers', () => {
   assert.match(read('element-menu.js'), /const element = target \? addTemplateElement\(target, type, label\) : null;\s*close\(\);\s*if \(element\) on\.added\(element\);/);
   assert.match(canvas, /added: \(element\) => \{ editor\.choose\(element, false\);/);

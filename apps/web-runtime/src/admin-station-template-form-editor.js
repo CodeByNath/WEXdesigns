@@ -1,6 +1,5 @@
 import { createTemplateLayers, fitLayerRows } from './admin-station-template-layers.js';
 import { ADMIN_FIELD_HISTORY_EVENT } from './admin-station-field-history.js';
-import { createFieldOptions } from './admin-station-field-options.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateBar } from './admin-station-template-bar.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
@@ -11,8 +10,8 @@ import { noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
  * same parts with the same classes: the Editor heading (edit icon, the field's name), the Layers, Editor and Global
- * tabs, and the Layout and Advanced sections. The device switcher, Cancel, the one-step back chevron and the Publish /
- * Save / Discard button are in the top bar (Owner-directed, 24 December 2026). The toolkit's pure parts (field options, the
+ * tabs. The Editor tab has tabs of its own: Content, Style and Advanced. The device switcher, Cancel, the one-step back chevron and the Publish /
+ * Save / Discard button are in the top bar (Owner-directed, 24 December 2026). The toolkit's pure parts (the
  * change history and the footer's action choices) are used unchanged.
  * @typedef {{ host: HTMLElement, unit: HTMLElement, bar: HTMLElement,
  *   select: (field: Element | null) => void }} TemplateFormEditor
@@ -26,6 +25,8 @@ const DEVICE_INLINE_SIZE_PROPERTY = '--wex-admin-template-device-inline-size';
 const COMPACT_QUERY = '(max-width: 767px)';
 /** Layers opens first. The Editor tab's key stays `general`. */
 const EDITOR_TABS = /** @type {const} */ ([['layers', 'Layers'], ['general', 'Editor'], ['global', 'Global']]);
+/** What an element's settings are split into. */
+const EDITING_TABS = /** @type {const} */ ([['content', 'Content'], ['style', 'Style'], ['advanced', 'Advanced']]);
 /** The Editor's rows that must never overflow as it narrows. */
 const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer';
 
@@ -57,15 +58,34 @@ export function createTemplateFormEditor(document, host, main, leave) {
   const layers = document.createElement('div');
   layers.className = 'wex-admin-form-tab-panel wex-admin-template-layers';
   layers.dataset.formTab = 'layers';
-  const general = generalPanel(document);
+  // An element's settings, in three tabs of their own (Owner-directed); their panels are empty for now.
+  const general = document.createElement('div');
+  general.className = 'wex-admin-form-tab-panel';
+  general.dataset.formTab = 'general';
+  for (const [key] of EDITING_TABS) {
+    const panel = document.createElement('div');
+    panel.className = 'wex-admin-form-tab-panel';
+    panel.dataset.formTab = key;
+    general.append(panel);
+  }
   general.hidden = true;
   const global = document.createElement('div');
   global.className = 'wex-admin-form-tab-panel';
   global.dataset.formTab = 'global';
   global.hidden = true;
   panels.append(layers, general, global);
-  const tabs = editorTabs(document, panels);
-  unit.append(header, tabs, panels);
+  const editingTabs = editorTabs(document, 'Element settings', EDITING_TABS, (key) => showPanel(general, key));
+  editingTabs.tabIndex = -1;
+  // While an element is edited its own tabs take the place of Layers, Editor and Global (Owner-directed); it opens on the first.
+  const tabs = editorTabs(document, 'Editor tabs', EDITOR_TABS, (key) => {
+    showPanel(panels, key);
+    tabs.hidden = key === 'general';
+    editingTabs.hidden = !tabs.hidden;
+    if (tabs.hidden) editingTabs.querySelector('button')?.click();
+    nameHeading();
+  });
+  editingTabs.hidden = true;
+  unit.append(header, tabs, editingTabs, panels);
 
   const bar = createTemplateBar(document, devices.element, leave);
   // The collapse handle: the Modal handle's pill, upright on the Editor's start line (Owner-directed, 10 December 2026).
@@ -184,28 +204,50 @@ export function createTemplateFormEditor(document, host, main, leave) {
   /** The form the selected field belongs to: its change history drives the bar's actions. */
   const form = () => selected?.closest('[data-admin-template-editor]') ?? null;
 
-  /** The Editor names the selected field and holds its controls; with none it is empty. */
+  /** The heading: the edit icon and the selected element's name. While it is edited, the full width: a back chevron at the
+   * start that leaves editing for Layers, and Editing and the name at the end (Owner-directed). Edited, the Main wrapper
+   * goes by its name in Layers. */
+  const nameHeading = () => {
+    const editing = Boolean(tabs.hidden);
+    heading.replaceChildren();
+    heading.classList.toggle('wex-admin-template-editing-heading', editing);
+    if (!selected) return;
+    const name = document.createElement('span');
+    // The selected part's name only, without the service Editor's "(Field)" label (Owner-directed).
+    const label = selected.getAttribute('data-field-label') ?? '';
+    name.textContent = editing ? `Editing ${selected.parentElement === form() ? 'Main wrapper' : label}` : label;
+    if (editing) {
+      const back = document.createElement('button');
+      back.type = 'button';
+      // The same button as the plus and the pencil in Layers, with its states (Owner-directed).
+      back.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';
+      back.setAttribute('aria-label', 'Back to Layers');
+      back.append(createSystemIcon(document, 'chevron-left'));
+      back.addEventListener('click', (event) => {
+        showTab('layers');
+        // From the keyboard, the focus goes on to the selected layer's pencil, which opened it.
+        const edit = event.detail === 0 ? layers.querySelector('.wex-admin-template-layer__edit') : null;
+        if (edit instanceof HTMLElement) edit.focus();
+      });
+      heading.append(back, name);
+      return;
+    }
+    const icon = createSystemIcon(document, 'pencil-square');
+    icon.setAttribute('aria-hidden', 'false');
+    icon.setAttribute('role', 'img');
+    icon.setAttribute('aria-label', 'Edit');
+    heading.append(icon, name);
+  };
+  /** The Editor names the selected field and draws its Layers; with none it is empty. */
   const draw = () => {
     unit.toggleAttribute('data-editor-active', selected !== null);
     bar.show(selected?.closest('[data-admin-template-editor]')?.getAttribute('data-admin-template-name') ?? null);
-    heading.replaceChildren();
-    const layout = unit.querySelector('[data-field-options-section="layout"]');
-    layout?.replaceChildren();
+    nameHeading();
     layers.replaceChildren();
     if (selected) {
-      const icon = createSystemIcon(document, 'pencil-square');
-      icon.setAttribute('aria-hidden', 'false');
-      icon.setAttribute('role', 'img');
-      icon.setAttribute('aria-label', 'Edit');
-      const name = document.createElement('span');
-      // The selected part's name only, without the service Editor's "(Field)" label (Owner-directed).
-      name.textContent = selected.getAttribute('data-field-label') ?? '';
-      heading.append(icon, name);
-      layout?.append(createFieldOptions(document, selected));
       layers.append(createTemplateLayers(document, selected, choose, () => {
         showTab('general');
-        const tab = tabs.querySelector('[data-form-tab-for="general"]');
-        if (tab instanceof HTMLElement) tab.focus();
+        editingTabs.focus();
       }));
     }
     bar.refresh(form());
@@ -275,14 +317,15 @@ export function createTemplateFormEditor(document, host, main, leave) {
 }
 
 /**
- * Layers opens first, followed by Editor and Global, using the existing Toggle Stretched mode.
- * @param {Document} document @param {HTMLElement} panels
+ * A row of tabs in the existing Toggle Stretched mode; the first opens. `onShow` gets the chosen tab's key.
+ * @param {Document} document @param {string} name @param {ReadonlyArray<readonly [string, string]>} entries
+ * @param {(key: string) => void} onShow
  */
-function editorTabs(document, panels) {
+function editorTabs(document, name, entries, onShow) {
   const tabs = document.createElement('nav');
   tabs.className = 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-notifications__filters--toggle-stretched wex-admin-form-tabs';
-  tabs.setAttribute('aria-label', 'Editor tabs');
-  for (const [index, [key, label]] of EDITOR_TABS.entries()) {
+  tabs.setAttribute('aria-label', name);
+  for (const [index, [key, label]] of entries.entries()) {
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal';
@@ -291,44 +334,14 @@ function editorTabs(document, panels) {
     tab.textContent = label;
     tab.addEventListener('click', () => {
       for (const other of tabs.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === tab));
-      for (const panel of panels.querySelectorAll('[data-form-tab]')) {
-        if (panel instanceof HTMLElement) panel.hidden = panel.dataset.formTab !== tab.dataset.formTabFor;
-      }
+      onShow(key);
     });
     tabs.append(tab);
   }
   return tabs;
 }
 
-/** The Editor tab: the Layout and Advanced accordion sections, Layout open. @param {Document} document */
-function generalPanel(document) {
-  const panel = document.createElement('div');
-  panel.className = 'wex-admin-form-tab-panel';
-  panel.dataset.formTab = 'general';
-  for (const [index, title] of ['Layout', 'Advanced'].entries()) {
-    const section = document.createElement('div');
-    section.className = 'wex-admin-accordion';
-    const header = document.createElement('button');
-    header.type = 'button';
-    header.className = 'wex-admin-accordion__header wex-type-navigation-small-semibold';
-    header.setAttribute('aria-expanded', String(index === 0));
-    const body = document.createElement('div');
-    body.className = 'wex-admin-accordion__panel';
-    body.dataset.fieldOptionsSection = title.toLowerCase();
-    body.hidden = index !== 0;
-    const label = document.createElement('span');
-    label.textContent = title;
-    const drawHeader = () => header.replaceChildren(createSystemIcon(document, header.getAttribute('aria-expanded') === 'true' ? 'chevron-down' : 'chevron-right'), label);
-    drawHeader();
-    header.addEventListener('click', () => {
-      const open = header.getAttribute('aria-expanded') !== 'true';
-      header.setAttribute('aria-expanded', String(open));
-      body.hidden = !open;
-      drawHeader();
-    });
-    section.addEventListener('click', (event) => { if (event.target === section) header.click(); });
-    section.append(header, body);
-    panel.append(section);
-  }
-  return panel;
+/** Shows the panel of `key` and hides the ones beside it. @param {HTMLElement} panels @param {string} key */
+function showPanel(panels, key) {
+  for (const panel of panels.children) if (panel instanceof HTMLElement) panel.hidden = panel.dataset.formTab !== key;
 }

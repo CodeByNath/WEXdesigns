@@ -176,6 +176,13 @@
   display: none;
 }
 
+/* While an element is edited: the full width, the back chevron at the start and the label at the end (Owner-directed,
+ * 25 December 2026). */
+[data-admin-template-editor-unit] .wex-admin-quick-actions__heading.wex-admin-template-editing-heading {
+  inline-size: 100%;
+  justify-content: space-between;
+}
+
 /* As the Editor narrows, the heading's name gives way to the device switcher: it shortens with an ellipsis and never
  * runs under the switcher, which keeps its size (Owner-directed, 10 December 2026). */
 [data-admin-template-editor-unit] .wex-admin-quick-actions__heading > span {
