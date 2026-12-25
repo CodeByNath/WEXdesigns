@@ -1,0 +1,38 @@
+# 0047: WEX Template Configuration
+
+## Status
+
+Accepted — Owner-approved, 26 December 2026, as the template structure of
+[ADR 0046](0046-wex-element-registration.md). Generated CSS kits are not approved and wait.
+
+## Context
+
+A template lived only on the open page and was lost on a refresh. Its elements had a running number that began again on
+every page. The Owner decided that WEX edits and the other system stores and publishes.
+
+## Decision
+
+1. **One record.** `wex-template-configuration@1` in `@weerax/schemas` holds a template's `id`, its `kind` and its `root`, the
+   Main wrapper: each element with its identity, type, chosen settings and children in order. It holds registered choices by
+   code for `desktop`, `tablet`, `mobile` or `all`; an absent one inherits. No visual value, token value, label or CSS.
+2. **Permanent identity.** An element gets `el-` and 16 random characters when it is made (80 bits), and keeps it when it is
+   moved, saved, opened again, or put back by Undo. Its place and its label are never its identity. It is local to
+   the template, not a platform allocation ([ADR 0013](0013-wex-ui-platform-identity.md)). A kind's own template has the kind
+   as its id; one made with Add New gets an id of its own.
+3. **One state.** The canvas stays the one state that Layers, the Editor and the body shell work on. `readTemplate` and
+   `applyTemplate` are the only paths between it and the record.
+4. **Host adapter.** `templateAdapter` in the Studio host options: `load(id)` → `{ template, published }`, and
+   `save(template)` and `publish(template)` → `{ persisted: true, revision }`, already scoped by the host to one business. The
+   saved template opens, or else the published one.
+5. **Save and Publish.** Publish saves first. Each is offered only when it has something to write, and is done only with a
+   valid receipt: then `wex:admin-template-save` or `wex:admin-template-publish` carries the template and the receipt. A failure
+   keeps every change and step and sends `wex:admin-template-persist-failed`.
+6. **Never written over.** A stored template that cannot be read, has what is not registered, or arrives after a change was
+   made here is not shown, and nothing is saved over it.
+7. **Undo and Discard.** Undo goes back one step, also past a save. Discard goes back to what was last saved.
+
+## Not decided
+
+- What the user sees when a save fails or a template cannot be read; today nothing on screen says so.
+- Listing templates made with Add New, so a saved one can be opened again; the cards show one of each kind.
+- Rollback, working with others at once, content for Text, Image and Icon, and what a published template renders.

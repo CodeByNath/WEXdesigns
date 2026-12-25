@@ -126,3 +126,20 @@ export {
   type WexPropertyChoice,
   type WexPropertyRegistration,
 } from './registration/element-registration.schema.js';
+export {
+  unregisteredInTemplate,
+  WEX_TEMPLATE_CONFIGURATION_SCHEMA,
+  WexTemplateConfigurationSchema,
+  WexTemplateElementIdSchema,
+  WexTemplateElementSchema,
+  WexTemplateIdSchema,
+  WexTemplateLoadResultSchema,
+  WexTemplateReceiptSchema,
+  WexTemplateSettingScopeSchema,
+  type WexTemplateAdapter,
+  type WexTemplateConfiguration,
+  type WexTemplateElement,
+  type WexTemplateLoadResult,
+  type WexTemplateReceipt,
+  type WexTemplateSettingScope,
+} from './composition/template-configuration.schema.js';

@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { elementRegistration } from '../../wex/src/registrations/elements.mjs';
+import { unregisteredInTemplate, WEX_TEMPLATE_CONFIGURATION_SCHEMA, WexElementRegistrationSchema, WexTemplateConfigurationSchema, WexTemplateReceiptSchema } from '../dist/index.js';
+
+const registration = WexElementRegistrationSchema.parse(elementRegistration);
+const element = (letter, type = 'div', settings = {}, children = []) => ({ id: `el-${letter.repeat(16)}`, type, settings, children });
+const template = (root) => ({ schema: WEX_TEMPLATE_CONFIGURATION_SCHEMA, id: 'header', kind: 'header', root });
+const accepts = (value) => WexTemplateConfigurationSchema.safeParse(value).success;
+
+test('a template holds elements with unique identities and choices by code only', () => {
+  assert.equal(accepts(template(element('a', 'div', { desktop: { padding: '8' } }, [element('b', 'text')]))), true);
+  assert.equal(accepts(template(element('a', 'div', {}, [element('a')]))), false);
+  assert.equal(accepts(template({ ...element('a'), id: 'header-element-1' })), false);
+  assert.equal(accepts(template({ ...element('a'), css: '' })), false);
+  for (const value of ['#fff', 'red;', 'var(--wex-space-8)']) assert.equal(accepts(template(element('a', 'div', { desktop: { padding: value } }))), false);
+  assert.equal(accepts(template(element('a', 'div', { watch: { padding: '8' } }))), false);
+  assert.equal(WexTemplateReceiptSchema.safeParse({ persisted: false, revision: 1 }).success, false);
+});
+
+test('what the registration does not have is found, at any depth', () => {
+  const unregistered = (root) => unregisteredInTemplate(WexTemplateConfigurationSchema.parse(template(root)), registration).length;
+  assert.equal(unregistered(element('a', 'div', { all: { tag: 'nav' }, desktop: { padding: '8' }, tablet: { visibility: 'hide' } }, [element('b', 'text')])), 0);
+  for (const wrong of [
+    element('b', 'video'), element('b', 'text', { desktop: { padding: '8' } }), element('b', 'text', {}, [element('c')]),
+    element('b', 'div', { desktop: { padding: '9' } }), element('b', 'div', { desktop: { padding: '8px' } }), element('b', 'div', { desktop: { tag: 'nav' } }), element('b', 'div', { all: { padding: '8' } }),
+  ]) assert.ok(unregistered(element('a', 'div', {}, [wrong])) > 0, JSON.stringify(wrong));
+});

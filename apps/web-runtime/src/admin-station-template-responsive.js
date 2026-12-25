@@ -17,6 +17,13 @@ export const deviceAttribute = (device, property) => `data-template-on-${device}
  * @param {TemplateDevice} device @param {string} property */
 export const separateAttribute = (device, property) => `data-template-each-${device}-${property}`;
 
+/** The attribute a registered property's choice is kept in; for one that is the same on `all` devices, whichever is given.
+ * @param {{ id: string, devices: 'follow' | 'separate' | 'all' }} property @param {TemplateDevice} device */
+export function settingAttribute({ id, devices }, device) {
+  if (devices === 'all') return `data-template-${id}`;
+  return devices === 'separate' ? separateAttribute(device, id) : deviceAttribute(device, id);
+}
+
 /** The device a kept attribute is for, or null when it is for all. @param {string} attribute */
 export const attributeDevice = (attribute) =>
   /** @type {TemplateDevice | null} */ (/^data-template-on-(desktop|tablet|mobile)-/.exec(attribute)?.[1] ?? null);

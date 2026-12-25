@@ -2,12 +2,13 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 
 export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
 export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
+export const ADMIN_TEMPLATE_PERSIST_FAILED_EVENT = 'wex:admin-template-persist-failed';
 
 /**
  * The template editor's top bar (Owner-directed, 24 December 2026): the device switcher in the middle, and at the end a
  * split button: Publish, and beside it a chevron whose menu lists Preview, Save, Undo, Discard and Cancel. It is the
  * frame's first row, outside everything that scrolls, so it is always in view.
- * No template host stores anything yet: Save and Publish only announce themselves.
+ * Save and Publish go through the host's template adapter (ADR 0047) and announce themselves once it has confirmed them.
  * @param {Document} document @param {HTMLElement} devices @param {() => void} leave
  */
 export function createTemplateBar(document, devices, leave) {
@@ -99,26 +100,29 @@ export function createTemplateBar(document, devices, leave) {
 
   /** @type {() => void} */ let undoStep = () => {};
   /** @type {() => void} */ let discard = () => {};
+  /** @type {(action: 'save' | 'publish') => void} */ let persist = () => {};
   // The menu stays open for another step back; with none left it closes.
   undo.addEventListener('click', () => { undoStep(); if (menu.hidden) toggle.focus(); });
   cancel.addEventListener('click', () => { closeMenu(); leave(); });
   publish.addEventListener('click', () => {
     closeMenu();
-    element.dispatchEvent(new CustomEvent(ADMIN_TEMPLATE_PUBLISH_EVENT, { bubbles: true }));
+    persist('publish');
   });
   save.addEventListener('click', () => {
     closeMenu();
-    element.dispatchEvent(new CustomEvent(ADMIN_TEMPLATE_SAVE_EVENT, { bubbles: true }));
+    persist('save');
     toggle.focus();
   });
   discardAll.addEventListener('click', () => { closeMenu(); discard(); toggle.focus(); });
 
-  /** Untouched: Publish is disabled and the menu offers Preview and Cancel only. @param {Element | null} form */
-  const refresh = (form) => {
-    const untouched = !form || templateChangeCount(form) === 0;
-    publish.disabled = untouched;
-    for (const item of [save, undo, discardAll]) item.hidden = untouched;
-    if (untouched) closeMenu();
+  /** Each action is offered only when it does something; Preview and Cancel always are. Publish waits while one is written.
+   * @param {import('./admin-station-template-configuration.js').TemplateState | null} state */
+  const refresh = (state) => {
+    publish.disabled = !state?.publishable || state.busy;
+    save.hidden = !state?.saveable || state.busy;
+    undo.hidden = !state?.canUndo;
+    discardAll.hidden = !state?.changed || state.busy;
+    if (undo.hidden) closeMenu();
   };
 
   return {
@@ -126,7 +130,7 @@ export function createTemplateBar(document, devices, leave) {
     /** The open template's name is for screen readers only: the Editor's heading shows it. With none the bar is hidden. @param {string | null} template */
     show: (template) => { element.hidden = template === null; element.setAttribute('aria-label', `${template ?? 'Template'} actions`); },
     /** @param {() => void} run */ onUndo: (run) => { undoStep = run; },
+    /** @param {(action: 'save' | 'publish') => void} run */ onPersist: (run) => { persist = run; },
     /** @param {() => void} run */ onDiscard: (run) => { discard = run; },
   };
 }
-import { templateChangeCount } from './admin-station-template-history.js';

@@ -58,7 +58,7 @@ test('every section title has the devices, one switch with the top bar', () => {
   assert.match(editor, /devices\.onChange\(\(\) => \{\s*showDevice\(\);/);
   // Every change and every step back is drawn for the shown device; Undo goes to the device it puts back.
   assert.match(editor, /noteLayoutChange\(editor, event\.target\);\s*showDevice\(\);/);
-  assert.match(editor, /back\(editor\);\s*showDevice\(\);/);
+  assert.match(editor, /back\(editor\);[\s\S]*?setAttribute\('data-form-builder-selected', ''\);\s*\}[^\n]*\n[^\n]*\n\s*showDevice\(\);\s*draw\(\);/);
   assert.match(editor, /if \(device && device !== devices\.current\(\)\) devices\.choose\(device\);/);
   assert.match(read('admin-station-template-properties.css'), /\[data-template-follows\] [^{]*\{\s*opacity: 0\.5;/);
 });

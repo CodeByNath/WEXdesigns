@@ -18,8 +18,8 @@ function readStudioHostOptions() {
  * Mounts the WEX-owned Dashboard only when the host has supplied its approved
  * mount point. Its caller owns external record resolution and may supply the
  * approved Logo and Header primary-action presentation values, a Form
- * configuration storage adapter (load, save, publish) and a business Foundation
- * profile adapter (load, save, publish) that WEX only calls; this module has no QSD API,
+ * configuration storage adapter (load, save, publish), a business Foundation
+ * profile adapter and a template adapter (the same three) that WEX only calls; this module has no QSD API,
  * storage, or identity integration.
  * @param {{
  *   logoImageBinding?: unknown,
@@ -28,6 +28,7 @@ function readStudioHostOptions() {
  *   sourceValues?: unknown,
  *   formConfigurationAdapter?: unknown,
  *   foundationProfileAdapter?: unknown,
+ *   templateAdapter?: unknown,
  *   servicesSnapshot?: import('./admin-station-services.js').ServiceStationSnapshot,
  * }} [options]
  */
@@ -48,7 +49,7 @@ export function mountStudioHost(options = {}) {
       options.primaryActionImageBinding,
       options.sourceValues,
     );
-    mountAdminStation(mount, { logoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, servicesSnapshot: options.servicesSnapshot });
+    mountAdminStation(mount, { logoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, servicesSnapshot: options.servicesSnapshot });
     mount.dataset.wexStudioHost = 'mounted';
     return { state: 'mounted' };
   } catch {

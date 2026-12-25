@@ -42,6 +42,10 @@
       import { createTestFoundationProfileAdapter } from './foundation-profile-test-adapter.js';
       const foundationStorage = new URLSearchParams(location.search).get('foundationStorage');
       if (foundationStorage !== 'off') globalThis.wexStudioHostOptions.foundationProfileAdapter = createTestFoundationProfileAdapter(sessionStorage, { fail: foundationStorage === 'fail' });
+      // Same for templates: ?templateStorage=fail rejects Save and Publish; =off supplies none.
+      import { createTestTemplateAdapter } from './template-test-adapter.js';
+      const templateStorage = new URLSearchParams(location.search).get('templateStorage');
+      if (templateStorage !== 'off') globalThis.wexStudioHostOptions.templateAdapter = createTestTemplateAdapter(sessionStorage, { fail: templateStorage === 'fail' });
     </script>
     <script type="module" src="../src/studio-host.js"></script>
   </body>

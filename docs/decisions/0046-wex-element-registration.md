@@ -27,7 +27,6 @@ have added another. The Owner's architecture plan asks to register once and use 
 
 ## Not decided
 
-- Saving a template and permanent element identities (next).
 - The Foundation page reading the registration. Until then a test keeps its colour and width names the same.
 - Business colours in the choices, editable scopes for a property, and content properties for Text, Image and Icon.
 - CSS kits. The rules that draw each choice are still written by hand in `admin-station-template-properties.css`; a test

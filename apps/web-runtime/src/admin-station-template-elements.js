@@ -3,9 +3,19 @@ import { createTemplateBodyElement } from './admin-station-template-element-icon
 import { trackElementChange } from './admin-station-template-history.js';
 
 /** Adding, removing and moving a template's elements, for the Layers tab and the canvas alike. Each is one step of
- * the template's change history. Local editor state only; no host records or persistence. */
+ * the template's change history. What is stored is `admin-station-template-configuration.js`. */
 export const TEMPLATE_ELEMENTS = registeredElements.map(({ type, name }) => /** @type {const} */ ([type, name]));
-let nextElement = 0;
+
+/** 32 symbols, so each random byte gives one without favouring any. */
+const ID_SYMBOLS = 'abcdefghijklmnopqrstuvwxyz234567';
+
+/** A new element's permanent identity (ADR 0047): random, so it is never used twice, on any page or in any template. It is the
+ * element's `data-field-name`, and stays with it when it is moved, saved and opened again. */
+export const createTemplateElementId = () =>
+  `el-${[...globalThis.crypto.getRandomValues(new Uint8Array(16))].map((byte) => ID_SYMBOLS[byte % 32]).join('')}`;
+
+/** @param {Element} field */
+export const templateElementId = (field) => field.getAttribute('data-field-name') ?? '';
 
 /** The registered element `field` is; the Main wrapper is a div. @param {Element} field */
 export const templateElementType = (field) => field.getAttribute('data-template-element') ?? 'div';
@@ -24,7 +34,7 @@ export function templateElementsIn(parent) {
 /** Adds an element last inside `parent`, which holds elements. @param {Element} parent @param {string} type @param {string} label */
 export function addTemplateElement(parent, type, label) {
   const element = createTemplateBodyElement(parent.ownerDocument, type, label);
-  element.dataset.fieldName = `header-element-${++nextElement}`;
+  element.dataset.fieldName = createTemplateElementId();
   trackElementChange([parent], () => {
     parent.append(element);
   });

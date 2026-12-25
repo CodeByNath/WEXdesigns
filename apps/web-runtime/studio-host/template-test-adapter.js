@@ -1,0 +1,24 @@
+// Fixture and test only: a template adapter over a Storage-like object. Not part of the Studio build.
+const KEY = 'wex-fixture-template';
+
+/** @param {Pick<Storage, 'getItem' | 'setItem'>} storage @param {{ fail?: boolean }} [options] */
+export function createTestTemplateAdapter(storage, { fail = false } = {}) {
+  let revision = 0;
+  /** @param {string} key */
+  const read = (key) => { const stored = storage.getItem(key); return stored ? JSON.parse(stored) : null; };
+  /** @param {string} key @param {unknown} template */
+  const write = (key, template) => {
+    if (fail) throw new Error('Fixture storage rejected the save.');
+    storage.setItem(key, JSON.stringify(template));
+    revision += 1;
+    return { persisted: /** @type {const} */ (true), revision };
+  };
+  return {
+    /** @param {string} id */
+    async load(id) { return { template: read(`${KEY}-${id}`), published: read(`${KEY}-${id}-published`) }; },
+    /** @param {{ id: string }} template */
+    async save(template) { return write(`${KEY}-${template.id}`, template); },
+    /** @param {{ id: string }} template */
+    async publish(template) { return write(`${KEY}-${template.id}-published`, template); },
+  };
+}

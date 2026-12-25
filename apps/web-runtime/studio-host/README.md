@@ -153,5 +153,21 @@ new drafts get a fresh local scope and a blank platform ID.
 Fixture proof: `fixture.html?services=host-test` supplies a replacement record from
 `service-record-test-snapshot.js`; it tests this exact mount path without QSD access.
 
+## Template storage
+
+`templateAdapter` in the Studio host options lets the host store the templates edited on the Templates page (ADR 0047). WEX only
+calls it, and it must already be scoped to one business:
+
+- `load(id)` resolves with `{ template, published }`, each the stored `wex-template-configuration@1` record or `null`.
+- `save(template)` keeps a working copy; `publish(template)` makes that template the live one. Each resolves with
+  `{ persisted: true, revision }` only once it is stored, and rejects otherwise.
+
+`WexTemplateConfigurationSchema` and `unregisteredInTemplate` in `@weerax/schemas` check a record. Without an adapter
+templates can be edited, but nothing is stored and Save and Publish report `wex:admin-template-persist-failed`. A published
+template is a record only; WEX does not yet generate the CSS that renders it on a website.
+
+Fixture proof: `fixture.html` stores templates for the browser session through `template-test-adapter.js`;
+`?templateStorage=fail` rejects the writes and `=off` supplies no adapter.
+
 <!-- 2026-12-07: fresh Pages deployment retry for pointer 471 after run 47765100705 failed at deployment. -->
 <!-- 2026-12-08: fresh Pages deployment retry for pointer 473 after run 47842433238 failed at deployment. -->

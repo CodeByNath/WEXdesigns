@@ -97,11 +97,11 @@ test('the template editor uses its own history for the bar, the layers and going
   // Adding, removing and moving, for the Layers tab and the canvas alike.
   assert.equal((read('admin-station-template-elements.js').match(/  trackElementChange\(/g) ?? []).length, 3);
   assert.doesNotMatch(read('admin-station-template-layers.js') + read('admin-station-template-canvas.js'), /trackElementChange|\.append\(element\)|field\.remove\(\)/);
-  assert.match(read('admin-station-template-bar.js'), /!form \|\| templateChangeCount\(form\) === 0/);
+  assert.match(read('admin-station-template-configuration.js'), /canUndo: templateChangeCount\(editor\) > 0/);
   const formEditor = read('admin-station-template-form-editor.js');
   assert.match(formEditor, /noteLayoutChange\(editor, event\.target\);/);
   assert.match(formEditor, /bar\.onUndo\(\(\) => goBack\(\(editor\) => \{[\s\S]*?undoTemplateChange\(editor\);/);
-  assert.match(formEditor, /bar\.onDiscard\(\(\) => goBack\(undoAllTemplateChanges\)\);/);
+  assert.match(formEditor, /bar\.onDiscard\(\(\) => goBack\(\(editor\) => templateStoreFor\(editor\)\?\.discard\(\)\)\);/);
   // An undone element cannot stay selected.
   assert.match(formEditor, /if \(!editor\.contains\(selected\)\) \{/);
 });

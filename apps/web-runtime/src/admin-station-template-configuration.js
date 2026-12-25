@@ -1,0 +1,202 @@
+import {
+  unregisteredInTemplate,
+  WEX_TEMPLATE_CONFIGURATION_SCHEMA,
+  WexTemplateConfigurationSchema,
+  WexTemplateLoadResultSchema,
+  WexTemplateReceiptSchema,
+} from '@weerax/schemas';
+import { elementRegistration, registeredElement, registeredProperties } from './admin-station-element-registration.js';
+import { createTemplateBodyElement } from './admin-station-template-element-icons.js';
+import { templateElementId, templateElementsIn, templateElementType } from './admin-station-template-elements.js';
+import { templateChangeCount, undoAllTemplateChanges } from './admin-station-template-history.js';
+import { settingAttribute } from './admin-station-template-responsive.js';
+
+/**
+ * Saving a template (`wex-template-configuration@1`, `@weerax/schemas`, ADR 0047). The canvas holds the one state that
+ * Layers, the Editor and the body shell work on; reading it into a configuration and building it from one are the only two
+ * paths between it and storage. The host supplies the adapter (load, save, publish); WEX stores nothing itself and never
+ * takes a template as saved or published before a valid receipt.
+ * @typedef {import('@weerax/schemas').WexTemplateConfiguration} Template
+ * @typedef {import('@weerax/schemas').WexTemplateElement} TemplateElement
+ * @typedef {import('@weerax/schemas').WexTemplateAdapter} TemplateAdapter
+ * @typedef {import('@weerax/schemas').WexTemplateReceipt} Receipt
+ * @typedef {{ ok: true, template: Template, receipt: Receipt | null } | { ok: false, error: string }} PersistResult
+ *   `receipt` is null when there was nothing new to write.
+ * @typedef {{ saveable: boolean, publishable: boolean, canUndo: boolean, changed: boolean, busy: boolean }} TemplateState
+ */
+
+/** The settings of `field` and the attribute each is kept in, for every scope. @param {Element} field */
+const settingsOf = (field) => registeredProperties(templateElementType(field)).flatMap((property) =>
+  (property.devices === 'all' ? /** @type {const} */ (['all']) : /** @type {const} */ (['desktop', 'tablet', 'mobile']))
+    .map((scope) => ({ scope, id: property.id, attribute: settingAttribute(property, scope === 'all' ? 'desktop' : scope) })));
+
+/** @param {Element} editor */
+const rootOf = (editor) => editor.querySelector(':scope > .wex-admin-template-canvas');
+
+/** @param {Element} field @returns {TemplateElement} */
+function readElement(field) {
+  /** @type {TemplateElement['settings']} */
+  const settings = {};
+  for (const { scope, id, attribute } of settingsOf(field)) {
+    const code = field.getAttribute(attribute);
+    if (code !== null) (settings[scope] ??= {})[id] = code;
+  }
+  return { id: templateElementId(field), type: templateElementType(field), settings, children: templateElementsIn(field).map(readElement) };
+}
+
+/** The template as it stands on the canvas. @param {Element} editor @returns {Template} */
+export function readTemplate(editor) {
+  const root = rootOf(editor);
+  if (!root) throw new Error('The template has no Main wrapper.');
+  return WexTemplateConfigurationSchema.parse({
+    schema: WEX_TEMPLATE_CONFIGURATION_SCHEMA,
+    id: editor.getAttribute('data-template-id'),
+    kind: editor.getAttribute('data-template-kind'),
+    root: readElement(root),
+  });
+}
+
+/** @param {Element} field @param {TemplateElement} element */
+function buildElement(field, { id, settings, children }) {
+  field.setAttribute('data-field-name', id);
+  for (const { scope, id: property, attribute } of settingsOf(field)) {
+    const code = settings[scope]?.[property];
+    if (code === undefined) field.removeAttribute(attribute);
+    else field.setAttribute(attribute, code);
+  }
+  templateElementsIn(field).forEach((child) => child.remove());
+  for (const child of children) {
+    const element = createTemplateBodyElement(field.ownerDocument, child.type, registeredElement(child.type)?.name ?? child.type);
+    buildElement(element, child);
+    field.append(element);
+  }
+}
+
+/** Puts a template on the canvas; no step in the change history. @param {Element} editor @param {Template} template */
+export function applyTemplate(editor, template) {
+  const root = rootOf(editor);
+  if (root) buildElement(root, template.root);
+}
+
+/** The same whatever order a host's storage gives the keys back in. @param {unknown} value @returns {string} */
+const canonical = (value) => JSON.stringify(value, (_key, held) => (typeof held === 'object' && held !== null && !Array.isArray(held)
+  ? Object.fromEntries(Object.entries(held).sort(([a], [b]) => (a < b ? -1 : 1)))
+  : held));
+/** @param {Template} a @param {Template} b */
+const same = (a, b) => canonical(a) === canonical(b);
+
+/** @param {unknown} value @returns {value is TemplateAdapter} */
+export function isTemplateAdapter(value) {
+  if (typeof value !== 'object' || value === null) return false;
+  return ['load', 'save', 'publish'].every((name) => typeof Reflect.get(value, name) === 'function');
+}
+
+/** One open template and what the host last confirmed of it. @param {Element} editor @param {TemplateAdapter | null} adapter */
+export function createTemplateStore(editor, adapter) {
+  /** As it opens with nothing stored. */
+  const blank = readTemplate(editor);
+  /** @type {Template | null} */
+  let saved = null;
+  /** @type {Template | null} */
+  let published = null;
+  let loaded = !adapter;
+  let busy = false;
+  /** @type {Promise<boolean> | null} */
+  let loading = null;
+  /** What Discard goes back to. */
+  const kept = () => saved ?? published ?? blank;
+
+  /**
+   * Reads the stored template once and shows it; false when it could not be read, and the next call tries again. A template
+   * changed here in the meantime is left as it is: `loaded` then stays false, so nothing is written over the stored one.
+   */
+  function load() {
+    if (loaded || !adapter) return Promise.resolve(true);
+    loading ??= Promise.resolve().then(() => adapter.load(blank.id)).then((result) => {
+      const stored = WexTemplateLoadResultSchema.parse(result);
+      for (const template of [stored.template, stored.published]) {
+        if (!template) continue;
+        if (template.id !== blank.id || template.kind !== blank.kind) throw new Error('The host returned another template.');
+        const unknown = unregisteredInTemplate(template, elementRegistration);
+        if (unknown.length) throw new Error(`The template has what is not registered: ${unknown.join('; ')}`);
+      }
+      const shown = stored.template ?? stored.published;
+      if (shown && templateChangeCount(editor) > 0) return false;
+      saved = stored.template;
+      published = stored.published;
+      if (shown) applyTemplate(editor, shown);
+      loaded = true;
+      return true;
+    }).catch(() => false).finally(() => { loading = null; });
+    return loading;
+  }
+
+  /** @param {'save' | 'publish'} action @param {Template} template @returns {Promise<Receipt | null>} */
+  async function write(action, template) {
+    const before = action === 'save' ? saved : published;
+    if (!adapter || (before && same(before, template))) return null;
+    const receipt = WexTemplateReceiptSchema.parse(await adapter[action](template));
+    if (action === 'save') saved = template; else published = template;
+    return receipt;
+  }
+
+  return {
+    load,
+    /** @returns {TemplateState} */
+    state() {
+      const now = readTemplate(editor);
+      return {
+        saveable: !same(now, kept()), publishable: !same(now, published ?? blank),
+        canUndo: templateChangeCount(editor) > 0, changed: !same(now, kept()), busy,
+      };
+    },
+    /**
+     * Save, or Publish, which saves first. On a failure every change and step stays. What is changed while it runs is not
+     * in it, and stays unsaved. @param {'save' | 'publish'} action @returns {Promise<PersistResult>}
+     */
+    async persist(action) {
+      if (!adapter) return { ok: false, error: 'adapter-unavailable' };
+      if (busy) return { ok: false, error: 'busy' };
+      busy = true;
+      try {
+        // Never write over a template that could not be read, or that is not the one shown.
+        if (!await load()) return { ok: false, error: 'not-loaded' };
+        const template = readTemplate(editor);
+        const receipt = await write('save', template);
+        return { ok: true, template, receipt: action === 'publish' ? await write('publish', template) : receipt };
+      } catch {
+        return { ok: false, error: 'persistence-failed' };
+      } finally {
+        busy = false;
+      }
+    },
+    /** Back to what was last saved; with nothing saved, to how it opened. */
+    discard() {
+      undoAllTemplateChanges(editor);
+      if (!same(readTemplate(editor), kept())) applyTemplate(editor, kept());
+    },
+  };
+}
+
+/** @typedef {ReturnType<typeof createTemplateStore>} TemplateStore */
+
+/** @type {WeakMap<Element, TemplateAdapter>} */
+const adapters = new WeakMap();
+/** @type {WeakMap<Element, TemplateStore>} */
+const stores = new WeakMap();
+
+/** Registers the host's adapter for one mounted Admin shell; anything else is ignored. @param {Element} shell @param {unknown} adapter */
+export function setTemplateAdapter(shell, adapter) {
+  if (isTemplateAdapter(adapter)) adapters.set(shell, adapter);
+}
+
+/** Starts a template's store, once its canvas is built. @param {Element} shell @param {Element} editor */
+export function openTemplateStore(shell, editor) {
+  if (!rootOf(editor)) return null;
+  const store = createTemplateStore(editor, adapters.get(shell) ?? null);
+  stores.set(editor, store);
+  return store;
+}
+
+/** @param {Element | null} editor */
+export const templateStoreFor = (editor) => (editor && stores.get(editor)) || null;

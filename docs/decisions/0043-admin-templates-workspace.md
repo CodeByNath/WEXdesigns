@@ -79,7 +79,7 @@ before anything inside them is built.
    pure toolkit parts (field options, the status switch, the change history,
    the footer's action choices) are used unchanged. The editor and its frames
    take the WEX root tokens only, nothing of the Foundation. Nothing is built
-   inside the shell yet and no host stores Save or Publish.
+   inside the shell yet; Save and Publish came later (ADR 0047).
 
 8. **Direct navigation entry** (Owner-directed, 7 December 2026). Selecting
    Site → Templates opens the existing Templates modal directly, using that
@@ -108,8 +108,8 @@ template's path assigned (`data-admin-template-path`, for example
 `template-parts/footer`). Only the Header is worked on for now: its editor
 holds its one shell at the top of the body shell; every other kind's body shell
 stays empty, with no shell or content (Owner-directed). A Footer's editor is
-marked for the bottom of the body shell for when it gets content. Leaving the editor discards it;
-nothing is saved yet.
+marked for the bottom of the body shell for when it gets content. Leaving the editor discards it,
+unless it was saved (ADR 0047).
 
 While an editor is open the body shell takes no interaction: nothing in it can
 be clicked, selected, moved or dragged. Everything is controlled from the Editor.

@@ -4,7 +4,7 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
 import { templateElementType } from './admin-station-template-elements.js';
 import { trackPropertyChange } from './admin-station-template-history.js';
-import { deviceAttribute, separateAttribute, valueOnDevice } from './admin-station-template-responsive.js';
+import { settingAttribute, valueOnDevice } from './admin-station-template-responsive.js';
 
 /**
  * An element's settings (Owner-directed, 25 December 2026). Which it has, their sections and their choices are the WEX
@@ -49,16 +49,16 @@ function propertyRows(document, field, device, property) {
   const { id, name, label = name, devices, choices } = property;
   if (devices === 'separate') {
     return TEMPLATE_DEVICES.map(([each, , eachName]) => {
-      const attribute = separateAttribute(each, id);
+      const attribute = settingAttribute(property, each);
       return propertyRow(document, field, property, eachName, `${choices[0]?.name} on ${eachName}`, attribute,
         () => ({ value: field.getAttribute(attribute), follows: '' }));
     });
   }
   if (devices === 'all') {
-    const attribute = `data-template-${id}`;
+    const attribute = settingAttribute(property, device);
     return [propertyRow(document, field, property, name, label, attribute, () => ({ value: field.getAttribute(attribute), follows: '' }))];
   }
-  return [propertyRow(document, field, property, name, label, deviceAttribute(device, id), () => {
+  return [propertyRow(document, field, property, name, label, settingAttribute(property, device), () => {
     // Nothing chosen on any device is followed from Desktop too.
     const { value, from } = valueOnDevice(field, id, device);
     return { value, follows: from === device ? '' : `, as on ${TEMPLATE_DEVICES.find(([key]) => key === from)?.[2]}` };

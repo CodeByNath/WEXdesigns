@@ -7,6 +7,10 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: A template can be saved, published and opened again through the host's `templateAdapter`, and its elements have
+  permanent identities (ADR 0047): `packages/schemas/src/composition/template-configuration.schema.ts`,
+  `admin-station-template-configuration.js`, `createTemplateElementId` in `admin-station-template-elements.js`. Fixture:
+  `studio-host/template-test-adapter.js`, `?templateStorage=fail` or `=off`.
 - 2026-12-26: A div's settings come from the WEX Element registration (ADR 0046): `packages/wex/src/registrations/elements.mjs`, its
   contract `packages/schemas/src/registration/element-registration.schema.ts`, read in `admin-station-element-registration.js`,
   drawn by the shared `admin-station-property-controls.js` and `.css`. A new property or element is added there, with its rule in
@@ -240,7 +244,7 @@
 ## Purpose and scope
 
 Navigates Site → Templates to its modal, sections, wireframe cards and standalone
-Editor. No host stores templates yet.
+Editor. A host stores templates through `templateAdapter` (ADR 0047).
 
 ## Governing authority
 

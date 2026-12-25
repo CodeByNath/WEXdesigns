@@ -3,6 +3,8 @@ import { openAdminModalEditor } from './admin-station-modal-editor.js';
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createSectionHead, createSectionNav } from './admin-station-product-sections.js';
 import { createTemplateFormEditor } from './admin-station-template-form-editor.js';
+import { createTemplateElementId } from './admin-station-template-elements.js';
+import { openTemplateStore, templateStoreFor } from './admin-station-template-configuration.js';
 import { createTemplateWireframe } from './admin-station-template-wireframes.js';
 
 export const TEMPLATE_EDITOR_OWNER = 'templates';
@@ -60,7 +62,7 @@ function templateCard(document, name) {
  * The kind's editor: the shell where the website part is built up, drawn with the WEX root tokens like every
  * editor frame (nothing of the Foundation builds the editor).
  * The shell is the editor's one field, so the Form Editor selects it and its Layout controls it. The form key is
- * the kind; no host stores it yet. A new template (`path`, from Add New) opens blank: a Header with its one shell
+ * the kind. Its template identity is the kind, or a new one for a template Add New makes (ADR 0047). A new template (`path`, from Add New) opens blank: a Header with its one shell
  * at the top of the body shell, every other kind with an empty body shell (Owner-directed).
  * @param {Document} document @param {string} name @param {string} [path]
  */
@@ -75,12 +77,14 @@ function templateEditor(document, name, path) {
   }
   editor.dataset.adminTemplateEditor = '';
   editor.dataset.adminTemplateName = name;
+  editor.dataset.templateId = path ? `${id}-${createTemplateElementId()}` : id;
+  editor.dataset.templateKind = id;
   editor.dataset.formId = `template-${id}`;
   editor.dataset.formScope = 'local';
   editor.hidden = true;
   const shell = document.createElement('div');
   shell.className = 'wex-admin-template-canvas';
-  shell.dataset.fieldName = id;
+  shell.dataset.fieldName = createTemplateElementId();
   shell.dataset.fieldLabel = name;
   shell.setAttribute('aria-label', `${name} shell`);
   // The Main wrapper shows its icon and name, as every Div (Owner-directed).
@@ -168,7 +172,7 @@ function templateSection(document, title, names, place, total) {
  * Opens the template editor in the Admin Modal Editor, in Full mode, on the service Drawer's Full frame: All
  * Templates and the three sections in the section navigation (it moves above the content below the frame's 840px, as in the Drawer) and
  * the main content shell with the selected section's cards, stretched across the connections shell's room.
- * Nothing is saved, so there is no footer. Templates opens straight from the main navigation, so there is no
+ * What is saved is in the template editor's own top bar, so there is no footer. Templates opens straight from the main navigation, so there is no
  * Close in its Header (closing would leave an empty page); no other modal changes.
  * @param {HTMLElement} shell @param {TemplateGroups} groups @param {HTMLElement} trigger
  */
@@ -183,6 +187,8 @@ export function openTemplateEditor(shell, groups, trigger) {
   const kinds = groups.flatMap(([, names]) => names);
   const editors = kinds.map((name) => templateEditor(document, name));
   main.append(...units, ...editors);
+  // Stored templates are read at once, so one is there when it is opened.
+  for (const editor of editors) void openTemplateStore(shell, editor)?.load();
   // The connections shell holds the template's own Editor (its heading, tabs and Layout), shown only in
   // the editor view; it is built beside the locked service Editor, never through it.
   const connections = document.createElement('div');
@@ -223,6 +229,8 @@ export function openTemplateEditor(shell, groups, trigger) {
 
   /** The new template Add New made, while its editor is open. @type {HTMLElement | null} */
   let created = null;
+  /** The template a card is opening. @type {HTMLElement | null} */
+  let opening = null;
 
   /** Leaves the editor view for the cards of the section the navigation holds. */
   const leave = () => {
@@ -255,7 +263,12 @@ export function openTemplateEditor(shell, groups, trigger) {
    * part is built in, is selected and the Editor controls it. @param {string} id */
   const open = (id) => {
     const editor = editors.find((candidate) => candidate.dataset.adminProductEditor === `template-${id}`);
-    if (editor) show(editor);
+    if (!editor) return;
+    // Shown once its stored template is; when that could not be read it opens as it is, and nothing is written over it.
+    opening = editor;
+    void (templateStoreFor(editor)?.load() ?? Promise.resolve()).then(() => {
+      if (opening === editor && !surface.hasAttribute('data-admin-drawer-editing')) show(editor);
+    });
   };
   /** Shows one editor in the editor view, its first field selected. @param {HTMLElement} editor */
   const show = (editor) => {
@@ -274,6 +287,7 @@ export function openTemplateEditor(shell, groups, trigger) {
     const editor = templateEditor(document, name, path);
     editor.hidden = false;
     main.append(editor);
+    openTemplateStore(shell, editor);
     show(editor);
     created = editor;
   };
@@ -285,5 +299,5 @@ export function openTemplateEditor(shell, groups, trigger) {
     // In the editor the canvas answers clicks itself (admin-station-template-canvas.js).
   });
   // Choosing a section in the navigation while editing leaves the editor for that section's cards.
-  nav.addEventListener('click', () => leave());
+  nav.addEventListener('click', () => { opening = null; leave(); });
 }

@@ -2,13 +2,14 @@ import { propertiesByDevice } from './admin-station-element-registration.js';
 import { createTemplateLayers, fitLayerRows } from './admin-station-template-layers.js';
 import { ADMIN_FIELD_HISTORY_EVENT } from './admin-station-field-history.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
-import { createTemplateBar } from './admin-station-template-bar.js';
+import { ADMIN_TEMPLATE_PERSIST_FAILED_EVENT, ADMIN_TEMPLATE_PUBLISH_EVENT, ADMIN_TEMPLATE_SAVE_EVENT, createTemplateBar } from './admin-station-template-bar.js';
+import { templateStoreFor } from './admin-station-template-configuration.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
 import { createTemplateLayerPicker } from './admin-station-template-layer-picker.js';
 import { createTemplateProperties } from './admin-station-template-properties.js';
 import { attributeDevice, showTemplateDevice } from './admin-station-template-responsive.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
-import { latestPropertyChange, noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './admin-station-template-history.js';
+import { latestPropertyChange, noteLayoutChange, undoTemplateChange } from './admin-station-template-history.js';
 
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
@@ -214,6 +215,8 @@ export function createTemplateFormEditor(document, host, main, leave) {
   /** The form the selected field belongs to: its change history drives the bar's actions. */
   const form = () => selected?.closest('[data-admin-template-editor]') ?? null;
 
+  const refreshBar = () => bar.refresh(templateStoreFor(form())?.state() ?? null);
+
   /** The heading: the edit icon and the selected element's name. While it is edited, the full width: a back chevron at the
    * start that leaves editing for Layers, and Editing and the name at the end (Owner-directed). Edited, the Main wrapper
    * goes by its name in Layers. */
@@ -282,7 +285,7 @@ export function createTemplateFormEditor(document, host, main, leave) {
       }));
       picker.show(form()?.querySelector(':scope > .wex-admin-template-canvas') ?? selected, selected);
     }
-    bar.refresh(form());
+    refreshBar();
     canvas.refresh();
   };
   /** @param {'layers' | 'general'} name */
@@ -313,21 +316,23 @@ export function createTemplateFormEditor(document, host, main, leave) {
     if (event instanceof CustomEvent && event.detail?.restored) return;
     if (event.target instanceof Element) noteLayoutChange(editor, event.target);
     showDevice();
-    bar.refresh(editor);
+    refreshBar();
     canvas.refresh();
   });
-  /** Goes back, then shows it. When the selected element is gone, the Main wrapper is selected.
+  /** Goes back, then shows it. The selected element stays so by its identity; when it is gone, the Main wrapper is selected.
    * @param {(editor: Element) => void} back */
   const goBack = (back) => {
     const editor = form();
     if (!editor) return;
     back(editor);
-    showDevice();
     if (!editor.contains(selected)) {
+      const id = selected?.getAttribute('data-field-name') ?? '';
       selected?.removeAttribute('data-form-builder-selected');
-      selected = editor.querySelector(':scope > [data-field-name]:not([hidden])');
+      selected = editor.querySelector(`[data-field-name="${id}"]`) ?? editor.querySelector(':scope > [data-field-name]:not([hidden])');
       selected?.setAttribute('data-form-builder-selected', '');
     }
+    // Only now: what is shown is the selected element's template.
+    showDevice();
     draw();
   };
   bar.onUndo(() => goBack((editor) => {
@@ -336,7 +341,19 @@ export function createTemplateFormEditor(document, host, main, leave) {
     undoTemplateChange(editor);
     if (device && device !== devices.current()) devices.choose(device);
   }));
-  bar.onDiscard(() => goBack(undoAllTemplateChanges));
+  bar.onDiscard(() => goBack((editor) => templateStoreFor(editor)?.discard()));
+  bar.onPersist(async (action) => {
+    const store = templateStoreFor(form());
+    if (!store) return;
+    const writing = store.persist(action);
+    refreshBar();
+    const result = await writing;
+    refreshBar();
+    const [name, detail] = result.ok
+      ? [action === 'save' ? ADMIN_TEMPLATE_SAVE_EVENT : ADMIN_TEMPLATE_PUBLISH_EVENT, { template: result.template, receipt: result.receipt }]
+      : [ADMIN_TEMPLATE_PERSIST_FAILED_EVENT, { action, error: result.error }];
+    bar.element.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+  });
 
   return {
     host, unit, bar: bar.element,

@@ -76,7 +76,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(editor, /closeEditor\.addEventListener\('click', leave\);/);
   assert.match(cards, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-drawer-connections \{\s*display: none;/);
   // A card opens its kind's editor straight in the Form Editor: the shell is its one field.
-  assert.match(editor, /shell\.dataset\.fieldName = id;\s*shell\.dataset\.fieldLabel = name;/);
+  assert.match(editor, /shell\.dataset\.fieldName = createTemplateElementId\(\);\s*shell\.dataset\.fieldLabel = name;/);
   assert.match(editor, /surface\.toggleAttribute\('data-admin-drawer-editing', true\);\s*formEditor\.select\(editor\.querySelector\(':scope > \[data-field-name\]:not\(\[hidden\]\)'\)\);/);
   // The editor and its frames take the WEX root tokens only, nothing of the Foundation.
   assert.doesNotMatch(cards.slice(0, cards.indexOf('.wex-wf {')), /--wex-color-(white|light|light-grey|dark|dark-grey|black|accent-\d)\b/);

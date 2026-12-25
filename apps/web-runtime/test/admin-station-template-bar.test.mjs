@@ -15,8 +15,10 @@ test('the top bar holds the devices and a split button: Publish, and a menu that
   assert.match(bar, /actions\.append\(edit, root\);/);
   assert.match(bar, /root\.append\(publish, toggle, menu\);/);
   // Publish acts at once and is disabled until something changed; Save, Undo and Discard are offered then too.
-  assert.match(bar, /publish\.addEventListener\('click', \(\) => \{\s*closeMenu\(\);\s*element\.dispatchEvent\(new CustomEvent\(ADMIN_TEMPLATE_PUBLISH_EVENT/);
-  assert.match(bar, /publish\.disabled = untouched;\s*for \(const item of \[save, undo, discardAll\]\) item\.hidden = untouched;/);
+  assert.match(bar, /publish\.addEventListener\('click', \(\) => \{\s*closeMenu\(\);\s*persist\('publish'\);/);
+  // Told only once the host has confirmed it, or that it failed.
+  assert.match(formEditor, /const result = await writing;[\s\S]*?ADMIN_TEMPLATE_SAVE_EVENT : ADMIN_TEMPLATE_PUBLISH_EVENT[\s\S]*?ADMIN_TEMPLATE_PERSIST_FAILED_EVENT/);
+  assert.match(bar, /publish\.disabled = !state\?\.publishable \|\| state\.busy;\s*save\.hidden = !state\?\.saveable \|\| state\.busy;\s*undo\.hidden = !state\?\.canUndo;\s*discardAll\.hidden = !state\?\.changed \|\| state\.busy;/);
   assert.match(bar, /menuItem\('Preview'\);\s*const save = menuItem\('Save'\);\s*const undo = menuItem\('Undo'\);\s*const discardAll = menuItem\('Discard'\);\s*const cancel = menuItem\('Cancel'\);/);
   assert.doesNotMatch(bar, /menuItem\('Publish'\)/);
   // The menu always opens, or nothing would leave the editor.
