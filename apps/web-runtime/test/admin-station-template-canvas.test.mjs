@@ -217,6 +217,8 @@ test('while an element is edited, a dropdown under the heading holds the whole l
   assert.match(picker, /'wex-dropdown-menu--default wex-admin-choice-field__menu'/);
   assert.match(read('layer-picker.css'), /inline-size: 100%;/);
   assert.match(read('layer-picker.css'), /background: var\(--wex-search-input-default-background\);/);
+  // The layer it shows is the selected layer's blue, not its chevron.
+  assert.match(read('layer-picker.css'), /__trigger > :not\(:last-child\) \{\s*color: var\(--wex-editor-layers-selected-foreground\);/);
   // The heading has 8px above it and below it.
   assert.match(read('layer-picker.css'), /padding-block-end: var\(--wex-space-8\);/);
   assert.match(read('layer-picker.css'), /padding-block-start: var\(--wex-space-8\);/);

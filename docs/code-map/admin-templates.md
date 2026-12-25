@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: The layer dropdown shows its layer in the selected layer's accent blue
+  (`admin-station-template-layer-picker.css`, ADR 0043).
 - 2026-12-25: The Main wrapper's Content tab: eight properties in sections, small dropdowns and buttons from the Foundation's values,
   `admin-station-template-properties.js` and `.css`; each choice is a step in `trackPropertyChange`
   (`admin-station-template-history.js`, ADR 0043).

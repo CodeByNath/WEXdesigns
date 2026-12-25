@@ -311,7 +311,7 @@ chevron's circle starts with the tabs, and the label ends where the pencil's cir
 Between the heading and the tabs a full width dropdown shows the edited layer and opens the whole layer tree; the layer chosen
 is the one edited (Owner-directed). It is the existing select (the chooser field with its Dropdown Menu Default) without its
 label pill, its rows with the Layers indent, icon and name.
-The picker takes the Search Input's fill and height. The tabs stay the full width strip connected to the shell, which divides
+The picker takes the Search Input's fill and height; the layer it shows, icon and name, is the selected layer's accent blue. The tabs stay the full width strip connected to the shell, which divides
 the Editor by itself: lines around the tabs and an inset track were tried and taken out. One full width line stays, between
 the heading and the picker, and the heading has 8px above it and below it (Owner-directed).
 The Editor's icon buttons (plus, trash can, pencil and the back chevron) are Circular, the shape of the three dots beside

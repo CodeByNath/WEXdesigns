@@ -22,6 +22,12 @@
   color: var(--wex-color-text-primary);
 }
 
+/* The layer it shows, its icon and name, is the accent blue of the selected layer in Layers; the chevron stays as it is
+ * (Owner-directed). */
+.wex-admin-template-layer-picker .wex-admin-choice-field__trigger > :not(:last-child) {
+  color: var(--wex-editor-layers-selected-foreground);
+}
+
 .wex-admin-template-layer-picker .wex-admin-choice-field__menu {
   box-sizing: border-box;
   inline-size: 100%;
