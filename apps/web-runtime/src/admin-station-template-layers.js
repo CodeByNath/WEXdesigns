@@ -65,7 +65,7 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     if (holdsTemplateElements(field)) {
       add = document.createElement('button');
       add.type = 'button';
-      add.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
+      add.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';
       add.setAttribute('aria-label', `Add New to ${label}`);
       add.setAttribute('aria-haspopup', 'menu');
       add.setAttribute('aria-expanded', 'false');
@@ -78,7 +78,7 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     if (field !== root) {
       remove = document.createElement('button');
       remove.type = 'button';
-      remove.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
+      remove.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';
       remove.setAttribute('aria-label', `Delete ${label}`);
       remove.append(createSystemIcon(document, 'trash'));
       remove.addEventListener('click', (event) => {
@@ -96,7 +96,7 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     if (field === selected) {
       const edit = document.createElement('button');
       edit.type = 'button';
-      edit.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-admin-template-layer__edit';
+      edit.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular wex-admin-template-layer__edit';
       edit.setAttribute('aria-label', `Edit ${label}`);
       edit.append(createSystemIcon(document, 'pencil-square'));
       edit.addEventListener('click', (event) => { event.stopPropagation(); onEdit(); });

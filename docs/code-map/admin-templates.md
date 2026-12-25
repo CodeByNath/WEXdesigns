@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: The icon buttons in Layers are Circular, as the three dots beside them
+  (`admin-station-template-layers.js`, ADR 0043).
 - 2026-12-25: A collapsed Editor opens on Editor from a click on an element, on Layers from its handle
   (`admin-station-template-form-editor.js`, ADR 0043).
 - 2026-12-25: The template Editor's General tab is labelled Editor; its key stays `general`

@@ -295,6 +295,9 @@ to General, whose tab is labelled Editor (Owner-directed, 25 December 2026; the 
 When the Editor is collapsed, a click on an element opens it on its Editor tab; opened with its handle, dragged or clicked,
 it is on Layers (Owner-directed, 25 December 2026). On mobile the press that closes the Editor never opens it again.
 
+The icon buttons in Layers (plus, trash can, pencil) are Circular, the shape of the three dots beside them (Owner-directed,
+25 December 2026).
+
 Only the Main wrapper and a Div hold elements (Owner-directed, 24 December 2026). Text, Image and Icon hold nothing, so
 they have no plus, on the canvas or in Layers (Owner-directed, 25 December 2026, replacing the plus that added after
 them): their tab has the six dots and the x, their Layers menu only Delete. A plus always adds last inside its own

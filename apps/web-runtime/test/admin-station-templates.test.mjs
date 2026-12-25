@@ -164,7 +164,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // Tile geometry comes from the Action Button Editor mode, never a local override.
   assert.doesNotMatch(layers, /element-tile > svg|element-browse|element-tile \{/);
   // Its actions and the selected layer's pencil are the borderless icon only button, as the Foundation rows and the Modal's own icon buttons.
-  assert.equal((layerSource.match(/wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small/g) ?? []).length, 3);
+  assert.equal((layerSource.match(/wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular/g) ?? []).length, 3);
   assert.doesNotMatch(layerSource, /wex-button--neutral/);
   // Added layers have a trash can; the Main wrapper has none because it is the default and cannot be deleted.
   assert.match(layerSource, /if \(field !== root\) \{\s*remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
