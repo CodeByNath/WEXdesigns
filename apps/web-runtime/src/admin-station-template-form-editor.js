@@ -10,7 +10,7 @@ import { noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
- * same parts with the same classes: the Editor heading (edit icon, the field's name), the Layers, General and Global
+ * same parts with the same classes: the Editor heading (edit icon, the field's name), the Layers, Editor and Global
  * tabs, and the Layout and Advanced sections. The device switcher, Cancel, the one-step back chevron and the Publish /
  * Save / Discard button are in the top bar (Owner-directed, 24 December 2026). The toolkit's pure parts (field options, the
  * change history and the footer's action choices) are used unchanged.
@@ -24,6 +24,8 @@ const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';
 const DEVICE_INLINE_SIZE_PROPERTY = '--wex-admin-template-device-inline-size';
 /** The Sidebar's compact view: here the Editor comes and goes over the body shell, as the Sidebar does. */
 const COMPACT_QUERY = '(max-width: 767px)';
+/** Layers opens first. The Editor tab's key stays `general`. */
+const EDITOR_TABS = /** @type {const} */ ([['layers', 'Layers'], ['general', 'Editor'], ['global', 'Global']]);
 /** The Editor's rows that must never overflow as it narrows. */
 const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer';
 
@@ -98,6 +100,8 @@ export function createTemplateFormEditor(document, host, main, leave) {
     if (!(frame instanceof HTMLElement)) return;
     // Never wider than its own width: measured open and unsized, then put back as it was.
     const collapsed = host.hasAttribute('data-editor-collapsed');
+    // Opened with the handle, dragged or clicked, it opens on Layers (Owner-directed); before the rows are measured.
+    if (collapsed) showTab('layers');
     const held = host.hasAttribute('data-editor-sized') ? parseFloat(frame.style.getPropertyValue(EDITOR_INLINE_SIZE_PROPERTY)) : null;
     const size = measure();
     host.removeAttribute('data-editor-collapsed');
@@ -150,14 +154,18 @@ export function createTemplateFormEditor(document, host, main, leave) {
   handle.addEventListener('click', () => {
     if (dragged) { dragged = false; return; }
     setSize(null);
-    setCollapsed(!host.hasAttribute('data-editor-collapsed'));
+    const collapsed = host.hasAttribute('data-editor-collapsed');
+    if (collapsed) showTab('layers');
+    setCollapsed(!collapsed);
   });
   host.append(unit, handle);
   // Mobile, the Editor lies over the body shell: a press on the body shell or Escape closes it, as the Sidebar.
   const isOver = () => unit.hasAttribute('data-editor-active') && !bar.element.hasAttribute('data-template-previewing')
     && !host.hasAttribute('data-editor-collapsed') && isCompact();
+  let closedByPress = false;
   document.addEventListener('pointerdown', (event) => {
-    if (event.target instanceof Element && event.target.closest('.wex-admin-template-main') && isOver()) setCollapsed(true);
+    closedByPress = event.target instanceof Element && event.target.closest('.wex-admin-template-main') !== null && isOver();
+    if (closedByPress) setCollapsed(true);
   });
   /** The Modal keeps Escape from the page, so the Editor listens on itself too. @param {KeyboardEvent} event */
   const onEscape = (event) => {
@@ -215,10 +223,12 @@ export function createTemplateFormEditor(document, host, main, leave) {
   const canvas = createTemplateCanvas(document, main, {
     selected: () => selected,
     // Working on the canvas (adding, moving, removing) shows Layers; only a click on an element itself jumps to its
-    // settings, the General tab (Owner-directed).
+    // settings, the Editor tab (Owner-directed).
     choose: (field, settings) => {
       choose(field);
       showTab(settings ? 'general' : 'layers');
+      // A collapsed Editor opens to show them (Owner-directed), unless this same press has just closed it.
+      if (settings && !closedByPress) setCollapsed(false);
     },
   });
 
@@ -265,18 +275,18 @@ export function createTemplateFormEditor(document, host, main, leave) {
 }
 
 /**
- * Layers opens first, followed by General and Global, using the existing Toggle Stretched mode.
+ * Layers opens first, followed by Editor and Global, using the existing Toggle Stretched mode.
  * @param {Document} document @param {HTMLElement} panels
  */
 function editorTabs(document, panels) {
   const tabs = document.createElement('nav');
   tabs.className = 'wex-admin-notifications__filters wex-admin-notifications__filters--toggle wex-admin-notifications__filters--toggle-stretched wex-admin-form-tabs';
   tabs.setAttribute('aria-label', 'Editor tabs');
-  for (const [index, label] of ['Layers', 'General', 'Global'].entries()) {
+  for (const [index, [key, label]] of EDITOR_TABS.entries()) {
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'wex-admin-notifications__tab wex-admin-notifications__tab--small-horizontal';
-    tab.dataset.formTabFor = label.toLowerCase();
+    tab.dataset.formTabFor = key;
     tab.setAttribute('aria-pressed', String(index === 0));
     tab.textContent = label;
     tab.addEventListener('click', () => {
@@ -290,7 +300,7 @@ function editorTabs(document, panels) {
   return tabs;
 }
 
-/** The General tab: the Layout and Advanced accordion sections, Layout open. @param {Document} document */
+/** The Editor tab: the Layout and Advanced accordion sections, Layout open. @param {Document} document */
 function generalPanel(document) {
   const panel = document.createElement('div');
   panel.className = 'wex-admin-form-tab-panel';

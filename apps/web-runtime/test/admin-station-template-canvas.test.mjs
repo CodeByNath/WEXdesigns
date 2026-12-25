@@ -177,6 +177,14 @@ test('the canvas tab adds, moves and removes with the Layers\' own actions; the 
   assert.match(canvas, /if \(event\.key !== 'Escape' \|\| !drag\) return;/);
 });
 
+test('a collapsed Editor opens on Editor from a click on an element, and on Layers from its handle', () => {
+  const editor = read('form-editor.js');
+  assert.match(editor, /if \(settings && !closedByPress\) setCollapsed\(false\);/);
+  // The handle, dragged (before its rows are measured) or clicked.
+  assert.match(editor, /if \(collapsed\) showTab\('layers'\);\s*const held/);
+  assert.match(editor, /if \(collapsed\) showTab\('layers'\);\s*setCollapsed\(!collapsed\);/);
+});
+
 test('a new element is the selected one, added on the canvas or from Layers', () => {
   assert.match(read('element-menu.js'), /const element = target \? addTemplateElement\(target, type, label\) : null;\s*close\(\);\s*if \(element\) on\.added\(element\);/);
   assert.match(canvas, /added: \(element\) => \{ editor\.choose\(element, false\);/);
@@ -188,6 +196,7 @@ test('the selected layer ends with a pencil that shows its settings, whatever it
   assert.match(layers, /row\.append\(layerActions\([^;]*;[^;]*?if \(field === selected\) \{[\s\S]*?createSystemIcon\(document, 'pencil-square'\)[\s\S]*?onEdit\(\);[\s\S]*?row\.append\(edit\);/);
   assert.equal((read('layers.css').match(/icon-only--small:not\(\.wex-admin-template-layer__edit\) \{\s*display: none;/g) ?? []).length, 2);
   assert.match(read('form-editor.js'), /showTab\('general'\);/);
+  assert.match(read('form-editor.js'), /\['general', 'Editor'\]/);
 });
 
 test('the tab answers as one shape, and its dropdown opens inside the outline, which grows to hold it', () => {

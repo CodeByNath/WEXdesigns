@@ -201,7 +201,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(formEditorSource, /setSize\(Math\.min\(drag\.max, wanted\)\);/);
   // Mobile, a press on the body shell or Escape closes it, as the Sidebar.
   assert.match(formEditorSource, /const COMPACT_QUERY = '\(max-width: 767px\)';/);
-  assert.match(formEditorSource, /closest\('\.wex-admin-template-main'\) && isOver\(\)\) setCollapsed\(true\);/);
+  assert.match(formEditorSource, /closedByPress = [^;]*closest\('\.wex-admin-template-main'\) !== null && isOver\(\);\s*if \(closedByPress\) setCollapsed\(true\);/);
   assert.match(formEditorSource, /event\.key !== 'Escape' \|\| event\.defaultPrevented \|\| !isOver\(\)/);
   assert.match(formEditorSource, /host\.addEventListener\('keydown', onEscape\);/);
   assert.match(formEditorSource, /if \(isCompact\(\)\) \{ setSize\(null\); setCollapsed\(wanted < drag\.max \/ 2\); return; \}/);

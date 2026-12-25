@@ -7,6 +7,10 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: A collapsed Editor opens on Editor from a click on an element, on Layers from its handle
+  (`admin-station-template-form-editor.js`, ADR 0043).
+- 2026-12-25: The template Editor's General tab is labelled Editor; its key stays `general`
+  (`editorTabs` in `admin-station-template-form-editor.js`, ADR 0043).
 - 2026-12-25: The Main wrapper shows its icon and name in the body shell (`createTemplateElementName`), and each name is
   indented by its Layers level (`setLevels` in `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-25: Selecting an element puts the others at 50% opacity, not the Divs around it; the Div it is moved over
