@@ -225,8 +225,16 @@ export function createTemplateCanvas(document, main, editor) {
     return { parent: target, before: before ?? null };
   };
 
+  /** Marks the element the moved one would land in; the stylesheet brings it back to full, never what it already holds
+   * (Owner-directed). @param {Element | null} field */
+  const focusLanding = (field) => {
+    main.querySelector('[data-template-landing]')?.removeAttribute('data-template-landing');
+    field?.setAttribute('data-template-landing', '');
+  };
+
   /** A thick bar on the edge where it lands and the outline of the element that holds it, or the whole of an empty element. @param {Element} field @param {ReturnType<typeof landing>} at */
   const showDrop = (field, at) => {
+    focusLanding(at?.parent ?? null);
     drop.hidden = !at;
     holder.hidden = !at;
     if (!at) return;
@@ -265,16 +273,21 @@ export function createTemplateCanvas(document, main, editor) {
   const endDrag = () => {
     drag?.field.removeAttribute('data-template-moving');
     main.removeAttribute('data-template-dragging');
+    focusLanding(null);
     drop.hidden = true;
     carried.hidden = true;
     holder.hidden = true;
     drag = null;
+    place(chosen);
+    place(hovered);
   };
   for (const control of [chosen, hovered]) {
     control.move.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || !control.field) return;
       drag = { field: control.field, x: event.clientX, y: event.clientY, moved: false, at: null };
       control.move.setPointerCapture(event.pointerId);
+      // The browser's own hint would lie over the tile; `endDrag` puts it back.
+      control.move.removeAttribute('title');
     });
     control.move.addEventListener('pointermove', (event) => {
       if (!drag) return;

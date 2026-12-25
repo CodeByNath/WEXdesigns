@@ -186,14 +186,36 @@
   --wex-button-foreground-pressed: var(--wex-color-on-accent);
 }
 
-/* While an element moves: it is dimmed where it was, and the line or box, and its new parent's outline, show where it lands. */
+/* While an element moves, the bar or box, and its new parent's outline, show where it lands. */
 .wex-admin-template-main[data-template-dragging],
 .wex-admin-template-main[data-template-dragging] .wex-admin-template-control__button {
   cursor: grabbing;
 }
 
-.wex-admin-template-body-element[data-template-moving] {
-  opacity: var(--wex-opacity-disabled);
+/* From the moment an element is selected, and while it moves, the others are at 50% (Owner-directed, 25 December 2026):
+ * never what it holds or the Divs around it, but always the elements beside it. The Div it is moved over returns to full,
+ * and what that Div already holds stays at 50%. Each element's own content is dimmed, never the element, so nothing is
+ * dimmed twice. */
+[data-admin-drawer-editing] .wex-admin-template-main:has(.wex-admin-template-body-element:is([data-form-builder-selected], [data-template-moving])) .wex-admin-template-body-element > :not(.wex-admin-template-body-element) {
+  opacity: 0.5;
+}
+
+[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main:not([data-template-dragging]) .wex-admin-template-body-element:is([data-form-builder-selected], [data-form-builder-selected] *, :has([data-form-builder-selected])) > :not(.wex-admin-template-body-element),
+[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main[data-template-dragging] .wex-admin-template-body-element:is([data-template-moving], [data-template-moving] *, :has([data-template-moving])) > :not(.wex-admin-template-body-element),
+[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main[data-template-dragging] .wex-admin-template-body-element:is([data-template-landing], :has([data-template-landing])) > :not(.wex-admin-template-body-element) {
+  opacity: 1;
+}
+
+/* While an element moves only the bar, the outline of the element that receives it and the tile are blue: the tabs, and the
+ * ring of a selected element that is not the one moving, wait until it is dropped. The tab keeps the pointer, so it is
+ * never taken out. */
+.wex-admin-template-main[data-template-dragging] > .wex-admin-template-control {
+  opacity: 0;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main[data-template-dragging] > .wex-admin-product-editor[data-admin-template-editor] :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-form-builder-selected]:not([data-template-moving]) {
+  outline: var(--wex-border-width-default) dashed var(--wex-color-border-subtle);
+  outline-offset: calc(-1 * var(--wex-border-width-default));
 }
 
 .wex-admin-template-main > .wex-admin-template-drop[data-template-drop="into"] {

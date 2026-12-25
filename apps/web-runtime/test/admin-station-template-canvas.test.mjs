@@ -118,6 +118,22 @@ test('where a dragged element lands is a thick bar inside that edge, at the star
   assert.match(canvas, /drop\.toggleAttribute\('data-template-drop-end', Boolean\(beside\) && !at\.before\);\s*setPlace\(drop, box\);/);
 });
 
+test('the others are at 50% once an element is selected, and the Div it is moved over returns to full', () => {
+  assert.match(css, /:has\(\.wex-admin-template-body-element:is\(\[data-form-builder-selected\], \[data-template-moving\]\)\) \.wex-admin-template-body-element > :not\(\.wex-admin-template-body-element\) \{\s*opacity: 0\.5;/);
+  // Itself, what it holds and the Divs around it stay at full.
+  assert.match(css, /:not\(\[data-template-dragging\]\) \.wex-admin-template-body-element:is\(\[data-form-builder-selected\], \[data-form-builder-selected\] \*, :has\(\[data-form-builder-selected\]\)\)/);
+  // Only the receiving Div and those around it, never what it already holds.
+  assert.match(css, /:is\(\[data-template-landing\], :has\(\[data-template-landing\]\)\) > :not\(\.wex-admin-template-body-element\) \{\s*opacity: 1;/);
+  assert.match(canvas, /focusLanding\(at\?\.parent \?\? null\);/);
+  assert.match(canvas, /removeAttribute\('data-template-dragging'\);\s*focusLanding\(null\);/);
+});
+
+test('the tabs and the browser hint are out of the way while an element moves', () => {
+  assert.match(css, /\[data-template-dragging\] > \.wex-admin-template-control \{\s*opacity: 0;/);
+  assert.match(canvas, /control\.move\.removeAttribute\('title'\);/);
+  assert.match(canvas, /drag = null;\s*place\(chosen\);\s*place\(hovered\);/);
+});
+
 test('a small square tile with the moved element\'s icon and name follows the pointer', () => {
   assert.match(canvas, /createTemplateElementIcon\(document, field\.getAttribute\('data-template-element'\)/);
   assert.match(canvas, /if \(!drag\.moved\) carry\(drag\.field\);/);
