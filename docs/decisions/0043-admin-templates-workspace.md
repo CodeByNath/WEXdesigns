@@ -308,6 +308,12 @@ and the label stands at the end (Owner-directed). The chevron is the same button
 and the pencil in Layers, with its states; the service Editor's circular button was tried and was too big, and a layer's own
 small chevron has no hover state. The row keeps the 24px content line on both sides: the
 chevron's circle starts with the tabs, and the label ends where the pencil's circle does.
+Between the heading and the tabs a full width dropdown shows the edited layer and opens the whole layer tree; the layer chosen
+is the one edited (Owner-directed). It is the existing select (the chooser field with its Dropdown Menu Default) without its
+label pill, its rows with the Layers indent, icon and name.
+The picker takes the Search Input's fill and height. The tabs stay the full width strip connected to the shell, which divides
+the Editor by itself: lines around the tabs and an inset track were tried and taken out. One full width line stays, between
+the heading and the picker, and the heading has 8px above it and below it (Owner-directed).
 The Editor's icon buttons (plus, trash can, pencil and the back chevron) are Circular, the shape of the three dots beside
 them (Owner-directed).
 

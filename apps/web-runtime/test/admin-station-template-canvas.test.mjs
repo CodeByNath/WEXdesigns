@@ -204,6 +204,27 @@ test('while an element is edited, the heading says so and its own tabs replace t
   assert.match(read('editor.css'), /:is\(\.wex-admin-accordion__header, \.wex-admin-accordion__panel\)/);
 });
 
+test('while an element is edited, a dropdown under the heading holds the whole layer tree and edits the layer chosen', () => {
+  const editor = read('form-editor.js');
+  const picker = read('layer-picker.js');
+  assert.match(editor, /unit\.append\(header, picker\.element, tabs, editingTabs, panels\);/);
+  assert.match(editor, /picker\.element\.hidden = !tabs\.hidden;/);
+  assert.match(editor, /createTemplateLayerPicker\(document, \(field\) => \{ choose\(field\); showTab\('general'\); \}\)/);
+  // The whole tree, every level.
+  assert.match(picker, /for \(const child of templateElementsIn\(field\)\) add\(child, depth \+ 1\);/);
+  // The existing select and its menu.
+  assert.match(picker, /'wex-admin-outlined-field wex-admin-choice-field wex-admin-template-layer-picker'/);
+  assert.match(picker, /'wex-dropdown-menu--default wex-admin-choice-field__menu'/);
+  assert.match(read('layer-picker.css'), /inline-size: 100%;/);
+  assert.match(read('layer-picker.css'), /background: var\(--wex-search-input-default-background\);/);
+  // The heading has 8px above it and below it.
+  assert.match(read('layer-picker.css'), /padding-block-end: var\(--wex-space-8\);/);
+  assert.match(read('layer-picker.css'), /padding-block-start: var\(--wex-space-8\);/);
+  // The tabs stay the full width strip, which divides the Editor by itself; the one line is above the picker.
+  assert.equal((read('layer-picker.css').match(/border-block/g) ?? []).length, 1);
+  assert.match(read('layer-picker.css'), /> \.wex-admin-quick-actions__header \{[^}]*border-block-end: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
+});
+
 test('a new element is the selected one, added on the canvas or from Layers', () => {
   assert.match(read('element-menu.js'), /const element = target \? addTemplateElement\(target, type, label\) : null;\s*close\(\);\s*if \(element\) on\.added\(element\);/);
   assert.match(canvas, /added: \(element\) => \{ editor\.choose\(element, false\);/);

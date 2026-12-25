@@ -3,6 +3,7 @@ import { ADMIN_FIELD_HISTORY_EVENT } from './admin-station-field-history.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateBar } from './admin-station-template-bar.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
+import { createTemplateLayerPicker } from './admin-station-template-layer-picker.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
 import { noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './admin-station-template-history.js';
 
@@ -81,11 +82,15 @@ export function createTemplateFormEditor(document, host, main, leave) {
     showPanel(panels, key);
     tabs.hidden = key === 'general';
     editingTabs.hidden = !tabs.hidden;
+    picker.element.hidden = !tabs.hidden;
     if (tabs.hidden) editingTabs.querySelector('button')?.click();
     nameHeading();
   });
   editingTabs.hidden = true;
-  unit.append(header, tabs, editingTabs, panels);
+  // Between the heading and those tabs, any layer of the tree can be chosen to edit (Owner-directed).
+  const picker = createTemplateLayerPicker(document, (field) => { choose(field); showTab('general'); });
+  picker.element.hidden = true;
+  unit.append(header, picker.element, tabs, editingTabs, panels);
 
   const bar = createTemplateBar(document, devices.element, leave);
   // The collapse handle: the Modal handle's pill, upright on the Editor's start line (Owner-directed, 10 December 2026).
@@ -249,6 +254,7 @@ export function createTemplateFormEditor(document, host, main, leave) {
         showTab('general');
         editingTabs.focus();
       }));
+      picker.show(form()?.querySelector(':scope > .wex-admin-template-canvas') ?? selected, selected);
     }
     bar.refresh(form());
     canvas.refresh();

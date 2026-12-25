@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: While an element is edited, a dropdown under the heading holds the whole layer tree and edits the layer
+  chosen: `admin-station-template-layer-picker.js` and `.css` (ADR 0043).
 - 2026-12-25: While an element is edited the heading reads Editing and its name, and Content, Style and Advanced replace
   the Editor's own tabs in the same Toggle Stretched mode, panels empty; its back chevron returns to Layers (`editingTabs` and `nameHeading` in
   `admin-station-template-form-editor.js`, ADR 0043).

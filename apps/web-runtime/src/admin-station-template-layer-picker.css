@@ -1,0 +1,60 @@
+/* The layer picker (`admin-station-template-layer-picker.js`): the chooser field and its Dropdown Menu Default, as wide as
+ * the Editor's content, with the Layers rows' gap, icon size and indent (Owner-directed, 25 December 2026). */
+.wex-admin-template-layer-picker[hidden] { display: none; }
+
+/* One line, edge to edge, between the heading and the picker; the heading has 8px above it and below it (Owner-directed). */
+[data-admin-template-editor-unit]:has(> .wex-admin-template-layer-picker:not([hidden])) > .wex-admin-quick-actions__header {
+  margin-inline: calc(-1 * var(--wex-space-24));
+  padding-inline: var(--wex-space-24);
+  padding-block-end: var(--wex-space-8);
+  border-block-end: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+}
+
+/* Filled and as tall as the Search Input, which is as tall as the tabs' track. */
+.wex-admin-template-layer-picker {
+  border-color: var(--wex-search-input-default-border-color);
+  background: var(--wex-search-input-default-background);
+}
+
+.wex-admin-template-layer-picker .wex-admin-choice-field__trigger {
+  min-block-size: calc(var(--wex-search-input-default-target-size) - 2 * var(--wex-search-input-default-border-width));
+  padding-block: 0;
+  color: var(--wex-color-text-primary);
+}
+
+.wex-admin-template-layer-picker .wex-admin-choice-field__menu {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  /* A long tree scrolls inside its menu, as tall as the Dropdown's Notification Module Small. */
+  max-block-size: min(calc(var(--wex-space-64) * 6), calc(100dvh - var(--wex-space-64) * 3));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.wex-admin-template-layer-picker .wex-dropdown-menu__item--default {
+  gap: var(--wex-editor-layers-gap);
+  min-inline-size: 0;
+  cursor: pointer;
+}
+
+.wex-admin-template-layer-picker .wex-dropdown-menu__item--default > svg {
+  flex: 0 0 var(--wex-editor-layers-icon-size);
+  inline-size: var(--wex-editor-layers-icon-size);
+  block-size: var(--wex-editor-layers-icon-size);
+}
+
+.wex-admin-template-layer-picker__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The heading, the picker and the tabs stay in view; the open tab scrolls below them. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit]:has(> .wex-admin-template-layer-picker:not([hidden])) {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  padding-block-start: var(--wex-space-8);
+}
