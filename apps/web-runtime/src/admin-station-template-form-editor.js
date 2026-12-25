@@ -1,3 +1,4 @@
+import { propertiesByDevice } from './admin-station-element-registration.js';
 import { createTemplateLayers, fitLayerRows } from './admin-station-template-layers.js';
 import { ADMIN_FIELD_HISTORY_EVENT } from './admin-station-field-history.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
@@ -5,14 +6,15 @@ import { createTemplateBar } from './admin-station-template-bar.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
 import { createTemplateLayerPicker } from './admin-station-template-layer-picker.js';
 import { createTemplateProperties } from './admin-station-template-properties.js';
+import { attributeDevice, showTemplateDevice } from './admin-station-template-responsive.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
-import { noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './admin-station-template-history.js';
+import { latestPropertyChange, noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './admin-station-template-history.js';
 
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
  * same parts with the same classes: the Editor heading (edit icon, the field's name), the Layers, Editor and Global
- * tabs. The Editor tab has tabs of its own: Content, Style and Advanced. The device switcher, Cancel, the one-step back chevron and the Publish /
+ * tabs. The Editor tab has tabs of its own: Settings and Advanced. The device switcher, Cancel, the one-step back chevron and the Publish /
  * Save / Discard button are in the top bar (Owner-directed, 24 December 2026). The toolkit's pure parts (the
  * change history and the footer's action choices) are used unchanged.
  * @typedef {{ host: HTMLElement, unit: HTMLElement, bar: HTMLElement,
@@ -27,10 +29,12 @@ const DEVICE_INLINE_SIZE_PROPERTY = '--wex-admin-template-device-inline-size';
 const COMPACT_QUERY = '(max-width: 767px)';
 /** Layers opens first. The Editor tab's key stays `general`. */
 const EDITOR_TABS = /** @type {const} */ ([['layers', 'Layers'], ['general', 'Editor'], ['global', 'Global']]);
-/** What an element's settings are split into. */
-const EDITING_TABS = /** @type {const} */ ([['content', 'Content'], ['style', 'Style'], ['advanced', 'Advanced']]);
+/** What an element's settings are split into. Style is hidden until it holds something (Owner-directed, 26 December 2026). */
+const EDITING_TABS = /** @type {const} */ ([['settings', 'Settings'], ['advanced', 'Advanced']]);
+/** The properties the shown device decides. */
+const DEVICE_PROPERTIES = { follow: propertiesByDevice('follow'), separate: propertiesByDevice('separate') };
 /** The Editor's rows that must never overflow as it narrows. */
-const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer, .wex-admin-template-property > *';
+const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer, .wex-admin-template-section__head, .wex-admin-template-property, .wex-admin-template-property > *';
 
 /**
  * Builds the Editor in the connections shell `host`, and what works on the canvas in the body shell `main`. `leave` closes
@@ -60,7 +64,7 @@ export function createTemplateFormEditor(document, host, main, leave) {
   const layers = document.createElement('div');
   layers.className = 'wex-admin-form-tab-panel wex-admin-template-layers';
   layers.dataset.formTab = 'layers';
-  // An element's settings, in three tabs of their own (Owner-directed); so far only the Main wrapper's Content is filled.
+  // An element's settings, in tabs of their own (Owner-directed); so far only a div's are filled.
   const general = document.createElement('div');
   general.className = 'wex-admin-form-tab-panel';
   general.dataset.formTab = 'general';
@@ -244,20 +248,33 @@ export function createTemplateFormEditor(document, host, main, leave) {
     icon.setAttribute('aria-label', 'Edit');
     heading.append(icon, name);
   };
-  /** Fills the Content tab: the Main wrapper's properties (Owner-directed); nothing yet for the others. */
-  const drawContent = () => {
-    const content = general.querySelector('[data-form-tab="content"]');
-    content?.replaceChildren();
-    if (!content || !selected || selected.parentElement !== form()) return;
-    content.append(...createTemplateProperties(document, selected));
+  /** Fills the Settings and Advanced tabs with what the selected element is registered to have (ADR 0046). */
+  const drawSettings = () => {
+    for (const [tab] of EDITING_TABS) {
+      const sections = selected ? createTemplateProperties(document, selected, devices, tab) : [];
+      general.querySelector(`[data-form-tab="${tab}"]`)?.replaceChildren(...sections);
+    }
   };
+  /** Shows every div as it is on the chosen device. */
+  const showDevice = () => {
+    const editor = form();
+    if (editor) showTemplateDevice(editor, DEVICE_PROPERTIES, devices.current());
+  };
+  devices.onChange(() => {
+    showDevice();
+    // The Settings are drawn for the new device; an icon pressed in a section's title keeps the focus.
+    const title = document.activeElement?.closest('[data-template-section-devices]')?.getAttribute('data-template-section-devices');
+    drawSettings();
+    if (title) /** @type {HTMLElement | null} */ (general.querySelector(`[data-template-section-devices="${title}"] [aria-pressed="true"]`))?.focus();
+    canvas.refresh();
+  });
   /** The Editor names the selected field and draws its Layers; with none it is empty. */
   const draw = () => {
     unit.toggleAttribute('data-editor-active', selected !== null);
     bar.show(selected?.closest('[data-admin-template-editor]')?.getAttribute('data-admin-template-name') ?? null);
     nameHeading();
     layers.replaceChildren();
-    drawContent();
+    drawSettings();
     if (selected) {
       layers.append(createTemplateLayers(document, selected, choose, () => {
         showTab('general');
@@ -295,6 +312,7 @@ export function createTemplateFormEditor(document, host, main, leave) {
     if (!editor || !(event.target instanceof Node) || (event.target !== editor && !editor.contains(event.target))) return;
     if (event instanceof CustomEvent && event.detail?.restored) return;
     if (event.target instanceof Element) noteLayoutChange(editor, event.target);
+    showDevice();
     bar.refresh(editor);
     canvas.refresh();
   });
@@ -304,6 +322,7 @@ export function createTemplateFormEditor(document, host, main, leave) {
     const editor = form();
     if (!editor) return;
     back(editor);
+    showDevice();
     if (!editor.contains(selected)) {
       selected?.removeAttribute('data-form-builder-selected');
       selected = editor.querySelector(':scope > [data-field-name]:not([hidden])');
@@ -311,7 +330,12 @@ export function createTemplateFormEditor(document, host, main, leave) {
     }
     draw();
   };
-  bar.onUndo(() => goBack(undoTemplateChange));
+  bar.onUndo(() => goBack((editor) => {
+    // A setting is put back in view, on the device it was chosen for.
+    const device = attributeDevice(latestPropertyChange(editor) ?? '');
+    undoTemplateChange(editor);
+    if (device && device !== devices.current()) devices.choose(device);
+  }));
   bar.onDiscard(() => goBack(undoAllTemplateChanges));
 
   return {

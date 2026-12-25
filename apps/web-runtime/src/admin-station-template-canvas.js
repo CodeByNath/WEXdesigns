@@ -19,13 +19,27 @@ const DRAG_START = 3;
 /** How near a Div's edge drops beside it, though its own elements cover that edge; the rest of it drops into it. */
 const OUTER_EDGE = 4;
 
-/** Two elements share a line when one stands beside the other. @param {Element} field */
+/** The Direction chosen for what `parent` holds. @param {Element | null} parent */
+const directionOf = (parent) => parent?.getAttribute('data-template-direction') ?? '';
+/** Its elements stand last to first. @param {Element | null} parent */
+const isReversed = (parent) => directionOf(parent).endsWith('reverse');
+
+/** Two elements share a line when one stands beside the other, or when their Direction says so. @param {Element} field */
 const besideOthers = (field) => {
+  if (directionOf(field.parentElement).startsWith('row')) return true;
   const at = field.getBoundingClientRect();
   return templateElementsIn(field.parentElement ?? field).some((other) => {
     const box = other.getBoundingClientRect();
     return other !== field && box.top < at.bottom && at.top < box.bottom;
   });
+};
+
+/** How far a point is from the edges of `field` that come before and after it, in the order of the elements.
+ * @param {Element} field @param {number} x @param {number} y @returns {readonly [number, number]} */
+const fromEnds = (field, x, y) => {
+  const at = field.getBoundingClientRect();
+  const [start, end] = besideOthers(field) ? [x - at.left, at.right - x] : [y - at.top, at.bottom - y];
+  return isReversed(field.parentElement) ? [end, start] : [start, end];
 };
 
 /** The Div around `inside` whose edge the point is at, and which end. The outermost Div has the outermost strip, and each
@@ -36,8 +50,7 @@ export function filledDivEdge(inside, x, y) {
   const around = [];
   for (let at = inside.parentElement; at?.hasAttribute('data-template-element'); at = at.parentElement) around.unshift(at);
   for (const [depth, div] of around.entries()) {
-    const at = div.getBoundingClientRect();
-    const [start, end] = besideOthers(div) ? [x - at.left, at.right - x] : [y - at.top, at.bottom - y];
+    const [start, end] = fromEnds(div, x, y);
     if (Math.min(start, end) < OUTER_EDGE * (depth + 1)) return { div, end: end < start };
   }
   return null;
@@ -219,8 +232,7 @@ export function createTemplateCanvas(document, main, editor) {
     if (field.contains(target)) return null;
     const holds = holdsTemplateElements(target);
     if (!isRoot(target) && target.parentElement) {
-      const at = target.getBoundingClientRect();
-      const [start, end] = besideOthers(target) ? [x - at.left, at.right - x] : [y - at.top, at.bottom - y];
+      const [start, end] = fromEnds(target, x, y);
       if (start < (holds ? OUTER_EDGE : end)) return { parent: target.parentElement, before: target };
       if (!holds || end < OUTER_EDGE) {
         const row = others(target.parentElement);
@@ -229,6 +241,12 @@ export function createTemplateCanvas(document, main, editor) {
     }
     const before = others(target).find((other) => {
       const at = other.getBoundingClientRect();
+      if (directionOf(target)) {
+        // On one line only the place along it counts; wrapped, the line comes first.
+        const [start, end] = fromEnds(other, x, y);
+        if (!directionOf(target).startsWith('row') || !target.hasAttribute('data-template-wrap')) return start < end;
+        return y < at.top || (y <= at.bottom && start < end);
+      }
       if (y < at.top) return true;
       return y <= at.bottom && (besideOthers(other) ? x < at.left + at.width / 2 : y < at.top + at.height / 2);
     });
@@ -256,7 +274,7 @@ export function createTemplateCanvas(document, main, editor) {
     holder.hidden = !beside;
     setPlace(holder, at.parent.getBoundingClientRect());
     // The bar lies inside the edge of the element it lands beside, so the last one's is never cut off.
-    drop.toggleAttribute('data-template-drop-end', Boolean(beside) && !at.before);
+    drop.toggleAttribute('data-template-drop-end', Boolean(beside) && Boolean(at.before) === isReversed(at.parent));
     setPlace(drop, box);
   };
 
@@ -320,10 +338,10 @@ export function createTemplateCanvas(document, main, editor) {
     control.move.addEventListener('pointercancel', endDrag);
     // The keyboard moves it among the elements beside it.
     control.move.addEventListener('keydown', (event) => {
-      const back = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
       const field = control.field;
       const parent = field?.parentElement;
-      if (!field || !parent || (!back && event.key !== 'ArrowDown' && event.key !== 'ArrowRight')) return;
+      if (!field || !parent || !['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(event.key)) return;
+      const back = (event.key === 'ArrowUp' || event.key === 'ArrowLeft') !== isReversed(parent);
       event.preventDefault();
       event.stopPropagation();
       const row = templateElementsIn(parent);

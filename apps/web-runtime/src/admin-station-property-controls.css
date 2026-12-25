@@ -1,0 +1,54 @@
+/* The shared property controls (`admin-station-property-controls.js`, ADR 0046); the buttons and the switch are the Editor's own. */
+
+/* The Search Input Small's field, whose value is a button over the whole of it. */
+.wex-admin-property-select {
+  padding-inline: 0;
+}
+
+.wex-admin-property-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wex-search-input-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: 0 var(--wex-search-input-padding-inline);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--wex-search-input-input-foreground);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wex-admin-property-select__trigger:focus-visible { outline: 0; }
+
+.wex-admin-property-select__trigger > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* As wide as its field; a long list scrolls inside its menu, as the layer picker's. */
+.wex-admin-property-select__menu {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + var(--wex-space-4));
+  inset-inline: 0;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: none;
+  max-block-size: min(calc(var(--wex-space-64) * 6), calc(100dvh - var(--wex-space-64) * 3));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.wex-admin-property-select__menu[hidden] { display: none; }
+
+.wex-admin-property-select__menu > .wex-dropdown-menu__item--small { cursor: pointer; }

@@ -1,180 +1,123 @@
-import { breakPoints, colourPresets } from './admin-station-foundation.js';
+import { registeredSections } from './admin-station-element-registration.js';
+import { createChoiceButtons, createPropertyControl } from './admin-station-property-controls.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
+import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
+import { templateElementType } from './admin-station-template-elements.js';
 import { trackPropertyChange } from './admin-station-template-history.js';
+import { deviceAttribute, separateAttribute, valueOnDevice } from './admin-station-template-responsive.js';
 
 /**
- * The Main wrapper's Content tab (Owner-directed, 25 December 2026): its properties in sections, a row for each with its name
- * at the start and a small control at the end. Few short choices are buttons on the Editor track, as the Editor's own
- * controllers; more are a small dropdown, the Search Input Small's field with the Dropdown Menu Small. The choices are the
- * Foundation's own values, never typed and never invented; Default is the wrapper as it is with nothing chosen. A choice is
- * kept on the element as `data-template-<property>`, and `admin-station-template-properties.css` draws it from its WEX token.
- * @typedef {ReadonlyArray<readonly [code: string, name: string]>} Choices
- * @typedef {{ property: string, name: string, label?: string, buttons?: boolean, choices: Choices }} Property
- *   `label` is the full name where the row's own name needs its section to be understood.
+ * An element's settings (Owner-directed, 25 December 2026). Which it has, their sections and their choices are the WEX
+ * Element registration's (ADR 0046); the controls are the shared ones. A row has the name at the start and the control at the
+ * end. The Main wrapper is a div, so it and every new Div have the same. A choice is kept on the element for the device it is
+ * made on (`admin-station-template-responsive.js`), and `admin-station-template-properties.css` draws the shown device's from
+ * its WEX token.
+ * @typedef {import('./admin-station-template-responsive.js').TemplateDevice} TemplateDevice
+ * @typedef {import('./admin-station-element-registration.js').Property} Property
+ * @typedef {{ current: () => TemplateDevice, choose: (device: TemplateDevice) => void }} Devices
  */
-const DEFAULT = 'default';
-/** The WEX spacing tokens (`spacing.css`). @type {Choices} */
-const spaces = ['2', '4', '8', '12', '16', '24', '32', '40', '48', '64'].map((size) => /** @type {const} */ ([size, size]));
-/** The two layout widths (`layout.css`), named as in the Foundation's Break Points. @type {Choices} */
-const widths = breakPoints.slice(0, 2).map(([, device, width]) => /** @type {const} */ ([String(parseInt(width, 10)), `${device} ${parseInt(width, 10)}`]));
 
-/** @type {ReadonlyArray<readonly [title: string, properties: ReadonlyArray<Property>]>} */
-export const TEMPLATE_SECTIONS = Object.freeze([
-  ['Layout', [
-    { property: 'width', name: 'Width', choices: [['full', 'Full width'], ...widths] },
-    { property: 'padding', name: 'Padding', choices: spaces },
-    { property: 'gap', name: 'Gap', choices: spaces },
-  ]],
-  ['Appearance', [
-    { property: 'background', name: 'Background', choices: colourPresets },
-    { property: 'radius', name: 'Radius', buttons: true, choices: [['small', '4'], ['default-8', '8'], ['large', '12']] },
-    // The Foundation's middle shadow is called Default too, so it is told apart from ours.
-    { property: 'shadow', name: 'Shadow', choices: [['light', 'Light'], ['medium', 'Medium'], ['dark', 'Dark']] },
-  ]],
-  ['Border', [
-    { property: 'border', name: 'Width', label: 'Border width', buttons: true, choices: [['1', '1px']] },
-    { property: 'border-color', name: 'Colour', label: 'Border colour', choices: [['subtle', 'Subtle'], ['primary', 'Primary'], ['strong', 'Strong'], ['interactive', 'Interactive']] },
-  ]],
-]);
-
-/** The choices as buttons, all in view. @param {Document} document @param {string} label @param {Choices} choices
- * @param {string} chosen @param {(code: string) => void} onChoose */
-function buttonTrack(document, label, choices, chosen, onChoose) {
-  const track = document.createElement('div');
-  track.className = 'wex-admin-editor-control';
-  track.setAttribute('role', 'group');
-  track.setAttribute('aria-label', label);
-  for (const [code, name] of choices) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'wex-admin-editor-control__item';
-    button.dataset.choice = code;
-    button.setAttribute('aria-pressed', String(code === chosen));
-    button.textContent = name;
-    button.addEventListener('click', () => {
-      onChoose(code);
-      for (const other of track.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button));
-    });
-    track.append(button);
-  }
-  return track;
-}
-
-/** The choices in a small dropdown. @param {Document} document @param {string} label @param {Choices} choices
- * @param {string} chosen @param {(code: string) => void} onChoose */
-function smallSelect(document, label, choices, chosen, onChoose) {
-  const box = document.createElement('div');
-  box.className = 'wex-search-input wex-search-input--small wex-admin-template-select';
-  const trigger = document.createElement('button');
-  trigger.type = 'button';
-  trigger.className = 'wex-admin-template-select__trigger';
-  trigger.setAttribute('aria-haspopup', 'menu');
-  const value = document.createElement('span');
-  trigger.append(value, createSystemIcon(document, 'chevron-down'));
-  const menu = document.createElement('div');
-  menu.className = 'wex-dropdown-menu--small wex-admin-template-select__menu';
-  menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', label);
-  /** @param {boolean} open */
-  const setOpen = (open) => {
-    menu.hidden = !open;
-    trigger.setAttribute('aria-expanded', String(open));
-    if (!open) return;
-    menu.scrollIntoView({ block: 'nearest' });
-    /** @type {HTMLElement | null} */ (menu.querySelector('[aria-pressed="true"]'))?.focus();
-  };
-  /** @param {string} code */
-  const show = (code) => {
-    value.textContent = choices.find(([other]) => other === code)?.[1] ?? '';
-    trigger.setAttribute('aria-label', `${label}: ${value.textContent}`);
-    for (const item of menu.querySelectorAll('button')) {
-      item.setAttribute('aria-pressed', String(item.dataset.choice === code));
-      item.setAttribute('aria-checked', String(item.dataset.choice === code));
-    }
-  };
-  for (const [code, name] of choices) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'wex-dropdown-menu__item--small';
-    item.setAttribute('role', 'menuitemradio');
-    item.dataset.choice = code;
-    item.textContent = name;
-    item.addEventListener('click', () => { onChoose(code); show(code); setOpen(false); trigger.focus(); });
-    menu.append(item);
-  }
-  box.append(trigger, menu);
-  show(chosen);
-  setOpen(false);
-  trigger.addEventListener('click', () => setOpen(Boolean(menu.hidden)));
-  box.addEventListener('keydown', (event) => {
-    if (menu.hidden) return;
-    if (event.key === 'Escape') {
-      // Only the dropdown closes, not the Editor or the Modal.
-      event.preventDefault();
-      event.stopPropagation();
-      setOpen(false);
-      trigger.focus();
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      const items = [...menu.querySelectorAll('button')];
-      const at = items.findIndex((item) => item === document.activeElement);
-      items[at + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
-    }
-  });
-  box.addEventListener('focusout', (event) => {
-    if (!(event.relatedTarget instanceof Node) || !box.contains(event.relatedTarget)) setOpen(false);
-  });
-  return box;
-}
-
-/** @param {Document} document @param {Element} field @param {Property} property */
-function propertyRow(document, field, { property, name, label = name, buttons, choices }) {
-  const attribute = `data-template-${property}`;
+/** A row, drawn again after each choice. `state` gives the control's value and what it follows.
+ * @param {Document} document @param {Element} field @param {Property} property @param {string} name @param {string} label
+ * @param {string} attribute @param {() => { value: string | null, follows: string }} state */
+function propertyRow(document, field, property, name, label, attribute, state) {
   const row = document.createElement('div');
   row.className = 'wex-admin-template-property';
-  row.dataset.templateProperty = property;
+  row.dataset.templateProperty = property.id;
   const text = document.createElement('span');
   text.className = 'wex-type-body-small-regular';
   text.textContent = name;
-  const control = (buttons ? buttonTrack : smallSelect)(document, label, [[DEFAULT, 'Default'], ...choices], field.getAttribute(attribute) ?? DEFAULT,
-    (code) => trackPropertyChange(field, attribute, code === DEFAULT ? null : code));
-  row.append(text, control);
+  const draw = () => {
+    const { value, follows } = state();
+    row.toggleAttribute('data-template-follows', follows !== '');
+    row.replaceChildren(text, createPropertyControl(document, property, { label, value, follows, onChoose: (code) => {
+      trackPropertyChange(field, attribute, code);
+      draw();
+      // The control is drawn again, so the focus goes on to the same place in it.
+      const place = property.control === 'buttons' ? `[data-choice="${code ?? 'default'}"]` : 'button';
+      /** @type {HTMLElement | null} */ (row.querySelector(place))?.focus();
+    } }));
+  };
+  draw();
   return row;
+}
+
+/** A property's rows: one, or one for each device when each is on its own. On Tablet and Mobile, one with no value of its own
+ * shows the one it follows, in grey; Default follows again.
+ * @param {Document} document @param {Element} field @param {TemplateDevice} device @param {Property} property */
+function propertyRows(document, field, device, property) {
+  const { id, name, label = name, devices, choices } = property;
+  if (devices === 'separate') {
+    return TEMPLATE_DEVICES.map(([each, , eachName]) => {
+      const attribute = separateAttribute(each, id);
+      return propertyRow(document, field, property, eachName, `${choices[0]?.name} on ${eachName}`, attribute,
+        () => ({ value: field.getAttribute(attribute), follows: '' }));
+    });
+  }
+  if (devices === 'all') {
+    const attribute = `data-template-${id}`;
+    return [propertyRow(document, field, property, name, label, attribute, () => ({ value: field.getAttribute(attribute), follows: '' }))];
+  }
+  return [propertyRow(document, field, property, name, label, deviceAttribute(device, id), () => {
+    // Nothing chosen on any device is followed from Desktop too.
+    const { value, from } = valueOnDevice(field, id, device);
+    return { value, follows: from === device ? '' : `, as on ${TEMPLATE_DEVICES.find(([key]) => key === from)?.[2]}` };
+  })];
+}
+
+/** The devices in a section's title, one switch with the top bar's (Owner-directed): the Editor track's icon buttons.
+ * @param {Document} document @param {string} title @param {Devices} devices */
+function sectionDevices(document, title, devices) {
+  const choices = TEMPLATE_DEVICES.map(([code, icon, name]) => ({ code, icon, name }));
+  const track = createChoiceButtons(document, `${title} on device`, choices, devices.current(),
+    (device) => devices.choose(/** @type {TemplateDevice} */ (device)));
+  track.dataset.templateSectionDevices = title;
+  return track;
 }
 
 /** The sections left closed; they stay so when the Editor is drawn again. All start open. @type {Set<string>} */
 const closed = new Set();
 
-/** The sections, each opened and closed by its header, the Editor's accordion (Owner-directed).
- * @param {Document} document @param {Element} field */
-export function createTemplateProperties(document, field) {
-  return TEMPLATE_SECTIONS.map(([title, properties]) => {
-    const section = document.createElement('div');
-    section.className = 'wex-admin-accordion wex-admin-template-section';
-    const header = document.createElement('button');
-    header.type = 'button';
-    header.className = 'wex-admin-accordion__header wex-type-navigation-small-semibold';
-    const name = document.createElement('span');
-    name.textContent = title;
-    const panel = document.createElement('div');
-    panel.className = 'wex-admin-accordion__panel wex-admin-template-properties';
-    panel.setAttribute('role', 'group');
-    panel.setAttribute('aria-label', title);
-    panel.append(...properties.map((property) => propertyRow(document, field, property)));
-    const draw = () => {
-      const open = !closed.has(title);
-      panel.hidden = !open;
-      header.setAttribute('aria-expanded', String(open));
-      header.replaceChildren(createSystemIcon(document, open ? 'chevron-down' : 'chevron-right'), name);
-    };
-    header.addEventListener('click', () => {
-      if (!closed.delete(title)) closed.add(title);
-      draw();
-    });
-    // The room around the header opens and closes it too, as in the accordion's other use.
-    section.addEventListener('click', (event) => { if (event.target === section) header.click(); });
+/** The sections the element has in one of its tabs. The devices stand in the title of those that follow them.
+ * @param {Document} document @param {Element} field @param {Devices} devices
+ * @param {import('./admin-station-element-registration.js').ElementTab} tab */
+export function createTemplateProperties(document, field, devices, tab) {
+  return registeredSections(templateElementType(field), tab).map(({ title, properties }) => createSection(document, title,
+    properties.flatMap((property) => propertyRows(document, field, devices.current(), property)),
+    properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined));
+}
+
+/** A section opened and closed by its header, the Editor's accordion (Owner-directed). `end` stands at the end of its title.
+ * @param {Document} document @param {string} title @param {HTMLElement[]} rows @param {HTMLElement} [end] */
+function createSection(document, title, rows, end) {
+  const section = document.createElement('div');
+  section.className = 'wex-admin-accordion wex-admin-template-section';
+  const header = document.createElement('button');
+  header.type = 'button';
+  header.className = 'wex-admin-accordion__header wex-type-navigation-small-semibold';
+  const head = document.createElement('div');
+  head.className = 'wex-admin-template-section__head';
+  head.append(header, ...(end ? [end] : []));
+  const name = document.createElement('span');
+  name.textContent = title;
+  const panel = document.createElement('div');
+  panel.className = 'wex-admin-accordion__panel wex-admin-template-properties';
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', title);
+  panel.append(...rows);
+  const draw = () => {
+    const open = !closed.has(title);
+    panel.hidden = !open;
+    header.setAttribute('aria-expanded', String(open));
+    header.replaceChildren(createSystemIcon(document, open ? 'chevron-down' : 'chevron-right'), name);
+  };
+  header.addEventListener('click', () => {
+    if (!closed.delete(title)) closed.add(title);
     draw();
-    section.append(header, panel);
-    return section;
   });
+  // The room around the header opens and closes it too, as in the accordion's other use.
+  section.addEventListener('click', (event) => { if (event.target === section || event.target === head) header.click(); });
+  draw();
+  section.append(head, panel);
+  return section;
 }

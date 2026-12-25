@@ -1,4 +1,3 @@
-import { templateChangeCount } from './admin-station-template-history.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
 export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
@@ -130,3 +129,4 @@ export function createTemplateBar(document, devices, leave) {
     /** @param {() => void} run */ onDiscard: (run) => { discard = run; },
   };
 }
+import { templateChangeCount } from './admin-station-template-history.js';

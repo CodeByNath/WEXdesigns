@@ -5,6 +5,10 @@
   "files": ["src"],
   "exports": {
     ".": "./src/index.css",
+    "./elements": {
+      "types": "./src/registrations/elements.d.mts",
+      "import": "./src/registrations/elements.mjs"
+    },
     "./chromatic-tone-derivation": "./src/foundations/chromatic-tone-derivation.mjs"
   },
   "sideEffects": ["**/*.css"],

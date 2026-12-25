@@ -13,3 +13,6 @@ adapter, or UI dependency.
 The WEX Foundation profile contract (`wex-foundation-profile@1`, ADR 0040) records a
 business's own colour changes on top of the WEX root tokens, with the same receipt
 and host storage adapter approach.
+The WEX Element registration contract (`wex-element-registration@1`, ADR 0046) checks
+what each element is, which properties it has and what may be chosen; the registration
+itself is WEX's, in `@weerax/wex/elements`.

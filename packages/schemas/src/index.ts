@@ -110,3 +110,19 @@ export {
   type WexFoundationProfileLoadResult,
   type WexFoundationProfileReceipt,
 } from './forms/foundation-profile.schema.js';
+export {
+  WEX_ELEMENT_REGISTRATION_SCHEMA,
+  WexElementDefinitionSchema,
+  WexElementRegistrationSchema,
+  WexElementTabSchema,
+  WexPropertyChoiceSchema,
+  WexPropertyControlSchema,
+  WexPropertyDevicesSchema,
+  WexPropertyFamilySchema,
+  WexPropertyRegistrationSchema,
+  type WexElementDefinition,
+  type WexElementRegistration,
+  type WexElementTab,
+  type WexPropertyChoice,
+  type WexPropertyRegistration,
+} from './registration/element-registration.schema.js';

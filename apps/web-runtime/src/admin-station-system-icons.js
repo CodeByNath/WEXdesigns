@@ -1,7 +1,7 @@
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const OUTLINE_STROKE_WIDTH = '1.5';
 
-/** @typedef {'list' | 'table' | 'columns' | 'filter' | 'plus' | 'user' | 'x' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'calendar' | 'clock' | 'tag' | 'layers' | 'tool' | 'cart' | 'user-group' | 'presentation-chart-bar' | 'pencil-square' | 'position-start' | 'position-center' | 'position-end' | 'position-stretch' | 'alignment-left' | 'alignment-center' | 'alignment-right' | 'alignment-justify' | 'row-up' | 'row-down' | 'row-reverse' | 'adjustments-horizontal' | 'link' | 'eye-dropper' | 'square-2-stack' | 'check' | 'tv' | 'computer-desktop' | 'device-tablet' | 'device-phone-mobile' | 'trash' | 'photo' | 'star' | 'move'} SystemIconName */
+/** @typedef {'list' | 'table' | 'columns' | 'filter' | 'plus' | 'user' | 'x' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'calendar' | 'clock' | 'tag' | 'layers' | 'tool' | 'cart' | 'user-group' | 'presentation-chart-bar' | 'pencil-square' | 'position-start' | 'position-center' | 'position-end' | 'position-stretch' | 'alignment-left' | 'alignment-center' | 'alignment-right' | 'alignment-justify' | 'row-up' | 'row-down' | 'arrow-right' | 'arrow-left' | 'row-reverse' | 'adjustments-horizontal' | 'link' | 'eye-dropper' | 'square-2-stack' | 'check' | 'tv' | 'computer-desktop' | 'device-tablet' | 'device-phone-mobile' | 'trash' | 'photo' | 'star' | 'move'} SystemIconName */
 
 /* Heroicons 24/outline system glyphs, MIT License, Copyright Tailwind Labs. */
 /** @type {Record<SystemIconName, ReadonlyArray<readonly [string, Readonly<Record<string, string>>]>>} */
@@ -18,6 +18,8 @@ const systemIconShapes = {
   'square-2-stack': [['path', { d: 'M16.5 8.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v8.25A2.25 2.25 0 0 0 6 16.5h2.25m8.25-8.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-7.5A2.25 2.25 0 0 1 8.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 0 0-2.25 2.25v6' }]],
   'row-up': [['path', { d: 'M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18' }]],
   'row-down': [['path', { d: 'M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3' }]],
+  'arrow-right': [['path', { d: 'M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3' }]],
+  'arrow-left': [['path', { d: 'M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18' }]],
   'row-reverse': [['path', { d: 'M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5' }]],
   'position-start': [['path', { d: 'M4.5 3.75v16.5M19.5 12H9m3.75-3.75L9 12l3.75 3.75' }]],
   'position-center': [['path', { d: 'M12 3.75v16.5M3 12h5.25m-2.25-2.25L8.25 12 6 14.25M21 12h-5.25M18 9.75 15.75 12 18 14.25' }]],

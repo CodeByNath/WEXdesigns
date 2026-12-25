@@ -1,0 +1,87 @@
+/**
+ * The WEX Element registration (`wex-element-registration@1`, ADR 0046; Owner-approved, 26 December 2026): the one list of
+ * the elements, their properties and what may be chosen. A property is registered once and an element names those it has. The
+ * choices are WEX tokens by name, never by value; without a token a choice is None, or the browser's own word.
+ */
+
+/** @param {string} code @param {string} name @param {string} [token] @param {string} [icon] */
+const choice = (code, name, token, icon) => ({ code, name, ...(token ? { token } : {}), ...(icon ? { icon } : {}) });
+
+/** 0, then every spacing token (`spacing.css`). None and 0 take away on a smaller device what a wider one has. */
+const spaces = [choice('0', '0'), ...['2', '4', '8', '12', '16', '24', '32', '40', '48', '64'].map((size) => choice(size, size, `--wex-space-${size}`))];
+
+/** The two layout widths (`layout.css`), named as the Foundation's Break Points. */
+const widths = [
+  choice('full', 'Full width'),
+  choice('1440', 'Wide Desktop 1440', '--wex-layout-max-wide'),
+  choice('1200', 'Laptop 1200', '--wex-layout-max-laptop'),
+];
+
+/** The 18 root colours, each family of three together, named as on the Foundation page. */
+const colours = [
+  ['accent', 'Accent 1'], ['accent-dark', 'Accent 2'], ['accent-light', 'Accent 3'],
+  ['black', 'Black'], ['dark', 'Dark'], ['dark-grey', 'Dark Grey'],
+  ['white', 'White'], ['light', 'Light'], ['light-grey', 'Light Grey'],
+  ['yellow', 'Warning 1'], ['yellow-dark', 'Warning 2'], ['yellow-light', 'Warning 3'],
+  ['green', 'Success 1'], ['green-dark', 'Success 2'], ['green-light', 'Success 3'],
+  ['red', 'Error 1'], ['red-dark', 'Error 2'], ['red-light', 'Error 3'],
+].map(([code, name]) => choice(code, name, `--wex-color-${code}`));
+
+const properties = [
+  // What the element is on the page, for browsers, search and screen readers. The tags and their order are the Owner's list.
+  { id: 'tag', family: 'element', name: 'Element', control: 'dropdown', devices: 'all',
+    choices: [...['div', 'header', 'footer', 'main', 'article', 'section', 'aside', 'nav'].map((tag) => choice(tag, tag)), choice('a', 'a (link)')] },
+  { id: 'width', family: 'layout', name: 'Width', control: 'dropdown', devices: 'follow', choices: widths },
+  // The element keeps its width and background; only what it holds is kept to this, in the middle.
+  { id: 'content-width', family: 'layout', name: 'Content width', control: 'dropdown', devices: 'follow', choices: widths },
+  { id: 'padding', family: 'spacing', name: 'Padding', control: 'dropdown', devices: 'follow', choices: spaces },
+  { id: 'overflow', family: 'layout', name: 'Overflow', control: 'dropdown', devices: 'follow',
+    choices: [choice('visible', 'Visible'), choice('hidden', 'Hidden'), choice('scroll', 'Scroll'), choice('auto', 'Auto')] },
+  // How the elements it holds are laid out: the browser's own flexbox. Without a Direction they stand one under the other.
+  { id: 'direction', family: 'layout', name: 'Direction', control: 'buttons', devices: 'follow', choices: [
+    choice('row', 'Side by side', undefined, 'arrow-right'), choice('column', 'Stacked', undefined, 'row-down'),
+    choice('row-reverse', 'Side by side, reversed', undefined, 'arrow-left'), choice('column-reverse', 'Stacked, reversed', undefined, 'row-up'),
+  ] },
+  { id: 'justify', family: 'layout', name: 'Justify', control: 'dropdown', devices: 'follow', choices: [
+    choice('start', 'Start'), choice('center', 'Centre'), choice('end', 'End'),
+    choice('space-between', 'Space between'), choice('space-around', 'Space around'), choice('space-evenly', 'Space evenly'),
+  ] },
+  { id: 'align', family: 'layout', name: 'Align', control: 'dropdown', devices: 'follow',
+    choices: [choice('start', 'Start'), choice('center', 'Centre'), choice('end', 'End'), choice('stretch', 'Stretch')] },
+  { id: 'wrap', family: 'layout', name: 'Wrap', control: 'buttons', devices: 'follow', choices: [choice('no-wrap', 'No wrap'), choice('wrap', 'Wrap')] },
+  { id: 'column-gap', family: 'spacing', name: 'Column gap', control: 'dropdown', devices: 'follow', choices: spaces },
+  { id: 'row-gap', family: 'spacing', name: 'Row gap', control: 'dropdown', devices: 'follow', choices: spaces },
+  { id: 'background', family: 'colour', name: 'Background', control: 'dropdown', devices: 'follow', choices: colours },
+  // The Foundation's middle radius and shadow are called Default, so they are told apart from nothing chosen.
+  { id: 'radius', family: 'geometry', name: 'Radius', control: 'buttons', devices: 'follow', choices: [
+    choice('none', 'None'), choice('small', '4', '--wex-radius-small'),
+    choice('default-8', '8', '--wex-radius-default'), choice('large', '12', '--wex-radius-large'),
+  ] },
+  { id: 'shadow', family: 'shadow', name: 'Shadow', control: 'dropdown', devices: 'follow', choices: [
+    choice('none', 'None'), choice('light', 'Light', '--wex-shadow-light'),
+    choice('medium', 'Medium', '--wex-shadow-default'), choice('dark', 'Dark', '--wex-shadow-dark'),
+  ] },
+  { id: 'border', family: 'geometry', name: 'Width', label: 'Border width', control: 'buttons', devices: 'follow',
+    choices: [choice('none', 'None'), choice('1', '1px', '--wex-border-width-default')] },
+  { id: 'border-color', family: 'colour', name: 'Colour', label: 'Border colour', control: 'dropdown', devices: 'follow',
+    choices: [['subtle', 'Subtle'], ['primary', 'Primary'], ['strong', 'Strong'], ['interactive', 'Interactive']]
+      .map(([code, name]) => choice(code, name, `--wex-color-border-${code}`)) },
+  { id: 'visibility', family: 'visibility', name: 'Visibility', control: 'switch', devices: 'separate',
+    choices: [choice('show', 'Show'), choice('hide', 'Hide')] },
+];
+
+/** Div is what a template's Main wrapper is too. Text, Image and Icon have no properties yet. */
+const elements = [
+  { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon'], sections: [
+    { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
+    { tab: 'settings', title: 'Items', properties: ['direction', 'justify', 'align', 'wrap', 'column-gap', 'row-gap'] },
+    { tab: 'settings', title: 'Appearance', properties: ['background', 'radius', 'shadow'] },
+    { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
+    { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
+  ] },
+  { type: 'text', name: 'Text', children: [], sections: [] },
+  { type: 'image', name: 'Image', children: [], sections: [] },
+  { type: 'icon', name: 'Icon', children: [], sections: [] },
+];
+
+export const elementRegistration = Object.freeze({ schema: 'wex-element-registration@1', properties, elements });

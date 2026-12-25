@@ -300,9 +300,11 @@ out of the template Editor. Its heading, the Layers, Editor and Global tabs and 
 next. The service Form Editor keeps its own.
 
 While an element is edited, the Editor's heading says so (Editing Main wrapper, Editing Text) and the element's own tabs,
-Content, Style and Advanced, take the place of Layers, Editor and Global (Owner-directed, 25 December 2026). They are the
+Settings, Style and Advanced, take the place of Layers, Editor and Global (Owner-directed, 25 December 2026). They are the
 same Tab Navigation Toggle Stretched row, from the same builder; an underlined icon tab layout after Elementor's was tried
-and rejected by the Owner: WEX's own design is used, never a copy. An element always opens on Content. The panels are empty.
+and rejected by the Owner: WEX's own design is used, never a copy. An element always opens on Settings, named
+Content at first: Content is one of its sections (Owner-directed). A plain Settings label in place of the three tabs was tried
+and put back: the tabs stay.
 The heading then takes the full width: a back chevron at the start, in place of the edit icon, leaves editing for Layers,
 and the label stands at the end (Owner-directed). The chevron is the same button as the plus
 and the pencil in Layers, with its states; the service Editor's circular button was tried and was too big, and a layer's own
@@ -317,18 +319,42 @@ the heading and the picker, and the heading has 8px above it and below it (Owner
 The Editor's icon buttons (plus, trash can, pencil and the back chevron) are Circular, the shape of the three dots beside
 them (Owner-directed).
 
-The Main wrapper's Content tab is the first to be filled (Owner-directed, 25 December 2026); the other elements' and the Style
-and Advanced tabs stay empty. The properties stand in sections, Layout, Appearance and Border, with
-a line between them and none under the tabs. Each section opens and closes with the Editor's accordion header, all open at
+The Main wrapper is a div, and divs are what sections and inner sections are built of, so there is one set of settings: the
+wrapper and every new Div have the same, all at Default (Owner-directed, 25 December 2026). Text, Image and Icon have none yet,
+and the Style and Advanced tabs stay empty. The settings stand in
+sections, with a line between them and none under the tabs: Content (what the element is about: here its Element, Width, Content width, Padding and Overflow), Items
+(Direction, Justify, Align, Wrap, Column gap, Row gap), Appearance
+(Background, Radius, Shadow) and Border (Width, Colour). Content always comes first; for a Text it will be the words, for an
+Image the picture. Element is what the div is on the page (div, header, footer, main, article, section, aside, nav, a; the Owner's list) for browsers, search and screen
+readers; it looks the same, and the canvas only holds the choice, as nothing is stored or published yet. Each section opens and closes with the Editor's accordion header, all open at
 first, and stays as it was left; its chevron starts on the 24px content line, level with the rows. Each property is a row, its name at the start and a small control at the end. Short choices
-(Radius, Border width) are buttons on the Editor track, the rest a small dropdown: the Search Input Small's field with the
+(Direction as arrows, Wrap, Radius, Border width) are buttons on the Editor track, the rest a small dropdown: the Search Input Small's field with the
 Dropdown Menu Small. A stack of full width chooser fields was tried and was too big. The arrangement follows a reference of the
 Owner's; the look is WEX's own. All start at Default, which is the wrapper as it was. A row to add elements and a list of those inside, above them, was tried and taken out: it repeated Layers.
 The choices are only the
-Foundation's: Width (Full width, 1440, 1200), Padding and Gap (the spacing tokens), Background (the 18 colours by name),
+Foundation's, apart from Element and Overflow (Visible, Hidden, Scroll, Auto: the browser's own): Width (Full width, 1440, 1200), Padding and the gaps (the spacing tokens), Background (the 18 colours by name),
 Border (1px), Border colour, Radius and Shadow. The Radius buttons show their pixels, and the Foundation's middle shadow is
-named Medium, apart from our Default. Height, alignment and direction have no Foundation values, so they are left out. A border colour shows once
-Border is 1px. Gap is only between the elements, never after the wrapper's name, which is not on the page.
+named Medium, apart from our Default. Items is the browser's own flexbox, so its words are no invented values. Height has no Foundation values, so it is left out; Grid
+and part widths (a half, a third) are for later. A border colour shows once
+Border is 1px. Width narrows the div and its background; Content width keeps only what it holds to a width, in the middle, with the background
+across the whole div. Beside others in a row it has no effect. Items take effect once the div holds an element and any of them is
+chosen; without a Direction they stand one under the other. The div's name is not one of them: it keeps a line of its own at
+the top, which Preview takes back. Dragging follows the Direction: side by side drops left and right, and reversed the last comes first.
+
+Every setting but Element has a value per device (Owner-directed, 26 December 2026). Desktop, Tablet and Mobile stand as icon
+buttons, the Editor track's, at the end of each section's title, one switch with the top bar's: any of them changes them all
+and the body shell. Desktop is the base; Tablet follows Desktop and Mobile follows Tablet until a value is chosen there, and
+Default follows again. A followed value is shown in grey, at the canvas's 50%, as the Foundation has no grey text. Element is
+one for all, as a page cannot change its tag by screen size. Choices are kept as `data-template-on-<device>-<property>`; the
+shown device's are written to `data-template-<property>`, which the CSS and the canvas read. Undo goes to the device whose
+setting it puts back. As Default follows, what a wider device has is taken away
+with a choice of its own: None for Radius, Shadow and Border, No wrap, and 0 for Padding and the gaps (Owner-directed).
+
+The Style tab is hidden while it holds nothing; Settings and Advanced stay (Owner-directed, 26 December 2026). Advanced has
+Visibility for a div, the Main wrapper being one: a switch each for Desktop, Tablet and Mobile, the Editor's own On / Off
+switch with the words Show and Hide. Each device is on its own, none follows another, and Show is the default. While
+editing, a div hidden on the shown device is at the disabled opacity, as a field that is off, so it can still be worked
+on; Preview leaves it out. Each press is one step in the change history and never changes the shown device.
 
 Only the Main wrapper and a Div hold elements (Owner-directed, 24 December 2026). Text, Image and Icon hold nothing, so
 they have no plus, on the canvas or in Layers (Owner-directed, 25 December 2026, replacing the plus that added after

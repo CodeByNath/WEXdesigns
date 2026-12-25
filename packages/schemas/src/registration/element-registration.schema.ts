@@ -1,0 +1,81 @@
+import { z } from 'zod';
+
+/**
+ * WEX Element registration v1: what each element is, which properties it has and what may be chosen for them. WEX owns the
+ * registration (`@weerax/wex/elements`); every editing surface reads it and none lists properties of its own. It names WEX
+ * tokens and never holds their values. A property with nothing chosen inherits, so Default is no registered choice.
+ */
+export const WEX_ELEMENT_REGISTRATION_SCHEMA = 'wex-element-registration@1';
+
+const CodeSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+/** A choice draws its `token`; without one it is None, or the browser's own word. An `icon` stands in for its name on a button. */
+export const WexPropertyChoiceSchema = z.object({
+  code: CodeSchema.refine((code) => code !== 'default', 'Default is nothing chosen, never a choice.'),
+  name: z.string().trim().min(1),
+  token: z.string().regex(/^--wex-[a-z0-9-]+$/).optional(),
+  icon: CodeSchema.optional(),
+}).strict();
+
+export const WexPropertyFamilySchema = z.enum(['element', 'layout', 'spacing', 'colour', 'geometry', 'shadow', 'visibility']);
+
+/** Which shared control edits it. */
+export const WexPropertyControlSchema = z.enum(['dropdown', 'buttons', 'switch']);
+
+/**
+ * How it differs by device: `follow`, a smaller device follows the wider one until it has a choice of its own; `separate`,
+ * each device is on its own; `all`, one choice for every device.
+ */
+export const WexPropertyDevicesSchema = z.enum(['follow', 'separate', 'all']);
+
+export const WexPropertyRegistrationSchema = z.object({
+  id: CodeSchema,
+  family: WexPropertyFamilySchema,
+  name: z.string().trim().min(1),
+  /** The full name, where `name` needs its section to be understood. */
+  label: z.string().trim().min(1).optional(),
+  control: WexPropertyControlSchema,
+  devices: WexPropertyDevicesSchema,
+  choices: z.array(WexPropertyChoiceSchema).min(1)
+    .refine((choices) => new Set(choices.map(({ code }) => code)).size === choices.length, 'Choice codes must be unique.'),
+}).strict()
+  // Its first choice is on, and is what it has with nothing chosen.
+  .refine(({ control, choices }) => control !== 'switch' || choices.length === 2, 'A switch has two choices.');
+
+export const WexElementTabSchema = z.enum(['settings', 'advanced']);
+
+/** `children` are the elements it may hold directly; with none it holds nothing. `sections` name properties by id. */
+export const WexElementDefinitionSchema = z.object({
+  type: CodeSchema,
+  name: z.string().trim().min(1),
+  children: z.array(CodeSchema),
+  sections: z.array(z.object({
+    tab: WexElementTabSchema,
+    title: z.string().trim().min(1),
+    properties: z.array(CodeSchema).min(1),
+  }).strict()),
+}).strict();
+
+export const WexElementRegistrationSchema = z.object({
+  schema: z.literal(WEX_ELEMENT_REGISTRATION_SCHEMA),
+  properties: z.array(WexPropertyRegistrationSchema),
+  elements: z.array(WexElementDefinitionSchema).min(1),
+}).strict().superRefine(({ properties, elements }, context) => {
+  const ids = new Set(properties.map(({ id }) => id));
+  const types = new Set(elements.map(({ type }) => type));
+  const fail = (message: string) => context.addIssue({ code: 'custom', message });
+  if (ids.size !== properties.length) fail('A property is registered once.');
+  if (types.size !== elements.length) fail('An element is registered once.');
+  for (const { type, children, sections } of elements) {
+    const used = sections.flatMap((section) => section.properties);
+    if (new Set(used).size !== used.length) fail(`${type} has a property twice.`);
+    for (const id of used) if (!ids.has(id)) fail(`${type} has an unregistered property: ${id}.`);
+    for (const child of children) if (!types.has(child)) fail(`${type} holds an unregistered element: ${child}.`);
+  }
+});
+
+export type WexPropertyChoice = z.infer<typeof WexPropertyChoiceSchema>;
+export type WexPropertyRegistration = z.infer<typeof WexPropertyRegistrationSchema>;
+export type WexElementTab = z.infer<typeof WexElementTabSchema>;
+export type WexElementDefinition = z.infer<typeof WexElementDefinitionSchema>;
+export type WexElementRegistration = z.infer<typeof WexElementRegistrationSchema>;

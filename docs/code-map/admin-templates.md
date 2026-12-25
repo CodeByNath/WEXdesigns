@@ -2,11 +2,26 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-25.
+- Last visited / updated: 2026-12-26.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
+- 2026-12-26: A div's settings come from the WEX Element registration (ADR 0046): `packages/wex/src/registrations/elements.mjs`, its
+  contract `packages/schemas/src/registration/element-registration.schema.ts`, read in `admin-station-element-registration.js`,
+  drawn by the shared `admin-station-property-controls.js` and `.css`. A new property or element is added there, with its rule in
+  `admin-station-template-properties.css`.
+- 2026-12-26: The Style tab is hidden; the Advanced tab has Visibility, a Show / Hide switch for each device:
+  `propertyRows` in `admin-station-template-properties.js`, `admin-station-template-visibility.css`, `separateAttribute` in `admin-station-template-responsive.js` (ADR 0043).
+- 2026-12-26: Settings per device, with the devices in every section title, one switch with the top bar:
+  `admin-station-template-responsive.js` (what is kept and what follows), `sectionDevices` and `propertyRow` in
+  `admin-station-template-properties.js`, `devices.onChange` in `admin-station-template-form-editor.js`. None, No wrap and 0 take away what a wider device has (ADR 0043).
+- 2026-12-25: Every div has one set of settings, the Main wrapper being one, now with Items (Direction, Justify, Align, Wrap, gaps)
+  and Content width: `admin-station-template-properties.js` and `.css`; drops follow the Direction (`directionOf`, `fromEnds` in
+  `admin-station-template-canvas.js`, ADR 0043).
+- 2026-12-25: The element's Content tab is named Settings; its sections there are Content (with Element,
+  `data-template-tag`, and Overflow), Appearance and Border: `drawSettings` in `admin-station-template-form-editor.js`,
+  `admin-station-template-properties.js` (ADR 0043).
 - 2026-12-25: The layer dropdown shows its layer in the selected layer's accent blue
   (`admin-station-template-layer-picker.css`, ADR 0043).
 - 2026-12-25: The Main wrapper's Content tab: eight properties in sections, small dropdowns and buttons from the Foundation's values,

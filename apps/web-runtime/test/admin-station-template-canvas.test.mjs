@@ -101,6 +101,13 @@ test('at a filled Div\'s edge a drop lands beside it, though its own elements co
   assert.equal(found(b, 2, 30), 'before outer');
   assert.equal(found(b, 48, 30), 'after outer');
   assert.equal(found(b, 25, 38), null);
+  // Alone in a div whose elements stand side by side its sides are its edges too; reversed, the last comes first.
+  at(c, 40, 60);
+  at(outer, 0, 40);
+  root.setAttribute('data-template-direction', 'row');
+  assert.equal(found(b, 2, 30), 'before outer');
+  root.setAttribute('data-template-direction', 'row-reverse');
+  assert.equal(found(b, 2, 30), 'after outer');
 });
 
 test('while an element is dragged, the element that receives it has the blue outline', () => {
@@ -115,7 +122,7 @@ test('where a dragged element lands is a thick bar inside that edge, at the star
     assert.match(css, new RegExp(`\\[data-template-drop="${kind}"\\] \\{\\s*border-${axis}-start: ${bar}`));
     assert.match(css, new RegExp(`\\[data-template-drop="${kind}"\\]\\[data-template-drop-end\\] \\{\\s*border-${axis}-start: 0;\\s*border-${axis}-end: ${bar}`));
   }
-  assert.match(canvas, /drop\.toggleAttribute\('data-template-drop-end', Boolean\(beside\) && !at\.before\);\s*setPlace\(drop, box\);/);
+  assert.match(canvas, /drop\.toggleAttribute\('data-template-drop-end', Boolean\(beside\) && Boolean\(at\.before\) === isReversed\(at\.parent\)\);\s*setPlace\(drop, box\);/);
 });
 
 test('the others are at 50% once an element is selected, and the Div it is moved over returns to full', () => {
@@ -187,7 +194,7 @@ test('a collapsed Editor opens on Editor from a click on an element, and on Laye
 
 test('while an element is edited, the heading says so and its own tabs replace the Editor\'s, in the same WEX mode', () => {
   const editor = read('form-editor.js');
-  assert.match(editor, /\['content', 'Content'\], \['style', 'Style'\], \['advanced', 'Advanced'\]/);
+  assert.match(editor, /= \/\*\* @type \{const\} \*\/ \(\[\['settings', 'Settings'\], \['advanced', 'Advanced'\]\]\)/);
   assert.match(editor, /tabs\.hidden = key === 'general';\s*editingTabs\.hidden = !tabs\.hidden;/);
   assert.match(editor, /name\.textContent = editing \? `Editing \$\{selected\.parentElement === form\(\) \? 'Main wrapper' : label\}` : label;/);
   // The heading takes the full width: a back chevron that returns to Layers, then the label at the end.

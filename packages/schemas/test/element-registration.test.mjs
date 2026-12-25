@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { WEX_ELEMENT_REGISTRATION_SCHEMA, WexElementRegistrationSchema } from '../dist/index.js';
+
+const padding = { id: 'padding', family: 'spacing', name: 'Padding', control: 'dropdown', devices: 'follow', choices: [{ code: '8', name: '8', token: '--wex-space-8' }] };
+const div = { type: 'div', name: 'Div', children: ['div'], sections: [{ tab: 'settings', title: 'Content', properties: ['padding'] }] };
+const accepts = (properties, elements) =>
+  WexElementRegistrationSchema.safeParse({ schema: WEX_ELEMENT_REGISTRATION_SCHEMA, properties, elements }).success;
+
+test('a property and an element are registered once, and elements name only what is registered', () => {
+  assert.equal(accepts([padding], [div]), true);
+  assert.equal(accepts([padding, padding], [div]), false);
+  assert.equal(accepts([padding], [div, div]), false);
+  assert.equal(accepts([], [div]), false);
+  assert.equal(accepts([padding], [{ ...div, children: ['text'] }]), false);
+  assert.equal(accepts([padding], [{ ...div, sections: [...div.sections, { tab: 'advanced', title: 'More', properties: ['padding'] }] }]), false);
+});
+
+test('a choice names a WEX token, never a value, and Default is no choice', () => {
+  const choosing = (...choices) => accepts([{ ...padding, choices }], [div]);
+  assert.equal(choosing({ code: 'none', name: 'None' }), true);
+  assert.equal(choosing({ code: '8', name: '8', token: '8px' }), false);
+  assert.equal(choosing({ code: '8', name: '8', value: '8px' }), false);
+  assert.equal(choosing({ code: 'default', name: 'Default' }), false);
+  assert.equal(choosing({ code: '8', name: '8' }, { code: '8', name: 'Eight' }), false);
+  assert.equal(accepts([{ ...padding, control: 'switch' }], [div]), false);
+});

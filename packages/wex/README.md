@@ -13,3 +13,7 @@ Import the foundation bundle with:
 ```css
 @import "@weerax/wex";
 ```
+
+`@weerax/wex/elements` is the Element registration (ADR 0046): the elements, their
+properties and choices, by token name. Read it through `WexElementRegistrationSchema`
+of `@weerax/schemas`.

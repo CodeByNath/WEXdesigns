@@ -35,6 +35,7 @@ presentation authority and explicit domain ownership.
 - [0041: Admin Modal Editor Shell](0041-admin-modal-editor-shell.md)
 - [0042: Admin Foundation Colour Modules](0042-admin-foundation-colour-modules.md)
 - [0043: Admin Templates Workspace](0043-admin-templates-workspace.md)
+- [0046: WEX Element Registration](0046-wex-element-registration.md)
 
 ## Proposed
 

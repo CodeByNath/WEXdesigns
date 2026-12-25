@@ -1,16 +1,19 @@
+import { registeredElement, registeredElements } from './admin-station-element-registration.js';
 import { createTemplateBodyElement } from './admin-station-template-element-icons.js';
 import { trackElementChange } from './admin-station-template-history.js';
 
 /** Adding, removing and moving a template's elements, for the Layers tab and the canvas alike. Each is one step of
  * the template's change history. Local editor state only; no host records or persistence. */
-export const TEMPLATE_ELEMENTS = /** @type {const} */ ([['div', 'Div'], ['text', 'Text'], ['image', 'Image'], ['icon', 'Icon']]);
+export const TEMPLATE_ELEMENTS = registeredElements.map(({ type, name }) => /** @type {const} */ ([type, name]));
 let nextElement = 0;
+
+/** The registered element `field` is; the Main wrapper is a div. @param {Element} field */
+export const templateElementType = (field) => field.getAttribute('data-template-element') ?? 'div';
 
 /** What may hold other elements: the Main wrapper and a Div. Text, Image and Icon hold nothing (Owner-directed). The one
  * rule for adding and moving, in Layers and on the canvas. @param {Element} field */
 export function holdsTemplateElements(field) {
-  const type = field.getAttribute('data-template-element');
-  return type === null || type === 'div';
+  return Boolean(registeredElement(templateElementType(field))?.children.length);
 }
 
 /** The elements directly inside `parent`. @param {Element} parent */

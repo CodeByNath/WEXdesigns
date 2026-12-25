@@ -99,6 +99,11 @@ export function undoTemplateChange(editor) {
   return true;
 }
 
+/** The property the next step back puts back, or null when it is no property. @param {Element} editor */
+export function latestPropertyChange(editor) {
+  return historyOf(editor).steps.at(-1)?.property?.attribute ?? null;
+}
+
 /** Goes back to the start (Discard), the latest change first. @param {Element} editor */
 export function undoAllTemplateChanges(editor) {
   while (undoTemplateChange(editor));

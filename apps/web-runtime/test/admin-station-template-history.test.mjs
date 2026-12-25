@@ -100,7 +100,7 @@ test('the template editor uses its own history for the bar, the layers and going
   assert.match(read('admin-station-template-bar.js'), /!form \|\| templateChangeCount\(form\) === 0/);
   const formEditor = read('admin-station-template-form-editor.js');
   assert.match(formEditor, /noteLayoutChange\(editor, event\.target\);/);
-  assert.match(formEditor, /bar\.onUndo\(\(\) => goBack\(undoTemplateChange\)\);/);
+  assert.match(formEditor, /bar\.onUndo\(\(\) => goBack\(\(editor\) => \{[\s\S]*?undoTemplateChange\(editor\);/);
   assert.match(formEditor, /bar\.onDiscard\(\(\) => goBack\(undoAllTemplateChanges\)\);/);
   // An undone element cannot stay selected.
   assert.match(formEditor, /if \(!editor\.contains\(selected\)\) \{/);

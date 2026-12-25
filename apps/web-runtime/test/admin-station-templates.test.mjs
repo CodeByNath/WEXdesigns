@@ -149,7 +149,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // Every layer that holds elements has an icon only plus opening the element dropdown under its own row; there is no Add New row.
   const layerSource = (await Promise.all(['layers', 'element-menu', 'elements'].map((part) => readFile(new URL(`../src/admin-station-template-${part}.js`, import.meta.url), 'utf8')))).join('\n');
   // The first element is named Div, with no "section".
-  assert.match(layerSource, /\['div', 'Div'\], \['text', 'Text'\]/);
+  assert.deepEqual((await import('../src/admin-station-template-elements.js')).TEMPLATE_ELEMENTS, [['div', 'Div'], ['text', 'Text'], ['image', 'Image'], ['icon', 'Icon']]);
   assert.doesNotMatch(layerSource, /Div\/section/);
   assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New to \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
   assert.doesNotMatch(layerSource, /function addNew|wex-admin-template-layer-add/);
@@ -211,7 +211,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // As the Editor narrows, the heading name shortens and never runs under the device switcher.
   assert.match(editorCss, /\[data-admin-template-editor-unit\] \.wex-admin-quick-actions__heading > span \{\s*min-inline-size: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
   // Two columns, the Editor never narrows below the width at which its rows fit; dragged below it, it collapses.
-  assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer, \.wex-admin-template-property > \*';/);
+  assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer, \.wex-admin-template-section__head, \.wex-admin-template-property, \.wex-admin-template-property > \*';/);
   assert.match(formEditorSource, /return rows\.every\(\(row\) => row\.scrollWidth <= row\.clientWidth \+ 1\);/);
   assert.doesNotMatch(editorCss, /overflow-x: clip/);
   // Two columns narrowed, a layer row keeps chevron and icon; plus and trash fold into the three dots menu.
