@@ -101,6 +101,23 @@ test('while an element is dragged, the element that receives it has the blue out
   assert.match(css, /\[data-template-drop="holder"\] \{\s*outline: var\(--wex-outer-ring-width\) solid var\(--wex-outer-ring-color\);/);
 });
 
+test('where a dragged element lands is a thick bar inside that edge, at the start or the end', () => {
+  for (const [kind, axis] of [['row', 'block'], ['column', 'inline']]) {
+    const bar = 'var\\(--wex-space-8\\) solid var\\(--wex-outer-ring-color\\);';
+    assert.match(css, new RegExp(`\\[data-template-drop="${kind}"\\] \\{\\s*border-${axis}-start: ${bar}`));
+    assert.match(css, new RegExp(`\\[data-template-drop="${kind}"\\]\\[data-template-drop-end\\] \\{\\s*border-${axis}-start: 0;\\s*border-${axis}-end: ${bar}`));
+  }
+  assert.match(canvas, /drop\.toggleAttribute\('data-template-drop-end', Boolean\(beside\) && !at\.before\);\s*setPlace\(drop, box\);/);
+});
+
+test('a small square tile with the moved element\'s icon and name follows the pointer', () => {
+  assert.match(canvas, /createTemplateElementIcon\(document, field\.getAttribute\('data-template-element'\)/);
+  assert.match(canvas, /if \(!drag\.moved\) carry\(drag\.field\);/);
+  assert.match(canvas, /placeCarried\(event\.clientX, event\.clientY\);/);
+  assert.match(canvas, /carried\.hidden = true;\s*holder\.hidden = true;\s*drag = null;/);
+  assert.match(css, /\[data-template-drop="carried"\] \{\s*--wex-admin-template-control-width: var\(--wex-space-64\);\s*--wex-admin-template-control-height: var\(--wex-space-64\);/);
+});
+
 test('a shared row ends when one of its two fields moves away or something lands between them', () => {
   const [a, b, c] = [element('a'), element('b'), element('c')];
   a.setAttribute('data-field-row', 'first');

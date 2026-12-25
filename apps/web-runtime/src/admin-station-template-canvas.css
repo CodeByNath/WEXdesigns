@@ -207,12 +207,34 @@
   outline-offset: calc(-1 * var(--wex-outer-ring-width));
 }
 
+/* Where it lands is a thick bar on that edge (Owner-directed, 25 December 2026, after Elementor's). */
 .wex-admin-template-main > .wex-admin-template-drop[data-template-drop="row"] {
-  border-block-start: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  border-block-start: var(--wex-space-8) solid var(--wex-outer-ring-color);
+}
+
+.wex-admin-template-main > .wex-admin-template-drop[data-template-drop="row"][data-template-drop-end] {
+  border-block-start: 0;
+  border-block-end: var(--wex-space-8) solid var(--wex-outer-ring-color);
 }
 
 .wex-admin-template-main > .wex-admin-template-drop[data-template-drop="column"] {
-  border-inline-start: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  border-inline-start: var(--wex-space-8) solid var(--wex-outer-ring-color);
+}
+
+.wex-admin-template-main > .wex-admin-template-drop[data-template-drop="column"][data-template-drop-end] {
+  border-inline-start: 0;
+  border-inline-end: var(--wex-space-8) solid var(--wex-outer-ring-color);
+}
+
+/* What is being moved: a small square tile, icon over name, beside the pointer (Owner-directed, 25 December 2026). */
+.wex-admin-template-main > .wex-admin-template-drop[data-template-drop="carried"] {
+  --wex-admin-template-control-width: var(--wex-space-64);
+  --wex-admin-template-control-height: var(--wex-space-64);
+  padding: 0;
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  background: var(--wex-color-background-primary);
+  color: var(--wex-color-text-primary);
+  box-shadow: var(--wex-shadow-dark);
 }
 
 /* Preview is the page alone: nothing on it can be pointed at or changed. */

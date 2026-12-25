@@ -1,3 +1,4 @@
+import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
 import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
 import { holdsTemplateElements, moveTemplateElement, removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
@@ -104,6 +105,12 @@ export function createTemplateCanvas(document, main, editor) {
   holder.className = 'wex-admin-template-drop';
   holder.dataset.templateDrop = 'holder';
   holder.hidden = true;
+  // What is being moved, its icon over its name as in the element dropdown, following the pointer (Owner-directed).
+  const carried = document.createElement('div');
+  carried.className = 'wex-admin-template-drop wex-button wex-button--small wex-button--borderless wex-action-button-editor wex-action-button-editor--stacked';
+  carried.dataset.templateDrop = 'carried';
+  carried.setAttribute('aria-hidden', 'true');
+  carried.hidden = true;
 
   /** @param {HTMLElement} box @param {{ x: number, y: number, width: number, height: number }} at from the window's corner */
   const setPlace = (box, at) => {
@@ -141,7 +148,7 @@ export function createTemplateCanvas(document, main, editor) {
 
   const chosen = createControl('selected');
   const hovered = createControl('hover');
-  main.append(holder, drop);
+  main.append(holder, drop, carried);
 
   /** Points at `field`. The selected element keeps its own tab, and where the two tabs would meet only its tab shows.
    * @param {Element | null} field */
@@ -216,7 +223,7 @@ export function createTemplateCanvas(document, main, editor) {
     return { parent: target, before: before ?? null };
   };
 
-  /** A line where it lands and the outline of the element that holds it, or the whole of an empty element. @param {Element} field @param {ReturnType<typeof landing>} at */
+  /** A thick bar on the edge where it lands and the outline of the element that holds it, or the whole of an empty element. @param {Element} field @param {ReturnType<typeof landing>} at */
   const showDrop = (field, at) => {
     drop.hidden = !at;
     holder.hidden = !at;
@@ -228,8 +235,27 @@ export function createTemplateCanvas(document, main, editor) {
     drop.dataset.templateDrop = beside ? (across ? 'column' : 'row') : 'into';
     holder.hidden = !beside;
     setPlace(holder, at.parent.getBoundingClientRect());
-    const end = beside && !at.before;
-    setPlace(drop, { x: end && across ? box.right : box.x, y: end && !across ? box.bottom : box.y, width: box.width, height: box.height });
+    // The bar lies inside the edge of the element it lands beside, so the last one's is never cut off.
+    drop.toggleAttribute('data-template-drop-end', Boolean(beside) && !at.before);
+    setPlace(drop, box);
+  };
+
+  /** Draws the tile of `field`. @param {Element} field */
+  const carry = (field) => {
+    const name = document.createElement('span');
+    name.textContent = field.getAttribute('data-field-label') ?? 'Div';
+    carried.replaceChildren(createTemplateElementIcon(document, field.getAttribute('data-template-element') ?? 'div'), name);
+    carried.hidden = false;
+  };
+  /** Keeps the tile beside the pointer, off the bar it points at, on whichever side has room in the body shell.
+   * @param {number} x @param {number} y */
+  const placeCarried = (x, y) => {
+    const shell = main.getBoundingClientRect();
+    const size = carried.offsetWidth;
+    const gap = size / 4;
+    const from = (/** @type {number} */ at, /** @type {number} */ room) => Math.max(0, at + gap + size > room ? at - gap - size : at + gap);
+    carried.style.setProperty(`${PLACE}x`, `${from(x - shell.x, main.clientWidth) + main.scrollLeft}px`);
+    carried.style.setProperty(`${PLACE}y`, `${from(y - shell.y, main.clientHeight) + main.scrollTop}px`);
   };
 
   /** @type {{ field: Element, x: number, y: number, moved: boolean, at: ReturnType<typeof landing> } | null} */
@@ -238,6 +264,7 @@ export function createTemplateCanvas(document, main, editor) {
     drag?.field.removeAttribute('data-template-moving');
     main.removeAttribute('data-template-dragging');
     drop.hidden = true;
+    carried.hidden = true;
     holder.hidden = true;
     drag = null;
   };
@@ -250,11 +277,13 @@ export function createTemplateCanvas(document, main, editor) {
     control.move.addEventListener('pointermove', (event) => {
       if (!drag) return;
       if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_START) return;
+      if (!drag.moved) carry(drag.field);
       drag.moved = true;
       drag.field.setAttribute('data-template-moving', '');
       main.setAttribute('data-template-dragging', '');
       drag.at = landing(drag.field, event.clientX, event.clientY);
       showDrop(drag.field, drag.at);
+      placeCarried(event.clientX, event.clientY);
     });
     control.move.addEventListener('pointerup', () => {
       if (!drag) return;
