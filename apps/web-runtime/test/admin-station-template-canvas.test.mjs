@@ -134,6 +134,14 @@ test('the tabs and the browser hint are out of the way while an element moves', 
   assert.match(canvas, /drag = null;\s*place\(chosen\);\s*place\(hovered\);/);
 });
 
+test('the Main wrapper shows its icon and name, and each name is indented by its Layers level', () => {
+  assert.match(read('editor.js'), /shell\.append\(createTemplateElementName\(document, 'root', 'Main wrapper'\)\);/);
+  assert.match(canvas, /if \(canvas\) setLevels\(canvas, 1\);/);
+  assert.match(read('editor.css'), /padding-inline-start: calc\(var\(--wex-admin-template-level\) \* var\(--wex-editor-layers-indent\)\);/);
+  assert.match(read('preview.css'), /\.wex-admin-template-canvas > \.wex-admin-template-body-element__placeholder,/);
+  assert.match(read('preview.css'), /__placeholder \{\s*padding-inline-start: 0;/);
+});
+
 test('a small square tile with the moved element\'s icon and name follows the pointer', () => {
   assert.match(canvas, /createTemplateElementIcon\(document, field\.getAttribute\('data-template-element'\)/);
   assert.match(canvas, /if \(!drag\.moved\) carry\(drag\.field\);/);

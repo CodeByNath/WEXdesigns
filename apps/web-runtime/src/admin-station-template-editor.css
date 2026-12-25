@@ -80,10 +80,16 @@
   color: var(--wex-color-text-primary);
 }
 
-/* Its icon and name, which a Div keeps above the elements it holds, so it is always seen (Owner-directed). */
+/* Its icon and name, which the Main wrapper and a Div keep above the elements they hold, so they are always seen. One
+ * Layers indent for each element around it shows what it is inside (Owner-directed); the element keeps its width. */
 .wex-admin-template-body-element__placeholder {
   display: flex;
   align-items: center;
+  color: var(--wex-color-text-primary);
+}
+
+.wex-admin-template-body-element > .wex-admin-template-body-element__placeholder {
+  padding-inline-start: calc(var(--wex-admin-template-level) * var(--wex-editor-layers-indent));
 }
 
 .wex-admin-template-body-element__placeholder > svg {

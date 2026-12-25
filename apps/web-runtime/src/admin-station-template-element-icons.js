@@ -10,6 +10,15 @@ export function createTemplateElementIcon(document, type) {
   return createSystemIcon(document, 'star');
 }
 
+/** An element's icon and name in the body shell. @param {Document} document @param {string} type @param {string} label */
+export function createTemplateElementName(document, type, label) {
+  const name = document.createElement('span');
+  name.className = 'wex-admin-template-body-element__placeholder wex-type-body-small-regular';
+  name.setAttribute('aria-hidden', 'true');
+  name.append(createTemplateElementIcon(document, type), document.createTextNode(label));
+  return name;
+}
+
 /** Visible empty element in the body shell. No invented product content or uploaded media.
  * @param {Document} document @param {string} type @param {string} label */
 export function createTemplateBodyElement(document, type, label) {
@@ -18,10 +27,6 @@ export function createTemplateBodyElement(document, type, label) {
   element.dataset.templateElement = type;
   element.dataset.fieldLabel = label;
   element.setAttribute('aria-label', label);
-  const placeholder = document.createElement('span');
-  placeholder.className = 'wex-admin-template-body-element__placeholder wex-type-body-small-regular';
-  placeholder.setAttribute('aria-hidden', 'true');
-  placeholder.append(createTemplateElementIcon(document, type), document.createTextNode(label));
-  element.append(placeholder);
+  element.append(createTemplateElementName(document, type, label));
   return element;
 }

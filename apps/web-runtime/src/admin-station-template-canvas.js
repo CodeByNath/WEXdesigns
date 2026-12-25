@@ -167,14 +167,24 @@ export function createTemplateCanvas(document, main, editor) {
     hovered.frame.toggleAttribute('data-template-control-plain', meet);
   };
 
+  /** Tells the stylesheet how deep each element is, as its Layers level, to indent its icon and name.
+   * @param {Element} parent @param {number} level */
+  const setLevels = (parent, level) => {
+    for (const element of templateElementsIn(parent)) {
+      if (element instanceof HTMLElement) element.style.setProperty('--wex-admin-template-level', String(level));
+      setLevels(element, level + 1);
+    }
+  };
+
   /** The selected element or its place changed. */
   const refresh = () => {
     const field = editor.selected();
     const form = field?.closest('[data-admin-template-editor]');
     chosen.field = field && form?.querySelector('.wex-admin-template-canvas') ? field : null;
+    const canvas = form?.querySelector('.wex-admin-template-canvas');
+    if (canvas) setLevels(canvas, 1);
     place(chosen);
     hover(null);
-    const canvas = form?.querySelector('.wex-admin-template-canvas');
     if (canvas) observer?.observe(canvas);
   };
   const View = document.defaultView;

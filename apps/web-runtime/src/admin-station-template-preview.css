@@ -1,6 +1,6 @@
 /* The template editor's preview (Owner-directed, 24 December 2026): the page alone, under the top bar. The Editor, the
  * Sidebar and the logo square are out of the way, and nothing of the editor is drawn on the page: no selection ring, no
- * dashed frames, no dimming. An element's stand-in icon and name stay until elements hold content of their own; a Div that holds elements shows only them. The page is the canvas itself, so it always has the unsaved changes. */
+ * dashed frames, no dimming. An element's stand-in icon and name stay until elements hold content of their own; a Div that holds elements shows only them, and the Main wrapper's name and the indents are left out. The page is the canvas itself, so it always has the unsaved changes. */
 .wex-admin-shell[data-admin-modal="open"]:has([data-template-previewing]) > .wex-admin-shell__sidebar {
   display: none;
 }
@@ -29,6 +29,11 @@
   opacity: 1;
 }
 
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-canvas > .wex-admin-template-body-element__placeholder,
 .wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-body-element:has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {
   display: none;
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-body-element > .wex-admin-template-body-element__placeholder {
+  padding-inline-start: 0;
 }

@@ -1,3 +1,4 @@
+import { createTemplateElementName } from './admin-station-template-element-icons.js';
 import { openAdminModalEditor } from './admin-station-modal-editor.js';
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createSectionHead, createSectionNav } from './admin-station-product-sections.js';
@@ -82,6 +83,8 @@ function templateEditor(document, name, path) {
   shell.dataset.fieldName = id;
   shell.dataset.fieldLabel = name;
   shell.setAttribute('aria-label', `${name} shell`);
+  // The Main wrapper shows its icon and name, as every Div (Owner-directed).
+  shell.append(createTemplateElementName(document, 'root', 'Main wrapper'));
   // No heading in the editor view (Owner-directed): the shell starts at the top of the body shell.
   // Only the Header is built for now (Owner-directed): the other kinds' body shells stay empty until the Header is
   // settled and carried over.

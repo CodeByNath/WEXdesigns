@@ -299,6 +299,9 @@ element, and the new element is then dragged where it belongs. Nothing can be dr
 
 A Div keeps its icon and name in the body shell when it holds elements, above them (Owner-directed, 25 December 2026), so
 it is always seen, pointed at and dropped into. Preview leaves them out and shows only what it holds.
+The Main wrapper has its icon and name there too, the first row, never dimmed and not in Preview. Every other icon and
+name is indented by one `--wex-editor-layers-indent` for each element around it, as in Layers, so what is inside a Div is
+seen (Owner-directed, 25 December 2026). Only the icon and name move: the element keeps its width, and Preview has no indent.
 
 An element narrower than the dropdown is outlined as wide as it.
 The outline is the dropdown's frame there: it has no border or shadow of its own, and its elements stand four in a row.

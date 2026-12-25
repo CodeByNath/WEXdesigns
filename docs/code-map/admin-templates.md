@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: The Main wrapper shows its icon and name in the body shell (`createTemplateElementName`), and each name is
+  indented by its Layers level (`setLevels` in `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-25: Selecting an element puts the others at 50% opacity, not the Divs around it; the Div it is moved over
   returns to full (`focusLanding` in `admin-station-template-canvas.js` and `.css`, ADR 0043).
 - 2026-12-25: A Div keeps its icon and name in the body shell when it holds elements; Preview leaves them
