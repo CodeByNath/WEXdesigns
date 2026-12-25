@@ -7,9 +7,10 @@ import { templateStoreFor } from './admin-station-template-configuration.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
 import { createTemplateLayerPicker } from './admin-station-template-layer-picker.js';
 import { createTemplateProperties } from './admin-station-template-properties.js';
+import { showTemplateText } from './admin-station-template-text.js';
 import { attributeDevice, showTemplateDevice } from './admin-station-template-responsive.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
-import { latestPropertyChange, noteLayoutChange, undoTemplateChange } from './admin-station-template-history.js';
+import { endTyping, latestPropertyChange, noteLayoutChange, undoTemplateChange } from './admin-station-template-history.js';
 
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
@@ -259,11 +260,12 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
       general.querySelector(`[data-form-tab="${tab}"]`)?.replaceChildren(...sections);
     }
   };
-  /** Shows every div as it is on the chosen device. */
+  /** Shows every element as it is on the chosen device. */
   const showDevice = () => {
     const editor = form();
     if (!editor) return;
     showTemplateDevice(editor, DEVICE_PROPERTIES, devices.current());
+    showTemplateText(editor, devices.current());
     colours.show(editor);
   };
   devices.onChange(() => {
@@ -350,6 +352,8 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
   bar.onPersist(async (action) => {
     const store = templateStoreFor(form());
     if (!store) return;
+    // What is typed after a save is a step of its own, so Undo comes back to what was saved.
+    if (selected) endTyping(selected);
     const writing = store.persist(action);
     refreshBar();
     const result = await writing;

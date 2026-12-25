@@ -29,4 +29,9 @@ test('a choice names a WEX token, never a value, and Default is no choice', () =
   assert.equal(accepts([{ ...padding, family: 'colour', addedColours: true }], [div]), true);
   assert.equal(choosing({ code: '8', name: '8' }, { code: '8', name: 'Eight' }), false);
   assert.equal(accepts([{ ...padding, control: 'switch' }], [div]), false);
+  // A choice may limit another property, to what that one has.
+  const role = (code) => ({ ...padding, id: 'role', base: '8', choices: [{ code: '8', name: '8', limits: { padding: [code] } }] });
+  assert.equal(accepts([padding, role('8')], [div]), true);
+  assert.equal(accepts([padding, role('9')], [div]), false);
+  assert.equal(accepts([{ ...padding, base: '9' }], [div]), false);
 });

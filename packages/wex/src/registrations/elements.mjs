@@ -27,6 +27,17 @@ const colours = [
   ['red', 'Error 1'], ['red-dark', 'Error 2'], ['red-light', 'Error 3'],
 ].map(([code, name]) => choice(code, name, `--wex-color-${code}`));
 
+/** The Foundation's type sets (`typography/`), named as on the Foundation page, each with the weights it has. One sets the size,
+ * line height, letter spacing and primary weight together; its token here is its size. */
+const types = [
+  ['heading', 'Heading', ['light', 'regular', 'semibold']], ['title', 'Title', ['light', 'regular', 'semibold']],
+  ['navigation', 'Navigation', ['semibold']], ['body', 'Body', ['light', 'regular']],
+].flatMap(([set, name, weight]) => [['large', 'Large'], ['default', 'Default'], ['small', 'Small']].map(([tier, tierName]) =>
+  ({ ...choice(`${set}-${tier}`, `${name} ${tierName}`, `--wex-type-${set}-${tier}-font-size`), limits: { weight } })));
+
+/** @param {string} token @param {string[]} sizes */
+const scale = (token, sizes) => sizes.map((size) => choice(size, size, `--wex-type-${token}-${size}`));
+
 const properties = [
   // What the element is on the page, for browsers, search and screen readers. The tags and their order are the Owner's list.
   { id: 'tag', family: 'element', name: 'Element', control: 'dropdown', devices: 'all',
@@ -66,11 +77,26 @@ const properties = [
   { id: 'border-color', family: 'colour', name: 'Colour', label: 'Border colour', control: 'dropdown', devices: 'follow', addedColours: true,
     choices: [['subtle', 'Subtle'], ['primary', 'Primary'], ['strong', 'Strong'], ['interactive', 'Interactive']]
       .map(([code, name]) => choice(code, name, `--wex-color-border-${code}`)) },
+  // Text: one element that becomes any of the Foundation's types, whose values can then be changed (Owner-directed, 26 December 2026).
+  { id: 'type', family: 'typography', name: 'Type', control: 'dropdown', devices: 'follow', base: 'body-default', choices: types },
+  { id: 'size', family: 'typography', name: 'Size', control: 'dropdown', devices: 'follow',
+    choices: scale('size', ['12', '14', '16', '18', '20', '24', '28', '32', '36', '42', '48', '54', '60', '68', '76', '84', '92']) },
+  { id: 'weight', family: 'typography', name: 'Weight', control: 'dropdown', devices: 'follow',
+    choices: [['light', 'Light'], ['regular', 'Regular'], ['semibold', 'SemiBold']].map(([code, name]) => choice(code, name, `--wex-type-weight-${code}`)) },
+  { id: 'style', family: 'typography', name: 'Style', control: 'buttons', devices: 'follow',
+    choices: [choice('normal', 'Normal', '--wex-type-style-normal'), choice('italic', 'Italic', '--wex-type-style-italic')] },
+  { id: 'line-height', family: 'typography', name: 'Line height', control: 'dropdown', devices: 'follow',
+    choices: scale('line-height', ['16', '18', '20', '22', '24', '26', '28', '30', '32', '36', '40', '44', '48', '50', '52', '56', '60', '64', '72', '80', '88', '96']) },
+  { id: 'text-align', family: 'typography', name: 'Align', label: 'Text align', control: 'buttons', devices: 'follow', choices: [
+    choice('start', 'Left', undefined, 'alignment-left'), choice('center', 'Centre', undefined, 'alignment-center'),
+    choice('end', 'Right', undefined, 'alignment-right'), choice('justify', 'Justify', undefined, 'alignment-justify'),
+  ] },
+  { id: 'text-color', family: 'colour', name: 'Colour', label: 'Text colour', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
   { id: 'visibility', family: 'visibility', name: 'Visibility', control: 'switch', devices: 'separate',
     choices: [choice('show', 'Show'), choice('hide', 'Hide')] },
 ];
 
-/** Div is what a template's Main wrapper is too. Text, Image and Icon have no properties yet. */
+/** Div is what a template's Main wrapper is too. Image and Icon have no properties yet. */
 const elements = [
   { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon'], sections: [
     { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
@@ -79,7 +105,12 @@ const elements = [
     { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
     { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
   ] },
-  { type: 'text', name: 'Text', children: [], sections: [] },
+  { type: 'text', name: 'Text', children: [], content: 'text', sections: [
+    { tab: 'settings', title: 'Content', properties: ['type'] },
+    { tab: 'settings', title: 'Typography', properties: ['size', 'weight', 'style', 'line-height', 'text-align'] },
+    { tab: 'settings', title: 'Appearance', properties: ['text-color'] },
+    { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
+  ] },
   { type: 'image', name: 'Image', children: [], sections: [] },
   { type: 'icon', name: 'Icon', children: [], sections: [] },
 ];

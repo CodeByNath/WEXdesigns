@@ -26,7 +26,20 @@ test('what the registration does not have is found, at any depth', () => {
   assert.equal(unregistered(element('a', 'div', { desktop: { background: 'added-mf3k2-abc123', 'border-color': 'added-x' } })), 0);
   for (const wrong of [
     element('b', 'div', { desktop: { padding: 'added-x' } }), element('b', 'div', { all: { background: 'added-x' } }),
-    element('b', 'video'), element('b', 'text', { desktop: { padding: '8' } }), element('b', 'text', {}, [element('c')]),
+    element('b', 'video'), element('b', 'text', { desktop: { padding: '8' } }), { ...element('b'), content: { kind: 'static', text: 'Hi' } }, element('b', 'text', {}, [element('c')]),
     element('b', 'div', { desktop: { padding: '9' } }), element('b', 'div', { desktop: { padding: '8px' } }), element('b', 'div', { desktop: { tag: 'nav' } }), element('b', 'div', { all: { padding: '8' } }),
   ]) assert.ok(unregistered(element('a', 'div', {}, [wrong])) > 0, JSON.stringify(wrong));
+});
+
+test('a Text holds words, and only the weights its type has on that device', () => {
+  const found = (root) => unregisteredInTemplate(WexTemplateConfigurationSchema.parse(template(element('a', 'div', {}, [root]))), registration).length;
+  const words = { kind: 'static', text: 'Words' };
+  assert.equal(found({ ...element('b', 'text'), content: words }), 0);
+  for (const wrong of [{ kind: 'static', text: '' }, { kind: 'other', text: 'a' }, { ...words, html: '<b>' }]) assert.equal(accepts(template({ ...element('b', 'text'), content: wrong })), false);
+  assert.equal(found(element('b', 'text', { desktop: { type: 'heading-large', weight: 'semibold' } })), 0);
+  assert.equal(found(element('b', 'text', { desktop: { type: 'heading-large' }, mobile: { weight: 'semibold' } })), 0);
+  assert.equal(found(element('b', 'text', { desktop: { type: 'body-large', weight: 'semibold' } })), 1);
+  // With no type it is Body Default.
+  assert.equal(found(element('b', 'text', { desktop: { weight: 'semibold' } })), 1);
+  assert.equal(found(element('b', 'text', { desktop: { type: 'heading-large' }, tablet: { type: 'navigation-small', weight: 'light' } })), 1);
 });

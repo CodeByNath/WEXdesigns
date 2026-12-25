@@ -83,6 +83,20 @@ test('a template is read as its elements and choices, and builds the same canvas
   assert.equal(templateChangeCount(other.editor), 0);
 });
 
+test('a Text is kept with its words, and without a weight its type does not have', () => {
+  const { editor, root } = header();
+  const field = addTemplateElement(root, 'text', 'Text');
+  field.setAttribute('data-template-text', 'One\nTwo');
+  field.setAttribute(deviceAttribute('desktop', 'type'), 'body-large');
+  field.setAttribute(deviceAttribute('desktop', 'weight'), 'semibold');
+  const [kept] = readTemplate(editor).root.children;
+  assert.deepEqual([kept.content, kept.settings], [{ kind: 'static', text: 'One\nTwo' }, { desktop: { type: 'body-large' } }]);
+  const other = header();
+  applyTemplate(other.editor, readTemplate(editor));
+  assert.deepEqual(readTemplate(other.editor), readTemplate(editor));
+  assert.equal(other.root.children[0].getAttribute('data-template-text'), 'One\nTwo');
+});
+
 test('Save and Publish keep a template that opens again, and are offered only when there is something to write', async () => {
   const kept = storage();
   const first = header();

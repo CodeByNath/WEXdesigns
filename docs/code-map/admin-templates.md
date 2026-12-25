@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: The Text element: its words, a Foundation type and that type's values (ADR 0046): `admin-station-template-text.js`
+  and `.css`, `limits` and `base` in the registration contract, `trackTyping` in `admin-station-template-history.js`.
 - 2026-12-26: Colours changed or added on the Foundation page reach Background and Border colour (ADR 0046):
   `admin-station-template-colours.js`, `addedColours` in `packages/wex/src/registrations/elements.mjs`, `withAdded` in
   `admin-station-template-properties.js`.

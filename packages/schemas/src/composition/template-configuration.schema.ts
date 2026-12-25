@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
+import { allowedPropertyChoices, WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
 
 /**
  * WEX Template configuration v1: one website part as WEX keeps it, its elements in order and what was chosen for each. A
@@ -20,9 +20,20 @@ export const WexTemplateElementIdSchema = z.string().regex(/^el-[a-z2-7]{16}$/);
 /** What a setting was chosen for: one device, or `all` when it cannot differ by device. */
 export const WexTemplateSettingScopeSchema = z.enum(['all', 'desktop', 'tablet', 'mobile']);
 
+/** The most characters one Text holds. */
+export const WEX_TEMPLATE_TEXT_MAX = 5000;
+
+/** What an element holds of its own, apart from how it looks. `static` is typed in WEX. */
+export const WexTemplateContentSchema = z.object({
+  kind: z.literal('static'),
+  text: z.string().min(1).max(WEX_TEMPLATE_TEXT_MAX),
+}).strict();
+
 export interface WexTemplateElement {
   id: string;
   type: string;
+  /** Absent while nothing is typed. */
+  content?: z.infer<typeof WexTemplateContentSchema> | undefined;
   /** The chosen codes by property, for each scope that has any. */
   settings: Partial<Record<WexTemplateSettingScope, Record<string, string>>>;
   children: WexTemplateElement[];
@@ -31,6 +42,7 @@ export interface WexTemplateElement {
 export const WexTemplateElementSchema: z.ZodType<WexTemplateElement> = z.lazy(() => z.object({
   id: WexTemplateElementIdSchema,
   type: CodeSchema,
+  content: WexTemplateContentSchema.optional(),
   settings: z.partialRecord(WexTemplateSettingScopeSchema, z.record(CodeSchema, ChosenSchema)),
   children: z.array(WexTemplateElementSchema),
 }).strict());
@@ -55,24 +67,31 @@ function elementsIn(element: WexTemplateElement): WexTemplateElement[] {
 
 /**
  * What in a template the registration does not have: an element, one held where it may not be, a property the element does
- * not have, a choice, or one made for the wrong scope. Empty when it all is registered. An added colour is not looked up: the
+ * not have, a choice, one made for the wrong scope or one its others rule out, or content it cannot hold. Empty when it all is registered. An added colour is not looked up: the
  * business may remove one that a template still names.
  */
 export function unregisteredInTemplate(configuration: WexTemplateConfiguration, registration: WexElementRegistration): string[] {
   const properties = new Map(registration.properties.map((property) => [property.id, property]));
-  return elementsIn(configuration.root).flatMap(({ id, type, settings, children }) => {
+  return elementsIn(configuration.root).flatMap(({ id, type, content, settings, children }) => {
     const definition = registration.elements.find((element) => element.type === type);
     if (!definition) return [`${id}: element ${type}`];
     const own = new Set(definition.sections.flatMap((section) => section.properties));
     const held = children.filter((child) => !definition.children.includes(child.type)).map((child) => `${id}: ${type} holds ${child.type}`);
+    const wrongContent = content && definition.content !== 'text' ? [`${id}: ${type} holds text`] : [];
+    // On a device, what it has there or follows from a wider one.
+    const onDevice = (scope: string) => (property: string) => {
+      const scopes = ['mobile', 'tablet', 'desktop'] as const;
+      const from = scopes.findIndex((each) => each === scope);
+      return from < 0 ? settings.all?.[property] ?? null : scopes.slice(from).map((each) => settings[each]?.[property]).find(Boolean) ?? null;
+    };
     const chosen = Object.entries(settings).flatMap(([scope, choices]) => Object.entries(choices).flatMap(([name, code]) => {
       const property = own.has(name) ? properties.get(name) : undefined;
-      const known = property?.choices.some((choice) => choice.code === code)
+      const known = allowedPropertyChoices(registration, type, name, onDevice(scope)).some((choice) => choice.code === code)
         || (property?.addedColours && code.startsWith(WEX_ADDED_COLOUR_PREFIX));
       const allowed = property && known && (property.devices === 'all') === (scope === 'all');
       return allowed ? [] : [`${id}: ${scope} ${name} ${code}`];
     }));
-    return [...held, ...chosen];
+    return [...held, ...wrongContent, ...chosen];
   });
 }
 

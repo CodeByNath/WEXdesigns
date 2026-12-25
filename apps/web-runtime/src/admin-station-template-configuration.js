@@ -10,6 +10,7 @@ import { createTemplateBodyElement } from './admin-station-template-element-icon
 import { templateElementId, templateElementsIn, templateElementType } from './admin-station-template-elements.js';
 import { templateChangeCount, undoAllTemplateChanges } from './admin-station-template-history.js';
 import { settingAttribute } from './admin-station-template-responsive.js';
+import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
 
 /**
  * Saving a template (`wex-template-configuration@1`, `@weerax/schemas`, ADR 0047). The canvas holds the one state that
@@ -28,7 +29,7 @@ import { settingAttribute } from './admin-station-template-responsive.js';
 /** The settings of `field` and the attribute each is kept in, for every scope. @param {Element} field */
 const settingsOf = (field) => registeredProperties(templateElementType(field)).flatMap((property) =>
   (property.devices === 'all' ? /** @type {const} */ (['all']) : /** @type {const} */ (['desktop', 'tablet', 'mobile']))
-    .map((scope) => ({ scope, id: property.id, attribute: settingAttribute(property, scope === 'all' ? 'desktop' : scope) })));
+    .map((scope) => ({ scope, property, id: property.id, attribute: settingAttribute(property, scope === 'all' ? 'desktop' : scope) })));
 
 /** @param {Element} editor */
 const rootOf = (editor) => editor.querySelector(':scope > .wex-admin-template-canvas');
@@ -37,11 +38,13 @@ const rootOf = (editor) => editor.querySelector(':scope > .wex-admin-template-ca
 function readElement(field) {
   /** @type {TemplateElement['settings']} */
   const settings = {};
-  for (const { scope, id, attribute } of settingsOf(field)) {
+  for (const { scope, property, id, attribute } of settingsOf(field)) {
     const code = field.getAttribute(attribute);
-    if (code !== null) (settings[scope] ??= {})[id] = code;
+    // One the element's other choices rule out is not in effect, so it is not stored.
+    if (code !== null && (scope === 'all' || countsOnDevice(field, property, scope, code))) (settings[scope] ??= {})[id] = code;
   }
-  return { id: templateElementId(field), type: templateElementType(field), settings, children: templateElementsIn(field).map(readElement) };
+  const text = holdsText(field) ? field.getAttribute(TEMPLATE_TEXT) : null;
+  return { id: templateElementId(field), type: templateElementType(field), ...(text === null ? {} : { content: { kind: 'static', text } }), settings, children: templateElementsIn(field).map(readElement) };
 }
 
 /** The template as it stands on the canvas. @param {Element} editor @returns {Template} */
@@ -57,8 +60,10 @@ export function readTemplate(editor) {
 }
 
 /** @param {Element} field @param {TemplateElement} element */
-function buildElement(field, { id, settings, children }) {
+function buildElement(field, { id, content, settings, children }) {
   field.setAttribute('data-field-name', id);
+  if (content) field.setAttribute(TEMPLATE_TEXT, content.text);
+  else field.removeAttribute(TEMPLATE_TEXT);
   for (const { scope, id: property, attribute } of settingsOf(field)) {
     const code = settings[scope]?.[property];
     if (code === undefined) field.removeAttribute(attribute);

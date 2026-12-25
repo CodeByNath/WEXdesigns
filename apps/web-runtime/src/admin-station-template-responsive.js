@@ -37,10 +37,10 @@ export function valueOnDevice(field, property, device) {
   return value !== null || !wider ? { value, from: device } : valueOnDevice(field, property, wider);
 }
 
-/** Shows `editor`'s divs as they are on `device`. @param {Element} editor
+/** Shows `editor`'s elements as they are on `device`. @param {Element} editor
  * @param {{ follow: ReadonlyArray<string>, separate: ReadonlyArray<string> }} properties @param {TemplateDevice} device */
 export function showTemplateDevice(editor, { follow, separate }, device) {
-  for (const field of editor.querySelectorAll('.wex-admin-template-canvas, [data-template-element="div"]')) {
+  for (const field of editor.querySelectorAll('.wex-admin-template-canvas, [data-template-element]')) {
     /** @param {string} property @param {string | null} value */
     const show = (property, value) => {
       if (value === null) field.removeAttribute(`data-template-${property}`);

@@ -5,13 +5,14 @@ import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
 import { templateElementType } from './admin-station-template-elements.js';
 import { trackPropertyChange } from './admin-station-template-history.js';
 import { settingAttribute, valueOnDevice } from './admin-station-template-responsive.js';
+import { choicesOnDevice, createTextField, holdsText } from './admin-station-template-text.js';
 
 /**
  * An element's settings (Owner-directed, 25 December 2026). Which it has, their sections and their choices are the WEX
  * Element registration's (ADR 0046); the controls are the shared ones. A row has the name at the start and the control at the
  * end. The Main wrapper is a div, so it and every new Div have the same. A choice is kept on the element for the device it is
  * made on (`admin-station-template-responsive.js`), and `admin-station-template-properties.css` draws the shown device's from
- * its WEX token.
+ * its WEX token, `admin-station-template-text.css` a Text's.
  * @typedef {import('./admin-station-template-responsive.js').TemplateDevice} TemplateDevice
  * @typedef {import('./admin-station-element-registration.js').Property} Property
  * @typedef {import('@weerax/schemas').WexPropertyChoice} Choice
@@ -27,10 +28,12 @@ function withAdded(property, added, value) {
   return { ...property, choices };
 }
 
-/** A row, drawn again after each choice. `state` gives the control's value and what it follows.
+/** A row, drawn again after each choice, and with it the others in `drawn` when the choice limits theirs. `state` gives the
+ * control's value, what it follows and, where its choices are limited, those it has.
  * @param {Document} document @param {Element} field @param {Property} property @param {string} name @param {string} label
- * @param {string} attribute @param {() => { value: string | null, follows: string }} state @param {ReadonlyArray<Choice>} [added] */
-function propertyRow(document, field, property, name, label, attribute, state, added = []) {
+ * @param {string} attribute @param {() => { value: string | null, follows: string, choices?: Choice[] }} state
+ * @param {Set<() => void>} drawn @param {ReadonlyArray<Choice>} [added] */
+function propertyRow(document, field, property, name, label, attribute, state, drawn, added = []) {
   const row = document.createElement('div');
   row.className = 'wex-admin-template-property';
   row.dataset.templateProperty = property.id;
@@ -38,16 +41,18 @@ function propertyRow(document, field, property, name, label, attribute, state, a
   text.className = 'wex-type-body-small-regular';
   text.textContent = name;
   const draw = () => {
-    const { value, follows } = state();
+    const { value, follows, choices = property.choices } = state();
     row.toggleAttribute('data-template-follows', follows !== '');
-    row.replaceChildren(text, createPropertyControl(document, withAdded(property, added, value), { label, value, follows, onChoose: (code) => {
+    row.replaceChildren(text, createPropertyControl(document, withAdded({ ...property, choices }, added, value), { label, value, follows, onChoose: (code) => {
       trackPropertyChange(field, attribute, code);
-      draw();
+      if (property.choices.some(({ limits }) => limits)) drawn.forEach((each) => each());
+      else draw();
       // The control is drawn again, so the focus goes on to the same place in it.
       const place = property.control === 'buttons' ? `[data-choice="${code ?? 'default'}"]` : 'button';
       /** @type {HTMLElement | null} */ (row.querySelector(place))?.focus();
     } }));
   };
+  drawn.add(draw);
   draw();
   return row;
 }
@@ -55,25 +60,28 @@ function propertyRow(document, field, property, name, label, attribute, state, a
 /** A property's rows: one, or one for each device when each is on its own. On Tablet and Mobile, one with no value of its own
  * shows the one it follows, in grey; Default follows again.
  * @param {Document} document @param {Element} field @param {TemplateDevice} device @param {Property} property
- * @param {ReadonlyArray<Choice>} added */
-function propertyRows(document, field, device, property, added) {
+ * @param {ReadonlyArray<Choice>} added @param {Set<() => void>} drawn */
+function propertyRows(document, field, device, property, added, drawn) {
   const { id, name, label = name, devices, choices } = property;
   if (devices === 'separate') {
     return TEMPLATE_DEVICES.map(([each, , eachName]) => {
       const attribute = settingAttribute(property, each);
       return propertyRow(document, field, property, eachName, `${choices[0]?.name} on ${eachName}`, attribute,
-        () => ({ value: field.getAttribute(attribute), follows: '' }));
+        () => ({ value: field.getAttribute(attribute), follows: '' }), drawn);
     });
   }
   if (devices === 'all') {
     const attribute = settingAttribute(property, device);
-    return [propertyRow(document, field, property, name, label, attribute, () => ({ value: field.getAttribute(attribute), follows: '' }))];
+    return [propertyRow(document, field, property, name, label, attribute, () => ({ value: field.getAttribute(attribute), follows: '' }), drawn)];
   }
   return [propertyRow(document, field, property, name, label, settingAttribute(property, device), () => {
     // Nothing chosen on any device is followed from Desktop too.
     const { value, from } = valueOnDevice(field, id, device);
-    return { value, follows: from === device ? '' : `, as on ${TEMPLATE_DEVICES.find(([key]) => key === from)?.[2]}` };
-  }, added)];
+    const allowed = choicesOnDevice(field, property, device);
+    // One its type does not have is not in effect.
+    if (allowed.length < choices.length && !allowed.some(({ code }) => code === value)) return { value: null, follows: '', choices: allowed };
+    return { value, follows: from === device ? '' : `, as on ${TEMPLATE_DEVICES.find(([key]) => key === from)?.[2]}`, choices: allowed };
+  }, drawn, added)];
 }
 
 /** The devices in a section's title, one switch with the top bar's (Owner-directed): the Editor track's icon buttons.
@@ -94,8 +102,12 @@ const closed = new Set();
  * @param {import('./admin-station-element-registration.js').ElementTab} tab @param {ReadonlyArray<Choice>} added the
  * business's added colours */
 export function createTemplateProperties(document, field, devices, tab, added) {
-  return registeredSections(templateElementType(field), tab).map(({ title, properties }) => createSection(document, title,
-    properties.flatMap((property) => propertyRows(document, field, devices.current(), property, added)),
+  /** @type {Set<() => void>} */
+  const drawn = new Set();
+  // A Text's words come first, in its first section.
+  const words = tab === 'settings' && holdsText(field) ? [createTextField(document, field)] : [];
+  return registeredSections(templateElementType(field), tab).map(({ title, properties }, index) => createSection(document, title,
+    [...(index === 0 ? words : []), ...properties.flatMap((property) => propertyRows(document, field, devices.current(), property, added, drawn))],
     properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined));
 }
 

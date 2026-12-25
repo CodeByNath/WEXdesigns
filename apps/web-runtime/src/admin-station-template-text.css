@@ -1,0 +1,135 @@
+/* The Text element (`admin-station-template-text.js`; Owner-directed, 26 December 2026): the Foundation's types and the values
+ * changed on top of them, each one WEX token. With nothing chosen it is Body Default in the theme's text colour, on what is
+ * behind it. A colour the business changed or added is drawn as a div's is. */
+.wex-admin-template-body-element[data-template-element="text"] {
+  --wex-admin-template-added-text: initial;
+  background: transparent;
+  font-family: var(--wex-type-family-sans);
+  font-size: var(--wex-type-body-default-font-size);
+  font-weight: var(--wex-type-body-default-primary-weight);
+  font-style: var(--wex-type-style-normal);
+  line-height: var(--wex-type-body-default-line-height);
+  letter-spacing: var(--wex-type-body-default-letter-spacing);
+}
+
+/* The words, with their line breaks. Until there are any, its icon and name stand in for them and look as they will. */
+.wex-admin-template-text {
+  display: block;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.wex-admin-template-body-element[data-template-element="text"][data-template-text] > .wex-admin-template-body-element__placeholder {
+  display: none;
+}
+
+.wex-admin-template-body-element[data-template-element="text"]:not([data-template-text]) > .wex-admin-template-body-element__placeholder {
+  display: block;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.wex-admin-template-body-element[data-template-element="text"] > .wex-admin-template-body-element__placeholder > svg {
+  vertical-align: middle;
+}
+
+/* A type: its size, line height, letter spacing and primary weight together. */
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="heading-large"] { font-size: var(--wex-type-heading-large-font-size); font-weight: var(--wex-type-heading-large-primary-weight); line-height: var(--wex-type-heading-large-line-height); letter-spacing: var(--wex-type-heading-large-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="heading-default"] { font-size: var(--wex-type-heading-default-font-size); font-weight: var(--wex-type-heading-default-primary-weight); line-height: var(--wex-type-heading-default-line-height); letter-spacing: var(--wex-type-heading-default-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="heading-small"] { font-size: var(--wex-type-heading-small-font-size); font-weight: var(--wex-type-heading-small-primary-weight); line-height: var(--wex-type-heading-small-line-height); letter-spacing: var(--wex-type-heading-small-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="title-large"] { font-size: var(--wex-type-title-large-font-size); font-weight: var(--wex-type-title-large-primary-weight); line-height: var(--wex-type-title-large-line-height); letter-spacing: var(--wex-type-title-large-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="title-default"] { font-size: var(--wex-type-title-default-font-size); font-weight: var(--wex-type-title-default-primary-weight); line-height: var(--wex-type-title-default-line-height); letter-spacing: var(--wex-type-title-default-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="title-small"] { font-size: var(--wex-type-title-small-font-size); font-weight: var(--wex-type-title-small-primary-weight); line-height: var(--wex-type-title-small-line-height); letter-spacing: var(--wex-type-title-small-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="navigation-large"] { font-size: var(--wex-type-navigation-large-font-size); font-weight: var(--wex-type-navigation-large-primary-weight); line-height: var(--wex-type-navigation-large-line-height); letter-spacing: var(--wex-type-navigation-large-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="navigation-default"] { font-size: var(--wex-type-navigation-default-font-size); font-weight: var(--wex-type-navigation-default-primary-weight); line-height: var(--wex-type-navigation-default-line-height); letter-spacing: var(--wex-type-navigation-default-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="navigation-small"] { font-size: var(--wex-type-navigation-small-font-size); font-weight: var(--wex-type-navigation-small-primary-weight); line-height: var(--wex-type-navigation-small-line-height); letter-spacing: var(--wex-type-navigation-small-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="body-large"] { font-size: var(--wex-type-body-large-font-size); font-weight: var(--wex-type-body-large-primary-weight); line-height: var(--wex-type-body-large-line-height); letter-spacing: var(--wex-type-body-large-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="body-default"] { font-size: var(--wex-type-body-default-font-size); font-weight: var(--wex-type-body-default-primary-weight); line-height: var(--wex-type-body-default-line-height); letter-spacing: var(--wex-type-body-default-letter-spacing); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-type="body-small"] { font-size: var(--wex-type-body-small-font-size); font-weight: var(--wex-type-body-small-primary-weight); line-height: var(--wex-type-body-small-line-height); letter-spacing: var(--wex-type-body-small-letter-spacing); }
+
+/* A size of its own: the lines are then as high as the letters need, until a Line height is chosen. */
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="12"] { font-size: var(--wex-type-size-12); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="14"] { font-size: var(--wex-type-size-14); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="16"] { font-size: var(--wex-type-size-16); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="18"] { font-size: var(--wex-type-size-18); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="20"] { font-size: var(--wex-type-size-20); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="24"] { font-size: var(--wex-type-size-24); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="28"] { font-size: var(--wex-type-size-28); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="32"] { font-size: var(--wex-type-size-32); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="36"] { font-size: var(--wex-type-size-36); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="42"] { font-size: var(--wex-type-size-42); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="48"] { font-size: var(--wex-type-size-48); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="54"] { font-size: var(--wex-type-size-54); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="60"] { font-size: var(--wex-type-size-60); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="68"] { font-size: var(--wex-type-size-68); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="76"] { font-size: var(--wex-type-size-76); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="84"] { font-size: var(--wex-type-size-84); line-height: normal; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-size="92"] { font-size: var(--wex-type-size-92); line-height: normal; }
+
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="16"] { line-height: var(--wex-type-line-height-16); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="18"] { line-height: var(--wex-type-line-height-18); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="20"] { line-height: var(--wex-type-line-height-20); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="22"] { line-height: var(--wex-type-line-height-22); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="24"] { line-height: var(--wex-type-line-height-24); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="26"] { line-height: var(--wex-type-line-height-26); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="28"] { line-height: var(--wex-type-line-height-28); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="30"] { line-height: var(--wex-type-line-height-30); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="32"] { line-height: var(--wex-type-line-height-32); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="36"] { line-height: var(--wex-type-line-height-36); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="40"] { line-height: var(--wex-type-line-height-40); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="44"] { line-height: var(--wex-type-line-height-44); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="48"] { line-height: var(--wex-type-line-height-48); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="50"] { line-height: var(--wex-type-line-height-50); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="52"] { line-height: var(--wex-type-line-height-52); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="56"] { line-height: var(--wex-type-line-height-56); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="60"] { line-height: var(--wex-type-line-height-60); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="64"] { line-height: var(--wex-type-line-height-64); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="72"] { line-height: var(--wex-type-line-height-72); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="80"] { line-height: var(--wex-type-line-height-80); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="88"] { line-height: var(--wex-type-line-height-88); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-line-height="96"] { line-height: var(--wex-type-line-height-96); }
+
+.wex-admin-template-body-element[data-template-element="text"][data-template-weight="light"] { font-weight: var(--wex-type-weight-light); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-weight="regular"] { font-weight: var(--wex-type-weight-regular); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-weight="semibold"] { font-weight: var(--wex-type-weight-semibold); }
+
+.wex-admin-template-body-element[data-template-element="text"][data-template-style="normal"] { font-style: var(--wex-type-style-normal); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-style="italic"] { font-style: var(--wex-type-style-italic); }
+
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-align="start"] { text-align: start; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-align="center"] { text-align: center; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-align="end"] { text-align: end; }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-align="justify"] { text-align: justify; }
+
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="accent"] { color: var(--wex-admin-template-colour-accent, var(--wex-color-accent)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="accent-dark"] { color: var(--wex-admin-template-colour-accent-dark, var(--wex-color-accent-dark)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="accent-light"] { color: var(--wex-admin-template-colour-accent-light, var(--wex-color-accent-light)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="black"] { color: var(--wex-admin-template-colour-black, var(--wex-color-black)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="dark"] { color: var(--wex-admin-template-colour-dark, var(--wex-color-dark)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="dark-grey"] { color: var(--wex-admin-template-colour-dark-grey, var(--wex-color-dark-grey)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="white"] { color: var(--wex-admin-template-colour-white, var(--wex-color-white)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="light"] { color: var(--wex-admin-template-colour-light, var(--wex-color-light)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="light-grey"] { color: var(--wex-admin-template-colour-light-grey, var(--wex-color-light-grey)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="yellow"] { color: var(--wex-admin-template-colour-yellow, var(--wex-color-yellow)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="yellow-dark"] { color: var(--wex-admin-template-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="yellow-light"] { color: var(--wex-admin-template-colour-yellow-light, var(--wex-color-yellow-light)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="green"] { color: var(--wex-admin-template-colour-green, var(--wex-color-green)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="green-dark"] { color: var(--wex-admin-template-colour-green-dark, var(--wex-color-green-dark)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="green-light"] { color: var(--wex-admin-template-colour-green-light, var(--wex-color-green-light)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="red"] { color: var(--wex-admin-template-colour-red, var(--wex-color-red)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="red-dark"] { color: var(--wex-admin-template-colour-red-dark, var(--wex-color-red-dark)); }
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color="red-light"] { color: var(--wex-admin-template-colour-red-light, var(--wex-color-red-light)); }
+
+/* One the business has since removed leaves the words in the theme's text colour, so they are still read. */
+.wex-admin-template-body-element[data-template-element="text"][data-template-text-color^="added-"] { color: var(--wex-admin-template-added-text, var(--wex-color-text-primary)); }
+
+/* In the Editor, the words' field stands clear of the section's title by the half of its label that is above its border. */
+.wex-admin-template-properties > .wex-admin-outlined-field {
+  margin-block-start: var(--wex-space-12);
+}
+
+/* The Foundation's type names are longer than any other choice, so Type takes the room its short name leaves. */
+.wex-admin-template-property[data-template-property="type"] {
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, 4fr);
+}

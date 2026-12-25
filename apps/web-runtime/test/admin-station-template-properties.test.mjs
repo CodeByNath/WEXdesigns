@@ -15,7 +15,7 @@ const properties = sections.flatMap((section) => section.properties);
 const choices = (name) => properties.find(({ id }) => id === name).choices;
 const codes = (name) => choices(name).map(({ code }) => code);
 
-test('a div has its properties in sections, and Text, Image and Icon have none yet', () => {
+test('a div has its properties in sections, and Image and Icon have none yet', () => {
   assert.deepEqual(sections.map(({ title, properties: rows }) => [title, ...rows.map(({ name }) => name)]), [
     ['Content', 'Element', 'Width', 'Content width', 'Padding', 'Overflow'],
     ['Items', 'Direction', 'Justify', 'Align', 'Wrap', 'Column gap', 'Row gap'], ['Appearance', 'Background', 'Radius', 'Shadow'],
@@ -28,7 +28,7 @@ test('a div has its properties in sections, and Text, Image and Icon have none y
   for (const name of ['radius', 'shadow', 'border']) assert.equal(codes(name)[0], 'none');
   for (const name of ['padding', 'column-gap', 'row-gap']) assert.equal(codes(name)[0], '0');
   assert.deepEqual(codes('wrap'), ['no-wrap', 'wrap']);
-  for (const type of ['text', 'image', 'icon']) assert.deepEqual([...registeredSections(type, 'settings'), ...registeredSections(type, 'advanced')], []);
+  for (const type of ['image', 'icon']) assert.deepEqual([...registeredSections(type, 'settings'), ...registeredSections(type, 'advanced')], []);
 });
 
 test('the Foundation page and the registration name the colours and widths alike', () => {

@@ -34,9 +34,23 @@ value keeps the choice; no registered choice may begin so. A colour the business
 value. `admin-station-template-colours.js` hands these values to the body shell alone; the Studio's own colours never change.
 An added colour that was removed stays chosen, reads "Colour not found" and draws nothing.
 
+## Text
+
+Text is one element (Owner-directed, 26 December 2026). `Type` makes it any of the Foundation's twelve type sets (Heading, Title,
+Navigation and Body, each Large, Default and Small), and Size, Weight, Style, Line height, Align and Colour then change that
+type's values, each from the Foundation's own scale. There is no HTML tag to choose. With nothing chosen it is Body Default.
+
+- A choice may set `limits`: a type offers only the weights it has in the Foundation. `base` is the choice a property is the same
+  as with nothing chosen. A weight the type does not have on a device is not in effect, not stored, and is refused.
+- With a Size of its own and no Line height, the lines are as high as the letters need (`line-height: normal`).
+- Its words are `content`, never a property: the same on all devices, drawn as plain text with their line breaks. What is typed
+  in one go is one step back.
+
 ## Not decided
 
+- Which HTML tag a published Text gets, links, and marking single words.
+
 - The Foundation page reading the registration. Until then a test keeps its colour and width names the same.
-- Editable scopes for a property, and content properties for Text, Image and Icon.
+- Editable scopes for a property, and content for Image and Icon.
 - CSS kits. The rules that draw each choice are still written by hand in `admin-station-template-properties.css`; a test
   checks every choice has one that uses its registered token.

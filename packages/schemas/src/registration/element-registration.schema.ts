@@ -19,9 +19,11 @@ export const WexPropertyChoiceSchema = z.object({
   name: z.string().trim().min(1),
   token: z.string().regex(/^--wex-[a-z0-9-]+$/).optional(),
   icon: CodeSchema.optional(),
+  /** With this chosen, all that may be chosen for another property, by its id. */
+  limits: z.record(CodeSchema, z.array(CodeSchema).min(1)).optional(),
 }).strict();
 
-export const WexPropertyFamilySchema = z.enum(['element', 'layout', 'spacing', 'colour', 'geometry', 'shadow', 'visibility']);
+export const WexPropertyFamilySchema = z.enum(['element', 'typography', 'layout', 'spacing', 'colour', 'geometry', 'shadow', 'visibility']);
 
 /** Which shared control edits it. */
 export const WexPropertyControlSchema = z.enum(['dropdown', 'buttons', 'switch']);
@@ -42,20 +44,27 @@ export const WexPropertyRegistrationSchema = z.object({
   devices: WexPropertyDevicesSchema,
   /** Whether it also takes the colours the business added, after its own choices. */
   addedColours: z.literal(true).optional(),
+  /** The choice it is the same as with nothing chosen, where that sets limits. */
+  base: CodeSchema.optional(),
   choices: z.array(WexPropertyChoiceSchema).min(1)
     .refine((choices) => new Set(choices.map(({ code }) => code)).size === choices.length, 'Choice codes must be unique.'),
 }).strict()
   // Its first choice is on, and is what it has with nothing chosen.
   .refine(({ control, choices }) => control !== 'switch' || choices.length === 2, 'A switch has two choices.')
+  .refine(({ base, choices }) => !base || choices.some(({ code }) => code === base), 'The base is one of its choices.')
   .refine(({ addedColours, family }) => !addedColours || family === 'colour', 'Only a colour takes added colours.');
 
 export const WexElementTabSchema = z.enum(['settings', 'advanced']);
 
-/** `children` are the elements it may hold directly; with none it holds nothing. `sections` name properties by id. */
+/**
+ * `children` are the elements it may hold directly; with none it holds nothing. `content` is what it holds of its own: `text`,
+ * words, which are content and never a property. `sections` name properties by id.
+ */
 export const WexElementDefinitionSchema = z.object({
   type: CodeSchema,
   name: z.string().trim().min(1),
   children: z.array(CodeSchema),
+  content: z.literal('text').optional(),
   sections: z.array(z.object({
     tab: WexElementTabSchema,
     title: z.string().trim().min(1),
@@ -70,9 +79,13 @@ export const WexElementRegistrationSchema = z.object({
 }).strict().superRefine(({ properties, elements }, context) => {
   const ids = new Set(properties.map(({ id }) => id));
   const types = new Set(elements.map(({ type }) => type));
+  const codes = new Map(properties.map(({ id, choices }) => [id, new Set(choices.map(({ code }) => code))]));
   const fail = (message: string) => context.addIssue({ code: 'custom', message });
   if (ids.size !== properties.length) fail('A property is registered once.');
   if (types.size !== elements.length) fail('An element is registered once.');
+  for (const { id, choices } of properties) for (const { limits = {} } of choices) for (const [other, allowed] of Object.entries(limits)) {
+    if (other === id || !allowed.every((code) => codes.get(other)?.has(code))) fail(`${id} limits ${other} to what is not registered.`);
+  }
   for (const { type, children, sections } of elements) {
     const used = sections.flatMap((section) => section.properties);
     if (new Set(used).size !== used.length) fail(`${type} has a property twice.`);
@@ -86,3 +99,19 @@ export type WexPropertyRegistration = z.infer<typeof WexPropertyRegistrationSche
 export type WexElementTab = z.infer<typeof WexElementTabSchema>;
 export type WexElementDefinition = z.infer<typeof WexElementDefinitionSchema>;
 export type WexElementRegistration = z.infer<typeof WexElementRegistrationSchema>;
+
+/**
+ * What may be chosen for a property of an element while its others are what `chosen` says, null for nothing: the property's
+ * choices, less those another property's choice rules out.
+ */
+export function allowedPropertyChoices(
+  registration: WexElementRegistration, type: string, property: string, chosen: (id: string) => string | null,
+): WexPropertyChoice[] {
+  const own = new Set(registration.elements.find((element) => element.type === type)?.sections.flatMap((section) => section.properties));
+  const limits = registration.properties.filter(({ id }) => own.has(id)).flatMap(({ id, base, choices }) => {
+    const limit = choices.find(({ code }) => code === (chosen(id) ?? base))?.limits?.[property];
+    return limit ? [limit] : [];
+  });
+  const registered = own.has(property) ? registration.properties.find(({ id }) => id === property)?.choices ?? [] : [];
+  return registered.filter(({ code }) => limits.every((limit) => limit.includes(code)));
+}

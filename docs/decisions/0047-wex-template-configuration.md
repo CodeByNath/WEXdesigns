@@ -13,7 +13,8 @@ every page. The Owner decided that WEX edits and the other system stores and pub
 ## Decision
 
 1. **One record.** `wex-template-configuration@1` in `@weerax/schemas` holds a template's `id`, its `kind` and its `root`, the
-   Main wrapper: each element with its identity, type, chosen settings and children in order. It holds registered choices by
+   Main wrapper: each element with its identity, type, own content, chosen settings and children in order.
+   A Text's words are `{ kind: 'static', text }`, so words from a connected system can be another kind later. It holds registered choices by
    code for `desktop`, `tablet`, `mobile` or `all`; an absent one inherits. A colour the business added is
    `added-` and its id (ADR 0046). No visual value, token value, label or CSS.
 2. **Permanent identity.** An element gets `el-` and 16 random characters when it is made (80 bits), and keeps it when it is
@@ -36,4 +37,4 @@ every page. The Owner decided that WEX edits and the other system stores and pub
 
 - What the user sees when a save fails or a template cannot be read; today nothing on screen says so.
 - Listing templates made with Add New, so a saved one can be opened again; the cards show one of each kind.
-- Rollback, working with others at once, content for Text, Image and Icon, and what a published template renders.
+- Rollback, working with others at once, content for Image and Icon, and what a published template renders.

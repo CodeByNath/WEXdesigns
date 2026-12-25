@@ -43,8 +43,8 @@ test('the shown device is what every div is drawn from, and nothing chosen is lo
   assert.deepEqual(shown('mobile'), ['8', 'large']);
 });
 
-test('fifteen settings are per device; Element is one for all', () => {
-  assert.equal(DEVICE_PROPERTIES.follow.length, 15);
+test('every setting is per device but Element and Visibility', () => {
+  assert.equal(DEVICE_PROPERTIES.follow.length, 22);
   assert.deepEqual(propertiesByDevice('all'), ['tag']);
   assert.equal(attributeDevice(deviceAttribute('tablet', 'column-gap')), 'tablet');
   assert.equal(attributeDevice('data-template-tag'), null);

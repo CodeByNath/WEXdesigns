@@ -4,13 +4,16 @@ import { foundationProfileStoreFor, swatchKey } from './admin-station-foundation
 
 /**
  * The business's own colours in the template editor (ADR 0047): those it changed on the Foundation page and those it added,
- * as that page shows them. They reach only the divs in the body shell, never the Studio's own colours: each is handed to the
- * stylesheet as a property, as the device's width is, and `admin-station-template-properties.css` draws it in place of its
+ * as that page shows them. They reach only the elements in the body shell, never the Studio's own colours: each is handed to the
+ * stylesheet as a property, as the device's width is, and `admin-station-template-properties.css` and `-text.css` draw it in place of its
  * WEX token. With nothing changed there is no property and the token is drawn.
  */
 const CHANGED = '--wex-admin-template-colour-';
 /** The properties that may have an added colour, each with what its own colour is handed over as. */
-const ADDED = /** @type {const} */ ([['background', '--wex-admin-template-added-background'], ['border-color', '--wex-admin-template-added-border']]);
+const ADDED = /** @type {const} */ ([
+  ['background', '--wex-admin-template-added-background'], ['border-color', '--wex-admin-template-added-border'],
+  ['text-color', '--wex-admin-template-added-text'],
+]);
 
 /** @param {HTMLElement} shell @param {HTMLElement} main the body shell */
 export function createTemplateColours(shell, main) {
@@ -21,7 +24,7 @@ export function createTemplateColours(shell, main) {
     load: store.load,
     /** The added colours, as choices: only saved ones, so a saved template never names one a reload would lose. */
     choices: () => added().filter(({ kept }) => kept).map(({ code, name }) => ({ code, name })),
-    /** Shows `editor`'s divs in the business's colours, for the values they have now. @param {Element} editor */
+    /** Shows `editor`'s elements in the business's colours, for the values they have now. @param {Element} editor */
     show(editor) {
       for (const name of WexFoundationColourNameSchema.options) {
         const value = store.value(name);
@@ -29,7 +32,7 @@ export function createTemplateColours(shell, main) {
         else main.style.removeProperty(`${CHANGED}${name}`);
       }
       const values = new Map(added().map(({ code, value }) => [code, value]));
-      for (const field of editor.querySelectorAll('.wex-admin-template-canvas, [data-template-element="div"]')) {
+      for (const field of editor.querySelectorAll('.wex-admin-template-canvas, [data-template-element]')) {
         if (!(field instanceof HTMLElement)) continue;
         for (const [property, handed] of ADDED) {
           const value = values.get(field.getAttribute(`data-template-${property}`) ?? '');
