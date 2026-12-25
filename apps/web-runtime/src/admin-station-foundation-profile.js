@@ -132,6 +132,8 @@ export function createFoundationProfileStore(adapter) {
     profile,
     load,
     canUndo: (/** @type {RecordKey} */ name) => Boolean(steps.get(name)?.length),
+    /** Is still there after a reload; without a host every record lasts as long as the page. @param {RecordKey} name */
+    isKept: (name) => adapter === null || saved.has(name),
     /** Differs from what was last saved. @param {RecordKey} name */
     isDirty: (name) => !same(held(name), saved.get(name) ?? null),
     /** Differs from what was last published, and a host can publish it. @param {RecordKey} name */

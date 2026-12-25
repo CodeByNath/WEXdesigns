@@ -14,7 +14,8 @@ every page. The Owner decided that WEX edits and the other system stores and pub
 
 1. **One record.** `wex-template-configuration@1` in `@weerax/schemas` holds a template's `id`, its `kind` and its `root`, the
    Main wrapper: each element with its identity, type, chosen settings and children in order. It holds registered choices by
-   code for `desktop`, `tablet`, `mobile` or `all`; an absent one inherits. No visual value, token value, label or CSS.
+   code for `desktop`, `tablet`, `mobile` or `all`; an absent one inherits. A colour the business added is
+   `added-` and its id (ADR 0046). No visual value, token value, label or CSS.
 2. **Permanent identity.** An element gets `el-` and 16 random characters when it is made (80 bits), and keeps it when it is
    moved, saved, opened again, or put back by Undo. Its place and its label are never its identity. It is local to
    the template, not a platform allocation ([ADR 0013](0013-wex-ui-platform-identity.md)). A kind's own template has the kind

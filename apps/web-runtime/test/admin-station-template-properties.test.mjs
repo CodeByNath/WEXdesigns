@@ -76,7 +76,7 @@ test('a row is a name and a small WEX control, and every div has the same set, t
   // Elements are added in Layers and on the canvas (a plus and rows here were tried and taken out).
   assert.doesNotMatch(source + css, /createTemplateElementMenu|template-content(?!-width)/);
   const editor = read('admin-station-template-form-editor.js');
-  assert.match(editor, /createTemplateProperties\(document, selected, devices, tab\)/);
+  assert.match(editor, /createTemplateProperties\(document, selected, devices, tab, colours\.choices\(\)\)/);
   // One set of rules draws both, never the wrapper alone.
   assert.doesNotMatch(css, /^\.wex-admin-template-(?:canvas|body-element)\[/m);
   // A div's name is out of the way of what it lays out, and the preview takes its room back.

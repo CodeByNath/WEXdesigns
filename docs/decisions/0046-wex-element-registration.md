@@ -25,9 +25,18 @@ have added another. The Owner's architecture plan asks to register once and use 
 7. **The template Editor is the first reader.** The Main wrapper is a `div`. Text, Image and Icon are registered with no
    properties yet, so their tabs stay empty.
 
+## Business colours
+
+Background and Border colour are registered with `addedColours`: after their own choices they offer the colours the business
+added on its Foundation page, by the names given there, once
+they are saved. The chosen code is `added-` and that colour's id, so a new name or
+value keeps the choice; no registered choice may begin so. A colour the business changed keeps its WEX code and shows its new
+value. `admin-station-template-colours.js` hands these values to the body shell alone; the Studio's own colours never change.
+An added colour that was removed stays chosen, reads "Colour not found" and draws nothing.
+
 ## Not decided
 
 - The Foundation page reading the registration. Until then a test keeps its colour and width names the same.
-- Business colours in the choices, editable scopes for a property, and content properties for Text, Image and Icon.
+- Editable scopes for a property, and content properties for Text, Image and Icon.
 - CSS kits. The rules that draw each choice are still written by hand in `admin-station-template-properties.css`; a test
   checks every choice has one that uses its registered token.

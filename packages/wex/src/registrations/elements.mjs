@@ -51,7 +51,7 @@ const properties = [
   { id: 'wrap', family: 'layout', name: 'Wrap', control: 'buttons', devices: 'follow', choices: [choice('no-wrap', 'No wrap'), choice('wrap', 'Wrap')] },
   { id: 'column-gap', family: 'spacing', name: 'Column gap', control: 'dropdown', devices: 'follow', choices: spaces },
   { id: 'row-gap', family: 'spacing', name: 'Row gap', control: 'dropdown', devices: 'follow', choices: spaces },
-  { id: 'background', family: 'colour', name: 'Background', control: 'dropdown', devices: 'follow', choices: colours },
+  { id: 'background', family: 'colour', name: 'Background', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
   // The Foundation's middle radius and shadow are called Default, so they are told apart from nothing chosen.
   { id: 'radius', family: 'geometry', name: 'Radius', control: 'buttons', devices: 'follow', choices: [
     choice('none', 'None'), choice('small', '4', '--wex-radius-small'),
@@ -63,7 +63,7 @@ const properties = [
   ] },
   { id: 'border', family: 'geometry', name: 'Width', label: 'Border width', control: 'buttons', devices: 'follow',
     choices: [choice('none', 'None'), choice('1', '1px', '--wex-border-width-default')] },
-  { id: 'border-color', family: 'colour', name: 'Colour', label: 'Border colour', control: 'dropdown', devices: 'follow',
+  { id: 'border-color', family: 'colour', name: 'Colour', label: 'Border colour', control: 'dropdown', devices: 'follow', addedColours: true,
     choices: [['subtle', 'Subtle'], ['primary', 'Primary'], ['strong', 'Strong'], ['interactive', 'Interactive']]
       .map(([code, name]) => choice(code, name, `--wex-color-border-${code}`)) },
   { id: 'visibility', family: 'visibility', name: 'Visibility', control: 'switch', devices: 'separate',

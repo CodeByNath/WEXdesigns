@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: Colours changed or added on the Foundation page reach Background and Border colour (ADR 0046):
+  `admin-station-template-colours.js`, `addedColours` in `packages/wex/src/registrations/elements.mjs`, `withAdded` in
+  `admin-station-template-properties.js`.
 - 2026-12-26: A template can be saved, published and opened again through the host's `templateAdapter`, and its elements have
   permanent identities (ADR 0047): `packages/schemas/src/composition/template-configuration.schema.ts`,
   `admin-station-template-configuration.js`, `createTemplateElementId` in `admin-station-template-elements.js`. Fixture:

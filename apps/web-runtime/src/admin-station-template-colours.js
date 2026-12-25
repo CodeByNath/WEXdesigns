@@ -1,0 +1,49 @@
+import { WEX_ADDED_COLOUR_PREFIX, WexFoundationColourNameSchema } from '@weerax/schemas';
+import { inkFor } from './admin-station-colour-math.js';
+import { foundationProfileStoreFor, swatchKey } from './admin-station-foundation-profile.js';
+
+/**
+ * The business's own colours in the template editor (ADR 0047): those it changed on the Foundation page and those it added,
+ * as that page shows them. They reach only the divs in the body shell, never the Studio's own colours: each is handed to the
+ * stylesheet as a property, as the device's width is, and `admin-station-template-properties.css` draws it in place of its
+ * WEX token. With nothing changed there is no property and the token is drawn.
+ */
+const CHANGED = '--wex-admin-template-colour-';
+/** The properties that may have an added colour, each with what its own colour is handed over as. */
+const ADDED = /** @type {const} */ ([['background', '--wex-admin-template-added-background'], ['border-color', '--wex-admin-template-added-border']]);
+
+/** @param {HTMLElement} shell @param {HTMLElement} main the body shell */
+export function createTemplateColours(shell, main) {
+  const store = foundationProfileStoreFor(shell);
+  const added = () => [...store.swatches('base'), ...store.swatches('system')]
+    .map(({ id, name, value }) => ({ code: `${WEX_ADDED_COLOUR_PREFIX}${id}`, name, value, kept: store.isKept(swatchKey(id)) }));
+  return {
+    load: store.load,
+    /** The added colours, as choices: only saved ones, so a saved template never names one a reload would lose. */
+    choices: () => added().filter(({ kept }) => kept).map(({ code, name }) => ({ code, name })),
+    /** Shows `editor`'s divs in the business's colours, for the values they have now. @param {Element} editor */
+    show(editor) {
+      for (const name of WexFoundationColourNameSchema.options) {
+        const value = store.value(name);
+        if (value) main.style.setProperty(`${CHANGED}${name}`, value);
+        else main.style.removeProperty(`${CHANGED}${name}`);
+      }
+      const values = new Map(added().map(({ code, value }) => [code, value]));
+      for (const field of editor.querySelectorAll('.wex-admin-template-canvas, [data-template-element="div"]')) {
+        if (!(field instanceof HTMLElement)) continue;
+        for (const [property, handed] of ADDED) {
+          const value = values.get(field.getAttribute(`data-template-${property}`) ?? '');
+          if (value) field.style.setProperty(handed, value);
+          else field.style.removeProperty(handed);
+        }
+        // Its name stays readable on a colour of the business's own.
+        const background = field.getAttribute('data-template-background') ?? '';
+        const own = values.get(background) ?? WexFoundationColourNameSchema.options.filter((name) => name === background).map(store.value)[0];
+        if (own) field.setAttribute('data-template-ink', inkFor(own));
+        else field.removeAttribute('data-template-ink');
+      }
+    },
+  };
+}
+
+/** @typedef {ReturnType<typeof createTemplateColours>} TemplateColours */

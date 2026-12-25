@@ -111,6 +111,7 @@ export {
   type WexFoundationProfileReceipt,
 } from './forms/foundation-profile.schema.js';
 export {
+  WEX_ADDED_COLOUR_PREFIX,
   WEX_ELEMENT_REGISTRATION_SCHEMA,
   WexElementDefinitionSchema,
   WexElementRegistrationSchema,

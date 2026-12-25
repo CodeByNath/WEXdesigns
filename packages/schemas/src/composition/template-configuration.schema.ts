@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { WexElementRegistration } from '../registration/element-registration.schema.js';
+import { WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
 
 /**
  * WEX Template configuration v1: one website part as WEX keeps it, its elements in order and what was chosen for each. A
@@ -10,6 +10,9 @@ import type { WexElementRegistration } from '../registration/element-registratio
 export const WEX_TEMPLATE_CONFIGURATION_SCHEMA = 'wex-template-configuration@1';
 
 const CodeSchema = z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+/** A registered choice, or `added-` and the id of a colour the business added. */
+const ChosenSchema = z.string().max(120).regex(/^[a-z0-9][a-z0-9-]*$/);
 
 /** An element's permanent identity: made once with the element, kept wherever it is moved, never a place or a label. */
 export const WexTemplateElementIdSchema = z.string().regex(/^el-[a-z2-7]{16}$/);
@@ -28,7 +31,7 @@ export interface WexTemplateElement {
 export const WexTemplateElementSchema: z.ZodType<WexTemplateElement> = z.lazy(() => z.object({
   id: WexTemplateElementIdSchema,
   type: CodeSchema,
-  settings: z.partialRecord(WexTemplateSettingScopeSchema, z.record(CodeSchema, CodeSchema)),
+  settings: z.partialRecord(WexTemplateSettingScopeSchema, z.record(CodeSchema, ChosenSchema)),
   children: z.array(WexTemplateElementSchema),
 }).strict());
 
@@ -52,7 +55,8 @@ function elementsIn(element: WexTemplateElement): WexTemplateElement[] {
 
 /**
  * What in a template the registration does not have: an element, one held where it may not be, a property the element does
- * not have, a choice, or one made for the wrong scope. Empty when it all is registered.
+ * not have, a choice, or one made for the wrong scope. Empty when it all is registered. An added colour is not looked up: the
+ * business may remove one that a template still names.
  */
 export function unregisteredInTemplate(configuration: WexTemplateConfiguration, registration: WexElementRegistration): string[] {
   const properties = new Map(registration.properties.map((property) => [property.id, property]));
@@ -63,7 +67,9 @@ export function unregisteredInTemplate(configuration: WexTemplateConfiguration, 
     const held = children.filter((child) => !definition.children.includes(child.type)).map((child) => `${id}: ${type} holds ${child.type}`);
     const chosen = Object.entries(settings).flatMap(([scope, choices]) => Object.entries(choices).flatMap(([name, code]) => {
       const property = own.has(name) ? properties.get(name) : undefined;
-      const allowed = property?.choices.some((choice) => choice.code === code) && (property.devices === 'all') === (scope === 'all');
+      const known = property?.choices.some((choice) => choice.code === code)
+        || (property?.addedColours && code.startsWith(WEX_ADDED_COLOUR_PREFIX));
+      const allowed = property && known && (property.devices === 'all') === (scope === 'all');
       return allowed ? [] : [`${id}: ${scope} ${name} ${code}`];
     }));
     return [...held, ...chosen];

@@ -9,9 +9,13 @@ export const WEX_ELEMENT_REGISTRATION_SCHEMA = 'wex-element-registration@1';
 
 const CodeSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+/** Before the id of a colour the business added on its Foundation page (`wex-foundation-profile@1`), as a chosen code. */
+export const WEX_ADDED_COLOUR_PREFIX = 'added-';
+
 /** A choice draws its `token`; without one it is None, or the browser's own word. An `icon` stands in for its name on a button. */
 export const WexPropertyChoiceSchema = z.object({
-  code: CodeSchema.refine((code) => code !== 'default', 'Default is nothing chosen, never a choice.'),
+  code: CodeSchema.refine((code) => code !== 'default', 'Default is nothing chosen, never a choice.')
+    .refine((code) => !code.startsWith(WEX_ADDED_COLOUR_PREFIX), 'An added colour is the business\'s, never registered.'),
   name: z.string().trim().min(1),
   token: z.string().regex(/^--wex-[a-z0-9-]+$/).optional(),
   icon: CodeSchema.optional(),
@@ -36,11 +40,14 @@ export const WexPropertyRegistrationSchema = z.object({
   label: z.string().trim().min(1).optional(),
   control: WexPropertyControlSchema,
   devices: WexPropertyDevicesSchema,
+  /** Whether it also takes the colours the business added, after its own choices. */
+  addedColours: z.literal(true).optional(),
   choices: z.array(WexPropertyChoiceSchema).min(1)
     .refine((choices) => new Set(choices.map(({ code }) => code)).size === choices.length, 'Choice codes must be unique.'),
 }).strict()
   // Its first choice is on, and is what it has with nothing chosen.
-  .refine(({ control, choices }) => control !== 'switch' || choices.length === 2, 'A switch has two choices.');
+  .refine(({ control, choices }) => control !== 'switch' || choices.length === 2, 'A switch has two choices.')
+  .refine(({ addedColours, family }) => !addedColours || family === 'colour', 'Only a colour takes added colours.');
 
 export const WexElementTabSchema = z.enum(['settings', 'advanced']);
 

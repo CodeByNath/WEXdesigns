@@ -66,11 +66,28 @@
   opacity: 0.5;
 }
 
+/* The border colours in the colours the business changed: each is the one its WEX token is in the theme (`colour.css`), and that
+ * token where nothing was changed. */
+.wex-admin-template-main {
+  --wex-admin-template-border-subtle: var(--wex-admin-template-colour-light-grey, var(--wex-color-border-subtle));
+  --wex-admin-template-border-primary: var(--wex-admin-template-colour-dark-grey, var(--wex-color-border-primary));
+  --wex-admin-template-border-strong: var(--wex-admin-template-colour-dark-grey, var(--wex-color-border-strong));
+  --wex-admin-template-border-interactive: var(--wex-admin-template-colour-accent, var(--wex-color-border-interactive));
+}
+
+[data-wex-theme="dark"] .wex-admin-template-main {
+  --wex-admin-template-border-subtle: var(--wex-admin-template-colour-dark-grey, var(--wex-color-border-subtle));
+  --wex-admin-template-border-primary: var(--wex-admin-template-colour-light-grey, var(--wex-color-border-primary));
+  --wex-admin-template-border-strong: var(--wex-admin-template-colour-light-grey, var(--wex-color-border-strong));
+}
+
 /* A div's properties, the Main wrapper being one (Owner-directed). Each value is one WEX token or the browser's own word;
  * with none chosen the div is as it was. Its padding and most width are kept as its own, never those of a div around it. */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element) {
   --wex-admin-template-padding: calc(0 * var(--wex-space-2));
   --wex-admin-template-width: 100%;
+  --wex-admin-template-added-background: initial;
+  --wex-admin-template-added-border: initial;
 }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-width] {
@@ -171,24 +188,27 @@
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-row-gap="48"] { row-gap: var(--wex-space-48); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-row-gap="64"] { row-gap: var(--wex-space-64); }
 
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="accent"] { background: var(--wex-color-accent); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="accent-dark"] { background: var(--wex-color-accent-dark); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="accent-light"] { background: var(--wex-color-accent-light); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="black"] { background: var(--wex-color-black); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="dark"] { background: var(--wex-color-dark); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="dark-grey"] { background: var(--wex-color-dark-grey); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="white"] { background: var(--wex-color-white); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="light"] { background: var(--wex-color-light); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="light-grey"] { background: var(--wex-color-light-grey); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="yellow"] { background: var(--wex-color-yellow); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="yellow-dark"] { background: var(--wex-color-yellow-dark); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="yellow-light"] { background: var(--wex-color-yellow-light); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="green"] { background: var(--wex-color-green); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="green-dark"] { background: var(--wex-color-green-dark); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="green-light"] { background: var(--wex-color-green-light); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="red"] { background: var(--wex-color-red); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="red-dark"] { background: var(--wex-color-red-dark); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="red-light"] { background: var(--wex-color-red-light); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="accent"] { background: var(--wex-admin-template-colour-accent, var(--wex-color-accent)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="accent-dark"] { background: var(--wex-admin-template-colour-accent-dark, var(--wex-color-accent-dark)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="accent-light"] { background: var(--wex-admin-template-colour-accent-light, var(--wex-color-accent-light)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="black"] { background: var(--wex-admin-template-colour-black, var(--wex-color-black)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="dark"] { background: var(--wex-admin-template-colour-dark, var(--wex-color-dark)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="dark-grey"] { background: var(--wex-admin-template-colour-dark-grey, var(--wex-color-dark-grey)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="white"] { background: var(--wex-admin-template-colour-white, var(--wex-color-white)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="light"] { background: var(--wex-admin-template-colour-light, var(--wex-color-light)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="light-grey"] { background: var(--wex-admin-template-colour-light-grey, var(--wex-color-light-grey)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="yellow"] { background: var(--wex-admin-template-colour-yellow, var(--wex-color-yellow)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="yellow-dark"] { background: var(--wex-admin-template-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="yellow-light"] { background: var(--wex-admin-template-colour-yellow-light, var(--wex-color-yellow-light)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="green"] { background: var(--wex-admin-template-colour-green, var(--wex-color-green)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="green-dark"] { background: var(--wex-admin-template-colour-green-dark, var(--wex-color-green-dark)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="green-light"] { background: var(--wex-admin-template-colour-green-light, var(--wex-color-green-light)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="red"] { background: var(--wex-admin-template-colour-red, var(--wex-color-red)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="red-dark"] { background: var(--wex-admin-template-colour-red-dark, var(--wex-color-red-dark)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background="red-light"] { background: var(--wex-admin-template-colour-red-light, var(--wex-color-red-light)); }
+
+/* A colour the business added (`admin-station-template-colours.js`); nothing when it is gone. */
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background^="added-"] { background: var(--wex-admin-template-added-background, transparent); }
 
 /* Its name stays readable on every colour, black or white as the Foundation pairs them (`--wex-color-on-*`). */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background] > .wex-admin-template-body-element__placeholder { color: var(--wex-color-black); }
@@ -197,14 +217,19 @@
   color: var(--wex-color-white);
 }
 
+/* On a colour the business changed or added, the one that reads better on it. */
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background][data-template-ink="black"] > .wex-admin-template-body-element__placeholder { color: var(--wex-color-black); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-background][data-template-ink="white"] > .wex-admin-template-body-element__placeholder { color: var(--wex-color-white); }
+
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="none"] { border: 0; }
 
 /* A border colour shows once there is a border, whose own colour is Subtle. */
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"] { border: var(--wex-border-width-default) solid var(--wex-color-border-subtle); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color="subtle"] { border-color: var(--wex-color-border-subtle); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color="primary"] { border-color: var(--wex-color-border-primary); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color="strong"] { border-color: var(--wex-color-border-strong); }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color="interactive"] { border-color: var(--wex-color-border-interactive); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"] { border: var(--wex-border-width-default) solid var(--wex-admin-template-border-subtle, var(--wex-color-border-subtle)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color="subtle"] { border-color: var(--wex-admin-template-border-subtle, var(--wex-color-border-subtle)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color="primary"] { border-color: var(--wex-admin-template-border-primary, var(--wex-color-border-primary)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color="strong"] { border-color: var(--wex-admin-template-border-strong, var(--wex-color-border-strong)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color="interactive"] { border-color: var(--wex-admin-template-border-interactive, var(--wex-color-border-interactive)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"][data-template-border-color^="added-"] { border-color: var(--wex-admin-template-added-border, transparent); }
 
 /* The editor's dashed guide and selection ring never lie over that border: no guide, and the ring just inside it. */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-border="1"] { outline: 0; }

@@ -65,7 +65,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // No footer; the connections shell shows only in the editor view, so the cards' shell stretches across.
   assert.match(editor, /main\.className = 'wex-admin-drawer-main wex-admin-template-main';/);
   // The template's own Editor (standalone): built beside the locked service Editor, never importing it.
-  assert.match(editor, /const formEditor = createTemplateFormEditor\(document, connections, main, \(\) => leaveEditor\(\)\);/);
+  assert.match(editor, /const formEditor = createTemplateFormEditor\(document, connections, main, \(\) => leaveEditor\(\), createTemplateColours\(shell, main\)\);/);
   assert.doesNotMatch(editor, /admin-station-(form-builder|editor-footer|connections-toggle)\.js/);
   const formEditor = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
   assert.doesNotMatch(formEditor, /admin-station-(form-builder|editor-footer|connections-toggle|product-editors)\.js/);

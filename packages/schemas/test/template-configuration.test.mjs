@@ -22,7 +22,10 @@ test('a template holds elements with unique identities and choices by code only'
 test('what the registration does not have is found, at any depth', () => {
   const unregistered = (root) => unregisteredInTemplate(WexTemplateConfigurationSchema.parse(template(root)), registration).length;
   assert.equal(unregistered(element('a', 'div', { all: { tag: 'nav' }, desktop: { padding: '8' }, tablet: { visibility: 'hide' } }, [element('b', 'text')])), 0);
+  // A colour the business added may be chosen where colours are, and nowhere else.
+  assert.equal(unregistered(element('a', 'div', { desktop: { background: 'added-mf3k2-abc123', 'border-color': 'added-x' } })), 0);
   for (const wrong of [
+    element('b', 'div', { desktop: { padding: 'added-x' } }), element('b', 'div', { all: { background: 'added-x' } }),
     element('b', 'video'), element('b', 'text', { desktop: { padding: '8' } }), element('b', 'text', {}, [element('c')]),
     element('b', 'div', { desktop: { padding: '9' } }), element('b', 'div', { desktop: { padding: '8px' } }), element('b', 'div', { desktop: { tag: 'nav' } }), element('b', 'div', { all: { padding: '8' } }),
   ]) assert.ok(unregistered(element('a', 'div', {}, [wrong])) > 0, JSON.stringify(wrong));

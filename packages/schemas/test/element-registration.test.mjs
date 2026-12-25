@@ -23,6 +23,10 @@ test('a choice names a WEX token, never a value, and Default is no choice', () =
   assert.equal(choosing({ code: '8', name: '8', token: '8px' }), false);
   assert.equal(choosing({ code: '8', name: '8', value: '8px' }), false);
   assert.equal(choosing({ code: 'default', name: 'Default' }), false);
+  // A colour the business added is its own, and only a colour takes them.
+  assert.equal(choosing({ code: 'added-1', name: 'Brand' }), false);
+  assert.equal(accepts([{ ...padding, addedColours: true }], [div]), false);
+  assert.equal(accepts([{ ...padding, family: 'colour', addedColours: true }], [div]), true);
   assert.equal(choosing({ code: '8', name: '8' }, { code: '8', name: 'Eight' }), false);
   assert.equal(accepts([{ ...padding, control: 'switch' }], [div]), false);
 });

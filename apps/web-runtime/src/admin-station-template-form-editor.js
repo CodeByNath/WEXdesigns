@@ -39,11 +39,12 @@ const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .we
 
 /**
  * Builds the Editor in the connections shell `host`, and what works on the canvas in the body shell `main`. `leave` closes
- * the editor (Cancel).
+ * the editor (Cancel); `colours` are the business's own.
  * @param {Document} document @param {HTMLElement} host @param {HTMLElement} main @param {() => void} leave
+ * @param {import('./admin-station-template-colours.js').TemplateColours} colours
  * @returns {TemplateFormEditor}
  */
-export function createTemplateFormEditor(document, host, main, leave) {
+export function createTemplateFormEditor(document, host, main, leave, colours) {
   const unit = document.createElement('section');
   unit.className = 'wex-admin-drawer-section';
   unit.dataset.adminDrawerUnit = 'quick-actions';
@@ -254,14 +255,16 @@ export function createTemplateFormEditor(document, host, main, leave) {
   /** Fills the Settings and Advanced tabs with what the selected element is registered to have (ADR 0046). */
   const drawSettings = () => {
     for (const [tab] of EDITING_TABS) {
-      const sections = selected ? createTemplateProperties(document, selected, devices, tab) : [];
+      const sections = selected ? createTemplateProperties(document, selected, devices, tab, colours.choices()) : [];
       general.querySelector(`[data-form-tab="${tab}"]`)?.replaceChildren(...sections);
     }
   };
   /** Shows every div as it is on the chosen device. */
   const showDevice = () => {
     const editor = form();
-    if (editor) showTemplateDevice(editor, DEVICE_PROPERTIES, devices.current());
+    if (!editor) return;
+    showTemplateDevice(editor, DEVICE_PROPERTIES, devices.current());
+    colours.show(editor);
   };
   devices.onChange(() => {
     showDevice();
@@ -271,6 +274,8 @@ export function createTemplateFormEditor(document, host, main, leave) {
     if (title) /** @type {HTMLElement | null} */ (general.querySelector(`[data-template-section-devices="${title}"] [aria-pressed="true"]`))?.focus();
     canvas.refresh();
   });
+  // They may arrive after a template is opened.
+  void colours.load().then(() => { showDevice(); drawSettings(); });
   /** The Editor names the selected field and draws its Layers; with none it is empty. */
   const draw = () => {
     unit.toggleAttribute('data-editor-active', selected !== null);

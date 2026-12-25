@@ -2,6 +2,7 @@ import { createTemplateElementName } from './admin-station-template-element-icon
 import { openAdminModalEditor } from './admin-station-modal-editor.js';
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createSectionHead, createSectionNav } from './admin-station-product-sections.js';
+import { createTemplateColours } from './admin-station-template-colours.js';
 import { createTemplateFormEditor } from './admin-station-template-form-editor.js';
 import { createTemplateElementId } from './admin-station-template-elements.js';
 import { openTemplateStore, templateStoreFor } from './admin-station-template-configuration.js';
@@ -195,7 +196,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   connections.className = 'wex-admin-drawer-connections';
   /** @type {() => void} */
   let leaveEditor = () => {};
-  const formEditor = createTemplateFormEditor(document, connections, main, () => leaveEditor());
+  const formEditor = createTemplateFormEditor(document, connections, main, () => leaveEditor(), createTemplateColours(shell, main));
   /** @type {(path: string, name: string) => void} */
   let create = () => {};
   const body = document.createDocumentFragment();
