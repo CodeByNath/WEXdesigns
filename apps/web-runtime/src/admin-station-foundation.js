@@ -24,7 +24,7 @@ const statusSwatches = Object.freeze(/** @type {Array<[colour: ColourName, name:
 
 /** The editor's presets: all 18 in the profile's order, so each family of three sits together. */
 const colourNames = new Map([...colourSwatches, ...statusSwatches]);
-const presets = Object.freeze(WexFoundationColourNameSchema.options.map((colour) => /** @type {const} */ ([colour, colourNames.get(colour) ?? colour])));
+export const colourPresets = Object.freeze(WexFoundationColourNameSchema.options.map((colour) => /** @type {const} */ ([colour, colourNames.get(colour) ?? colour])));
 
 /** The registered typeface (`--wex-type-family-sans`, ADR 0003). */
 const typefaces = Object.freeze(['IBM Plex Sans']);
@@ -80,7 +80,7 @@ function createSwatch(shell, store, colour, name) {
   edit.addEventListener('click', () => {
     /** @type {ReturnType<typeof openAdminModalEditor>} */
     let modal = null;
-    const editor = createColourEditor(document, { store, colour, name, presets, onChange: () => { paint(); modal?.refresh(); } });
+    const editor = createColourEditor(document, { store, colour, name, presets: colourPresets, onChange: () => { paint(); modal?.refresh(); } });
     modal = openAdminModalEditor(shell, { owner: `foundation-colour-${colour}`, label: name, icon: 'eye-dropper', body: editor.element, actions: editor.actions, onClose: editor.close, trigger: edit });
     if (!modal) return;
     editor.show();
@@ -194,7 +194,7 @@ function createAddedSwatches(shell, store, { group, title, start }) {
     /** @type {ReturnType<typeof openAdminModalEditor>} */
     let modal = null;
     const editor = createColourEditor(document, {
-      store, added: { id, group, startHex: () => store.value(start) ?? rootColour(list, start) }, name: label, presets,
+      store, added: { id, group, startHex: () => store.value(start) ?? rootColour(list, start) }, name: label, presets: colourPresets,
       onChange: () => { paint(); modal?.refresh(); },
       onRemoved: () => modal?.close(),
     });

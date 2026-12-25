@@ -7,7 +7,9 @@ import { ADMIN_FIELD_HISTORY_EVENT, endChangeGroup, fieldChangeCount, undoFieldC
  * moved, at any depth, so a step back always undoes the latest change. Nothing is persisted.
  * @typedef {{ parent: Element, nodes: ChildNode[], rows: Array<[Element, string | null, boolean]> }} Held
  *   What a parent held before an element was added, removed or moved, and those elements' shared rows.
- * @typedef {{ parent: Element, held: Held[] | null }} TemplateStep `held` null is a layout step, kept by the shared history.
+ * @typedef {{ parent: Element, held: Held[] | null, property?: { attribute: string, value: string | null } }} TemplateStep
+ *   `property` is one of `parent`'s own properties and its value before; without it, `held` null is a layout step, kept by the
+ *   shared history.
  */
 /** @type {WeakMap<Element, { steps: TemplateStep[], counts: Map<Element, number> }>} */
 const histories = new WeakMap();
@@ -55,12 +57,33 @@ export function trackElementChange(parents, change) {
   editor.dispatchEvent(new CustomEvent(ADMIN_FIELD_HISTORY_EVENT, { bubbles: true, detail: { steps: steps.length, restored: false } }));
 }
 
+/** Sets one property of an element, or none for its default, as one step. The value it already has is no step.
+ * @param {Element} field @param {string} attribute @param {string | null} value */
+export function trackPropertyChange(field, attribute, value) {
+  const before = field.getAttribute(attribute);
+  if (before === value) return;
+  setProperty(field, attribute, value);
+  const editor = field.closest('[data-admin-template-editor]');
+  if (!editor) return;
+  const { steps } = historyOf(editor);
+  steps.push({ parent: field, held: null, property: { attribute, value: before } });
+  editor.dispatchEvent(new CustomEvent(ADMIN_FIELD_HISTORY_EVENT, { bubbles: true, detail: { steps: steps.length, restored: false } }));
+}
+
+/** @param {Element} field @param {string} attribute @param {string | null} value */
+function setProperty(field, attribute, value) {
+  if (value === null) field.removeAttribute(attribute);
+  else field.setAttribute(attribute, value);
+}
+
 /** Goes back one step; returns false when there is none. @param {Element} editor */
 export function undoTemplateChange(editor) {
   const { steps, counts } = historyOf(editor);
   const step = steps.pop();
   if (!step) return false;
-  if (step.held) {
+  if (step.property) {
+    setProperty(step.parent, step.property.attribute, step.property.value);
+  } else if (step.held) {
     for (const { parent, nodes, rows } of step.held) {
       parent.replaceChildren(...nodes);
       for (const [element, row, reverse] of rows) {

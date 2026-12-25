@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-25: The Main wrapper's Content tab: eight properties in sections, small dropdowns and buttons from the Foundation's values,
+  `admin-station-template-properties.js` and `.css`; each choice is a step in `trackPropertyChange`
+  (`admin-station-template-history.js`, ADR 0043).
 - 2026-12-25: While an element is edited, a dropdown under the heading holds the whole layer tree and edits the layer
   chosen: `admin-station-template-layer-picker.js` and `.css` (ADR 0043).
 - 2026-12-25: While an element is edited the heading reads Editing and its name, and Content, Style and Advanced replace

@@ -4,6 +4,7 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateBar } from './admin-station-template-bar.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
 import { createTemplateLayerPicker } from './admin-station-template-layer-picker.js';
+import { createTemplateProperties } from './admin-station-template-properties.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
 import { noteLayoutChange, undoAllTemplateChanges, undoTemplateChange } from './admin-station-template-history.js';
 
@@ -29,7 +30,7 @@ const EDITOR_TABS = /** @type {const} */ ([['layers', 'Layers'], ['general', 'Ed
 /** What an element's settings are split into. */
 const EDITING_TABS = /** @type {const} */ ([['content', 'Content'], ['style', 'Style'], ['advanced', 'Advanced']]);
 /** The Editor's rows that must never overflow as it narrows. */
-const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer';
+const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .wex-admin-form-tabs > button, .wex-admin-template-layer, .wex-admin-template-property > *';
 
 /**
  * Builds the Editor in the connections shell `host`, and what works on the canvas in the body shell `main`. `leave` closes
@@ -59,7 +60,7 @@ export function createTemplateFormEditor(document, host, main, leave) {
   const layers = document.createElement('div');
   layers.className = 'wex-admin-form-tab-panel wex-admin-template-layers';
   layers.dataset.formTab = 'layers';
-  // An element's settings, in three tabs of their own (Owner-directed); their panels are empty for now.
+  // An element's settings, in three tabs of their own (Owner-directed); so far only the Main wrapper's Content is filled.
   const general = document.createElement('div');
   general.className = 'wex-admin-form-tab-panel';
   general.dataset.formTab = 'general';
@@ -243,12 +244,20 @@ export function createTemplateFormEditor(document, host, main, leave) {
     icon.setAttribute('aria-label', 'Edit');
     heading.append(icon, name);
   };
+  /** Fills the Content tab: the Main wrapper's properties (Owner-directed); nothing yet for the others. */
+  const drawContent = () => {
+    const content = general.querySelector('[data-form-tab="content"]');
+    content?.replaceChildren();
+    if (!content || !selected || selected.parentElement !== form()) return;
+    content.append(...createTemplateProperties(document, selected));
+  };
   /** The Editor names the selected field and draws its Layers; with none it is empty. */
   const draw = () => {
     unit.toggleAttribute('data-editor-active', selected !== null);
     bar.show(selected?.closest('[data-admin-template-editor]')?.getAttribute('data-admin-template-name') ?? null);
     nameHeading();
     layers.replaceChildren();
+    drawContent();
     if (selected) {
       layers.append(createTemplateLayers(document, selected, choose, () => {
         showTab('general');

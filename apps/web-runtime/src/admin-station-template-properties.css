@@ -1,0 +1,173 @@
+/* The Main wrapper's Content tab (`admin-station-template-properties.js`; Owner-directed, 25 December 2026): the Editor's
+ * accordion, with a line between its sections and none above the first or under the last. */
+.wex-admin-template-section:last-child {
+  border-block-end: 0;
+}
+
+/* The header has no shape of its own around its chevron, so the chevron itself, not its box, starts on the content line; the
+ * title moves with it (Owner-directed). */
+.wex-admin-template-section > .wex-admin-accordion__header > svg {
+  margin-inline-start: calc(-1 * var(--wex-space-4));
+}
+
+.wex-admin-template-properties:not([hidden]) {
+  display: grid;
+  gap: var(--wex-space-12);
+  padding-block: var(--wex-space-8) var(--wex-space-12);
+}
+
+/* The name at the start, the control in the wider part at the end, so every control starts on one line. */
+.wex-admin-template-property {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: var(--wex-space-12);
+}
+
+.wex-admin-template-property > span {
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-template-property .wex-admin-editor-control__item {
+  flex: 1 1 auto;
+  /* They share the track's room; as the Editor narrows, a name never leaves its button. */
+  min-inline-size: max-content;
+  padding-inline: var(--wex-space-4);
+  cursor: pointer;
+}
+
+/* The Search Input Small's field, whose value is a button over the whole of it. */
+.wex-admin-template-select {
+  padding-inline: 0;
+}
+
+.wex-admin-template-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wex-search-input-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: 0 var(--wex-search-input-padding-inline);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--wex-search-input-input-foreground);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wex-admin-template-select__trigger:focus-visible { outline: 0; }
+
+.wex-admin-template-select__trigger > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* As wide as its field; a long list scrolls inside its menu, as the layer picker's. */
+.wex-admin-template-select__menu {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + var(--wex-space-4));
+  inset-inline: 0;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: none;
+  max-block-size: min(calc(var(--wex-space-64) * 6), calc(100dvh - var(--wex-space-64) * 3));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.wex-admin-template-select__menu[hidden] { display: none; }
+
+.wex-admin-template-select__menu > .wex-dropdown-menu__item--small { cursor: pointer; }
+
+/* The Main wrapper's properties. Each value is one WEX token; with none chosen the wrapper is as it was. */
+.wex-admin-template-canvas[data-template-width] {
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+.wex-admin-template-canvas[data-template-width="full"] { max-inline-size: none; }
+.wex-admin-template-canvas[data-template-width="1440"] { max-inline-size: var(--wex-layout-max-wide); }
+.wex-admin-template-canvas[data-template-width="1200"] { max-inline-size: var(--wex-layout-max-laptop); }
+
+.wex-admin-template-canvas[data-template-padding="2"] { padding: var(--wex-space-2); }
+.wex-admin-template-canvas[data-template-padding="4"] { padding: var(--wex-space-4); }
+.wex-admin-template-canvas[data-template-padding="8"] { padding: var(--wex-space-8); }
+.wex-admin-template-canvas[data-template-padding="12"] { padding: var(--wex-space-12); }
+.wex-admin-template-canvas[data-template-padding="16"] { padding: var(--wex-space-16); }
+.wex-admin-template-canvas[data-template-padding="24"] { padding: var(--wex-space-24); }
+.wex-admin-template-canvas[data-template-padding="32"] { padding: var(--wex-space-32); }
+.wex-admin-template-canvas[data-template-padding="40"] { padding: var(--wex-space-40); }
+.wex-admin-template-canvas[data-template-padding="48"] { padding: var(--wex-space-48); }
+.wex-admin-template-canvas[data-template-padding="64"] { padding: var(--wex-space-64); }
+
+/* Only between the elements it holds, never after its own name, which is not on the page. */
+.wex-admin-template-canvas[data-template-gap="2"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-2); }
+.wex-admin-template-canvas[data-template-gap="4"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-4); }
+.wex-admin-template-canvas[data-template-gap="8"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-8); }
+.wex-admin-template-canvas[data-template-gap="12"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-12); }
+.wex-admin-template-canvas[data-template-gap="16"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-16); }
+.wex-admin-template-canvas[data-template-gap="24"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-24); }
+.wex-admin-template-canvas[data-template-gap="32"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-32); }
+.wex-admin-template-canvas[data-template-gap="40"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-40); }
+.wex-admin-template-canvas[data-template-gap="48"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-48); }
+.wex-admin-template-canvas[data-template-gap="64"] > .wex-admin-template-body-element + .wex-admin-template-body-element { margin-block-start: var(--wex-space-64); }
+
+.wex-admin-template-canvas[data-template-background="accent"] { background: var(--wex-color-accent); }
+.wex-admin-template-canvas[data-template-background="accent-dark"] { background: var(--wex-color-accent-dark); }
+.wex-admin-template-canvas[data-template-background="accent-light"] { background: var(--wex-color-accent-light); }
+.wex-admin-template-canvas[data-template-background="black"] { background: var(--wex-color-black); }
+.wex-admin-template-canvas[data-template-background="dark"] { background: var(--wex-color-dark); }
+.wex-admin-template-canvas[data-template-background="dark-grey"] { background: var(--wex-color-dark-grey); }
+.wex-admin-template-canvas[data-template-background="white"] { background: var(--wex-color-white); }
+.wex-admin-template-canvas[data-template-background="light"] { background: var(--wex-color-light); }
+.wex-admin-template-canvas[data-template-background="light-grey"] { background: var(--wex-color-light-grey); }
+.wex-admin-template-canvas[data-template-background="yellow"] { background: var(--wex-color-yellow); }
+.wex-admin-template-canvas[data-template-background="yellow-dark"] { background: var(--wex-color-yellow-dark); }
+.wex-admin-template-canvas[data-template-background="yellow-light"] { background: var(--wex-color-yellow-light); }
+.wex-admin-template-canvas[data-template-background="green"] { background: var(--wex-color-green); }
+.wex-admin-template-canvas[data-template-background="green-dark"] { background: var(--wex-color-green-dark); }
+.wex-admin-template-canvas[data-template-background="green-light"] { background: var(--wex-color-green-light); }
+.wex-admin-template-canvas[data-template-background="red"] { background: var(--wex-color-red); }
+.wex-admin-template-canvas[data-template-background="red-dark"] { background: var(--wex-color-red-dark); }
+.wex-admin-template-canvas[data-template-background="red-light"] { background: var(--wex-color-red-light); }
+
+/* Its name stays readable on every colour, black or white as the Foundation pairs them (`--wex-color-on-*`). */
+.wex-admin-template-canvas[data-template-background] > .wex-admin-template-body-element__placeholder { color: var(--wex-color-black); }
+
+.wex-admin-template-canvas:is([data-template-background="accent"], [data-template-background="accent-dark"], [data-template-background="black"], [data-template-background="dark"], [data-template-background="dark-grey"], [data-template-background="green-dark"], [data-template-background="red"], [data-template-background="red-dark"]) > .wex-admin-template-body-element__placeholder {
+  color: var(--wex-color-white);
+}
+
+/* A border colour shows once there is a border, whose own colour is Subtle. */
+.wex-admin-template-canvas[data-template-border="1"] { border: var(--wex-border-width-default) solid var(--wex-color-border-subtle); }
+.wex-admin-template-canvas[data-template-border="1"][data-template-border-color="subtle"] { border-color: var(--wex-color-border-subtle); }
+.wex-admin-template-canvas[data-template-border="1"][data-template-border-color="primary"] { border-color: var(--wex-color-border-primary); }
+.wex-admin-template-canvas[data-template-border="1"][data-template-border-color="strong"] { border-color: var(--wex-color-border-strong); }
+.wex-admin-template-canvas[data-template-border="1"][data-template-border-color="interactive"] { border-color: var(--wex-color-border-interactive); }
+
+/* The editor's dashed guide and selection ring never lie over that border: no guide, and the ring just inside it. */
+.wex-admin-template-canvas[data-template-border="1"] { outline: 0; }
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > .wex-admin-template-canvas[data-template-border="1"][data-form-builder-selected] {
+  outline-offset: calc(-1 * (var(--wex-outer-ring-width) + var(--wex-border-width-default)));
+}
+
+/* What it holds follows its corners. */
+.wex-admin-template-canvas[data-template-radius] { overflow: clip; }
+.wex-admin-template-canvas[data-template-radius="small"] { border-radius: var(--wex-radius-small); }
+.wex-admin-template-canvas[data-template-radius="default-8"] { border-radius: var(--wex-radius-default); }
+.wex-admin-template-canvas[data-template-radius="large"] { border-radius: var(--wex-radius-large); }
+
+.wex-admin-template-canvas[data-template-shadow="light"] { box-shadow: var(--wex-shadow-light); }
+.wex-admin-template-canvas[data-template-shadow="medium"] { box-shadow: var(--wex-shadow-default); }
+.wex-admin-template-canvas[data-template-shadow="dark"] { box-shadow: var(--wex-shadow-dark); }

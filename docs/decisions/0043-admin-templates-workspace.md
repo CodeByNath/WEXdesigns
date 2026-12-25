@@ -317,6 +317,19 @@ the heading and the picker, and the heading has 8px above it and below it (Owner
 The Editor's icon buttons (plus, trash can, pencil and the back chevron) are Circular, the shape of the three dots beside
 them (Owner-directed).
 
+The Main wrapper's Content tab is the first to be filled (Owner-directed, 25 December 2026); the other elements' and the Style
+and Advanced tabs stay empty. The properties stand in sections, Layout, Appearance and Border, with
+a line between them and none under the tabs. Each section opens and closes with the Editor's accordion header, all open at
+first, and stays as it was left; its chevron starts on the 24px content line, level with the rows. Each property is a row, its name at the start and a small control at the end. Short choices
+(Radius, Border width) are buttons on the Editor track, the rest a small dropdown: the Search Input Small's field with the
+Dropdown Menu Small. A stack of full width chooser fields was tried and was too big. The arrangement follows a reference of the
+Owner's; the look is WEX's own. All start at Default, which is the wrapper as it was. A row to add elements and a list of those inside, above them, was tried and taken out: it repeated Layers.
+The choices are only the
+Foundation's: Width (Full width, 1440, 1200), Padding and Gap (the spacing tokens), Background (the 18 colours by name),
+Border (1px), Border colour, Radius and Shadow. The Radius buttons show their pixels, and the Foundation's middle shadow is
+named Medium, apart from our Default. Height, alignment and direction have no Foundation values, so they are left out. A border colour shows once
+Border is 1px. Gap is only between the elements, never after the wrapper's name, which is not on the page.
+
 Only the Main wrapper and a Div hold elements (Owner-directed, 24 December 2026). Text, Image and Icon hold nothing, so
 they have no plus, on the canvas or in Layers (Owner-directed, 25 December 2026, replacing the plus that added after
 them): their tab has the six dots and the x, their Layers menu only Delete. A plus always adds last inside its own

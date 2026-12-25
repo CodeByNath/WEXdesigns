@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { trackFieldChange } from '../src/admin-station-field-history.js';
-import { noteLayoutChange, templateChangeCount, trackElementChange, undoAllTemplateChanges, undoTemplateChange } from '../src/admin-station-template-history.js';
+import { noteLayoutChange, templateChangeCount, trackElementChange, trackPropertyChange, undoAllTemplateChanges, undoTemplateChange } from '../src/admin-station-template-history.js';
 
 const read = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
 
@@ -71,6 +71,25 @@ test('moving an element from one parent to another is one step, its shared row a
   assert.equal(from.childNodes.includes(text), true);
   assert.equal(to.childNodes.includes(text), false);
   assert.equal(text.getAttribute('data-field-row'), 'first');
+  assert.equal(templateChangeCount(editor), 0);
+});
+
+test('each property chosen is one step back, to the value before or to none', () => {
+  const editor = node(null);
+  const wrapper = node(editor);
+  trackPropertyChange(wrapper, 'data-template-padding', '8');
+  trackPropertyChange(wrapper, 'data-template-padding', '8');
+  trackPropertyChange(wrapper, 'data-template-padding', '24');
+  trackPropertyChange(wrapper, 'data-template-shadow', 'dark');
+  assert.equal(templateChangeCount(editor), 3);
+  undoTemplateChange(editor);
+  assert.equal(wrapper.getAttribute('data-template-shadow'), null);
+  undoTemplateChange(editor);
+  assert.equal(wrapper.getAttribute('data-template-padding'), '8');
+  trackPropertyChange(wrapper, 'data-template-padding', null);
+  assert.equal(wrapper.getAttribute('data-template-padding'), null);
+  undoAllTemplateChanges(editor);
+  assert.equal(wrapper.getAttribute('data-template-padding'), null);
   assert.equal(templateChangeCount(editor), 0);
 });
 

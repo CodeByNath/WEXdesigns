@@ -2,6 +2,7 @@
 @import "../../../packages/wex/src/foundations/editor-layers.css";
 @import "./admin-station-template-layers.css";
 @import "./admin-station-template-layer-picker.css";
+@import "./admin-station-template-properties.css";
 @import "./admin-station-template-devices.css";
 @import "./admin-station-template-bar.css";
 @import "./admin-station-template-preview.css";

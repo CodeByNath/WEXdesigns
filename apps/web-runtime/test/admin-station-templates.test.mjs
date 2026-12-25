@@ -211,7 +211,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // As the Editor narrows, the heading name shortens and never runs under the device switcher.
   assert.match(editorCss, /\[data-admin-template-editor-unit\] \.wex-admin-quick-actions__heading > span \{\s*min-inline-size: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
   // Two columns, the Editor never narrows below the width at which its rows fit; dragged below it, it collapses.
-  assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer';/);
+  assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer, \.wex-admin-template-property > \*';/);
   assert.match(formEditorSource, /return rows\.every\(\(row\) => row\.scrollWidth <= row\.clientWidth \+ 1\);/);
   assert.doesNotMatch(editorCss, /overflow-x: clip/);
   // Two columns narrowed, a layer row keeps chevron and icon; plus and trash fold into the three dots menu.
