@@ -330,15 +330,15 @@ readers; it looks the same, and the canvas only holds the choice, as nothing is 
 first, and stays as it was left; its chevron starts on the 24px content line, level with the rows. Each property is a row, its name at the start and a small control at the end. Short choices
 (Direction as arrows, Wrap, Radius, Border width) are buttons on the Editor track, the rest a small dropdown: the Search Input Small's field with the
 Dropdown Menu Small. A stack of full width chooser fields was tried and was too big. The arrangement follows a reference of the
-Owner's; the look is WEX's own. All start at Default, which is the wrapper as it was. A row to add elements and a list of those inside, above them, was tried and taken out: it repeated Layers.
+Owner's; the look is WEX's own. All start at Default, whose spacing is the Foundation's since 26 December 2026 (ADR 0046). A row to add elements and a list of those inside, above them, was tried and taken out: it repeated Layers.
 The choices are only the
 Foundation's, apart from Element and Overflow (Visible, Hidden, Scroll, Auto: the browser's own): Width (Full width, 1440, 1200), Padding and the gaps (the spacing tokens), Background (the 18 colours by name),
 Border (1px), Border colour, Radius and Shadow. The Radius buttons show their pixels, and the Foundation's middle shadow is
 named Medium, apart from our Default. Items is the browser's own flexbox, so its words are no invented values. Height has no Foundation values, so it is left out; Grid
 and part widths (a half, a third) are for later. A border colour shows once
 Border is 1px. Width narrows the div and its background; Content width keeps only what it holds to a width, in the middle, with the background
-across the whole div. Beside others in a row it has no effect. Items take effect once the div holds an element and any of them is
-chosen; without a Direction they stand one under the other. The div's name is not one of them: it keeps a line of its own at
+across the whole div. Beside others in a row it has no effect. Items take effect once the div holds an
+element; without a Direction they stand one under the other. The div's name is not one of them: it keeps a line of its own at
 the top, which Preview takes back. Dragging follows the Direction: side by side drops left and right, and reversed the last comes first.
 
 Every setting but Element has a value per device (Owner-directed, 26 December 2026). Desktop, Tablet and Mobile stand as icon

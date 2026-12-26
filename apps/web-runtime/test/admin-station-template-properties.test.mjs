@@ -76,8 +76,8 @@ test('a row is a name and a small WEX control, and every div has the same set, t
   assert.doesNotMatch(source + css, /createTemplateElementMenu|template-content(?!-width)/);
   const editor = read('admin-station-template-form-editor.js');
   assert.match(editor, /createTemplateProperties\(document, selected, devices, tab, colours\.choices\(\)\)/);
-  // One set of rules draws both, never the wrapper alone.
-  assert.doesNotMatch(css, /^\.wex-admin-template-(?:canvas|body-element)\[/m);
+  // One set of rules draws both, never the wrapper alone, but for the padding each has by default.
+  assert.doesNotMatch(css, /^\.wex-admin-template-(?:canvas|body-element)(?::not\(\[data-template-(?!padding\])|\[)/m);
   // A div's name is out of the way of what it lays out, and the preview takes its room back.
   assert.match(css, /__placeholder \{\s*position: absolute;/);
   assert.match(css, /:has\(\[data-template-previewing\]\) [^{]*\{\s*padding-block-start: var\(--wex-admin-template-padding\);/);
@@ -85,15 +85,15 @@ test('a row is a name and a small WEX control, and every div has the same set, t
   assert.match(editor, /layers\.replaceChildren\(\);\s*drawSettings\(\);/);
 });
 
-test('every element has the same Layout and Visibility in Advanced, and a choice there makes the one around it lay out', () => {
+test('every element has the same Layout and Visibility in Advanced, and the one around it lays it out', () => {
   const shared = registeredSections('div', 'advanced');
   assert.deepEqual(shared.map(({ title }) => title), ['Layout', 'Visibility']);
   for (const type of ['text', 'image', 'icon']) assert.deepEqual(registeredSections(type, 'advanced'), shared, type);
   // Each differs by device, and None takes away what a wider device has.
   for (const { devices } of shared[0].properties) assert.equal(devices, 'follow');
   for (const name of ['flex-size', 'order']) assert.equal(codes(name)[0], 'none');
-  // Without a flex parent none of them would show, so the parent's three layout rules take these in too.
-  assert.equal(css.split(':has(> :is([data-template-align-self], [data-template-flex-size], [data-template-order]))').length, 4);
+  // Without a flex parent none of them would show, so an element that holds any lays them out.
+  assert.equal(css.split(':is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element)').length, 4);
   // A Width's own margins do not keep it from its place.
   assert.match(css, /:not\(\[data-template-direction\^="row"\]\) > \.wex-admin-template-body-element\[data-template-align-self\] \{ margin-inline: 0; \}/);
 });
@@ -102,4 +102,12 @@ test('Visibility is the Editor\'s own On / Off switch for each device, its words
   assert.deepEqual(choices('visibility').map(({ code, name }) => [code, name]), [['show', 'On'], ['hide', 'Off']]);
   assert.match(controls, /if \(control === 'switch'\) return createSwitch\(/);
   assert.match(visibility, /> \.wex-admin-field-status \{[^}]*font-size: var\(--wex-type-size-12\);/);
+});
+
+test('Default is the Foundation\'s own spacing: page padding on the Main wrapper alone, 8 in a Div, the grid gap between', () => {
+  const rule = (start) => css.split('\n').filter((line) => line.startsWith(start) && line.includes(':not([data-template-padding])'));
+  assert.match(rule('.wex-admin-template-canvas')[0], /padding: var\(--wex-space-8\); --wex-admin-template-padding-inline: var\(--wex-layout-page-padding\);/);
+  assert.match(rule('.wex-admin-modal:has([data-template-device="mobile"])')[0], /padding-inline: var\(--wex-layout-page-padding-compact\);/);
+  assert.match(rule('.wex-admin-template-body-element')[0], /\[data-template-element="div"\] \{ --wex-admin-template-padding: var\(--wex-space-8\);/);
+  assert.match(css, /flex-direction: column;\s*gap: var\(--wex-layout-grid-gap\);/);
 });

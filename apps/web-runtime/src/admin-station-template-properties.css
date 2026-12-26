@@ -91,13 +91,22 @@
 }
 
 /* A div's properties, the Main wrapper being one (Owner-directed). Each value is one WEX token or the browser's own word;
- * with none chosen the div is as it was. Its padding and most width are kept as its own, never those of a div around it. */
+ * with none chosen it has its default. Its padding and most width are kept as its own, never those of a div around it. */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element) {
   --wex-admin-template-padding: calc(0 * var(--wex-space-2));
+  --wex-admin-template-padding-inline: var(--wex-admin-template-padding);
   --wex-admin-template-width: 100%;
   --wex-admin-template-added-background: initial;
   --wex-admin-template-added-border: initial;
+  padding: var(--wex-admin-template-padding) var(--wex-admin-template-padding-inline);
 }
+
+/* Default is the Foundation's own value (Owner-directed, 26 December 2026; `layout.css`): the Main wrapper is the page frame, so it
+ * alone has the page padding, left and right, the compact one on Mobile. Above and below it has 8, as a Div in it has on every
+ * side. */
+.wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding: var(--wex-space-8); --wex-admin-template-padding-inline: var(--wex-layout-page-padding); }
+.wex-admin-modal:has([data-template-device="mobile"]) .wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding-inline: var(--wex-layout-page-padding-compact); }
+.wex-admin-template-body-element:not([data-template-padding])[data-template-element="div"] { --wex-admin-template-padding: var(--wex-space-8); }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-width] {
   inline-size: 100%;
@@ -109,7 +118,6 @@
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-width="1440"] { --wex-admin-template-width: var(--wex-layout-max-wide); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-width="1200"] { --wex-admin-template-width: var(--wex-layout-max-laptop); }
 
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding] { padding: var(--wex-admin-template-padding); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding="0"] { --wex-admin-template-padding: calc(0 * var(--wex-space-2)); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding="2"] { --wex-admin-template-padding: var(--wex-space-2); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding="4"] { --wex-admin-template-padding: var(--wex-space-4); }
@@ -125,31 +133,33 @@
 /* What it holds is kept to a width in its middle by the room at its sides, so its background still fills it. Side by side
  * with others it has no room to give. */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-content-width] {
-  padding-inline: max(var(--wex-admin-template-padding), calc((min(100%, var(--wex-admin-template-width)) - var(--wex-admin-template-content-width)) / 2));
+  padding-inline: max(var(--wex-admin-template-padding-inline), calc((min(100%, var(--wex-admin-template-width)) - var(--wex-admin-template-content-width)) / 2));
 }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-content-width="full"] { --wex-admin-template-content-width: 100%; }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-content-width="1440"] { --wex-admin-template-content-width: var(--wex-layout-max-wide); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-content-width="1200"] { --wex-admin-template-content-width: var(--wex-layout-max-laptop); }
 
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-direction^="row"] > [data-template-content-width] { padding-inline: var(--wex-admin-template-padding); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-direction^="row"] > [data-template-content-width] { padding-inline: var(--wex-admin-template-padding-inline); }
 
-/* Laying out the elements it holds. Its own name is not one of them, so it stands out of the way in room of its own at the
- * top, which the preview takes back with the name. */
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap], :has(> :is([data-template-align-self], [data-template-flex-size], [data-template-order]))):has(> .wex-admin-template-body-element) {
+/* Laying out the elements it holds: one under the other unless it has a Direction, with the Foundation's grid gap between them
+ * unless it has gaps of its own (Owner-directed, 26 December 2026). Its own name is not one of them, so it stands out of the way
+ * in room of its own at the top, which the preview takes back with the name. */
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element) {
   position: relative;
   display: flex;
   flex-direction: column;
+  gap: var(--wex-layout-grid-gap);
   padding-block-start: calc(var(--wex-admin-template-padding) + var(--wex-type-body-small-line-height));
 }
 
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap], :has(> :is([data-template-align-self], [data-template-flex-size], [data-template-order]))):has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {
   position: absolute;
   inset-block-start: var(--wex-admin-template-padding);
-  inset-inline-start: var(--wex-admin-template-padding);
+  inset-inline-start: var(--wex-admin-template-padding-inline);
 }
 
-.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) :is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap], :has(> :is([data-template-align-self], [data-template-flex-size], [data-template-order]))):has(> .wex-admin-template-body-element) {
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) :is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element) {
   padding-block-start: var(--wex-admin-template-padding);
 }
 
@@ -173,8 +183,7 @@
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-wrap="no-wrap"] { flex-wrap: nowrap; }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-wrap="wrap"] { flex-wrap: wrap; }
 
-/* How an element sits in the one around it (Owner-directed, 26 December 2026), which lays out what it holds once one of them has
- * such a choice. Stacked, its own Width, picture or icon would
+/* How an element sits in the one around it (Owner-directed, 26 December 2026). Stacked, its own Width, picture or icon would
  * keep it in its place, so those give way. */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-align-self="start"] { align-self: flex-start; }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-align-self="center"] { align-self: center; }

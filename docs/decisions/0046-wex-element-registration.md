@@ -67,6 +67,16 @@ Background, Padding) goes around that.
 - Icon: any of the Studio's own outline icons, the same on all devices; then Size (14 to 32), Align, Colour, Background, Padding
   and Radius. With nothing chosen it is the star at 24 in the theme's text colour.
 
+## Default spacing
+
+Owner-directed, 26 December 2026: Default is a value from the Foundation, not nothing. `layout.css` gives the page frame the page
+padding and leaves what is inside to each container, so:
+
+- The Main wrapper, the page frame, has the page padding left and right: 24, and the compact 16 on Mobile. Above and below it has 8, the Owner's choice, as in a Div.
+- A Div has 8 on every side. The Foundation has no rule for it; the Owner chose 8 from its scale.
+- Between the elements any of them holds is the grid gap, 8, stacked or in a row.
+- 0 takes each away. Radius, Shadow and Border still have none by default.
+
 ## Layout, for every element
 
 Owner-directed, 26 December 2026. Every element, a Div, the Main wrapper, Text, Image and Icon, has a Layout section in Advanced,
@@ -74,7 +84,7 @@ before Visibility, registered once and shared. It says how the element sits amon
 
 - Align self (Start, Centre, End, Stretch), Size (None, Grow, Shrink) and Order (None, First, Last). They are the browser's own
   flexbox words, so they have no tokens. The Size is registered as `flex-size`; `size` is a Text's.
-- Once an element has such a choice, the one around it lays out what it holds, stacked unless it has a Direction. Stacked, Align
+- An element lays out what it holds, stacked unless it has a Direction. Stacked, Align
   self takes the place of the margins of a Width and of an Icon's Align.
 - The Main wrapper is in no other element, so there they show nothing in the body shell.
 - Order changes where an element is seen, not its place in Layers. An order by number is not offered.

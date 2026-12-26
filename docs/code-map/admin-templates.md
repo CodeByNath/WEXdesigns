@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: Default spacing is the Foundation's: page padding on the Main wrapper, 8 in a Div, the grid gap between elements
+  (`admin-station-template-properties.css`, ADR 0046).
 - 2026-12-26: An Image's sizes are a slider with a field and a unit dropdown (`createSizeField`, `admin-station-property-controls.css`),
   and its picture is chosen from a wide preview (`showAsPreview` in `admin-station-template-media.js` and `.css`), ADR 0046.
 - 2026-12-26: An Image's Width and Height are typed, px or % (ADR 0046): the `size` control and `parsePropertySize` in
