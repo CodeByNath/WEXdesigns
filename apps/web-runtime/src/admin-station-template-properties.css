@@ -160,24 +160,30 @@
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-direction^="row"] > [data-template-content-width] { padding-inline: var(--wex-admin-template-padding-inline); }
 
 /* Laying out the elements it holds: one under the other unless it has a Direction, with the Foundation's grid gap between them
- * unless it has gaps of its own (Owner-directed, 26 December 2026). Its own name is not one of them, so it stands out of the way
- * in room of its own at the top, which the preview takes back with the name. */
+ * unless it has gaps of its own (Owner-directed, 26 December 2026). Its own icon is shown only while it is
+ * empty, so its spacing is its Padding and nothing else (Owner-directed, 26 December 2026). */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element) {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--wex-layout-grid-gap);
-  padding-block-start: calc(var(--wex-admin-template-padding) + var(--wex-type-body-small-line-height));
 }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {
-  position: absolute;
-  inset-block-start: var(--wex-admin-template-padding);
-  inset-inline-start: var(--wex-admin-template-padding-inline);
+  display: none;
 }
 
-.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) :is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element) {
-  padding-block-start: var(--wex-admin-template-padding);
+/* While an element is dragged on the canvas they show it again, so it is seen what it can be dropped into (Owner-directed, 26 December
+ * 2026): in their corner and over what they hold, so nothing moves under the pointer. */
+.wex-admin-template-main[data-template-dragging] :is(.wex-admin-template-canvas, .wex-admin-template-body-element[data-template-element]):has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  padding: var(--wex-space-4);
+  min-block-size: 0;
+  pointer-events: none;
 }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-direction][data-template-direction="row"]:has(> .wex-admin-template-body-element) { flex-direction: row; }

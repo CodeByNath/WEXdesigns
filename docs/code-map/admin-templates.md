@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: The Main wrapper and a Div show their icon only while empty or while an element is dragged, so only their Padding makes room
+  (`admin-station-template-properties.css`, ADR 0043).
 - 2026-12-26: Div, Text, Image and Icon have a Link, the Main wrapper none (`admin-station-template-link.js`, `WexTemplateLinkSchema`); it, a Text's words and
   Alt text are typed in `createTextBox` (`admin-station-property-controls.js`), not the outlined field (ADR 0046, 0047).
 - 2026-12-26: An Icon's settings look as an Image's: chosen from a wide preview (the `preview` control), Size and Rotate as

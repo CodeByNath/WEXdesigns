@@ -87,7 +87,7 @@
 }
 
 /* What stands in for content, with no names (Owner-directed, 26 December 2026). The Main wrapper and a Div have only their
- * icon, faint, and keep it above the elements they hold, so they are always seen. One Layers indent for each element around
+ * icon, faint, until they hold an element; it then takes no room (`admin-station-template-properties.css`). One Layers indent for each element around
  * a Div shows what it is inside (Owner-directed); the element keeps its width. */
 .wex-admin-template-body-element__placeholder {
   display: flex;

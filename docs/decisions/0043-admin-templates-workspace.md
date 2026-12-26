@@ -369,11 +369,10 @@ The body shell has no names (Owner-directed, 26 December 2026, replacing the ico
 have only their icon, faint at the disabled opacity; an empty Text has sample words, an Image a placeholder
 landscape as wide as there is room, after the Owner's Elementor reference, an Icon its glyph. Only a Div's icon is indented. Names are in Layers.
 
-A Div keeps its icon and name in the body shell when it holds elements, above them (Owner-directed, 25 December 2026), so
-it is always seen, pointed at and dropped into. Preview leaves them out and shows only what it holds.
-The Main wrapper has its icon and name there too, the first row, never dimmed and not in Preview. Every other icon and
-name is indented by one `--wex-editor-layers-indent` for each element around it, as in Layers, so what is inside a Div is
-seen (Owner-directed, 25 December 2026). Only the icon and name move: the element keeps its width, and Preview has no indent.
+The Main wrapper and a Div have that icon only while they are empty (Owner-directed, 26 December 2026, replacing an icon kept above
+what they hold): it took room there, and their Padding alone decides that room. Filled, they are seen by their dashed frame
+and in Layers. While an element is dragged they show it again, in their corner and over what they hold, so nothing moves. An empty Div's icon is indented by one `--wex-editor-layers-indent` for each element around it; Preview has no
+indent.
 
 An element narrower than the dropdown is outlined as wide as it.
 The outline is the dropdown's frame there: it has no border or shadow of its own, and its elements stand four in a row.

@@ -73,10 +73,10 @@ test('only the Main wrapper and a Div hold elements, so only they have a plus, o
   assert.match(canvas, /if \(start < \(holds \? OUTER_EDGE : end\)\)[\s\S]*?if \(!holds \|\| end < OUTER_EDGE\)/);
 });
 
-test('a Div keeps its icon and name when it holds elements, and only the preview leaves them out', () => {
+test('only an empty Div has its icon, by a rule and never by a change to it', () => {
   for (const file of ['elements.js', 'history.js']) assert.doesNotMatch(read(file), /placeholder/i);
   assert.doesNotMatch(read('editor.css'), /__placeholder\[hidden\]/);
-  assert.match(read('preview.css'), /:has\(\[data-template-previewing\]\) \.wex-admin-template-body-element:has\(> \.wex-admin-template-body-element\) > \.wex-admin-template-body-element__placeholder \{\s*display: none;/);
+  assert.match(read('properties.css'), /:has\(> \.wex-admin-template-body-element\) > \.wex-admin-template-body-element__placeholder \{\s*display: none;/);
 });
 
 test('at a filled Div\'s edge a drop lands beside it, though its own elements cover that edge', () => {
@@ -147,7 +147,7 @@ test('the Main wrapper and a Div show only their icon, indented by its Layers le
   assert.match(read('media.css'), /\[data-template-element="image"\] > \.wex-admin-template-body-element__placeholder \{[^}]*background: var\(--wex-color-light-grey\);/);
   assert.match(canvas, /if \(canvas\) setLevels\(canvas, 1\);/);
   assert.match(read('editor.css'), /padding-inline-start: calc\(var\(--wex-admin-template-level\) \* var\(--wex-editor-layers-indent\)\);/);
-  assert.match(read('preview.css'), /\.wex-admin-template-canvas > \.wex-admin-template-body-element__placeholder,/);
+  assert.match(read('preview.css'), /\.wex-admin-template-canvas > \.wex-admin-template-body-element__placeholder \{\s*display: none;/);
   assert.match(read('preview.css'), /__placeholder \{\s*padding-inline-start: 0;/);
 });
 
@@ -299,4 +299,9 @@ test('the canvas controls lie over the page, take their colours and sizes from t
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b[1-9]\d*(px|rem|deg)\b/);
   assert.match(css, /:has\(\[data-template-previewing\]\) \.wex-admin-template-main > \.wex-admin-template-control \{\s*display: none;/);
   assert.match(css, /:has\(\[data-template-previewing\]\) \.wex-admin-template-main > \.wex-admin-product-editor \{\s*pointer-events: none;/);
+});
+
+test('while an element is dragged, a filled Div and the Main wrapper show their icon without taking room', () => {
+  const rule = /\.wex-admin-template-main\[data-template-dragging\] [^{]*__placeholder \{([^}]*)\}/.exec(read('properties.css'))[1];
+  for (const part of [/position: absolute;/, /display: flex;/, /pointer-events: none;/]) assert.match(rule, part);
 });

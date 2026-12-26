@@ -29,8 +29,7 @@
   opacity: 1;
 }
 
-.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-canvas > .wex-admin-template-body-element__placeholder,
-.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-body-element:has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-canvas > .wex-admin-template-body-element__placeholder {
   display: none;
 }
 

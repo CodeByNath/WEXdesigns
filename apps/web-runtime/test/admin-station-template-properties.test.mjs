@@ -78,9 +78,9 @@ test('a row is a name and a small WEX control, and every div has the same set, t
   assert.match(editor, /createTemplateProperties\(document, selected, devices, tab, colours\.choices\(\)\)/);
   // One set of rules draws both, never the wrapper alone, but for the padding each has by default.
   assert.doesNotMatch(css, /^\.wex-admin-template-(?:canvas|body-element)(?::not\(\[data-template-(?!padding\])|\[)/m);
-  // A div's name is out of the way of what it lays out, and the preview takes its room back.
-  assert.match(css, /__placeholder \{\s*position: absolute;/);
-  assert.match(css, /:has\(\[data-template-previewing\]\) [^{]*\{\s*padding-block-start: var\(--wex-admin-template-padding\);/);
+  // Its icon takes no room once it holds elements: its padding is all the room there is.
+  assert.match(css, /__placeholder \{\s*display: none;/);
+  assert.doesNotMatch(css, /padding-block-start: (?:calc|var)/);
   // Going back draws the Editor again, so the dropdowns show the values put back.
   assert.match(editor, /layers\.replaceChildren\(\);\s*drawSettings\(\);/);
 });
@@ -93,7 +93,7 @@ test('every element has the same Layout and Visibility in Advanced, and the one 
   for (const { devices } of shared[0].properties) assert.equal(devices, 'follow');
   for (const name of ['flex-size', 'order']) assert.equal(codes(name)[0], 'none');
   // Without a flex parent none of them would show, so an element that holds any lays them out.
-  assert.equal(css.split(':is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element)').length, 4);
+  assert.equal(css.split(':is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element)').length, 3);
   // A Width's own margins do not keep it from its place.
   assert.match(css, /:not\(\[data-template-direction\^="row"\]\) > \.wex-admin-template-body-element\[data-template-align-self\] \{ margin-inline: 0; \}/);
 });
