@@ -11,6 +11,7 @@
 @import "./admin-station-template-bar.css";
 @import "./admin-station-template-preview.css";
 @import "./admin-station-template-canvas.css";
+@import "./admin-station-template-shelf.css";
 
 /* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
  * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */
@@ -153,7 +154,7 @@
  * shell. The look is the service Form Editor's, drawn with the same WEX root tokens. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor]:not([hidden]) {
   display: grid;
-  gap: var(--wex-space-24);
+  gap: 0;
 }
 
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit] {
@@ -204,11 +205,6 @@
   white-space: nowrap;
 }
 
-/* Form Editor states on the form: every field at the disabled opacity, the selected one at full. */
-.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name] {
-  opacity: var(--wex-opacity-disabled);
-}
-
 /* Elements are pointed at, selected, added, moved and removed on the canvas (Owner-directed, 24 December 2026;
  * admin-station-template-canvas.css); its text is never selected. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] {
@@ -224,19 +220,11 @@
 
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-place]:not([hidden]) {
   align-content: start;
-  min-block-size: 100%;
 }
 
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-place="bottom"]:not([hidden]) {
   align-content: end;
-}
-
-.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name][data-form-builder-selected] {
-  opacity: 1;
-}
-
-.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > .wex-admin-template-canvas:has([data-form-builder-selected]) {
-  opacity: 1;
+  min-block-size: 100%;
 }
 
 /* Selection stays inside the wrapper's own frame, using the same ring tokens as inserted elements. */

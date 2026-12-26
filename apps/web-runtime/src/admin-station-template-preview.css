@@ -24,7 +24,7 @@
 
 .wex-admin-modal[data-admin-modal-owner="templates"][data-admin-drawer-mode="full"]:has([data-template-previewing]) > .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] > [data-field-name],
 .wex-admin-modal[data-admin-modal-owner="templates"][data-admin-drawer-mode="full"]:has([data-template-previewing]) > .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] .wex-admin-template-body-element,
-.wex-admin-modal[data-admin-modal-owner="templates"][data-admin-drawer-mode="full"]:has([data-template-previewing]) > .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] .wex-admin-template-body-element > .wex-admin-template-body-element__placeholder {
+.wex-admin-modal[data-admin-modal-owner="templates"][data-admin-drawer-mode="full"]:has([data-template-previewing]) > .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-editor] .wex-admin-template-body-element > * {
   outline: 0;
   opacity: 1;
 }

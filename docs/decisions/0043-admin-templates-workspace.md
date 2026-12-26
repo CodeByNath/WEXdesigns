@@ -393,3 +393,6 @@ Divs around it. The Div it is moved over returns to full with its blue outline; 
 same 4 pixels, not a quarter of its height, so the rest of it drops inside (25 December 2026). Escape drops it where it was. With the keyboard, the arrows move it among the elements beside it. Layers keeps
 its own add and delete; both use the same actions, each one step in the change history. A move that parts a shared row
 makes both fields rows of their own. Preview has none of this. No new token; `move` joins the system icons.
+
+The Editor's tabs are Layers, Editor and Templates, with the pages in a dropdown inside Editor, above the layer dropdown; each section of the Templates modal lists its kinds under it, and a template may have
+several Main wrappers (Owner-directed, 26 December 2026): [ADR 0049](0049-wex-reusable-compositions.md).

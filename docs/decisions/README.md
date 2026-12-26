@@ -37,6 +37,7 @@ presentation authority and explicit domain ownership.
 - [0043: Admin Templates Workspace](0043-admin-templates-workspace.md)
 - [0046: WEX Element Registration](0046-wex-element-registration.md)
 - [0047: WEX Template Configuration](0047-wex-template-configuration.md)
+- [0049: WEX Reusable Compositions](0049-wex-reusable-compositions.md)
 
 ## Proposed
 

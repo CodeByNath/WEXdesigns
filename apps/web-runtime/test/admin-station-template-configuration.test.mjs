@@ -1,45 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyTemplate, createTemplateStore, isTemplateAdapter, readTemplate } from '../src/admin-station-template-configuration.js';
-import { addTemplateElement, createTemplateElementId, moveTemplateElement, removeTemplateElement, templateElementId } from '../src/admin-station-template-elements.js';
+import { addTemplateElement, createTemplateElementId, createTemplateWrapper, moveTemplateElement, removeTemplateElement, templateElementId } from '../src/admin-station-template-elements.js';
 import { linkMeetsAnother } from '../src/admin-station-template-link.js';
 import { templateChangeCount, trackPropertyChange, undoTemplateChange } from '../src/admin-station-template-history.js';
 import { deviceAttribute, separateAttribute } from '../src/admin-station-template-responsive.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
+import { document, element } from './template-test-dom.mjs';
 
-/** Just enough of a DOM for a template: a tree of elements with attributes. */
-const document = { createElement: () => element(), createElementNS: () => element(), createTextNode: (text) => ({ text }) };
-function element(attributes = {}) {
-  const held = new Map(Object.entries(attributes));
-  const kebab = (key) => `data-${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
-  const self = {
-    ownerDocument: document, parentElement: null, childNodes: [],
-    dataset: new Proxy({}, { set: (_, key, value) => { held.set(kebab(key), String(value)); return true; }, get: (_, key) => held.get(kebab(key)) }),
-    get children() { return self.childNodes.filter((node) => node.getAttribute); },
-    getAttribute: (name) => held.get(name) ?? null,
-    hasAttribute: (name) => held.has(name),
-    setAttribute: (name, value) => { held.set(name, String(value)); },
-    removeAttribute: (name) => { held.delete(name); },
-    toggleAttribute: (name, on) => { if (on) held.set(name, ''); else held.delete(name); },
-    append: (...nodes) => nodes.forEach((node) => self.insertBefore(node, null)),
-    insertBefore: (node, before) => {
-      node.remove?.();
-      self.childNodes.splice(before ? self.childNodes.indexOf(before) : self.childNodes.length, 0, node);
-      if (node.getAttribute) node.parentElement = self;
-    },
-    replaceChildren: (...nodes) => { self.childNodes.forEach((node) => { if (node.getAttribute) node.parentElement = null; }); self.childNodes = []; self.append(...nodes); },
-    remove: () => { if (self.parentElement) self.parentElement.childNodes = self.parentElement.childNodes.filter((node) => node !== self); self.parentElement = null; },
-    contains: (other) => { for (let at = other; at; at = at.parentElement) if (at === self) return true; return false; },
-    closest: () => { for (let at = self; at; at = at.parentElement) if (at.hasAttribute('data-admin-template-editor')) return at; return null; },
-    querySelector: () => self.children[0] ?? null,
-    querySelectorAll: () => self.children,
-    dispatchEvent: () => true,
-  };
-  return self;
-}
 function header(id = 'header') {
   const editor = element({ 'data-admin-template-editor': '', 'data-template-id': id, 'data-template-kind': 'header' });
-  const root = element({ 'data-field-name': createTemplateElementId() });
+  const root = createTemplateWrapper(document, 'Header');
   editor.append(root);
   return { editor, root };
 }
@@ -56,10 +27,10 @@ test('an element has a permanent identity of its own, kept when it is moved and 
   assert.match(id, /^el-[a-z2-7]{16}$/);
   assert.notEqual(id, templateElementId(a));
   moveTemplateElement(b, a, null);
-  assert.equal(readTemplate(editor).root.children[0].children[0].id, id);
+  assert.equal(readTemplate(editor).roots[0].children[0].children[0].id, id);
   removeTemplateElement(b);
   undoTemplateChange(editor);
-  assert.equal(readTemplate(editor).root.children[0].children[0].id, id);
+  assert.equal(readTemplate(editor).roots[0].children[0].children[0].id, id);
   assert.equal(new Set(Array.from({ length: 1000 }, createTemplateElementId)).size, 1000);
 });
 
@@ -74,9 +45,9 @@ test('a template is read as its elements and choices, and builds the same canvas
   // What the shown device comes to is not kept.
   div.setAttribute('data-template-padding', '64');
   const template = readTemplate(editor);
-  assert.deepEqual(template.root.settings, { all: { tag: 'header' } });
-  assert.deepEqual(template.root.children[0].settings, { desktop: { padding: '64' }, tablet: { visibility: 'hide' }, mobile: { padding: '0' } });
-  assert.deepEqual(template.root.children[0].children.map(({ type }) => type), ['image']);
+  assert.deepEqual(template.roots[0].settings, { all: { tag: 'header' } });
+  assert.deepEqual(template.roots[0].children[0].settings, { desktop: { padding: '64' }, tablet: { visibility: 'hide' }, mobile: { padding: '0' } });
+  assert.deepEqual(template.roots[0].children[0].children.map(({ type }) => type), ['image']);
   const other = header();
   other.root.setAttribute(padding, '8');
   applyTemplate(other.editor, template);
@@ -88,10 +59,10 @@ test('an Image is kept with its picture, once the host has it', () => {
   const { editor, root } = header();
   const field = addTemplateElement(root, 'image', 'Image');
   field.setAttribute('data-template-image', JSON.stringify({ src: 'blob:x', alt: '' }));
-  assert.equal(readTemplate(editor).root.children[0].content, undefined);
+  assert.equal(readTemplate(editor).roots[0].children[0].content, undefined);
   field.setAttribute('data-template-image', JSON.stringify({ src: 'https://media.example/a.jpg', alt: 'A' }));
   const template = readTemplate(editor);
-  assert.deepEqual(template.root.children[0].content, { kind: 'static', image: { src: 'https://media.example/a.jpg', alt: 'A' } });
+  assert.deepEqual(template.roots[0].children[0].content, { kind: 'static', image: { src: 'https://media.example/a.jpg', alt: 'A' } });
   const other = header();
   applyTemplate(other.editor, template);
   assert.deepEqual(readTemplate(other.editor), template);
@@ -103,12 +74,12 @@ test('a Text is kept with its words, and without a weight its type does not have
   field.setAttribute('data-template-text', 'One\nTwo');
   field.setAttribute(deviceAttribute('desktop', 'type'), 'body-large');
   field.setAttribute(deviceAttribute('desktop', 'weight'), 'semibold');
-  const [kept] = readTemplate(editor).root.children;
+  const [kept] = readTemplate(editor).roots[0].children;
   assert.deepEqual([kept.content, kept.settings], [{ kind: 'static', text: 'One\nTwo' }, { desktop: { type: 'body-large' } }]);
   const other = header();
   applyTemplate(other.editor, readTemplate(editor));
   assert.deepEqual(readTemplate(other.editor), readTemplate(editor));
-  assert.equal(other.root.children[0].getAttribute('data-template-text'), 'One\nTwo');
+  assert.equal(other.root.children.at(-1).getAttribute('data-template-text'), 'One\nTwo');
 });
 
 test('Save and Publish keep a template that opens again, and are offered only when there is something to write', async () => {
@@ -124,8 +95,8 @@ test('Save and Publish keep a template that opens again, and are offered only wh
 
   // Another page: the saved one opens, its identities kept, and it can still be published. A host may reorder keys.
   const [key] = [...kept.held.keys()];
-  const { root, kind, ...rest } = JSON.parse(kept.held.get(key));
-  kept.held.set(key, JSON.stringify({ root, kind, ...rest }));
+  const { roots, kind, ...rest } = JSON.parse(kept.held.get(key));
+  kept.held.set(key, JSON.stringify({ roots, kind, ...rest }));
   const second = header();
   const reopened = createTemplateStore(second.editor, createTestTemplateAdapter(kept));
   assert.equal(await reopened.load(), true);
@@ -199,13 +170,13 @@ test('an Image\'s typed width and height are saved for their device and open aga
   assert.equal((await store.persist('save')).ok, true);
   const second = header();
   assert.equal(await createTemplateStore(second.editor, createTestTemplateAdapter(kept)).load(), true);
-  assert.deepEqual(readTemplate(second.editor).root.children[0].settings, { desktop: { 'image-width': '320px', 'image-height': '120px' }, mobile: { 'image-width': '100pct' } });
+  assert.deepEqual(readTemplate(second.editor).roots[0].children[0].settings, { desktop: { 'image-width': '320px', 'image-height': '120px' }, mobile: { 'image-width': '100pct' } });
 });
 
 test('a Div, a Text, an Image and an Icon keep their link, once it is one that is safe to follow', () => {
   const { editor, root } = header();
   const fields = ['text', 'image', 'icon', 'div'].map((type) => addTemplateElement(root, type, type));
-  const links = () => readTemplate(editor).root.children.map(({ link }) => link);
+  const links = () => readTemplate(editor).roots[0].children.map(({ link }) => link);
   assert.deepEqual(links(), [undefined, undefined, undefined, undefined]);
   fields.forEach((field) => trackPropertyChange(field, 'data-template-link', '/contact'));
   assert.deepEqual(links(), ['/contact', '/contact', '/contact', '/contact']);

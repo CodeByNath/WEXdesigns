@@ -158,9 +158,11 @@ Fixture proof: `fixture.html?services=host-test` supplies a replacement record f
 `templateAdapter` in the Studio host options lets the host store the templates edited on the Templates page (ADR 0047). WEX only
 calls it, and it must already be scoped to one business:
 
-- `load(id)` resolves with `{ template, published }`, each the stored `wex-template-configuration@1` record or `null`.
+- `load(id)` resolves with `{ template, published }`, each the stored `wex-template-configuration@2` record or `null`.
 - `save(template)` keeps a working copy; `publish(template)` makes that template the live one. Each resolves with
   `{ persisted: true, revision }` only once it is stored, and rejects otherwise.
+- `list()`, optional, resolves with every stored template as last saved: other Headers, components and pages (ADR 0049). Without it they
+  are stored but not shown again after a refresh. Ids are not limited to WEX's kinds, and `@1` records are still read.
 
 `WexTemplateConfigurationSchema` and `unregisteredInTemplate` in `@weerax/schemas` check a record. Without an adapter
 templates can be edited, but nothing is stored and Save and Publish report `wex:admin-template-persist-failed`. A published

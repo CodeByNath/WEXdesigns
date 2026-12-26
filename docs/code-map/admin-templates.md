@@ -7,6 +7,13 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: The tabs are Layers, Editor and Templates; pages are in Editor: `admin-station-template-page-picker.js`, filled by `placesOf` in
+  `-editor.js`. It and the layer picker are both `createTemplatePicker` (`admin-station-template-picker.js`) (ADR 0049).
+- 2026-12-26: Reuse, several Main wrappers and pages (ADR 0049). `admin-station-template-library.js`: saved templates and copies.
+  `-shelf.js`/`.css`: their pictures, the Templates tab, the forms. `-outside.js`: the plus under the last Main wrapper.
+  `-elements.js`: Move, Swap, Duplicate. `startPlacing` in `-canvas.js` and `answersPlacing` in `-layers.js`: choosing a place by a click.
+  `nestSections` in `-editor.js`: the lists under each section. Tests: `admin-station-template-library.test.mjs`.
+  A layer's own name is `data-template-label` (`renameTemplateElement`), a label only; no numbers are shown.
 - 2026-12-26: The blue tab stands outside a small element, as an Icon (`tabPlace` in `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-26: The Main wrapper and a Div show their icon only while empty or while an element is dragged, so only their Padding makes room
   (`admin-station-template-properties.css`, ADR 0043).
@@ -277,6 +284,7 @@ Editor. A host stores templates through `templateAdapter` (ADR 0047).
 ## Governing authority
 
 - [ADR 0043: Admin Templates workspace](../decisions/0043-admin-templates-workspace.md)
+- [ADR 0049: Reusable compositions](../decisions/0049-wex-reusable-compositions.md) (first step built)
 - [ADR 0028: Admin Body and Drawer shell](../decisions/0028-admin-body-and-drawer-shell-authority.md)
 
 ## Source and checks

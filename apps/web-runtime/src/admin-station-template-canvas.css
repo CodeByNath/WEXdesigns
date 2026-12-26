@@ -194,10 +194,11 @@
 }
 
 /* From the moment an element is selected, and while it moves, the others are at 50% (Owner-directed, 25 December 2026):
- * never what it holds or the Divs around it, but always the elements beside it. The Div it is moved over returns to full,
+ * never what it holds or the Divs around it, but always the elements beside it, and what the other Main wrappers hold. The Div it is moved over returns to full,
  * and what that Div already holds stays at 50%. Each element's own content is dimmed, never the element, so nothing is
  * dimmed twice. */
-[data-admin-drawer-editing] .wex-admin-template-main:has(.wex-admin-template-body-element:is([data-form-builder-selected], [data-template-moving])) .wex-admin-template-body-element > :not(.wex-admin-template-body-element) {
+[data-admin-drawer-editing] .wex-admin-template-main:has(.wex-admin-template-body-element:is([data-form-builder-selected], [data-template-moving])) .wex-admin-template-body-element > :not(.wex-admin-template-body-element),
+[data-admin-drawer-editing] .wex-admin-template-main:has(.wex-admin-template-canvas[data-form-builder-selected]) .wex-admin-template-canvas:not([data-form-builder-selected], [data-template-landing]) .wex-admin-template-body-element > :not(.wex-admin-template-body-element) {
   opacity: 0.5;
 }
 
@@ -258,6 +259,14 @@
   background: var(--wex-color-background-primary);
   color: var(--wex-color-text-primary);
   box-shadow: var(--wex-shadow-dark);
+}
+
+/* A template's own name may be long. */
+.wex-admin-template-main > .wex-admin-template-drop[data-template-drop="carried"] > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* Preview is the page alone: nothing on it can be pointed at or changed. */

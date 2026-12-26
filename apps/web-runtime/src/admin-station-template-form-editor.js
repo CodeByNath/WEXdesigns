@@ -11,17 +11,28 @@ import { showTemplateMedia } from './admin-station-template-media.js';
 import { showTemplateText } from './admin-station-template-text.js';
 import { attributeDevice, showTemplateDevice } from './admin-station-template-responsive.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
+import { createTemplateWrapper, duplicateTemplateElement, insertTemplateElements, isMainWrapper, moveTemplateElement, renameTemplateElement, swapTemplateElements, templateLayerKind, templateLayerName, templatePlaceOf, templateWrappersIn } from './admin-station-template-elements.js';
+import { elementsFrom, sectionsFrom } from './admin-station-template-library.js';
+import { createTemplateOutside } from './admin-station-template-outside.js';
+import { createTemplatePagePicker } from './admin-station-template-page-picker.js';
+import { createTemplateForm, createTemplateShelf } from './admin-station-template-shelf.js';
 import { endTyping, latestPropertyChange, noteLayoutChange, undoTemplateChange } from './admin-station-template-history.js';
 
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
- * same parts with the same classes: the Editor heading (edit icon, the field's name), the Layers, Editor and Global
- * tabs. The Editor tab has tabs of its own: Settings and Advanced. The device switcher, Cancel, the one-step back chevron and the Publish /
+ * same parts with the same classes: the Editor heading (edit icon, the field's name), the Layers, Editor and Templates
+ * tabs (Owner-directed, 26 December 2026). Editor has the page and layer dropdowns and the element's settings, whose own tabs, Settings and
+ * Advanced, take their place. The device switcher, Cancel, the one-step back chevron and the Publish /
  * Save / Discard button are in the top bar (Owner-directed, 24 December 2026). The toolkit's pure parts (the
  * change history and the footer's action choices) are used unchanged.
  * @typedef {{ host: HTMLElement, unit: HTMLElement, bar: HTMLElement,
  *   select: (field: Element | null) => void }} TemplateFormEditor
+ * @typedef {import('./admin-station-template-library.js').Template} Template
+ * @typedef {{ kinds: ReadonlyArray<readonly [string, ReadonlyArray<readonly [value: string, name: string]>]>, templates: () => Template[],
+ *   nameOf: (template: Template) => string, saveAs: (field: Element, kind: string, name: string) => Promise<boolean>,
+ *   pages: () => import('./admin-station-template-page-picker.js').PageGroup[], openPage: (id: string) => void, addPage: (name: string) => void,
+ *   onChange: (listener: () => void) => void }} TemplateSite what of the website the Editor reaches beside the open template (ADR 0049)
  */
 
 /** The Editor's dragged width, as the Header results carry their measured size. */
@@ -30,8 +41,14 @@ const EDITOR_INLINE_SIZE_PROPERTY = '--wex-admin-template-editor-inline-size';
 const DEVICE_INLINE_SIZE_PROPERTY = '--wex-admin-template-device-inline-size';
 /** The Sidebar's compact view: here the Editor comes and goes over the body shell, as the Sidebar does. */
 const COMPACT_QUERY = '(max-width: 767px)';
-/** Layers opens first. The Editor tab's key stays `general`. */
-const EDITOR_TABS = /** @type {const} */ ([['layers', 'Layers'], ['general', 'Editor'], ['global', 'Global']]);
+/** Layers opens first. Editor, `general`, is also opened by a layer's pencil or a click on an element. */
+const EDITOR_TABS = /** @type {const} */ ([['layers', 'Layers'], ['general', 'Editor'], ['templates', 'Templates']]);
+/** What a click on a place does, said while it is chosen (Owner-directed). */
+const PLACING_HINT = {
+  move: (/** @type {string} */ name) => `Click the position you want to move ${name} to. The others make room.`,
+  swap: (/** @type {string} */ name) => `Click the layer you want to swap ${name} with.`,
+  add: (/** @type {string} */ name) => `Click the position you want to add ${name} to. What is there moves down.`,
+};
 /** What an element's settings are split into. Style is hidden until it holds something (Owner-directed, 26 December 2026). */
 const EDITING_TABS = /** @type {const} */ ([['settings', 'Settings'], ['advanced', 'Advanced']]);
 /** The properties the shown device decides. */
@@ -44,9 +61,9 @@ const EDITOR_ROWS = '.wex-admin-quick-actions__header, .wex-admin-form-tabs, .we
  * the editor (Cancel); `colours` are the business's own.
  * @param {Document} document @param {HTMLElement} host @param {HTMLElement} main @param {() => void} leave
  * @param {import('./admin-station-template-colours.js').TemplateColours} colours
- * @returns {TemplateFormEditor}
+ * @param {TemplateSite} site @returns {TemplateFormEditor}
  */
-export function createTemplateFormEditor(document, host, main, leave, colours) {
+export function createTemplateFormEditor(document, host, main, leave, colours, site) {
   const unit = document.createElement('section');
   unit.className = 'wex-admin-drawer-section';
   unit.dataset.adminDrawerUnit = 'quick-actions';
@@ -79,27 +96,41 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
     general.append(panel);
   }
   general.hidden = true;
-  const global = document.createElement('div');
-  global.className = 'wex-admin-form-tab-panel';
-  global.dataset.formTab = 'global';
-  global.hidden = true;
-  panels.append(layers, general, global);
+  const templates = document.createElement('div');
+  templates.className = 'wex-admin-form-tab-panel';
+  templates.dataset.formTab = 'templates';
+  templates.hidden = true;
+  panels.append(layers, general, templates);
   const editingTabs = editorTabs(document, 'Element settings', EDITING_TABS, (key) => showPanel(general, key));
   editingTabs.tabIndex = -1;
-  // While an element is edited its own tabs take the place of Layers, Editor and Global (Owner-directed); it opens on the first.
-  const tabs = editorTabs(document, 'Editor tabs', EDITOR_TABS, (key) => {
+  const tabs = editorTabs(document, 'Editor tabs', EDITOR_TABS, (key) => showTab(key));
+  editingTabs.hidden = true;
+  /** While an element is edited its own tabs take the place of the Editor's (Owner-directed); it opens on the first.
+   * @param {string} key */
+  const showTab = (key) => {
+    // Leaving a tab ends what was asked for there.
+    if (key !== 'layers') endPlacing();
+    if (key !== 'templates') forSection = false;
+    for (const tab of tabs.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab.dataset.formTabFor === key));
     showPanel(panels, key);
     tabs.hidden = key === 'general';
     editingTabs.hidden = !tabs.hidden;
-    picker.element.hidden = !tabs.hidden;
+    for (const { element } of [pagePicker, picker]) element.hidden = !tabs.hidden;
     if (tabs.hidden) editingTabs.querySelector('button')?.click();
     nameHeading();
-  });
-  editingTabs.hidden = true;
+    drawShelves();
+  };
   // Between the heading and those tabs, any layer of the tree can be chosen to edit (Owner-directed).
   const picker = createTemplateLayerPicker(document, (field) => { choose(field); showTab('general'); });
   picker.element.hidden = true;
-  unit.append(header, picker.element, tabs, editingTabs, panels);
+  // Above it, any page or template (Owner-directed). It opens here too, so the layer picker has its layers.
+  let staying = false;
+  const pagePicker = createTemplatePagePicker(document, {
+    open: (id) => { staying = true; site.openPage(id); },
+    add: (name) => { staying = true; site.addPage(name); },
+  });
+  pagePicker.element.hidden = true;
+  unit.append(header, pagePicker.element, picker.element, tabs, editingTabs, panels);
 
   const bar = createTemplateBar(document, devices.element, leave);
   // The collapse handle: the Modal handle's pill, upright on the Editor's start line (Owner-directed, 10 December 2026).
@@ -215,6 +246,10 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
 
   /** @type {Element | null} */
   let selected = null;
+  /** The place being chosen, for Layers. @type {import('./admin-station-template-layers.js').LayerPlacing & { name: string } | null} */
+  let placing = null;
+  /** The next template chosen becomes a section, under the last one. */
+  let forSection = false;
   /** The form the selected field belongs to: its change history drives the bar's actions. */
   const form = () => selected?.closest('[data-admin-template-editor]') ?? null;
 
@@ -230,8 +265,8 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
     if (!selected) return;
     const name = document.createElement('span');
     // The selected part's name only, without the service Editor's "(Field)" label (Owner-directed).
-    const label = selected.getAttribute('data-field-label') ?? '';
-    name.textContent = editing ? `Editing ${selected.parentElement === form() ? 'Main wrapper' : label}` : label;
+    const label = isMainWrapper(selected) ? selected.getAttribute('data-field-label') ?? '' : templateLayerName(selected);
+    name.textContent = editing ? `Editing ${templateLayerName(selected)}` : label;
     if (editing) {
       const back = document.createElement('button');
       back.type = 'button';
@@ -288,23 +323,138 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
     layers.replaceChildren();
     drawSettings();
     if (selected) {
+      if (placing) layers.append(placingHint(placing.action, placing.name));
       layers.append(createTemplateLayers(document, selected, choose, () => {
         showTab('general');
         editingTabs.focus();
-      }));
-      picker.show(form()?.querySelector(':scope > .wex-admin-template-canvas') ?? selected, selected);
+      }, work));
+      picker.show(templateWrappersIn(form()), selected);
     }
+    outside.show(selected !== null);
+    drawShelves();
     refreshBar();
     canvas.refresh();
   };
-  /** @param {'layers' | 'general'} name */
-  const showTab = (name) => tabs.querySelector(`[data-form-tab-for="${name}"]`)?.dispatchEvent(new Event('click'));
   /** Selects an element, from its layer or on the canvas. @param {Element} field */
   const choose = (field) => {
     selected?.removeAttribute('data-form-builder-selected');
     selected = field;
     selected.setAttribute('data-form-builder-selected', '');
     draw();
+  };
+  /** Draws the pages of the page picker, and Templates while it is open. */
+  const drawShelves = () => {
+    const open = form();
+    if (!selected || !open) return;
+    pagePicker.show(site.pages(), open.getAttribute('data-template-id'), open.getAttribute('data-admin-template-name') ?? '');
+    if (!templates.hidden) {
+      const hint = forSection ? 'Choose a template. It becomes a new section, under the last one.' : 'Choose a template, then click where it goes.';
+      templates.replaceChildren(createTemplateShelf(document, site.templates(), site.nameOf, colours, hint, pickTemplate));
+    }
+  };
+  site.onChange(() => drawShelves());
+  /** @param {Element[]} fields the new ones, the first of which is selected */
+  const added = (fields) => {
+    const [first] = fields;
+    if (!first) return;
+    choose(first);
+    showTab('layers');
+    first.scrollIntoView({ block: 'nearest' });
+  };
+  /** @param {Element[]} sections */
+  const addSections = (sections) => {
+    const editor = form();
+    if (!editor) return;
+    insertTemplateElements(editor, null, sections);
+    added(sections);
+  };
+  /** @param {Template} template */
+  const pickTemplate = (template) => {
+    if (forSection) { addSections(sectionsFrom(document, template, form()?.getAttribute('data-admin-template-name') ?? '')); return; }
+    const fields = elementsFrom(document, template);
+    const [first] = fields;
+    if (!first) return;
+    startPlacing('add', first, site.nameOf(template), ({ parent, before }) => { insertTemplateElements(parent, before, fields); added(fields); });
+  };
+  const outside = createTemplateOutside(document, {
+    section: () => addSections([createTemplateWrapper(document, form()?.getAttribute('data-admin-template-name') ?? '')]),
+    template: () => { showTab('templates'); forSection = true; setCollapsed(false); drawShelves(); },
+  });
+  main.append(outside.element);
+
+  /** What the user is asked for, with a way out of it. @param {keyof typeof PLACING_HINT} action @param {string} name */
+  const placingHint = (action, name) => {
+    const box = document.createElement('div');
+    box.className = 'wex-admin-template-placing';
+    const text = document.createElement('p');
+    text.className = 'wex-type-body-small-regular';
+    text.setAttribute('role', 'status');
+    text.textContent = PLACING_HINT[action](name);
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'wex-button wex-button--small wex-button--neutral';
+    cancel.textContent = 'Cancel';
+    cancel.addEventListener('click', () => { endPlacing(); draw(); });
+    box.append(text, cancel);
+    return box;
+  };
+  const endPlacing = () => {
+    placing = null;
+    canvas.stopPlacing();
+  };
+  /** What was moved stays selected, and is brought in view at its new place. @param {Element} field */
+  const settled = (field) => {
+    choose(field);
+    for (const shown of [layers.querySelector('[aria-selected="true"]'), field]) shown?.scrollIntoView({ block: 'nearest' });
+  };
+  /**
+   * Asks for a place by a click, in Layers or in the body shell (Owner-directed, 26 December 2026).
+   * @param {'move' | 'swap' | 'add'} action @param {Element} field @param {string} name
+   * @param {(at: { parent: Element, before: Element | null }) => void} settle
+   */
+  const startPlacing = (action, field, name, settle) => {
+    showTab('layers');
+    /** @param {{ parent: Element, before: Element | null } | Element} answer */
+    const pick = (answer) => {
+      endPlacing();
+      if (!('parent' in answer)) { swapTemplateElements(field, answer); settled(field); return; }
+      settle(answer);
+    };
+    placing = {
+      action, field, name,
+      pick: (target) => {
+        const at = action === 'swap' ? target : templatePlaceOf(field, target);
+        if (at) pick(at);
+      },
+    };
+    canvas.startPlacing(action, field, action === 'add' ? name : null, pick);
+    draw();
+    /** @type {HTMLElement | null} */ (layers.querySelector('[data-layer-place="open"]'))?.focus({ preventScroll: true });
+  };
+  /** @type {import('./admin-station-template-layers.js').LayerWork} */
+  const work = {
+    get placing() { return placing; },
+    start: (field, action) => {
+      choose(field);
+      startPlacing(action, field, templateLayerName(field), ({ parent, before }) => { moveTemplateElement(field, parent, before); settled(field); });
+    },
+    duplicate: (field) => { const copy = duplicateTemplateElement(field); if (copy) added([copy]); },
+    // Only the label: what it is and its identity stay (Owner-directed).
+    renameForm: (field) => createTemplateForm(document, {
+      button: 'Save', required: false, value: templateLayerName(field), placeholder: templateLayerKind(field),
+      submit: (name) => {
+        renameTemplateElement(field, name);
+        draw();
+        /** @type {HTMLElement | null} */ (layers.querySelector(`[data-layer-id="${field.getAttribute('data-field-name')}"]`))?.focus();
+      },
+    }),
+    saveForm: (field) => createTemplateForm(document, {
+      button: 'Save', groups: site.kinds, chosen: field.parentElement === form() ? form()?.getAttribute('data-template-kind') ?? '' : 'component',
+      submit: async (name, kind) => {
+        if (!await site.saveAs(field, kind, name)) return 'Not saved. Please try again.';
+        showTab('templates');
+      },
+    }),
   };
   const canvas = createTemplateCanvas(document, main, {
     selected: () => selected,
@@ -328,11 +478,20 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
     refreshBar();
     canvas.refresh();
   });
+  // Escape leaves the choosing of a place, and nothing else.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !placing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    endPlacing();
+    draw();
+  }, true);
   /** Goes back, then shows it. The selected element stays so by its identity; when it is gone, the Main wrapper is selected.
    * @param {(editor: Element) => void} back */
   const goBack = (back) => {
     const editor = form();
     if (!editor) return;
+    endPlacing();
     back(editor);
     if (!editor.contains(selected)) {
       const id = selected?.getAttribute('data-field-name') ?? '';
@@ -369,15 +528,19 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
   return {
     host, unit, bar: bar.element,
     select: (field) => {
+      endPlacing();
       selected?.removeAttribute('data-form-builder-selected');
       selected = field;
       selected?.setAttribute('data-form-builder-selected', '');
-      // Reopening the Header always lands on Layers with the main wrapper selected, on Desktop, the Editor open.
-      setSize(null);
+      // Reopening the Header always lands on Layers with the main wrapper selected, on Desktop, the Editor open. One chosen in
+      // the page picker opens where that is, as wide as it was.
+      const stay = staying && field !== null;
+      staying = false;
+      if (!stay) setSize(null);
       setCollapsed(false);
       devices.reset();
       bar.setPreview(false);
-      tabs.querySelector('button')?.click();
+      showTab(stay ? 'general' : 'layers');
       draw();
     },
   };

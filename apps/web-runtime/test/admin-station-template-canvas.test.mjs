@@ -126,12 +126,14 @@ test('where a dragged element lands is a thick bar inside that edge, at the star
 });
 
 test('the others are at 50% once an element is selected, and the Div it is moved over returns to full', () => {
-  assert.match(css, /:has\(\.wex-admin-template-body-element:is\(\[data-form-builder-selected\], \[data-template-moving\]\)\) \.wex-admin-template-body-element > :not\(\.wex-admin-template-body-element\) \{\s*opacity: 0\.5;/);
+  assert.match(css, /:has\(\.wex-admin-template-body-element:is\(\[data-form-builder-selected\], \[data-template-moving\]\)\) \.wex-admin-template-body-element > :not\(\.wex-admin-template-body-element\),\n[^{]*\{\s*opacity: 0\.5;/);
+  // A selected Main wrapper dims what the other ones hold, but the one pointed at.
+  assert.match(css, /\.wex-admin-template-canvas:not\(\[data-form-builder-selected\], \[data-template-landing\]\) \.wex-admin-template-body-element > /);
   // Itself, what it holds and the Divs around it stay at full.
   assert.match(css, /:not\(\[data-template-dragging\]\) \.wex-admin-template-body-element:is\(\[data-form-builder-selected\], \[data-form-builder-selected\] \*, :has\(\[data-form-builder-selected\]\)\)/);
   // Only the receiving Div and those around it, never what it already holds.
   assert.match(css, /:is\(\[data-template-landing\], :has\(\[data-template-landing\]\)\) > :not\(\.wex-admin-template-body-element\) \{\s*opacity: 1;/);
-  assert.match(canvas, /focusLanding\(at\?\.parent \?\? null\);/);
+  assert.match(canvas, /focusLanding\(wrapper \? null : at\?\.parent \?\? null\);/);
   assert.match(canvas, /removeAttribute\('data-template-dragging'\);\s*focusLanding\(null\);/);
 });
 
@@ -142,17 +144,17 @@ test('the tabs and the browser hint are out of the way while an element moves', 
 });
 
 test('the Main wrapper and a Div show only their icon, indented by its Layers level; Text sample words, Image a picture', () => {
-  assert.match(read('editor.js'), /shell\.append\(createTemplateStandIn\(document, 'root'\)\);/);
+  assert.match(read('elements.js'), /wrapper\.append\(createTemplateStandIn\(document, 'root'\)\);/);
   assert.match(read('element-icons.js'), /if \(type === 'text'\) standIn\.append\(TEMPLATE_TEXT_STAND_IN\);\s*else standIn\.append\(type === 'image' \? createPlaceholderPicture\(document\) : createTemplateElementIcon\(document, type\)\);/);
   assert.match(read('media.css'), /\[data-template-element="image"\] > \.wex-admin-template-body-element__placeholder \{[^}]*background: var\(--wex-color-light-grey\);/);
-  assert.match(canvas, /if \(canvas\) setLevels\(canvas, 1\);/);
+  assert.match(canvas, /wrappers\.forEach\(\(wrapper\) => setLevels\(wrapper, 1\)\);/);
   assert.match(read('editor.css'), /padding-inline-start: calc\(var\(--wex-admin-template-level\) \* var\(--wex-editor-layers-indent\)\);/);
   assert.match(read('preview.css'), /\.wex-admin-template-canvas > \.wex-admin-template-body-element__placeholder \{\s*display: none;/);
   assert.match(read('preview.css'), /__placeholder \{\s*padding-inline-start: 0;/);
 });
 
 test('a small square tile with the moved element\'s icon and name follows the pointer', () => {
-  assert.match(canvas, /createTemplateElementIcon\(document, field\.getAttribute\('data-template-element'\)/);
+  assert.match(canvas, /createTemplateElementIcon\(document, isRoot\(field\) \? 'root' : field\.getAttribute\('data-template-element'\)/);
   assert.match(canvas, /if \(!drag\.moved\) carry\(drag\.field\);/);
   assert.match(canvas, /placeCarried\(event\.clientX, event\.clientY\);/);
   assert.match(canvas, /carried\.hidden = true;\s*holder\.hidden = true;\s*drag = null;/);
@@ -171,9 +173,9 @@ test('a shared row ends when one of its two fields moves away or something lands
   assert.equal(b.getAttribute('data-field-row'), null);
 });
 
-test('the canvas tab adds, moves and removes with the Layers\' own actions; the Main wrapper only adds', () => {
+test('the canvas tab adds, moves and removes with the Layers\' own actions; the only Main wrapper just adds', () => {
   assert.match(canvas, /createTemplateElementMenu\(document, \(\) => control\.field, add, frame, /);
-  assert.match(canvas, /control\.move\.hidden = isRoot\(field\);\s*control\.remove\.hidden = isRoot\(field\);/);
+  assert.match(canvas, /control\.move\.hidden = !canLeaveTemplate\(field\);\s*control\.remove\.hidden = !canLeaveTemplate\(field\);/);
   for (const icon of ['plus', 'move', 'x']) assert.ok(systemIconNames.has(icon), icon);
   // A click selects and shows the settings; the same press on the tab never does.
   assert.match(canvas, /if \(field\) editor\.choose\(field, true\);/);
@@ -198,7 +200,7 @@ test('while an element is edited, the heading says so and its own tabs replace t
   const editor = read('form-editor.js');
   assert.match(editor, /= \/\*\* @type \{const\} \*\/ \(\[\['settings', 'Settings'\], \['advanced', 'Advanced'\]\]\)/);
   assert.match(editor, /tabs\.hidden = key === 'general';\s*editingTabs\.hidden = !tabs\.hidden;/);
-  assert.match(editor, /name\.textContent = editing \? `Editing \$\{selected\.parentElement === form\(\) \? 'Main wrapper' : label\}` : label;/);
+  assert.match(editor, /name\.textContent = editing \? `Editing \$\{templateLayerName\(selected\)\}` : label;/);
   // The heading takes the full width: a back chevron that returns to Layers, then the label at the end.
   assert.match(editor, /'Back to Layers'\);\s*back\.append\(createSystemIcon\(document, 'chevron-left'\)\);\s*back\.addEventListener\('click', \(event\) => \{\s*showTab\('layers'\);/);
   assert.match(editor, /back\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';/);
@@ -215,9 +217,9 @@ test('while an element is edited, the heading says so and its own tabs replace t
 
 test('while an element is edited, a dropdown under the heading holds the whole layer tree and edits the layer chosen', () => {
   const editor = read('form-editor.js');
-  const picker = read('layer-picker.js');
-  assert.match(editor, /unit\.append\(header, picker\.element, tabs, editingTabs, panels\);/);
-  assert.match(editor, /picker\.element\.hidden = !tabs\.hidden;/);
+  const picker = read('layer-picker.js') + read('picker.js');
+  assert.match(editor, /unit\.append\(header, pagePicker\.element, picker\.element, tabs, editingTabs, panels\);/);
+  assert.match(editor, /for \(const \{ element \} of \[pagePicker, picker\]\) element\.hidden = !tabs\.hidden;/);
   assert.match(editor, /createTemplateLayerPicker\(document, \(field\) => \{ choose\(field\); showTab\('general'\); \}\)/);
   // The whole tree, every level.
   assert.match(picker, /for \(const child of templateElementsIn\(field\)\) add\(child, depth \+ 1\);/);
@@ -251,10 +253,9 @@ test('a new element is the selected one, added on the canvas or from Layers', ()
 
 test('the selected layer ends with a pencil that shows its settings, whatever its other actions fold into', () => {
   const layers = read('layers.js');
-  assert.match(layers, /row\.append\(layerActions\([^;]*;[^;]*?if \(field === selected\) \{[\s\S]*?createSystemIcon\(document, 'pencil-square'\)[\s\S]*?onEdit\(\);[\s\S]*?row\.append\(edit\);/);
+  assert.match(layers, /row\.append\(layerActions\([^;]*;[^;]*?if \(field === selected && !placing\) \{[\s\S]*?createSystemIcon\(document, 'pencil-square'\)[\s\S]*?onEdit\(\);[\s\S]*?row\.append\(edit\);/);
   assert.equal((read('layers.css').match(/icon-only--small:not\(\.wex-admin-template-layer__edit\) \{\s*display: none;/g) ?? []).length, 2);
   assert.match(read('form-editor.js'), /showTab\('general'\);/);
-  assert.match(read('form-editor.js'), /\['general', 'Editor'\]/);
 });
 
 test('the tab answers as one shape, and its dropdown opens inside the outline, which grows to hold it', () => {

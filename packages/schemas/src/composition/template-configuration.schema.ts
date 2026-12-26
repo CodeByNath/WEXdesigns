@@ -3,12 +3,15 @@ import { z } from 'zod';
 import { allowedPropertyChoices, parsePropertySize, WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
 
 /**
- * WEX Template configuration v1: one website part as WEX keeps it, its elements in order and what was chosen for each. A
+ * WEX Template configuration v2: one website part as WEX keeps it, its Main wrappers and their elements in order and what was chosen for each. A
  * setting that is absent inherits. It holds registered choices by code, and a size the user typed (`320px`, `50pct`) where one is
  * registered, never a token's value or CSS. The
  * host supplies the storage adapter; WEX owns this record.
  */
-export const WEX_TEMPLATE_CONFIGURATION_SCHEMA = 'wex-template-configuration@1';
+export const WEX_TEMPLATE_CONFIGURATION_SCHEMA = 'wex-template-configuration@2';
+
+/** The first version had one Main wrapper, as `root`. It is still read, never written. */
+const FIRST_SCHEMA = 'wex-template-configuration@1';
 
 const CodeSchema = z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
@@ -50,6 +53,8 @@ export const WexTemplateContentSchema = z.union([
 export interface WexTemplateElement {
   id: string;
   type: string;
+  /** What the user calls it in Layers; absent while it goes by what it is. Never an identity, and never on the website. */
+  label?: string | undefined;
   /** Absent while there is none. */
   content?: z.infer<typeof WexTemplateContentSchema> | undefined;
   /** Absent while it goes nowhere. */
@@ -62,6 +67,7 @@ export interface WexTemplateElement {
 export const WexTemplateElementSchema: z.ZodType<WexTemplateElement> = z.lazy(() => z.object({
   id: WexTemplateElementIdSchema,
   type: CodeSchema,
+  label: WexTemplateNameSchema.optional(),
   content: WexTemplateContentSchema.optional(),
   link: WexTemplateLinkSchema.optional(),
   settings: z.partialRecord(WexTemplateSettingScopeSchema, z.record(CodeSchema, ChosenSchema)),
@@ -71,16 +77,30 @@ export const WexTemplateElementSchema: z.ZodType<WexTemplateElement> = z.lazy(()
 /** Which template: a kind's own has the kind as its id. */
 export const WexTemplateIdSchema = CodeSchema;
 
-/** `root` is the Main wrapper. An id appears once. */
-export const WexTemplateConfigurationSchema = z.object({
+/** The most characters a template's name has. */
+export const WEX_TEMPLATE_NAME_MAX = 80;
+
+/** The name the user gave a template, or a layer. */
+export const WexTemplateNameSchema = z.string().trim().min(1).max(WEX_TEMPLATE_NAME_MAX);
+
+/** @internal A record of the first version as one of this version. */
+function upgraded(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null || !('schema' in value) || value.schema !== FIRST_SCHEMA || !('root' in value) || 'roots' in value) return value;
+  const { root, ...rest } = value;
+  return { ...rest, schema: WEX_TEMPLATE_CONFIGURATION_SCHEMA, roots: [root] };
+}
+
+/** `roots` are the Main wrappers, first to last. `name` is absent for a kind's own template. An id appears once. */
+export const WexTemplateConfigurationSchema = z.preprocess(upgraded, z.object({
   schema: z.literal(WEX_TEMPLATE_CONFIGURATION_SCHEMA),
   id: WexTemplateIdSchema,
   kind: CodeSchema,
-  root: WexTemplateElementSchema,
-}).strict().refine(({ root }) => {
-  const ids = elementsIn(root).map(({ id }) => id);
+  name: WexTemplateNameSchema.optional(),
+  roots: z.array(WexTemplateElementSchema).min(1),
+}).strict().refine(({ roots }) => {
+  const ids = roots.flatMap(elementsIn).map(({ id }) => id);
   return new Set(ids).size === ids.length;
-}, 'Element ids must be unique.');
+}, 'Element ids must be unique.'));
 
 function elementsIn(element: WexTemplateElement): WexTemplateElement[] {
   return [element, ...element.children.flatMap(elementsIn)];
@@ -93,14 +113,16 @@ function elementsIn(element: WexTemplateElement): WexTemplateElement[] {
  */
 export function unregisteredInTemplate(configuration: WexTemplateConfiguration, registration: WexElementRegistration): string[] {
   const properties = new Map(registration.properties.map((property) => [property.id, property]));
-  return elementsIn(configuration.root).flatMap(({ id, type, content, link, settings, children }) => {
+  const wrappers = new Set(configuration.roots.map(({ id }) => id));
+  const wrongWrappers = configuration.roots.filter(({ type }) => type !== 'div').map(({ id, type }) => `${id}: a Main wrapper is ${type}`);
+  return [...wrongWrappers, ...configuration.roots.flatMap(elementsIn).flatMap(({ id, type, content, link, settings, children }) => {
     const definition = registration.elements.find((element) => element.type === type);
     if (!definition) return [`${id}: element ${type}`];
     const own = new Set(definition.sections.flatMap((section) => section.properties));
     const held = children.filter((child) => !definition.children.includes(child.type)).map((child) => `${id}: ${type} holds ${child.type}`);
     const holds = content && ('text' in content ? 'text' : 'image');
     const wrongContent = holds && definition.content !== holds ? [`${id}: ${type} holds ${holds}`] : [];
-    const wrongLink = link !== undefined && (!definition.link || id === configuration.root.id) ? [`${id}: ${type} has a link`] : [];
+    const wrongLink = link !== undefined && (!definition.link || wrappers.has(id)) ? [`${id}: ${type} has a link`] : [];
     // On a device, what it has there or follows from a wider one.
     const onDevice = (scope: string) => (property: string) => {
       const scopes = ['mobile', 'tablet', 'desktop'] as const;
@@ -116,7 +138,7 @@ export function unregisteredInTemplate(configuration: WexTemplateConfiguration, 
       return allowed ? [] : [`${id}: ${scope} ${name} ${code}`];
     }));
     return [...held, ...wrongContent, ...wrongLink, ...chosen];
-  });
+  })];
 }
 
 /** WEX treats a template as saved or published only after receiving a valid receipt. */
@@ -138,10 +160,12 @@ export type WexTemplateLoadResult = z.infer<typeof WexTemplateLoadResultSchema>;
 
 /**
  * The host-supplied storage adapter, already scoped by the host to one business. `save` keeps a working copy; `publish` makes
- * the template the live one. Each resolves with a receipt only once persistence succeeded, and rejects otherwise.
+ * the template the live one. Each resolves with a receipt only once persistence succeeded, and rejects otherwise. `list` gives
+ * every stored template, as it was last saved; a host without it stores templates that the Editor cannot show in a list.
  */
 export interface WexTemplateAdapter {
   load(id: string): Promise<WexTemplateLoadResult>;
   save(template: WexTemplateConfiguration): Promise<WexTemplateReceipt>;
   publish(template: WexTemplateConfiguration): Promise<WexTemplateReceipt>;
+  list?(): Promise<WexTemplateConfiguration[]>;
 }

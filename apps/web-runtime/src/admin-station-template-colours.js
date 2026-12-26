@@ -25,12 +25,13 @@ export function createTemplateColours(shell, main) {
     load: store.load,
     /** The added colours, as choices: only saved ones, so a saved template never names one a reload would lose. */
     choices: () => added().filter(({ kept }) => kept).map(({ code, name }) => ({ code, name })),
-    /** Shows `editor`'s elements in the business's colours, for the values they have now. @param {Element} editor */
-    show(editor) {
+    /** Shows `editor`'s elements in the business's colours, for the values they have now; `surface` hands over the changed ones.
+     * @param {Element} editor @param {HTMLElement} [surface] */
+    show(editor, surface = main) {
       for (const name of WexFoundationColourNameSchema.options) {
         const value = store.value(name);
-        if (value) main.style.setProperty(`${CHANGED}${name}`, value);
-        else main.style.removeProperty(`${CHANGED}${name}`);
+        if (value) surface.style.setProperty(`${CHANGED}${name}`, value);
+        else surface.style.removeProperty(`${CHANGED}${name}`);
       }
       const values = new Map(added().map(({ code, value }) => [code, value]));
       for (const field of editor.querySelectorAll('.wex-admin-template-canvas, [data-template-element]')) {

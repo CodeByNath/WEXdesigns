@@ -1,19 +1,19 @@
 import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
 import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
-import { holdsTemplateElements, moveTemplateElement, removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
+import { canLeaveTemplate, canSwapTemplateElements, holdsTemplateElements, isMainWrapper, isOwnPlace, moveTemplateElement, placeBeside, removeTemplateElement, templateElementsIn, templateLayerName, templateSiblings, templateWrappersIn } from './admin-station-template-elements.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
 /**
  * Working on the canvas itself (Owner-directed, 24 December 2026), after Elementor's: pointing at an element outlines it,
  * a click selects it, and a small tab at the top centre of its outline adds an element inside it (only where it
  * may hold one), moves it or removes it.
- * The Main wrapper only adds. The tab, the outline and the drop line lie over the page, never in it, so the template and
+ * The only Main wrapper just adds. The tab, the outline and the drop line lie over the page, never in it, so the template and
  * its change history hold elements only. Their places are runtime measures, handed to the stylesheet as properties.
  * @typedef {{ frame: HTMLElement, tab: HTMLElement, add: HTMLButtonElement, move: HTMLButtonElement,
  *   remove: HTMLButtonElement, menu: HTMLElement, field: Element | null }} Control
  */
 const PLACE = '--wex-admin-template-control-';
-const OVERLAY = '.wex-admin-template-control, .wex-admin-template-drop';
+const OVERLAY = '.wex-admin-template-control, .wex-admin-template-drop, .wex-admin-template-outside';
 /** A press that moves less than this is a click, as the Editor's handle. */
 const DRAG_START = 3;
 /** How near a Div's edge drops beside it, though its own elements cover that edge; the rest of it drops into it. */
@@ -78,8 +78,7 @@ export function createTemplateCanvas(document, main, editor) {
     const form = editor.selected()?.closest('[data-admin-template-editor]');
     return field && form?.contains(field) ? field : null;
   };
-  /** @param {Element} field */
-  const isRoot = (field) => field.classList.contains('wex-admin-template-canvas');
+  const isRoot = isMainWrapper;
 
   /** Focuses the first action the tab shows. @param {Control} control */
   const focusTab = ({ add, move }) => (add.hidden ? move : add).focus({ preventScroll: true });
@@ -150,7 +149,7 @@ export function createTemplateCanvas(document, main, editor) {
     const { frame, tab, menu, field } = control;
     frame.hidden = !field?.isConnected;
     if (!field || frame.hidden) return;
-    const label = isRoot(field) ? 'Main wrapper' : field.getAttribute('data-field-label') ?? 'Div';
+    const label = templateLayerName(field);
     tab.setAttribute('aria-label', `${label} actions`);
     for (const [button, text] of /** @type {const} */ ([[control.add, 'Add New to'], [control.move, 'Move'], [control.remove, 'Delete']])) {
       button.setAttribute('aria-label', `${text} ${label}`);
@@ -158,8 +157,8 @@ export function createTemplateCanvas(document, main, editor) {
     }
     // Only what holds elements has a plus (Owner-directed).
     control.add.hidden = !holdsTemplateElements(field);
-    control.move.hidden = isRoot(field);
-    control.remove.hidden = isRoot(field);
+    control.move.hidden = !canLeaveTemplate(field);
+    control.remove.hidden = !canLeaveTemplate(field);
     const at = field.getBoundingClientRect();
     const shell = main.getBoundingClientRect();
     setPlace(frame, at);
@@ -209,24 +208,26 @@ export function createTemplateCanvas(document, main, editor) {
   const refresh = () => {
     const field = editor.selected();
     const form = field?.closest('[data-admin-template-editor]');
-    chosen.field = field && form?.querySelector('.wex-admin-template-canvas') ? field : null;
-    const canvas = form?.querySelector('.wex-admin-template-canvas');
-    if (canvas) setLevels(canvas, 1);
+    const wrappers = templateWrappersIn(form);
+    chosen.field = field && wrappers.length ? field : null;
+    wrappers.forEach((wrapper) => setLevels(wrapper, 1));
     place(chosen);
     hover(null);
-    if (canvas) observer?.observe(canvas);
+    wrappers.forEach((wrapper) => observer?.observe(wrapper));
   };
   const View = document.defaultView;
   const observer = View && 'ResizeObserver' in View ? new View.ResizeObserver(() => { place(chosen); hover(null); }) : null;
   observer?.observe(main);
 
   main.addEventListener('pointermove', (event) => {
+    if (placing) { pointPlacing(event); return; }
     if (drag || event.pointerType === 'touch' || !chosen.menu.hidden || !(event.target instanceof Element) || event.target.closest(OVERLAY)) return;
     hover(fieldAt(event.target));
   });
-  main.addEventListener('pointerleave', () => { if (!drag) hover(null); });
+  main.addEventListener('pointerleave', () => { if (placing) { showPlacing(null, null); carried.hidden = true; } else if (!drag) hover(null); });
   main.addEventListener('click', (event) => {
     if (!(event.target instanceof Element) || event.target.closest(OVERLAY)) return;
+    if (placing) { pointPlacing(event); answerPlacing(); return; }
     const field = fieldAt(event.target);
     if (field) editor.choose(field, true);
   });
@@ -235,10 +236,18 @@ export function createTemplateCanvas(document, main, editor) {
    * @param {Element} field @param {number} x @param {number} y @returns {{ parent: Element, before: Element | null } | null} */
   const landing = (field, x, y) => {
     const under = document.elementsFromPoint(x, y).find((node) => !node.closest(OVERLAY)) ?? null;
-    const root = field.closest('.wex-admin-template-canvas');
-    // The empty room around the page belongs to the Main wrapper.
-    const target = fieldAt(under) ?? (under && main.contains(under) ? root : null);
-    if (!target) return null;
+    const form = editor.selected()?.closest('[data-admin-template-editor]');
+    const wrappers = templateWrappersIn(form);
+    // The empty room under the page belongs to its last Main wrapper.
+    const target = fieldAt(under) ?? (under && main.contains(under) ? wrappers.at(-1) : null);
+    if (!target || !form) return null;
+    if (isRoot(field)) {
+      const over = target.closest('.wex-admin-template-canvas');
+      if (!over || over === field) return null;
+      const rest = wrappers.filter((other) => other !== field);
+      const at = over.getBoundingClientRect();
+      return { parent: form, before: y < at.top + at.height / 2 ? over : rest[rest.indexOf(over) + 1] ?? null };
+    }
     const others = (/** @type {Element} */ parent) => templateElementsIn(parent).filter((other) => other !== field);
     const edge = filledDivEdge(field.contains(target) ? field : target, x, y);
     if (edge?.div.parentElement) {
@@ -278,16 +287,17 @@ export function createTemplateCanvas(document, main, editor) {
 
   /** A thick bar on the edge where it lands and the outline of the element that holds it, or the whole of an empty element. @param {Element} field @param {ReturnType<typeof landing>} at */
   const showDrop = (field, at) => {
-    focusLanding(at?.parent ?? null);
+    const wrapper = isRoot(field);
+    focusLanding(wrapper ? null : at?.parent ?? null);
     drop.hidden = !at;
     holder.hidden = !at;
     if (!at) return;
-    const others = templateElementsIn(at.parent).filter((other) => other !== field);
+    const others = (wrapper ? templateWrappersIn(at.parent) : templateElementsIn(at.parent)).filter((other) => other !== field);
     const beside = at.before ?? others.at(-1);
     const box = (beside ?? at.parent).getBoundingClientRect();
     const across = beside ? besideOthers(beside) : false;
     drop.dataset.templateDrop = beside ? (across ? 'column' : 'row') : 'into';
-    holder.hidden = !beside;
+    holder.hidden = !beside || wrapper;
     setPlace(holder, at.parent.getBoundingClientRect());
     // The bar lies inside the edge of the element it lands beside, so the last one's is never cut off.
     drop.toggleAttribute('data-template-drop-end', Boolean(beside) && Boolean(at.before) === isReversed(at.parent));
@@ -297,8 +307,8 @@ export function createTemplateCanvas(document, main, editor) {
   /** Draws the tile of `field`. @param {Element} field */
   const carry = (field) => {
     const name = document.createElement('span');
-    name.textContent = field.getAttribute('data-field-label') ?? 'Div';
-    carried.replaceChildren(createTemplateElementIcon(document, field.getAttribute('data-template-element') ?? 'div'), name);
+    name.textContent = templateLayerName(field);
+    carried.replaceChildren(createTemplateElementIcon(document, isRoot(field) ? 'root' : field.getAttribute('data-template-element') ?? 'div'), name);
     carried.hidden = false;
   };
   /** Keeps the tile beside the pointer, off the bar it points at, on whichever side has room in the body shell.
@@ -310,6 +320,73 @@ export function createTemplateCanvas(document, main, editor) {
     const from = (/** @type {number} */ at, /** @type {number} */ room) => Math.max(0, at + gap + size > room ? at - gap - size : at + gap);
     carried.style.setProperty(`${PLACE}x`, `${from(x - shell.x, main.clientWidth) + main.scrollLeft}px`);
     carried.style.setProperty(`${PLACE}y`, `${from(y - shell.y, main.clientHeight) + main.scrollTop}px`);
+  };
+
+  /**
+   * Choosing a place by a click (Owner-directed, 26 December 2026): nothing is held down. What is under the pointer answers as while
+   * an element is dragged, and a click settles it.
+   * @type {{ action: 'move' | 'swap' | 'add', field: Element, pick: (at: { parent: Element, before: Element | null } | Element) => void,
+   *   at: ReturnType<typeof landing>, other: Element | null } | null}
+   */
+  let placing = null;
+  /** @param {ReturnType<typeof landing>} at @param {Element | null} other the one it would change places with */
+  const showPlacing = (at, other) => {
+    if (!placing) return;
+    placing.at = at;
+    placing.other = other;
+    showDrop(placing.field, at);
+    if (!other) return;
+    focusLanding(other);
+    holder.hidden = false;
+    setPlace(holder, other.getBoundingClientRect());
+  };
+  /** Where a click puts `field`: never where it is already, but on the other side of what is pointed at.
+   * @param {Element} field @param {MouseEvent} event */
+  const newPlace = (field, { target, clientX, clientY }) => {
+    const at = landing(field, clientX, clientY);
+    if (!at || !isOwnPlace(field, at)) return at;
+    let over = target instanceof Element ? fieldAt(target) : null;
+    while (over && over.parentElement !== at.parent) over = over.parentElement?.closest('[data-template-element], .wex-admin-template-canvas') ?? null;
+    return over && over !== field ? placeBeside(field, over) : null;
+  };
+  /** @param {MouseEvent} event */
+  const pointPlacing = (event) => {
+    if (!placing) return;
+    if (placing.action === 'swap') {
+      let other = event.target instanceof Element ? fieldAt(event.target) : null;
+      while (other && !canSwapTemplateElements(placing.field, other)) other = isRoot(other) ? null : other.parentElement;
+      showPlacing(null, other);
+    } else showPlacing(newPlace(placing.field, event), null);
+    carried.hidden = false;
+    placeCarried(event.clientX, event.clientY);
+  };
+  const answerPlacing = () => {
+    const answer = placing?.other ?? placing?.at;
+    if (answer) placing?.pick(answer);
+  };
+  const stopPlacing = () => {
+    if (!placing) return;
+    placing.field.removeAttribute('data-template-moving');
+    placing = null;
+    main.removeAttribute('data-template-placing');
+    main.removeAttribute('data-template-dragging');
+    focusLanding(null);
+    for (const box of [drop, holder, carried]) box.hidden = true;
+    place(chosen);
+  };
+  /** `field` may be new, in no template yet. @param {'move' | 'swap' | 'add'} action @param {Element} field @param {string | null} name
+   * @param {NonNullable<typeof placing>['pick']} pick */
+  const startPlacing = (action, field, name, pick) => {
+    stopPlacing();
+    placing = { action, field, pick, at: null, other: null };
+    field.setAttribute('data-template-moving', '');
+    main.setAttribute('data-template-placing', action);
+    main.setAttribute('data-template-dragging', '');
+    hover(null);
+    carry(field);
+    if (name) carried.lastElementChild?.replaceChildren(name);
+    // It is shown once the pointer is over the body shell.
+    carried.hidden = true;
   };
 
   /** @type {{ field: Element, x: number, y: number, moved: boolean, at: ReturnType<typeof landing> } | null} */
@@ -360,7 +437,7 @@ export function createTemplateCanvas(document, main, editor) {
       const back = (event.key === 'ArrowUp' || event.key === 'ArrowLeft') !== isReversed(parent);
       event.preventDefault();
       event.stopPropagation();
-      const row = templateElementsIn(parent);
+      const row = templateSiblings(field);
       const index = row.indexOf(field);
       if (back ? index === 0 : index === row.length - 1) return;
       moveTemplateElement(field, parent, (back ? row[index - 1] : row[index + 2]) ?? null);
@@ -368,11 +445,11 @@ export function createTemplateCanvas(document, main, editor) {
     });
     control.remove.addEventListener('click', () => {
       const field = control.field;
-      const parent = field?.parentElement;
       const selected = editor.selected();
-      if (!field || !parent || !selected) return;
+      const next = field && (isRoot(field) ? templateSiblings(field).find((other) => other !== field) : field.parentElement);
+      if (!field || !next || !selected) return;
       removeTemplateElement(field);
-      editor.choose(field.contains(selected) ? parent : selected, false);
+      editor.choose(field.contains(selected) ? next : selected, false);
       focusTab(chosen);
     });
   }
@@ -391,5 +468,5 @@ export function createTemplateCanvas(document, main, editor) {
     endDrag();
   }, true);
 
-  return { refresh };
+  return { refresh, startPlacing, stopPlacing };
 }

@@ -1,0 +1,93 @@
+import { unregisteredInTemplate, WEX_TEMPLATE_CONFIGURATION_SCHEMA, WexTemplateConfigurationSchema, WexTemplateReceiptSchema } from '@weerax/schemas';
+import { elementRegistration } from './admin-station-element-registration.js';
+import { buildElement, createElementFrom, readElement, templateAdapterFor } from './admin-station-template-configuration.js';
+import { createTemplateElementId, createTemplateWrapper, isMainWrapper } from './admin-station-template-elements.js';
+
+/**
+ * Reusing what was built (ADR 0049): a Div or a Main wrapper saved as a template of its own, the list of saved templates, and
+ * their elements put into another one. It is an independent copy: every element gets a new identity, both when it is
+ * saved and when it is used, so nothing is shared. The record, its schema and the host's adapter are those of ADR 0047.
+ * @typedef {import('@weerax/schemas').WexTemplateConfiguration} Template
+ * @typedef {import('@weerax/schemas').WexTemplateElement} TemplateElement
+ */
+
+/** The kind of a composition that is no website part of its own. */
+export const COMPONENT_KIND = 'component';
+/** The kind of a page of the website. */
+export const PAGE_KIND = 'page';
+
+/** @param {TemplateElement} element @returns {TemplateElement} */
+const renewed = (element) => ({ ...element, id: createTemplateElementId(), children: element.children.map(renewed) });
+
+/** A new template's own identity. @param {string} kind */
+export const createTemplateId = (kind) => `${kind}-${createTemplateElementId()}`;
+
+/** A Div or a Main wrapper as a new template. A Div is put in a Main wrapper with nothing chosen, so it keeps its own link and settings.
+ * @param {Element} field @param {string} kind @param {string} name @returns {Template} */
+export function templateFrom(field, kind, name) {
+  const element = renewed(readElement(field));
+  const root = isMainWrapper(field) ? element : { id: createTemplateElementId(), type: 'div', settings: {}, children: [element] };
+  return WexTemplateConfigurationSchema.parse({ schema: WEX_TEMPLATE_CONFIGURATION_SCHEMA, id: createTemplateId(kind), kind, name, roots: [root] });
+}
+
+/** A template's Main wrappers, to be sections of another one. @param {Document} document @param {Template} template @param {string} label */
+export const sectionsFrom = (document, template, label) => template.roots.map((root) => {
+  const wrapper = createTemplateWrapper(document, label);
+  buildElement(wrapper, renewed(root));
+  return wrapper;
+});
+
+/** A template's elements, to go inside a Div or a Main wrapper: each of its Main wrappers is a Div there. One with nothing chosen that holds
+ * one element only stood around it, so that element goes in alone. @param {Document} document @param {Template} template */
+export const elementsFrom = (document, template) => template.roots.map((root) => {
+  const [only, ...others] = root.children;
+  return createElementFrom(document, renewed(only && !others.length && !Object.keys(root.settings).length ? only : root));
+});
+
+/** The saved templates of one business, as its host has them. What is saved while the page is open is added to them.
+ * @param {Element} shell */
+export function createTemplateLibrary(shell) {
+  const adapter = templateAdapterFor(shell);
+  /** @type {Map<string, Template>} */
+  const held = new Map();
+  /** @type {Set<() => void>} */
+  const listeners = new Set();
+  const changed = () => listeners.forEach((listener) => listener());
+  return {
+    /** Reads the host's list. One that is not valid, or has what is not registered, is left out. */
+    async load() {
+      const listed = await Promise.resolve().then(() => adapter?.list?.() ?? []).catch(() => []);
+      for (const record of Array.isArray(listed) ? listed : []) {
+        const { success, data } = WexTemplateConfigurationSchema.safeParse(record);
+        // One saved since then is newer than the list.
+        if (success && !held.has(data.id) && !unregisteredInTemplate(data, elementRegistration).length) held.set(data.id, data);
+      }
+      changed();
+    },
+    /** @param {string} [kind] */
+    templates: (kind) => [...held.values()].filter((template) => !kind || template.kind === kind),
+    /** @param {string} id */
+    find: (id) => held.get(id) ?? null,
+    /** Takes in what an open template was saved as. @param {Template} template */
+    keep(template) {
+      held.set(template.id, template);
+      changed();
+    },
+    /** Saves a new template; false when the host did not confirm it, and then it is not in the list. @param {Template} template */
+    async save(template) {
+      if (!adapter) return false;
+      try {
+        WexTemplateReceiptSchema.parse(await adapter.save(template));
+      } catch {
+        return false;
+      }
+      held.set(template.id, template);
+      changed();
+      return true;
+    },
+    /** @param {() => void} listener */
+    onChange: (listener) => { listeners.add(listener); },
+  };
+}
+
+/** @typedef {ReturnType<typeof createTemplateLibrary>} TemplateLibrary */

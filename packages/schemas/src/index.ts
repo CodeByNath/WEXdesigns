@@ -136,6 +136,7 @@ export {
   unregisteredInTemplate,
   WEX_TEMPLATE_ALT_MAX,
   WEX_TEMPLATE_LINK_MAX,
+  WEX_TEMPLATE_NAME_MAX,
   WEX_TEMPLATE_CONFIGURATION_SCHEMA,
   WEX_TEMPLATE_TEXT_MAX,
   WexTemplateConfigurationSchema,

@@ -24,7 +24,7 @@
 
 /* The layer it shows, its icon and name, is the accent blue of the selected layer in Layers; the chevron stays as it is
  * (Owner-directed). */
-.wex-admin-template-layer-picker .wex-admin-choice-field__trigger > :not(:last-child) {
+.wex-admin-template-layer-picker:not(.wex-admin-template-page-picker) .wex-admin-choice-field__trigger > :not(:last-child) {
   color: var(--wex-editor-layers-selected-foreground);
 }
 
@@ -75,8 +75,18 @@
   white-space: nowrap;
 }
 
-/* The heading, the picker and the tabs stay in view; the open tab scrolls below them. */
+/* The page picker's own: a group's name, on the line of its rows, and the name of a new page. */
+.wex-admin-template-page-picker__group {
+  margin: 0;
+  padding-block-start: var(--wex-space-8);
+  padding-inline: var(--wex-tab-navigation-small-dropdown-padding-inline);
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-template-page-picker .wex-admin-template-add { flex: none; }
+
+/* The heading, the two pickers and the tabs stay in view; the open tab scrolls below them. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit]:has(> .wex-admin-template-layer-picker:not([hidden])) {
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
   padding-block-start: var(--wex-space-8);
 }

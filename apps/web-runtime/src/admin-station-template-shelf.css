@@ -1,0 +1,221 @@
+/* Reusing what was built (ADR 0049): small pictures of templates, the Editor's Templates tab, choosing a place by a
+ * click, and the plus outside the Main wrappers. */
+
+/* A template as wide as WEX's widest page, made as small as its card by its own width. A component is a small part of a page, so
+ * it is drawn on less of it and stays readable. */
+.wex-admin-template-picture-frame {
+  --wex-admin-template-picture-size: var(--wex-layout-max-wide);
+  display: block;
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  block-size: calc(var(--wex-space-64) * 3);
+  overflow: hidden;
+  background: var(--wex-color-background-primary);
+  pointer-events: none;
+}
+
+.wex-admin-template-picture-frame[data-template-kind="component"] {
+  --wex-admin-template-picture-size: calc(var(--wex-space-64) * 6);
+}
+
+.wex-admin-template-picture-frame__page {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  inline-size: var(--wex-admin-template-picture-size);
+  text-align: start;
+  transform: scale(tan(atan2(100cqi, var(--wex-admin-template-picture-size))));
+  transform-origin: 0 0;
+}
+
+.wex-admin-template-picture-frame :is(.wex-admin-template-canvas, .wex-admin-template-body-element) {
+  outline: 0;
+}
+
+.wex-admin-template-picture-frame .wex-admin-template-canvas > .wex-admin-template-body-element__placeholder {
+  display: none;
+}
+
+/* The kinds of a section stand under it, set in by one Layers indent. */
+.wex-admin-template-sublist {
+  display: grid;
+  gap: var(--wex-tab-navigation-small-dropdown-gap);
+  margin: 0;
+  padding: var(--wex-tab-navigation-small-dropdown-gap) 0 0;
+  padding-inline-start: var(--wex-space-16);
+  list-style: none;
+}
+
+.wex-admin-template-sublist > li > .wex-admin-product-sections__tab {
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-template-sublist > li > .wex-admin-product-sections__tab[aria-pressed="true"] {
+  color: var(--wex-tab-navigation-small-dropdown-selected-foreground);
+}
+
+/* Above the content the navigation is one line. */
+@container wex-admin-drawer (width < 840px) {
+  .wex-admin-product-sections__list > li:has(> .wex-admin-template-sublist),
+  .wex-admin-template-sublist {
+    display: flex;
+    gap: var(--wex-tab-navigation-small-dropdown-gap);
+    padding: 0;
+  }
+
+  .wex-admin-template-sublist {
+    flex: 0 0 auto;
+  }
+
+  .wex-admin-product-sections__list > li:has(> .wex-admin-template-sublist) .wex-admin-product-sections__tab {
+    flex: 0 0 auto;
+    inline-size: max-content;
+  }
+}
+
+.wex-admin-template-shelf {
+  display: grid;
+  gap: var(--wex-space-16);
+  padding: var(--wex-space-16) var(--wex-space-24);
+}
+
+.wex-admin-template-shelf__note {
+  margin: 0;
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-template-shelf__note[hidden] {
+  display: none;
+}
+
+.wex-admin-template-shelf__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wex-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-template-shelf__item {
+  display: grid;
+  gap: var(--wex-space-4);
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--wex-color-text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.wex-admin-template-shelf__item > .wex-admin-template-picture-frame {
+  box-sizing: border-box;
+  block-size: calc(var(--wex-space-64) + var(--wex-space-48));
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+}
+
+.wex-admin-template-shelf__item:is(:hover, :focus-visible) > .wex-admin-template-picture-frame {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+}
+
+.wex-admin-template-shelf__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wex-admin-template-add .wex-dropdown-menu__item--default,
+.wex-admin-template-layer__more .wex-dropdown-menu__item--default {
+  white-space: nowrap;
+}
+
+.wex-admin-template-layer__more .wex-dropdown-menu__item--default:disabled {
+  opacity: var(--wex-opacity-disabled);
+  pointer-events: none;
+}
+
+/* Choosing a place by a click (Owner-directed, 26 December 2026): the layers are at 50%, the one it is about and the one pointed at
+ * at full, and the pointed-at one has the blue outline, as in the body shell. */
+.wex-admin-template-placing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wex-space-12);
+  padding: var(--wex-space-12) var(--wex-space-24);
+  border-block-end: var(--wex-editor-layers-divider-width) solid var(--wex-editor-layers-divider-color);
+}
+
+.wex-admin-template-placing > p {
+  margin: 0;
+}
+
+.wex-admin-template-placing > .wex-button {
+  flex: 0 0 auto;
+}
+
+[data-template-placing] .wex-admin-template-layer:not([data-layer-place="source"]) {
+  opacity: 0.5;
+}
+
+[data-template-placing] .wex-admin-template-layer:not([data-layer-place="open"]) {
+  cursor: default;
+}
+
+[data-template-placing] .wex-admin-template-layer:not([data-layer-place="open"], [aria-selected="true"]):hover {
+  background: var(--wex-editor-layers-background);
+}
+
+[data-template-placing] .wex-admin-template-layer[data-layer-place="open"]:is(:hover, :focus-visible) {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
+  opacity: 1;
+}
+
+/* While a place is chosen everything on the page is at 50% but what it is about and what is pointed at, a Main wrapper with all it holds. */
+[data-admin-drawer-editing] .wex-admin-template-main[data-template-placing] .wex-admin-template-body-element > :not(.wex-admin-template-body-element) {
+  opacity: 0.5;
+}
+
+[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main[data-template-placing] :is([data-template-moving], [data-template-landing]) .wex-admin-template-body-element > :not(.wex-admin-template-body-element) {
+  opacity: 1;
+}
+
+/* In the body shell the pointer only points; the tabs and the outside plus are out of its way. */
+.wex-admin-drawer-main.wex-admin-template-main[data-template-placing] {
+  cursor: pointer;
+}
+
+.wex-admin-template-main[data-template-placing] > :is(.wex-admin-template-control, .wex-admin-template-outside),
+.wex-admin-template-main[data-template-placing] > .wex-admin-template-control .wex-admin-template-control__tab {
+  pointer-events: none;
+}
+
+/* The plus outside the Main wrappers, centred under the last one. */
+.wex-admin-template-outside {
+  display: grid;
+  justify-items: center;
+  gap: var(--wex-space-8);
+  padding-block: var(--wex-space-24);
+}
+
+.wex-admin-template-outside__choices {
+  display: flex;
+  gap: var(--wex-action-button-editor-gap);
+}
+
+.wex-admin-template-outside__choices > .wex-button {
+  inline-size: auto;
+  min-inline-size: calc(var(--wex-space-64) + var(--wex-space-32));
+}
+
+.wex-admin-template-outside[hidden],
+.wex-admin-template-outside__choices[hidden],
+.wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-template-outside,
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-outside {
+  display: none;
+}

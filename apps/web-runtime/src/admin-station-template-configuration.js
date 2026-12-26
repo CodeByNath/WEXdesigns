@@ -7,7 +7,7 @@ import {
 } from '@weerax/schemas';
 import { elementRegistration, registeredElement, registeredProperties } from './admin-station-element-registration.js';
 import { createTemplateBodyElement } from './admin-station-template-element-icons.js';
-import { templateElementId, templateElementsIn, templateElementType } from './admin-station-template-elements.js';
+import { createTemplateWrapper, templateElementId, templateElementsIn, templateElementType, templateWrappersIn, TEMPLATE_LABEL } from './admin-station-template-elements.js';
 import { templateChangeCount, undoAllTemplateChanges } from './admin-station-template-history.js';
 import { settingAttribute } from './admin-station-template-responsive.js';
 import { holdsImage, imageValue, storableImage, TEMPLATE_IMAGE } from './admin-station-template-media.js';
@@ -15,7 +15,7 @@ import { holdsLink, storableLink, TEMPLATE_LINK } from './admin-station-template
 import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
 
 /**
- * Saving a template (`wex-template-configuration@1`, `@weerax/schemas`, ADR 0047). The canvas holds the one state that
+ * Saving a template (`wex-template-configuration@2`, `@weerax/schemas`, ADR 0047). The canvas holds the one state that
  * Layers, the Editor and the body shell work on; reading it into a configuration and building it from one are the only two
  * paths between it and storage. The host supplies the adapter (load, save, publish); WEX stores nothing itself and never
  * takes a template as saved or published before a valid receipt.
@@ -33,9 +33,6 @@ const settingsOf = (field) => registeredProperties(templateElementType(field)).f
   (property.devices === 'all' ? /** @type {const} */ (['all']) : /** @type {const} */ (['desktop', 'tablet', 'mobile']))
     .map((scope) => ({ scope, property, id: property.id, attribute: settingAttribute(property, scope === 'all' ? 'desktop' : scope) })));
 
-/** @param {Element} editor */
-const rootOf = (editor) => editor.querySelector(':scope > .wex-admin-template-canvas');
-
 /** Its words, or its picture once the host has it. @param {Element} field @returns {TemplateElement['content']} */
 function readContent(field) {
   const text = holdsText(field) ? field.getAttribute(TEMPLATE_TEXT) : null;
@@ -44,8 +41,8 @@ function readContent(field) {
   return image ? { kind: 'static', image } : undefined;
 }
 
-/** @param {Element} field @returns {TemplateElement} */
-function readElement(field) {
+/** An element and all it holds, as it is stored. @param {Element} field @returns {TemplateElement} */
+export function readElement(field) {
   /** @type {TemplateElement['settings']} */
   const settings = {};
   for (const { scope, property, id, attribute } of settingsOf(field)) {
@@ -55,24 +52,27 @@ function readElement(field) {
   }
   const content = readContent(field);
   const link = holdsLink(field) ? storableLink(field) : null;
-  return { id: templateElementId(field), type: templateElementType(field), ...(content ? { content } : {}), ...(link ? { link } : {}), settings, children: templateElementsIn(field).map(readElement) };
+  const label = field.getAttribute(TEMPLATE_LABEL);
+  return { id: templateElementId(field), type: templateElementType(field), ...(label ? { label } : {}), ...(content ? { content } : {}), ...(link ? { link } : {}), settings, children: templateElementsIn(field).map(readElement) };
 }
 
 /** The template as it stands on the canvas. @param {Element} editor @returns {Template} */
 export function readTemplate(editor) {
-  const root = rootOf(editor);
-  if (!root) throw new Error('The template has no Main wrapper.');
+  const name = editor.getAttribute('data-template-title');
   return WexTemplateConfigurationSchema.parse({
     schema: WEX_TEMPLATE_CONFIGURATION_SCHEMA,
     id: editor.getAttribute('data-template-id'),
     kind: editor.getAttribute('data-template-kind'),
-    root: readElement(root),
+    ...(name ? { name } : {}),
+    roots: templateWrappersIn(editor).map(readElement),
   });
 }
 
-/** @param {Element} field @param {TemplateElement} element */
-function buildElement(field, { id, content, link, settings, children }) {
+/** Makes `field` the stored element, with all it holds. @param {Element} field @param {TemplateElement} element */
+export function buildElement(field, { id, label, content, link, settings, children }) {
   field.setAttribute('data-field-name', id);
+  if (label === undefined) field.removeAttribute(TEMPLATE_LABEL);
+  else field.setAttribute(TEMPLATE_LABEL, label);
   if (content && 'text' in content) field.setAttribute(TEMPLATE_TEXT, content.text);
   else field.removeAttribute(TEMPLATE_TEXT);
   if (content && 'image' in content) field.setAttribute(TEMPLATE_IMAGE, imageValue(content.image));
@@ -85,17 +85,25 @@ function buildElement(field, { id, content, link, settings, children }) {
     else field.setAttribute(attribute, code);
   }
   templateElementsIn(field).forEach((child) => child.remove());
-  for (const child of children) {
-    const element = createTemplateBodyElement(field.ownerDocument, child.type, registeredElement(child.type)?.name ?? child.type);
-    buildElement(element, child);
-    field.append(element);
-  }
+  for (const child of children) field.append(createElementFrom(field.ownerDocument, child));
+}
+
+/** @param {Document} document @param {TemplateElement} element */
+export function createElementFrom(document, element) {
+  const field = createTemplateBodyElement(document, element.type, registeredElement(element.type)?.name ?? element.type);
+  buildElement(field, element);
+  return field;
 }
 
 /** Puts a template on the canvas; no step in the change history. @param {Element} editor @param {Template} template */
 export function applyTemplate(editor, template) {
-  const root = rootOf(editor);
-  if (root) buildElement(root, template.root);
+  const wrappers = templateWrappersIn(editor);
+  template.roots.forEach((root, index) => {
+    const wrapper = wrappers[index] ?? createTemplateWrapper(editor.ownerDocument, editor.getAttribute('data-admin-template-name') ?? '');
+    buildElement(wrapper, root);
+    if (!wrappers[index]) editor.append(wrapper);
+  });
+  wrappers.slice(template.roots.length).forEach((wrapper) => wrapper.remove());
 }
 
 /** The same whatever order a host's storage gives the keys back in. @param {unknown} value @returns {string} */
@@ -212,11 +220,14 @@ export function setTemplateAdapter(shell, adapter) {
 
 /** Starts a template's store, once its canvas is built. @param {Element} shell @param {Element} editor */
 export function openTemplateStore(shell, editor) {
-  if (!rootOf(editor)) return null;
+  if (!templateWrappersIn(editor).length) return null;
   const store = createTemplateStore(editor, adapters.get(shell) ?? null);
   stores.set(editor, store);
   return store;
 }
+
+/** The host's adapter for one mounted Admin shell. @param {Element} shell */
+export const templateAdapterFor = (shell) => adapters.get(shell) ?? null;
 
 /** @param {Element | null} editor */
 export const templateStoreFor = (editor) => (editor && stores.get(editor)) || null;

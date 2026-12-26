@@ -1,35 +1,51 @@
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
 import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
-import { holdsTemplateElements, removeTemplateElement, templateElementsIn } from './admin-station-template-elements.js';
+import { canLeaveTemplate, canSwapTemplateElements, holdsTemplateElements, isMainWrapper, removeTemplateElement, templateElementsIn, templateLayerName, templatePlaceOf, templateWrappersIn } from './admin-station-template-elements.js';
 
 /** Local Header editor state only; no host records or persistence. */
 const expanded = new WeakMap();
 
+/**
+ * Choosing a place by a click (ADR 0049): while it lasts the layers are held still and only answer with where the thing goes.
+ * @typedef {{ action: 'move' | 'swap' | 'add', field: Element, pick: (target: Element) => void }} LayerPlacing
+ * @typedef {{ placing: LayerPlacing | null, start: (field: Element, action: 'move' | 'swap') => void, duplicate: (field: Element) => void,
+ *   renameForm: (field: Element) => { element: HTMLElement, focus: () => void },
+ *   saveForm: (field: Element) => { element: HTMLElement, focus: () => void } }} LayerWork
+ */
+
+/** Whether a click on `target` can answer. @param {LayerPlacing['action']} action @param {Element} field @param {Element} target */
+export const answersPlacing = (action, field, target) =>
+  (action === 'swap' ? canSwapTemplateElements(field, target) : field !== target && templatePlaceOf(field, target) !== null);
+
 /** The actual Header hierarchy. @param {Document} document @param {Element} selected
- * @param {(field: Element) => void} onSelect @param {() => void} onEdit shows the selected layer's settings */
-export function createTemplateLayers(document, selected, onSelect, onEdit) {
+ * @param {(field: Element) => void} onSelect @param {() => void} onEdit shows the selected layer's settings @param {LayerWork} work */
+export function createTemplateLayers(document, selected, onSelect, onEdit, work) {
+  const { placing } = work;
   const editor = selected.closest('[data-admin-template-editor]');
-  const root = editor?.querySelector(':scope > .wex-admin-template-canvas') ?? selected;
+  const wrappers = templateWrappersIn(editor);
+  const every = wrappers.flatMap((wrapper) => [wrapper, ...wrapper.querySelectorAll('[data-template-element]')]);
   // Reveal the selected layer whenever its controls are loaded.
   for (let ancestor = selected.parentElement; ancestor && ancestor !== editor; ancestor = ancestor.parentElement) expanded.set(ancestor, true);
   const tree = document.createElement('ul');
   tree.className = 'wex-admin-template-layer-tree';
   tree.setAttribute('role', 'tree');
   tree.setAttribute('aria-label', 'Layers');
-  const redraw = () => tree.replaceWith(createTemplateLayers(document, selected, onSelect, onEdit));
+  if (placing) tree.dataset.templatePlacing = placing.action;
+  const redraw = () => tree.replaceWith(createTemplateLayers(document, selected, onSelect, onEdit, work));
 
   /** @param {Element} field @param {number} level */
   const build = (field, level) => {
-    const label = field === root ? 'Main wrapper' : field.getAttribute('data-field-label') ?? 'Div';
+    const isRoot = isMainWrapper(field);
+    const label = templateLayerName(field);
     const item = document.createElement('li');
     item.setAttribute('role', 'none');
     const row = document.createElement('div');
     row.tabIndex = field === selected ? 0 : -1;
     row.className = 'wex-admin-template-layer';
     row.dataset.layerId = field.getAttribute('data-field-name') ?? '';
-    // The Main wrapper keeps its plus; every added layer shows its three dots menu (Owner-directed, 10 December 2026).
-    if (field === root) row.dataset.layerRoot = '';
+    // The Main wrapper keeps its plus beside its three dots menu, which every layer has.
+    if (isRoot) row.dataset.layerRoot = '';
     row.setAttribute('role', 'treeitem');
     row.setAttribute('aria-label', label);
     row.setAttribute('aria-selected', String(field === selected));
@@ -56,10 +72,10 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     const name = document.createElement('span');
     name.className = 'wex-admin-template-layer__name';
     name.textContent = label;
-    row.append(disclosure, createTemplateElementIcon(document, field === root ? 'root' : field.getAttribute('data-template-element') ?? 'div'), name);
+    name.title = label;
+    row.append(disclosure, createTemplateElementIcon(document, isRoot ? 'root' : field.getAttribute('data-template-element') ?? 'div'), name);
     // An icon only plus on every layer that holds elements (the Main wrapper and a Div; Owner-directed) opens the element
-    // dropdown under that layer; added layers also have a trash can, the Main wrapper none because it is the default and
-    // cannot be deleted (Owner-directed).
+    // dropdown under that layer; Delete is in the three dots menu, and the only Main wrapper cannot be deleted (Owner-directed).
     /** @type {HTMLButtonElement | null} */
     let add = null;
     if (holdsTemplateElements(field)) {
@@ -75,7 +91,7 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     }
     /** @type {HTMLButtonElement | null} */
     let remove = null;
-    if (field !== root) {
+    if (canLeaveTemplate(field)) {
       remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';
@@ -83,17 +99,29 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
       remove.append(createSystemIcon(document, 'trash'));
       remove.addEventListener('click', (event) => {
         event.stopPropagation();
-        const parent = field.parentElement ?? root;
+        const next = isRoot ? wrappers.find((wrapper) => wrapper !== field) : field.parentElement;
         const removingSelected = field === selected || field.contains(selected);
         removeTemplateElement(field);
-        if (removingSelected) onSelect(parent);
+        if (removingSelected && next) onSelect(next);
         else redraw();
       });
-      row.append(remove);
+      if (!isRoot) row.append(remove);
     }
-    row.append(layerActions(document, label, add, remove));
+    const others = every.filter((other) => other !== field);
+    /** @type {LayerAction[]} */
+    const actions = [
+      ...(add ? [{ text: 'Add New', run: () => add?.click(), folded: isRoot }] : []),
+      // With one Main wrapper there is no other place for it (Owner-directed).
+      { text: 'Move', run: () => work.start(field, 'move'), disabled: !others.some((other) => answersPlacing('move', field, other)) },
+      { text: 'Swap', run: () => work.start(field, 'swap'), disabled: !others.some((other) => answersPlacing('swap', field, other)) },
+      { text: 'Rename', form: () => work.renameForm(field) },
+      { text: 'Duplicate', run: () => work.duplicate(field) },
+      ...(add ? [{ text: 'Save as Template', form: () => work.saveForm(field) }] : []),
+      ...(remove ? [{ text: 'Delete', run: () => remove?.click() }] : []),
+    ];
+    row.append(layerActions(document, label, actions));
     // The selected layer ends with a pencil, after its plus or three dots, that shows its settings (Owner-directed).
-    if (field === selected) {
+    if (field === selected && !placing) {
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular wex-admin-template-layer__edit';
@@ -102,6 +130,7 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
       edit.addEventListener('click', (event) => { event.stopPropagation(); onEdit(); });
       row.append(edit);
     }
+    if (placing) holdStill(row, field, placing);
     const openLayer = () => { setOpen(true); onSelect(field); };
     disclosure.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -109,11 +138,12 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
       row.focus();
     });
     // A click on the row opens or closes its tree and selects the layer (Owner-directed, 10 December 2026).
-    row.addEventListener('click', () => { setOpen(row.getAttribute('aria-expanded') !== 'true'); onSelect(field); });
+    row.addEventListener('click', () => { if (placing) return; setOpen(row.getAttribute('aria-expanded') !== 'true'); onSelect(field); });
     row.addEventListener('keydown', (event) => {
       if (event.target !== row) return;
       const rows = [...tree.querySelectorAll('[role="treeitem"]')].filter((node) => !node.closest('[hidden]'));
       const index = rows.indexOf(row);
+      if (placing && !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
       if (event.key === 'ArrowLeft') { event.preventDefault(); setOpen(false); }
       else if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLayer(); }
       else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -134,10 +164,24 @@ export function createTemplateLayers(document, selected, onSelect, onEdit) {
     item.append(head, children);
     return item;
   };
-  tree.append(build(root, 1));
+  tree.append(...wrappers.map((wrapper) => build(wrapper, 1)));
   // Once it is in the Editor, each row is fitted to the room it has.
   document.defaultView?.requestAnimationFrame(() => fitLayerRows(tree));
   return tree;
+}
+
+/** While a place is chosen a row is only that: its buttons rest, and a click on it, or Enter, is the answer.
+ * @param {HTMLElement} row @param {Element} field @param {LayerPlacing} placing */
+function holdStill(row, field, placing) {
+  for (const button of row.querySelectorAll('button')) button.inert = true;
+  row.dataset.layerPlace = field === placing.field ? 'source' : answersPlacing(placing.action, placing.field, field) ? 'open' : 'closed';
+  if (row.dataset.layerPlace !== 'open') { row.setAttribute('aria-disabled', 'true'); return; }
+  row.addEventListener('click', () => placing.pick(field));
+  row.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    placing.pick(field);
+  });
 }
 
 /**
@@ -190,13 +234,15 @@ function placeMenu(menu, anchor) {
   if (height > below && above > below) menu.setAttribute('data-menu-up', '');
 }
 
+/** `form` opens inside the menu; `folded` is only there while the row is too narrow for its own button.
+ * @typedef {{ text: string, run?: () => void, form?: () => { element: HTMLElement, focus: () => void }, disabled?: boolean, folded?: boolean }} LayerAction */
+
 /**
- * An added layer's actions, and a too narrow Main wrapper's, sit in one three dots button (the template card's Actions
- * button) whose Dropdown Menu (the Modal header's Edit options list) offers the same actions (Owner-directed,
- * 10 December 2026). Each item presses the action it stands for.
- * @param {Document} document @param {string} label @param {HTMLButtonElement | null} add @param {HTMLButtonElement | null} remove
+ * A layer's actions sit in one three dots button (the template card's Actions button) whose Dropdown Menu is the Modal header's
+ * Edit options list (Owner-directed, 10 December 2026).
+ * @param {Document} document @param {string} label @param {readonly LayerAction[]} actions
  */
-function layerActions(document, label, add, remove) {
+function layerActions(document, label, actions) {
   const root = document.createElement('span');
   root.className = 'wex-admin-shell__drawer-header-menu wex-admin-template-layer__more';
   const more = document.createElement('button');
@@ -210,17 +256,37 @@ function layerActions(document, label, add, remove) {
   list.setAttribute('role', 'menu');
   list.setAttribute('aria-label', `Actions for ${label}`);
   const close = () => { list.hidden = true; more.setAttribute('aria-expanded', 'false'); };
-  /** @param {string} text @param {HTMLButtonElement} action */
-  const item = (text, action) => {
+  /** @param {LayerAction} action */
+  const item = ({ text, run, form, disabled = false, folded = false }) => {
     const entry = document.createElement('button');
     entry.type = 'button';
     entry.className = 'wex-dropdown-menu__item--default';
     entry.setAttribute('role', 'menuitem');
     entry.textContent = text;
-    entry.addEventListener('click', () => { close(); action.click(); });
-    return entry;
+    entry.disabled = disabled;
+    if (folded) entry.dataset.layerFolded = '';
+    if (!form) {
+      entry.addEventListener('click', () => { close(); run?.(); });
+      return entry;
+    }
+    const holder = document.createElement('div');
+    holder.className = 'wex-admin-template-add';
+    entry.setAttribute('aria-expanded', 'false');
+    holder.append(entry);
+    entry.addEventListener('click', () => {
+      const shown = holder.lastElementChild;
+      if (shown && shown !== entry) shown.remove();
+      else {
+        const { element, focus } = form();
+        holder.append(element);
+        focus();
+      }
+      entry.setAttribute('aria-expanded', String(holder.lastElementChild !== entry));
+      placeMenu(list, more);
+    });
+    return holder;
   };
-  list.append(...(add ? [item('Add New', add)] : []), ...(remove ? [item('Delete', remove)] : []));
+  list.append(...actions.map(item));
   close();
   // The row opens and closes its tree on a click; the menu's own clicks stay in the menu.
   root.addEventListener('click', (event) => event.stopPropagation());

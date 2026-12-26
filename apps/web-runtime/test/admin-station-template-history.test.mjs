@@ -94,9 +94,9 @@ test('each property chosen is one step back, to the value before or to none', ()
 });
 
 test('the template editor uses its own history for the bar, the layers and going back', () => {
-  // Adding, removing and moving, for the Layers tab and the canvas alike.
-  assert.equal((read('admin-station-template-elements.js').match(/  trackElementChange\(/g) ?? []).length, 3);
-  assert.doesNotMatch(read('admin-station-template-layers.js') + read('admin-station-template-canvas.js'), /trackElementChange|\.append\(element\)|field\.remove\(\)/);
+  // Adding, removing, moving, swapping and putting in saved elements, for the Layers tab and the canvas alike.
+  assert.equal((read('admin-station-template-elements.js').match(/  trackElementChange\(/g) ?? []).length, 5);
+  assert.doesNotMatch(read('admin-station-template-layers.js') + read('admin-station-template-canvas.js'), /trackElementChange|(?:parent|field)\.(?:append|insertBefore)\(|field\.remove\(\)/);
   assert.match(read('admin-station-template-configuration.js'), /canUndo: templateChangeCount\(editor\) > 0/);
   const formEditor = read('admin-station-template-form-editor.js');
   assert.match(formEditor, /noteLayoutChange\(editor, event\.target\);/);

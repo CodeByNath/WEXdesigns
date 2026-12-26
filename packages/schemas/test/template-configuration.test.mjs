@@ -6,7 +6,7 @@ import { unregisteredInTemplate, WEX_TEMPLATE_CONFIGURATION_SCHEMA, WexElementRe
 
 const registration = WexElementRegistrationSchema.parse(elementRegistration);
 const element = (letter, type = 'div', settings = {}, children = []) => ({ id: `el-${letter.repeat(16)}`, type, settings, children });
-const template = (root) => ({ schema: WEX_TEMPLATE_CONFIGURATION_SCHEMA, id: 'header', kind: 'header', root });
+const template = (root) => ({ schema: WEX_TEMPLATE_CONFIGURATION_SCHEMA, id: 'header', kind: 'header', roots: [root] });
 const accepts = (value) => WexTemplateConfigurationSchema.safeParse(value).success;
 
 test('a template holds elements with unique identities and choices by code only', () => {
@@ -17,6 +17,23 @@ test('a template holds elements with unique identities and choices by code only'
   for (const value of ['#fff', 'red;', 'var(--wex-space-8)']) assert.equal(accepts(template(element('a', 'div', { desktop: { padding: value } }))), false);
   assert.equal(accepts(template(element('a', 'div', { watch: { padding: '8' } }))), false);
   assert.equal(WexTemplateReceiptSchema.safeParse({ persisted: false, revision: 1 }).success, false);
+});
+
+test('a template has one Main wrapper or more, each a div without a link, and may have a name', () => {
+  const several = { ...template(element('a')), name: ' Landing header ', roots: [element('a'), element('b')] };
+  assert.equal(WexTemplateConfigurationSchema.parse(several).name, 'Landing header');
+  for (const wrong of [{ roots: [] }, { roots: [element('a'), element('a')] }, { name: ' ' }, { name: 'a'.repeat(81) }]) assert.equal(accepts({ ...several, ...wrong }), false);
+  // A layer may have a name of its own.
+  assert.deepEqual([{ label: 'Top bar' }, { label: '' }, { label: 'a'.repeat(81) }].map((label) => accepts(template({ ...element('a'), ...label }))), [true, false, false]);
+  const found = (roots) => unregisteredInTemplate(WexTemplateConfigurationSchema.parse({ ...several, roots }), registration).length;
+  assert.deepEqual([found(several.roots), found([element('a'), element('b', 'text')]), found([element('a'), { ...element('b'), link: '/page' }])], [0, 1, 1]);
+});
+
+test('a template stored by the first version, with one root, is still read', () => {
+  const root = element('a', 'div', {}, [element('b', 'text')]);
+  const first = { schema: 'wex-template-configuration@1', id: 'header', kind: 'header', root };
+  assert.deepEqual(WexTemplateConfigurationSchema.parse(first), template(root));
+  assert.equal(accepts({ ...first, roots: [root] }), false);
 });
 
 test('what the registration does not have is found, at any depth', () => {

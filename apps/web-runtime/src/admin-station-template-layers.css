@@ -130,9 +130,9 @@
 /* The menu only holds the focus until a tile takes it; the tiles show their own ring. */
 .wex-dropdown-menu--default.wex-admin-template-element-menu:focus-visible { outline: 0; }
 
-/* Every added layer shows its actions in its three dots menu; the Main wrapper keeps its plus, and shows the three
- * dots only when compact (Owner-directed, 10 December 2026). */
-.wex-admin-template-layer__more {
+/* Every layer shows its actions in its three dots menu; the Main wrapper keeps its plus beside it, so Add New is in its menu only
+ * when compact. */
+.wex-admin-template-layer[data-layer-root]:not([data-layer-compact]) [data-layer-folded] {
   display: none;
 }
 
@@ -140,21 +140,36 @@
   display: none;
 }
 
-.wex-admin-template-layer:not([data-layer-root]) > .wex-admin-template-layer__more {
+.wex-admin-template-layer > .wex-admin-template-layer__more {
   display: inline-flex;
+}
+
+.wex-admin-template-layer:not([data-layer-root]) > .wex-admin-template-layer__more {
   margin-inline-start: auto;
 }
 
 /* A row whose name and actions do not fit on its line keeps its chevron and icon, hides its name, and folds its plus
  * and trash can into the three dots menu at its end (fitLayerRows decides per row; Owner-directed, 10 December 2026).
- * A name never wraps to a second line. */
+ * A name never wraps to a second line; a long one the user gave is cut short. */
 .wex-admin-template-layer__name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.wex-admin-template-layer > :not(.wex-admin-template-layer__name) {
+  flex-shrink: 0;
 }
 
 /* Measuring only: the row at its full content's natural width. */
 .wex-admin-template-layer[data-layer-measure] {
   inline-size: max-content;
+}
+
+/* As much of a long name as has to fit: the room "Main wrapper" takes. */
+.wex-admin-template-layer[data-layer-measure] > .wex-admin-template-layer__name {
+  max-inline-size: calc(var(--wex-space-24) * 4);
 }
 
 .wex-admin-template-layer[data-layer-compact] > .wex-admin-template-layer__name,

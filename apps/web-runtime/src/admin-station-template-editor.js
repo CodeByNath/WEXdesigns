@@ -1,15 +1,19 @@
-import { createTemplateStandIn } from './admin-station-template-element-icons.js';
 import { openAdminModalEditor } from './admin-station-modal-editor.js';
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createSectionHead, createSectionNav } from './admin-station-product-sections.js';
 import { createTemplateColours } from './admin-station-template-colours.js';
 import { createTemplateFormEditor } from './admin-station-template-form-editor.js';
-import { createTemplateElementId } from './admin-station-template-elements.js';
+import { createTemplateWrapper } from './admin-station-template-elements.js';
+import { ADMIN_TEMPLATE_PUBLISH_EVENT, ADMIN_TEMPLATE_SAVE_EVENT } from './admin-station-template-bar.js';
+import { COMPONENT_KIND, createTemplateId, createTemplateLibrary, PAGE_KIND, templateFrom } from './admin-station-template-library.js';
+import { createShelfNote, createTemplateForm, createTemplatePicture } from './admin-station-template-shelf.js';
 import { openTemplateStore, templateStoreFor } from './admin-station-template-configuration.js';
 import { createTemplateWireframe } from './admin-station-template-wireframes.js';
 
 export const TEMPLATE_EDITOR_OWNER = 'templates';
 const ALL_TEMPLATES = 'All Templates';
+/** What was saved from a Div or a Main wrapper as no website part of its own (ADR 0049). */
+const COMPONENTS = 'Components';
 // Only the Header is built for now (Owner-directed): its workflow is finished first, then carried to the rest.
 const BUILT_KINDS = ['Header'];
 
@@ -19,11 +23,11 @@ const BUILT_KINDS = ['Header'];
 const templateId = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 /**
- * One card per kind of template: its title with the three dots menu and Remove at the top end, then its
- * wireframe. The wireframe is the shortcut that opens the kind's editor. The menu and Remove open nothing yet.
- * @param {Document} document @param {string} name
+ * One card per template: its title with the three dots menu and Remove at the top end, then its picture: its kind's wireframe, or
+ * what was saved. The picture is the shortcut that opens its editor. The menu and Remove open nothing yet.
+ * @param {Document} document @param {string} id @param {string} name @param {Element} picture
  */
-function templateCard(document, name) {
+function templateCard(document, id, name, picture) {
   const item = document.createElement('li');
   item.className = 'wex-admin-template-card';
   const head = document.createElement('div');
@@ -52,9 +56,9 @@ function templateCard(document, name) {
   const open = document.createElement('button');
   open.type = 'button';
   open.className = 'wex-admin-template-card__open';
-  open.dataset.adminTemplateOpen = templateId(name);
+  open.dataset.adminTemplateOpen = id;
   open.setAttribute('aria-label', `Edit ${name} template`);
-  open.append(createTemplateWireframe(document, name));
+  open.append(picture);
   item.append(head, open);
   return item;
 }
@@ -63,45 +67,40 @@ function templateCard(document, name) {
  * The kind's editor: the shell where the website part is built up, drawn with the WEX root tokens like every
  * editor frame (nothing of the Foundation builds the editor).
  * The shell is the editor's one field, so the Form Editor selects it and its Layout controls it. The form key is
- * the kind. Its template identity is the kind, or a new one for a template Add New makes (ADR 0047). A new template (`path`, from Add New) opens blank: a Header with its one shell
- * at the top of the body shell, every other kind with an empty body shell (Owner-directed).
- * @param {Document} document @param {string} name @param {string} [path]
+ * the kind. Its template identity is the kind, or its own for every other template (ADR 0047). A new template (`path`, from Add New) opens blank: a Header with its one shell
+ * at the top of the body shell, every other kind with an empty body shell (Owner-directed). A page, and one that was saved, always has its shell.
+ * @param {Document} document @param {string} kindName @param {{ path?: string, id?: string, title?: string, built?: boolean }} [own]
  */
-function templateEditor(document, name, path) {
-  const id = templateId(name);
+function templateEditor(document, kindName, { path, id: ownId, title, built = BUILT_KINDS.includes(kindName) } = {}) {
+  const id = templateId(kindName);
+  const name = title || kindName;
   const editor = document.createElement('div');
   editor.className = 'wex-admin-product-editor';
-  editor.dataset.adminProductEditor = path ? `template-new-${id}` : `template-${id}`;
+  editor.dataset.adminProductEditor = path ? `template-new-${id}` : `template-${ownId ?? id}`;
   if (path) {
     editor.dataset.adminTemplatePath = path;
     editor.dataset.adminTemplatePlace = id === 'footer' ? 'bottom' : 'top';
   }
   editor.dataset.adminTemplateEditor = '';
   editor.dataset.adminTemplateName = name;
-  editor.dataset.templateId = path ? `${id}-${createTemplateElementId()}` : id;
+  editor.dataset.templateId = ownId ?? (path ? createTemplateId(id) : id);
+  if (title) editor.dataset.templateTitle = title;
   editor.dataset.templateKind = id;
   editor.dataset.formId = `template-${id}`;
   editor.dataset.formScope = 'local';
   editor.hidden = true;
-  const shell = document.createElement('div');
-  shell.className = 'wex-admin-template-canvas';
-  shell.dataset.fieldName = createTemplateElementId();
-  shell.dataset.fieldLabel = name;
-  shell.setAttribute('aria-label', `${name} shell`);
-  // The Main wrapper shows its icon and name, as every Div (Owner-directed).
-  shell.append(createTemplateStandIn(document, 'root'));
   // No heading in the editor view (Owner-directed): the shell starts at the top of the body shell.
   // Only the Header is built for now (Owner-directed): the other kinds' body shells stay empty until the Header is
   // settled and carried over.
-  if (BUILT_KINDS.includes(name)) editor.append(shell);
+  if (built) editor.append(createTemplateWrapper(document, name));
   return editor;
 }
 
 /**
  * The options menu's Add New: it opens, inside the same menu, a select of every kind a template can be made of
- * (grouped by its section; the value is the template's path) and a small Create button under it. The select is the
- * Search Input (Small) field, as the colour editor's HEX field; Create is the small neutral button at the end.
- * @param {Document} document @param {TemplateGroups} groups @param {(path: string, name: string) => void} create
+ * (grouped by its section; the value is the template's path), its name, which may be left out, and a small Create button under it.
+ * The fields are the Search Input (Small) field, as the colour editor's HEX field; Create is the small neutral button at the end.
+ * @param {Document} document @param {TemplateGroups} groups @param {(path: string, name: string, title: string) => void} create
  * @param {() => void} close
  */
 function addNewOptions(document, groups, create, close) {
@@ -113,65 +112,74 @@ function addNewOptions(document, groups, create, close) {
   toggle.setAttribute('role', 'menuitem');
   toggle.setAttribute('aria-expanded', 'false');
   toggle.textContent = 'Add New';
-  const panel = document.createElement('div');
-  panel.className = 'wex-admin-template-add__panel';
+  const { element: panel } = createTemplateForm(document, {
+    button: 'Create', required: false, selectLabel: 'Template to create',
+    groups: groups.map(([title, names]) => [title, names.map((name) => /** @type {const} */ ([`${templateId(title)}/${templateId(name)}`, name]))]),
+    submit: (title, path) => {
+      const name = groups.flatMap(([, names]) => names).find((each) => path.endsWith(`/${templateId(each)}`));
+      if (!name) return;
+      close();
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      create(path, name, title);
+    },
+  });
   panel.hidden = true;
-  const field = document.createElement('label');
-  field.className = 'wex-search-input wex-search-input--small';
-  const select = document.createElement('select');
-  select.setAttribute('aria-label', 'Template to create');
-  for (const [title, names] of groups) {
-    const group = document.createElement('optgroup');
-    group.label = title;
-    for (const name of names) {
-      const option = document.createElement('option');
-      option.value = `${templateId(title)}/${templateId(name)}`;
-      option.textContent = name;
-      group.append(option);
-    }
-    select.append(group);
-  }
-  field.append(select);
-  const submit = document.createElement('button');
-  submit.type = 'button';
-  submit.className = 'wex-button wex-button--small wex-button--neutral';
-  submit.textContent = 'Create';
-  panel.append(field, submit);
   root.append(toggle, panel);
   toggle.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
   });
-  submit.addEventListener('click', () => {
-    const option = select.selectedOptions[0];
-    if (!option) return;
-    close();
-    panel.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-    create(option.value, option.textContent ?? '');
-  });
   return root;
 }
 
 /**
- * One section per group: its heading with the step count, then a card for each of its kinds.
- * @param {Document} document @param {string} title @param {readonly string[]} names @param {number} place @param {number} total
+ * One section per navigation entry: its heading with the step count, then its cards, drawn again whenever a template is saved.
+ * @param {Document} document @param {string} title @param {number} place @param {number} total @param {() => Element[]} cards
  */
-function templateSection(document, title, names, place, total) {
+function templateSection(document, title, place, total, cards) {
   const unit = document.createElement('section');
   unit.className = 'wex-admin-drawer-section';
   unit.dataset.adminTemplateUnit = templateId(title);
   unit.setAttribute('aria-label', title);
-  const cards = document.createElement('ul');
-  cards.className = 'wex-admin-template-cards';
-  cards.append(...names.map((name) => templateCard(document, name)));
-  unit.append(createSectionHead(document, title, place, total), cards);
-  return unit;
+  const list = document.createElement('ul');
+  list.className = 'wex-admin-template-cards';
+  const note = createShelfNote(document, 'No components yet. In a template, open the three dots of a Div and choose Save as Template.');
+  unit.append(createSectionHead(document, title, place, total), list, note);
+  const draw = () => {
+    list.replaceChildren(...cards());
+    note.hidden = list.children.length > 0;
+  };
+  draw();
+  return { unit, draw };
+}
+
+/** Puts each group's kinds in a list of their own under it (Owner-directed, 26 December 2026); the navigation itself is the service
+ * Drawer's, unchanged. @param {HTMLElement} nav @param {ReadonlyArray<{ id: string, under?: string }>} entries */
+function nestSections(nav, entries) {
+  const buttons = [...nav.querySelectorAll('button')];
+  /** @type {Map<string, HTMLElement>} */
+  const lists = new Map();
+  entries.forEach(({ id, under }, index) => {
+    const button = buttons[index];
+    const item = button?.parentElement;
+    if (!button || !item) return;
+    button.dataset.templateSection = id;
+    if (!under) return;
+    let list = lists.get(under);
+    if (!list) {
+      list = nav.ownerDocument.createElement('ol');
+      list.className = 'wex-admin-template-sublist';
+      nav.querySelector(`[data-template-section="${under}"]`)?.after(list);
+      lists.set(under, list);
+    }
+    list.append(item);
+  });
 }
 
 /**
  * Opens the template editor in the Admin Modal Editor, in Full mode, on the service Drawer's Full frame: All
- * Templates and the three sections in the section navigation (it moves above the content below the frame's 840px, as in the Drawer) and
+ * Templates, the three sections with their kinds under them, and Components in the section navigation (it moves above the content below the frame's 840px, as in the Drawer) and
  * the main content shell with the selected section's cards, stretched across the connections shell's room.
  * What is saved is in the template editor's own top bar, so there is no footer. Templates opens straight from the main navigation, so there is no
  * Close in its Header (closing would leave an empty page); no other modal changes.
@@ -182,12 +190,44 @@ export function openTemplateEditor(shell, groups, trigger) {
   const main = document.createElement('div');
   main.className = 'wex-admin-drawer-main wex-admin-template-main';
   // All Templates comes first and is selected on opening: every kind's card in one list, in the groups' order.
-  /** @type {TemplateGroups} */
-  const sections = [[ALL_TEMPLATES, groups.flatMap(([, names]) => names)], ...groups];
-  const units = sections.map(([title, names], index) => templateSection(document, title, names, index + 1, sections.length));
   const kinds = groups.flatMap(([, names]) => names);
+  const library = createTemplateLibrary(shell);
+  const colours = createTemplateColours(shell, main);
+  /** @param {string} kind */
+  const kindName = (kind) => kinds.find((name) => templateId(name) === kind) ?? (kind === PAGE_KIND ? 'Page' : 'Component');
+  /** @param {import('./admin-station-template-library.js').Template} template */
+  const nameOf = ({ kind, name }) => name ?? kindName(kind);
+  /** The cards of these kinds: each kind's own template, then every other one saved of that kind. @param {readonly string[]} names */
+  const cardsOf = (names) => names.flatMap((name) => {
+    const id = templateId(name);
+    const own = kinds.includes(name) ? [templateCard(document, id, name, cardPicture(id, name))] : [];
+    return [...own, ...library.templates(id).filter((template) => template.id !== id).map((template) => templateCard(document, template.id, nameOf(template), cardPicture(template.id, name)))];
+  });
+  /** @param {string} id @param {string} name */
+  const cardPicture = (id, name) => {
+    const template = library.find(id);
+    return template ? createTemplatePicture(document, template, colours) : createTemplateWireframe(document, name);
+  };
+  // All Templates, then each group with its kinds under it, then what was saved as no part of its own.
+  const component = 'Component';
+  const groupTitles = [ALL_TEMPLATES, ...groups.map(([title]) => title), COMPONENTS];
+  /** @type {Array<{ title: string, names: readonly string[], under?: string, place: number, total: number }>} */
+  const sections = [
+    { title: ALL_TEMPLATES, names: [...kinds, component], place: 1, total: groupTitles.length },
+    ...groups.flatMap(([title, names], index) => [
+      { title, names, place: index + 2, total: groupTitles.length },
+      ...names.map((name, at) => ({ title: name, names: [name], under: templateId(title), place: at + 1, total: names.length })),
+    ]),
+    { title: COMPONENTS, names: [component], place: groupTitles.length, total: groupTitles.length },
+  ];
+  const drawn = sections.map(({ title, names, place, total }) => templateSection(document, title, place, total, () => cardsOf(names)));
+  const units = drawn.map(({ unit }) => unit);
+  library.onChange(() => drawn.forEach(({ draw }) => draw()));
   const editors = kinds.map((name) => templateEditor(document, name));
   main.append(...units, ...editors);
+  void library.load();
+  // The pictures are in the business's own colours once those are read.
+  void colours.load().then(() => drawn.forEach(({ draw }) => draw()));
   // Stored templates are read at once, so one is there when it is opened.
   for (const editor of editors) void openTemplateStore(shell, editor)?.load();
   // The connections shell holds the template's own Editor (its heading, tabs and Layout), shown only in
@@ -196,14 +236,50 @@ export function openTemplateEditor(shell, groups, trigger) {
   connections.className = 'wex-admin-drawer-connections';
   /** @type {() => void} */
   let leaveEditor = () => {};
-  const formEditor = createTemplateFormEditor(document, connections, main, () => leaveEditor(), createTemplateColours(shell, main));
-  /** @type {(path: string, name: string) => void} */
+  /** @type {(id: string) => void} */
+  let openTemplate = () => {};
+  /** New templates Add New made, kept until the editor is left. @type {HTMLElement[]} */
+  let created = [];
+  /** What of a kind can be opened from the Editor: its own template once it is built or saved, then the others, saved or made here.
+   * @param {string} name */
+  const placesOf = (name) => {
+    const kind = templateId(name);
+    const own = BUILT_KINDS.includes(name) || library.find(kind) ? [{ id: kind, name }] : [];
+    const saved = library.templates(kind).filter(({ id }) => id !== kind).map((template) => ({ id: template.id, name: nameOf(template) }));
+    const unsaved = [...editors, ...created].filter(({ dataset }) => dataset.templateKind === kind && dataset.templateId !== kind && !library.find(dataset.templateId ?? ''));
+    return [...own, ...saved, ...unsaved.map(({ dataset }) => ({ id: dataset.templateId ?? '', name: dataset.adminTemplateName ?? name }))];
+  };
+  /** Another template's editor, kept while the Modal is open so its unsaved changes are too.
+   * @param {string} kind @param {string} id @param {string} title */
+  const addEditor = (kind, id, title) => {
+    const editor = templateEditor(document, kindName(kind), { id, title, built: true });
+    editors.at(-1)?.after(editor);
+    editors.push(editor);
+    openTemplateStore(shell, editor);
+    return editor;
+  };
+  const formEditor = createTemplateFormEditor(document, connections, main, () => leaveEditor(), colours, {
+    kinds: [...groups.map(([title, names]) => /** @type {const} */ ([title, names.map((name) => /** @type {const} */ ([templateId(name), name]))])), [COMPONENTS, [[COMPONENT_KIND, component]]]],
+    templates: () => library.templates().filter(({ kind }) => kind !== PAGE_KIND),
+    nameOf,
+    saveAs: (field, kind, name) => library.save(templateFrom(field, kind, name)),
+    pages: () => [{ title: 'Pages', pages: true, items: placesOf('Page') }, ...groups.map(([title, names]) => ({ title, items: names.flatMap(placesOf) })),
+      { title: COMPONENTS, items: placesOf(component) }],
+    openPage: (id) => openTemplate(id),
+    addPage: (name) => {
+      const id = createTemplateId(PAGE_KIND);
+      addEditor(PAGE_KIND, id, name);
+      openTemplate(id);
+    },
+    onChange: library.onChange,
+  });
+  /** @type {(path: string, name: string, title: string) => void} */
   let create = () => {};
   const body = document.createDocumentFragment();
   body.append(main, connections);
   const modal = openAdminModalEditor(shell, {
     owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,
-    options: (close) => addNewOptions(document, groups, (path, name) => create(path, name), close),
+    options: (close) => addNewOptions(document, groups, (path, name, title) => create(path, name, title), close),
     actions: {
       state: () => ({ dirty: false, publishable: false, saveable: false, canUndo: false }),
       undo: () => {},
@@ -217,7 +293,9 @@ export function openTemplateEditor(shell, groups, trigger) {
   if (!(content instanceof HTMLElement) || !(surface instanceof HTMLElement)) return;
   /** Only the shown section is in the main content shell. @param {string} id */
   const onShow = (id) => units.forEach((unit) => { unit.hidden = unit.dataset.adminTemplateUnit !== id; });
-  const nav = createSectionNav(content, sections.map(([title]) => ({ id: templateId(title), label: title })), { label: 'Template sections', onShow });
+  const entries = sections.map(({ title, under }) => ({ id: templateId(title), label: title, ...(under ? { under } : {}) }));
+  const nav = createSectionNav(content, entries, { label: 'Template sections', onShow });
+  nestSections(nav, entries);
   content.prepend(nav);
   // The top bar is the frame's first row, in the Modal header's place while the Editor controls a template.
   content.before(formEditor.bar);
@@ -228,8 +306,6 @@ export function openTemplateEditor(shell, groups, trigger) {
   /** @param {string} text */
   const setTitle = (text) => { if (title) title.textContent = text; };
 
-  /** The new template Add New made, while its editor is open. @type {HTMLElement | null} */
-  let created = null;
   /** The template a card is opening. @type {HTMLElement | null} */
   let opening = null;
 
@@ -239,12 +315,11 @@ export function openTemplateEditor(shell, groups, trigger) {
     formEditor.select(null);
     surface.removeAttribute('data-admin-drawer-editing');
     setTitle('Templates');
-    editors.forEach((editor) => { editor.hidden = true; });
-    created?.remove();
-    created = null;
-    const selected = nav.querySelector('[aria-pressed="true"]');
-    const id = sections.find(([title]) => title === selected?.textContent)?.[0];
-    content.dataset.adminProductSelected = templateId(id ?? section);
+    [...editors, ...created].forEach((editor) => { editor.hidden = true; });
+    created.forEach((editor) => editor.remove());
+    created = [];
+    const selected = nav.querySelector('[aria-pressed="true"]')?.getAttribute('data-template-section');
+    content.dataset.adminProductSelected = selected ?? section;
     content.dataset.adminProductSection = content.dataset.adminProductSelected;
     onShow(content.dataset.adminProductSelected);
   };
@@ -263,19 +338,21 @@ export function openTemplateEditor(shell, groups, trigger) {
   /** A card opens its kind's editor straight in the Editor (no content editor): its first field, the shell the
    * part is built in, is selected and the Editor controls it. @param {string} id */
   const open = (id) => {
-    const editor = editors.find((candidate) => candidate.dataset.adminProductEditor === `template-${id}`);
+    const saved = library.find(id);
+    const editor = [...editors, ...created].find((candidate) => candidate.dataset.templateId === id) ?? (saved && addEditor(saved.kind, id, nameOf(saved)));
     if (!editor) return;
     // Shown once its stored template is; when that could not be read it opens as it is, and nothing is written over it.
     opening = editor;
     void (templateStoreFor(editor)?.load() ?? Promise.resolve()).then(() => {
-      if (opening === editor && !surface.hasAttribute('data-admin-drawer-editing')) show(editor);
+      if (opening === editor) show(editor);
     });
   };
+  openTemplate = open;
   /** Shows one editor in the editor view, its first field selected. @param {HTMLElement} editor */
   const show = (editor) => {
-    if (created && created !== editor) { created.remove(); created = null; }
+    opening = null;
     units.forEach((unit) => { unit.hidden = true; });
-    editors.forEach((candidate) => { candidate.hidden = candidate !== editor; });
+    [...editors, ...created].forEach((candidate) => { candidate.hidden = candidate !== editor; });
     content.dataset.adminProductSelected = editor.dataset.adminProductEditor;
     content.dataset.adminProductSection = editor.dataset.adminProductEditor;
     surface.toggleAttribute('data-admin-drawer-editing', true);
@@ -283,14 +360,14 @@ export function openTemplateEditor(shell, groups, trigger) {
     setTitle(editor.dataset.adminTemplateName ?? 'Templates');
   };
   // Add New → Create: a fresh blank editor for the chosen kind, its path assigned, with its one shell.
-  create = (path, name) => {
+  create = (path, name, title) => {
     formEditor.select(null);
-    const editor = templateEditor(document, name, path);
+    const editor = templateEditor(document, name, { path, title });
     editor.hidden = false;
-    main.append(editor);
+    editors.at(-1)?.after(editor);
     openTemplateStore(shell, editor);
+    created.push(editor);
     show(editor);
-    created = editor;
   };
 
   main.addEventListener('click', (event) => {
@@ -301,4 +378,8 @@ export function openTemplateEditor(shell, groups, trigger) {
   });
   // Choosing a section in the navigation while editing leaves the editor for that section's cards.
   nav.addEventListener('click', () => { opening = null; leave(); });
+  // What was just saved or published is in the lists at once.
+  for (const name of [ADMIN_TEMPLATE_SAVE_EVENT, ADMIN_TEMPLATE_PUBLISH_EVENT]) {
+    surface.addEventListener(name, (event) => { if (event instanceof CustomEvent) library.keep(event.detail.template); });
+  }
 }

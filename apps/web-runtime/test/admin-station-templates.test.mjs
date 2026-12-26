@@ -41,31 +41,34 @@ test('the page and rows take their layout from shared rules with existing tokens
 });
 
 test('Templates navigation opens the template editor in the Modal Editor on the service Drawer\'s frame', async () => {
-  const [editor, modal, drawerFull, cards] = await Promise.all([
+  const [editor, modal, drawerFull, cards, elements, shelf] = await Promise.all([
     'admin-station-template-editor.js', 'admin-station-modal-editor.js', 'admin-station-drawer-full.css', 'admin-station-template-editor.css',
+    'admin-station-template-elements.js', 'admin-station-template-shelf.js',
   ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
   assert.match(templates, /openTemplateEditor\(shell, templateGroups, trigger\);/);
-  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,\s*options: \(close\) => addNewOptions\(document, groups, \(path, name\) => create\(path, name\), close\),/);
+  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,\s*options: \(close\) => addNewOptions\(document, groups, \(path, name, title\) => create\(path, name, title\), close\),/);
   assert.match(editor, /state: \(\) => \(\{ dirty: false, publishable: false, saveable: false, canUndo: false \}\)/);
   // The three sections in the navigation; each section's kinds as wireframe cards under it.
   // All Templates first (selected on opening), listing every card, then the three sections.
   assert.match(editor, /const ALL_TEMPLATES = 'All Templates';/);
-  assert.match(editor, /const sections = \[\[ALL_TEMPLATES, groups\.flatMap\(\(\[, names\]\) => names\)\], \.\.\.groups\];/);
-  assert.match(editor, /createSectionNav\(content, sections\.map\(\(\[title\]\) => \(\{ id: templateId\(title\), label: title \}\)\)/);
-  assert.match(editor, /unit\.append\(createSectionHead\(document, title, place, total\), cards\);/);
+  assert.match(editor, /const sections = \[\s*\{ title: ALL_TEMPLATES, names: \[\.\.\.kinds, component\],/);
+  // Each section's kinds are a list under it (Owner-directed); the navigation is the service Drawer's own.
+  assert.match(editor, /names\.map\(\(name, at\) => \(\{ title: name, names: \[name\], under: templateId\(title\),/);
+  assert.match(editor, /const nav = createSectionNav\(content, entries, \{ label: 'Template sections', onShow \}\);\s*nestSections\(nav, entries\);/);
+  assert.match(editor, /unit\.append\(createSectionHead\(document, title, place, total\), list, note\);/);
   // Each card: title with the three dots menu and Remove at the top end, then the wireframe as the shortcut.
   assert.match(editor, /head\.append\(title, actions\);/);
   assert.match(editor, /actions\.append\(more, remove\);/);
   assert.match(editor, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
   assert.match(editor, /createSystemIcon\(document, 'trash'\)/);
-  assert.match(editor, /open\.append\(createTemplateWireframe\(document, name\)\);/);
+  assert.match(editor, /return template \? createTemplatePicture\(document, template, colours\) : createTemplateWireframe\(document, name\);/);
   const { templateWireframes } = await import('../src/admin-station-template-wireframes.js');
   const kinds = [...templates.matchAll(/\['([A-Za-z ]+)', \[([^\]]+)\]\]/g)].flatMap(([, , names]) => [...names.matchAll(/'([^']+)'/g)].map((name) => name[1]));
   assert.deepEqual(Object.keys(templateWireframes).sort(), kinds.sort());
   // No footer; the connections shell shows only in the editor view, so the cards' shell stretches across.
   assert.match(editor, /main\.className = 'wex-admin-drawer-main wex-admin-template-main';/);
   // The template's own Editor (standalone): built beside the locked service Editor, never importing it.
-  assert.match(editor, /const formEditor = createTemplateFormEditor\(document, connections, main, \(\) => leaveEditor\(\), createTemplateColours\(shell, main\)\);/);
+  assert.match(editor, /const formEditor = createTemplateFormEditor\(document, connections, main, \(\) => leaveEditor\(\), colours, \{/);
   assert.doesNotMatch(editor, /admin-station-(form-builder|editor-footer|connections-toggle)\.js/);
   const formEditor = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
   assert.doesNotMatch(formEditor, /admin-station-(form-builder|editor-footer|connections-toggle|product-editors)\.js/);
@@ -76,7 +79,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(editor, /closeEditor\.addEventListener\('click', leave\);/);
   assert.match(cards, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-drawer-connections \{\s*display: none;/);
   // A card opens its kind's editor straight in the Form Editor: the shell is its one field.
-  assert.match(editor, /shell\.dataset\.fieldName = createTemplateElementId\(\);\s*shell\.dataset\.fieldLabel = name;/);
+  assert.match(elements, /wrapper\.dataset\.fieldName = createTemplateElementId\(\);\s*wrapper\.dataset\.fieldLabel = label;/);
   assert.match(editor, /surface\.toggleAttribute\('data-admin-drawer-editing', true\);\s*formEditor\.select\(editor\.querySelector\(':scope > \[data-field-name\]:not\(\[hidden\]\)'\)\);/);
   // The editor and its frames take the WEX root tokens only, nothing of the Foundation.
   assert.doesNotMatch(cards.slice(0, cards.indexOf('.wex-wf {')), /--wex-color-(white|light|light-grey|dark|dark-grey|black|accent-\d)\b/);
@@ -94,14 +97,15 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(modal, /close: \(\) => \{ if \(withDismiss\) close\(\); \},/);
   // Add New in the options menu: a select of every kind (value = the template's path) and Create under it.
   assert.match(modal, /if \(extraOptions\) optionsList\.append\(extraOptions\(\(\) => options\.close\(\)\)\);/);
-  assert.match(editor, /field\.className = 'wex-search-input wex-search-input--small';/);
-  assert.match(editor, /option\.value = `\$\{templateId\(title\)\}\/\$\{templateId\(name\)\}`;/);
-  assert.match(editor, /submit\.className = 'wex-button wex-button--small wex-button--neutral';\s*submit\.textContent = 'Create';/);
+  assert.match(shelf, /className = 'wex-search-input wex-search-input--small';/);
+  assert.match(editor, /\[`\$\{templateId\(title\)\}\/\$\{templateId\(name\)\}`, name\]/);
+  assert.match(editor, /button: 'Create', required: false,/);
+  assert.match(shelf, /className = 'wex-button wex-button--small wex-button--neutral';/);
   // Only the Header's body shell holds its one shell; every other kind's stays empty, from a card or Add New.
   assert.match(editor, /const BUILT_KINDS = \['Header'\];/);
   // Create opens a fresh blank editor with its path and one shell: a Footer's at the bottom, others at the top.
   assert.match(editor, /editor\.dataset\.adminTemplatePath = path;\s*editor\.dataset\.adminTemplatePlace = id === 'footer' \? 'bottom' : 'top';/);
-  assert.match(editor, /if \(BUILT_KINDS\.includes\(name\)\) editor\.append\(shell\);/);
+  assert.match(editor, /if \(built\) editor\.append\(createTemplateWrapper\(document, name\)\);/);
   assert.match(cards, /\[data-admin-template-place="bottom"\]:not\(\[hidden\]\) \{\s*align-content: end;/);
   // The canvas answers clicks itself (admin-station-template-canvas.test.mjs); its text is never selected.
   assert.doesNotMatch(editor, /formEditor\.select\(field\)/);
@@ -154,7 +158,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New to \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
   assert.doesNotMatch(layerSource, /function addNew|wex-admin-template-layer-add/);
   // A click on the row opens or closes its tree and selects the layer.
-  assert.match(layerSource, /row\.addEventListener\('click', \(\) => \{ setOpen\(row\.getAttribute\('aria-expanded'\) !== 'true'\); onSelect\(field\); \}\);/);
+  assert.match(layerSource, /row\.addEventListener\('click', \(\) => \{ if \(placing\) return; setOpen\(row\.getAttribute\('aria-expanded'\) !== 'true'\); onSelect\(field\); \}\);/);
   // The plus dropdown shows icon over label tiles in three columns.
   assert.match(layerSource, /tile\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-editor wex-action-button-editor--stacked wex-admin-template-element-tile';/);
   // No search and no Browse all while every element is in view (Owner-directed).
@@ -166,8 +170,8 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // Its actions and the selected layer's pencil are the borderless icon only button, as the Foundation rows and the Modal's own icon buttons.
   assert.equal((layerSource.match(/wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular/g) ?? []).length, 3);
   assert.doesNotMatch(layerSource, /wex-button--neutral/);
-  // Added layers have a trash can; the Main wrapper has none because it is the default and cannot be deleted.
-  assert.match(layerSource, /if \(field !== root\) \{\s*remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
+  // What may leave the template can be deleted; the only Main wrapper cannot.
+  assert.match(layerSource, /if \(canLeaveTemplate\(field\)\) \{\s*remove = [\s\S]*?createSystemIcon\(document, 'trash'\)/);
   // A layer's dropdown sits in the Layers flow at every width; opening it brings its row to the top of what scrolls.
   assert.match(layers, /\.wex-admin-template-layer-item > \.wex-admin-template-element-menu \{\s*position: static;/);
   assert.match(layerSource, /opened: \(\) => revealAtTop\(head\)[\s\S]*on\.opened\(menu\);[\s\S]*menu\.focus\(\{ preventScroll: true \}\);/);
@@ -217,17 +221,17 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // Two columns narrowed, a layer row keeps chevron and icon; plus and trash fold into the three dots menu.
   assert.match(layerSource, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
   assert.match(layerSource, /list\.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-header-menu-list';/);
-  assert.match(layerSource, /list\.append\(\.\.\.\(add \? \[item\('Add New', add\)\] : \[\]\), \.\.\.\(remove \? \[item\('Delete', remove\)\] : \[\]\)\);/);
+  assert.deepEqual([...layerSource.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Add New', 'Move', 'Swap', 'Rename', 'Duplicate', 'Save as Template', 'Delete']);
   // Each row on its own: compact only when its full content does not fit its room; names never wrap.
   assert.match(layerSource, /export function fitLayerRows\(scope\) \{[\s\S]*row\.setAttribute\('data-layer-measure', ''\);[\s\S]*if \(full > room \+ 1\) row\.setAttribute\('data-layer-compact', ''\);/);
-  assert.match(layers, /\.wex-admin-template-layer__name \{\s*white-space: nowrap;/);
+  assert.match(layers, /\.wex-admin-template-layer__name \{[^}]*text-overflow: ellipsis;\s*white-space: nowrap;/);
   assert.match(layers, /\.wex-admin-template-layer\[data-layer-measure\] \{\s*inline-size: max-content;/);
   assert.match(layers, /\.wex-admin-template-layer\[data-layer-compact\] > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
   assert.doesNotMatch(layers, /\[data-editor-sized\]/);
-  // Added layers show their three dots menu by default; the Main wrapper keeps its plus.
-  assert.match(layerSource, /if \(field === root\) row\.dataset\.layerRoot = '';/);
+  // Every layer shows its three dots menu by default; the Main wrapper keeps its plus beside it.
+  assert.match(layerSource, /if \(isRoot\) row\.dataset\.layerRoot = '';/);
   assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-action-button-icon-only--small:not\(\.wex-admin-template-layer__edit\) \{\s*display: none;/);
-  assert.match(layers, /\.wex-admin-template-layer:not\(\[data-layer-root\]\) > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
+  assert.match(layers, /\n\.wex-admin-template-layer > \.wex-admin-template-layer__more \{\s*display: inline-flex;/);
   assert.match(editorCss, /\.wex-admin-modal__surface:not\(\[data-admin-drawer-editing\]\) \.wex-admin-template-editor-close,\s*\.wex-admin-modal\[data-admin-modal-owner="templates"\] \.wex-admin-modal__surface\[data-admin-drawer-editing\] \.wex-admin-modal__header \.wex-admin-shell__drawer-header-menu \{\s*display: none;/);
   // Only the Modal header's three dots give way to the x: the layers' three dots share the class and stay.
   assert.doesNotMatch(editorCss, /\[data-admin-drawer-editing\] \.wex-admin-shell__drawer-header-menu/);
