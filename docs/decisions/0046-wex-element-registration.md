@@ -74,6 +74,18 @@ Background, Padding) goes around that.
 - Normal and Hover above Colour choose which one is changed. The Hover colour is a property of its own that names the one it
   replaces under the pointer (`hoverOf`); with none chosen the colour stays the same.
 
+## Links
+
+Owner-directed, 26 December 2026. A Div, a Text, an Image and an Icon may each have one link (`link` in the registration), the same on all
+devices. `WexTemplateLinkSchema` takes a web, email or telephone address, a page of the same website or a place on the page, and
+nothing else, so no link runs a script. One that is none of these stays in the field, is said not to be saved, and is not
+stored. Nothing is followed in the Editor. A link does not change how the element looks.
+A linked Div with a Text in it is a button, all of it pressed as one. The Main wrapper has no link. A page cannot have one link
+in another, so the field says when an element around it or inside it has one too; both are kept until the user removes one.
+
+The words, the link and Alt text are typed in the Editor's own field (`createTextBox`), not the form set's outlined field: the
+name above it, and for a Text no name but a box of four lines that can be pulled taller.
+
 ## Default spacing
 
 Owner-directed, 26 December 2026: Default is a value from the Foundation, not nothing. `layout.css` gives the page frame the page
@@ -98,10 +110,11 @@ before Visibility, registered once and shared. It says how the element sits amon
 
 ## Not decided
 
-- Which HTML tag a published Text gets, links, and marking single words.
+- Which HTML tag a published Text gets.
 
 - The Foundation page reading the registration. Until then a test keeps its colour and width names the same.
+- Formatting or linking single words, and opening a link in a new tab.
 - An Icon's View (Default, Stacked, Framed), also in that reference.
-- Editable scopes for a property, an Image's or Icon's link, and an Image's caption and resolution.
+- Editable scopes for a property, and an Image's caption and resolution.
 - CSS kits. The rules that draw each choice are still written by hand in `admin-station-template-properties.css`; a test
   checks every choice has one that uses its registered token.

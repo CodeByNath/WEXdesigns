@@ -140,26 +140,26 @@ const shared = [
 
 /** Div is what a template's Main wrapper is too. */
 const elements = [
-  { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon'], sections: [
+  { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon'], link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
     { tab: 'settings', title: 'Items', properties: ['direction', 'justify', 'align', 'wrap', 'column-gap', 'row-gap'] },
     { tab: 'settings', title: 'Appearance', properties: ['background', 'radius', 'shadow'] },
     { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
     ...shared,
   ] },
-  { type: 'text', name: 'Text', children: [], content: 'text', sections: [
+  { type: 'text', name: 'Text', children: [], content: 'text', link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['type'] },
     { tab: 'settings', title: 'Typography', properties: ['size', 'weight', 'style', 'line-height', 'text-align'] },
     { tab: 'settings', title: 'Appearance', properties: ['text-color'] },
     ...shared,
   ] },
-  { type: 'image', name: 'Image', children: [], content: 'image', sections: [
+  { type: 'image', name: 'Image', children: [], content: 'image', link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['image-width', 'image-height', 'shape', 'fit'] },
     { tab: 'settings', title: 'Appearance', properties: ['radius', 'shadow'] },
     { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
     ...shared,
   ] },
-  { type: 'icon', name: 'Icon', children: [], sections: [
+  { type: 'icon', name: 'Icon', children: [], link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['icon', 'icon-align', 'icon-size', 'icon-rotate'] },
     { tab: 'settings', title: 'Appearance', properties: ['icon-color', 'icon-hover-color', 'background', 'padding', 'radius'] },
     ...shared,

@@ -144,6 +144,44 @@ export function createSizeField(document, units, { label, value, otherwise, slid
   return { units: drawUnit(), line };
 }
 
+/**
+ * Words the user types (Owner-directed, 26 December 2026): the name above the Search Input Small's field, or with `lines` a box of
+ * that many lines, which can be pulled taller. Without `named` the name is for screen readers alone.
+ * @param {Document} document
+ * @param {{ label: string, named?: boolean, value: string, placeholder?: string, maxLength: number, lines?: number,
+ *   onType: (value: string) => void, onTyped: () => void }} state
+ */
+export function createTextBox(document, { label, named = true, value, placeholder = '', maxLength, lines = 1, onType, onTyped }) {
+  const box = document.createElement('div');
+  box.className = 'wex-admin-property-text';
+  const field = document.createElement('div');
+  field.className = 'wex-search-input wex-search-input--small';
+  const input = document.createElement(lines > 1 ? 'textarea' : 'input');
+  if (input instanceof HTMLTextAreaElement) {
+    field.classList.add('wex-admin-property-text__lines');
+    input.rows = lines;
+  } else {
+    input.type = 'text';
+    input.autocomplete = 'off';
+  }
+  input.value = value;
+  input.placeholder = placeholder;
+  input.maxLength = maxLength;
+  input.setAttribute('aria-label', label);
+  input.addEventListener('input', () => onType(input.value));
+  input.addEventListener('blur', onTyped);
+  field.append(input);
+  if (named) {
+    const name = document.createElement('span');
+    name.className = 'wex-admin-property-text__name wex-type-body-small-regular';
+    name.setAttribute('aria-hidden', 'true');
+    name.textContent = label;
+    box.append(name);
+  }
+  box.append(field);
+  return box;
+}
+
 /** The choices as buttons, all in view. @param {Document} document @param {string} label @param {ReadonlyArray<Choice>} choices
  * @param {string} chosen @param {(code: string) => void} onChoose */
 export function createChoiceButtons(document, label, choices, chosen, onChoose) {

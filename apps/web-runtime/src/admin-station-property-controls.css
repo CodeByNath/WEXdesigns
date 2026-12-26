@@ -177,3 +177,55 @@
   inline-size: var(--wex-icon-size-16);
   block-size: var(--wex-icon-size-16);
 }
+
+/* Typed words: their name, then the field, or a box of several lines (Owner-directed, 26 December 2026). */
+.wex-admin-property-text {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.wex-admin-property-text__name {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--wex-button-small-target-size);
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-property-text > .wex-admin-property-text__lines {
+  block-size: auto;
+  max-block-size: none;
+  /* Keeps the handle that stretches it clear of the round corner. */
+  padding: 0 var(--wex-space-4) var(--wex-space-4) 0;
+}
+
+/* Focused it keeps its size and room: the ring alone, without the gap inside it (Owner-directed, 26 December 2026). */
+.wex-admin-property-text > .wex-admin-property-text__lines:focus-within::before { content: none; }
+
+.wex-admin-property-text__lines > textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--wex-search-input-target-size);
+  margin: 0;
+  padding: var(--wex-space-8) var(--wex-search-input-padding-inline);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--wex-search-input-input-foreground);
+  font: inherit;
+  letter-spacing: inherit;
+  resize: vertical;
+}
+
+.wex-admin-shell .wex-admin-property-text__lines > textarea:focus-visible { outline: none; }
+
+.wex-admin-property-text__lines > textarea::placeholder {
+  color: var(--wex-search-input-foreground);
+  opacity: 1;
+}
+
+.wex-admin-property-text__note {
+  margin: var(--wex-space-4) 0 0;
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-property-text__note:empty { display: none; }

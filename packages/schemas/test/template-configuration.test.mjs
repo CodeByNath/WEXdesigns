@@ -62,3 +62,13 @@ test('an Image keeps a typed width and height, each in its own units, and nothin
   assert.equal(found(element('b', 'div', { desktop: { padding: '320px' } })), 1);
   assert.equal(found(element('b', 'div', { desktop: { 'image-width': '320px' } })), 1);
 });
+
+test('a link is a safe address, on any element but the Main wrapper', () => {
+  const linked = (type, link) => template(element('a', 'div', {}, [{ ...element('b', type), link }]));
+  const found = (type) => unregisteredInTemplate(WexTemplateConfigurationSchema.parse(linked(type, '/contact')), registration).length;
+  assert.deepEqual(['text', 'image', 'icon', 'div'].map(found), [0, 0, 0, 0]);
+  const root = template({ ...element('a'), link: '/contact' });
+  assert.equal(unregisteredInTemplate(WexTemplateConfigurationSchema.parse(root), registration).length, 1);
+  for (const link of ['https://reef.example/a?b=1#c', 'http://reef.example', 'mailto:hi@reef.example', 'tel:+61712345678', '/', '/tours/reef', '#prices']) assert.equal(accepts(linked('text', link)), true, link);
+  for (const link of ['', 'javascript:alert(1)', ' javascript:alert(1)', 'JAVASCRIPT:x', 'data:text/html,x', '//reef.example', '/\\\\reef.example', 'reef', 'https://', 'https://a b', 'mailto:hi', '#', 'https://a\njavascript:x']) assert.equal(accepts(linked('text', link)), false, JSON.stringify(link));
+});

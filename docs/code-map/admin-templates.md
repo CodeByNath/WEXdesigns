@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: Div, Text, Image and Icon have a Link, the Main wrapper none (`admin-station-template-link.js`, `WexTemplateLinkSchema`); it, a Text's words and
+  Alt text are typed in `createTextBox` (`admin-station-property-controls.js`), not the outlined field (ADR 0046, 0047).
 - 2026-12-26: An Icon's settings look as an Image's: chosen from a wide preview (the `preview` control), Size and Rotate as
   sliders, and Normal / Hover above Colour (`hoverRows` in `admin-station-template-properties.js`; ADR 0046).
 - 2026-12-26: Default spacing is the Foundation's: page padding on the Main wrapper, 8 in a Div, the grid gap between elements

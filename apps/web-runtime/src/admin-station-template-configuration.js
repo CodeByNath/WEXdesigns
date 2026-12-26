@@ -11,6 +11,7 @@ import { templateElementId, templateElementsIn, templateElementType } from './ad
 import { templateChangeCount, undoAllTemplateChanges } from './admin-station-template-history.js';
 import { settingAttribute } from './admin-station-template-responsive.js';
 import { holdsImage, imageValue, storableImage, TEMPLATE_IMAGE } from './admin-station-template-media.js';
+import { holdsLink, storableLink, TEMPLATE_LINK } from './admin-station-template-link.js';
 import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
 
 /**
@@ -53,7 +54,8 @@ function readElement(field) {
     if (code !== null && (scope === 'all' || countsOnDevice(field, property, scope, code))) (settings[scope] ??= {})[id] = code;
   }
   const content = readContent(field);
-  return { id: templateElementId(field), type: templateElementType(field), ...(content ? { content } : {}), settings, children: templateElementsIn(field).map(readElement) };
+  const link = holdsLink(field) ? storableLink(field) : null;
+  return { id: templateElementId(field), type: templateElementType(field), ...(content ? { content } : {}), ...(link ? { link } : {}), settings, children: templateElementsIn(field).map(readElement) };
 }
 
 /** The template as it stands on the canvas. @param {Element} editor @returns {Template} */
@@ -69,12 +71,14 @@ export function readTemplate(editor) {
 }
 
 /** @param {Element} field @param {TemplateElement} element */
-function buildElement(field, { id, content, settings, children }) {
+function buildElement(field, { id, content, link, settings, children }) {
   field.setAttribute('data-field-name', id);
   if (content && 'text' in content) field.setAttribute(TEMPLATE_TEXT, content.text);
   else field.removeAttribute(TEMPLATE_TEXT);
   if (content && 'image' in content) field.setAttribute(TEMPLATE_IMAGE, imageValue(content.image));
   else field.removeAttribute(TEMPLATE_IMAGE);
+  if (link === undefined) field.removeAttribute(TEMPLATE_LINK);
+  else field.setAttribute(TEMPLATE_LINK, link);
   for (const { scope, id: property, attribute } of settingsOf(field)) {
     const code = settings[scope]?.[property];
     if (code === undefined) field.removeAttribute(attribute);

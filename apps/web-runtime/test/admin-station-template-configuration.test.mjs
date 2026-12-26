@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyTemplate, createTemplateStore, isTemplateAdapter, readTemplate } from '../src/admin-station-template-configuration.js';
 import { addTemplateElement, createTemplateElementId, moveTemplateElement, removeTemplateElement, templateElementId } from '../src/admin-station-template-elements.js';
+import { linkMeetsAnother } from '../src/admin-station-template-link.js';
 import { templateChangeCount, trackPropertyChange, undoTemplateChange } from '../src/admin-station-template-history.js';
 import { deviceAttribute, separateAttribute } from '../src/admin-station-template-responsive.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
@@ -199,4 +200,25 @@ test('an Image\'s typed width and height are saved for their device and open aga
   const second = header();
   assert.equal(await createTemplateStore(second.editor, createTestTemplateAdapter(kept)).load(), true);
   assert.deepEqual(readTemplate(second.editor).root.children[0].settings, { desktop: { 'image-width': '320px', 'image-height': '120px' }, mobile: { 'image-width': '100pct' } });
+});
+
+test('a Div, a Text, an Image and an Icon keep their link, once it is one that is safe to follow', () => {
+  const { editor, root } = header();
+  const fields = ['text', 'image', 'icon', 'div'].map((type) => addTemplateElement(root, type, type));
+  const links = () => readTemplate(editor).root.children.map(({ link }) => link);
+  assert.deepEqual(links(), [undefined, undefined, undefined, undefined]);
+  fields.forEach((field) => trackPropertyChange(field, 'data-template-link', '/contact'));
+  assert.deepEqual(links(), ['/contact', '/contact', '/contact', '/contact']);
+  const second = header();
+  applyTemplate(second.editor, readTemplate(editor));
+  assert.equal(second.root.children[2].getAttribute('data-template-link'), '/contact');
+  trackPropertyChange(fields[0], 'data-template-link', 'javascript:alert(1)');
+  assert.deepEqual(links(), [undefined, '/contact', '/contact', '/contact']);
+  undoTemplateChange(editor);
+  assert.equal(links()[0], '/contact');
+});
+
+test('a link inside another is said to be so', () => {
+  const linked = (around, inside) => ({ hasAttribute: () => true, parentElement: { closest: () => around }, querySelector: () => inside });
+  assert.deepEqual([linkMeetsAnother(linked(null, null)), linkMeetsAnother(linked({}, null)), linkMeetsAnother(linked(null, {}))], [false, true, true]);
 });

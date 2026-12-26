@@ -83,6 +83,8 @@ export const WexElementDefinitionSchema = z.object({
   name: z.string().trim().min(1),
   children: z.array(CodeSchema),
   content: z.enum(['text', 'image']).optional(),
+  /** Whether it may go somewhere when it is pressed. */
+  link: z.literal(true).optional(),
   sections: z.array(z.object({
     tab: WexElementTabSchema,
     title: z.string().trim().min(1),

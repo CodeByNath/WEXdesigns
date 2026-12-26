@@ -1,7 +1,7 @@
 import { parsePropertySize, WEX_TEMPLATE_ALT_MAX, WexTemplateImageSchema } from '@weerax/schemas';
 import { registeredElement } from './admin-station-element-registration.js';
 import { ADMIN_MEDIA_FILES_EVENT, ADMIN_MEDIA_PICK_EVENT, createImageField, imageFieldImages } from './admin-station-image-field.js';
-import { createOutlinedField } from './admin-station-outlined-field.js';
+import { createTextBox } from './admin-station-property-controls.js';
 import { createSystemIcon, systemIconNames } from './admin-station-system-icons.js';
 import { createPlaceholderPicture } from './admin-station-template-placeholder-picture.js';
 import { templateElementType } from './admin-station-template-elements.js';
@@ -74,16 +74,14 @@ export function createImageContent(document, field) {
       note.textContent = 'This image is only on this device. It is not saved until it is in the media library.';
       box.append(note);
     }
-    const alt = createOutlinedField(document, { name: 'template-image-alt', label: 'Alt text', value: picture.alt });
-    const input = alt.querySelector('textarea');
-    if (input) {
-      input.maxLength = WEX_TEMPLATE_ALT_MAX;
-      input.addEventListener('input', () => {
+    const alt = createTextBox(document, {
+      label: 'Alt text', value: picture.alt, maxLength: WEX_TEMPLATE_ALT_MAX,
+      onType: (value) => {
         const now = templateImage(field);
-        if (now) trackTyping(field, TEMPLATE_IMAGE, imageValue({ src: now.src, alt: input.value }));
-      });
-      input.addEventListener('blur', () => endTyping(field));
-    }
+        if (now) trackTyping(field, TEMPLATE_IMAGE, imageValue({ src: now.src, alt: value }));
+      },
+      onTyped: () => endTyping(field),
+    });
     box.append(alt);
   };
   draw();

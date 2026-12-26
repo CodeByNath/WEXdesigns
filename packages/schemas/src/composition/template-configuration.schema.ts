@@ -33,6 +33,14 @@ export const WexTemplateImageSchema = z.object({
   alt: z.string().max(WEX_TEMPLATE_ALT_MAX),
 }).strict();
 
+/** The most characters a link has. */
+export const WEX_TEMPLATE_LINK_MAX = 2048;
+
+/** Where an element goes when it is pressed: a web address, an email address, a telephone number, a page of the same website
+ * (`/contact`) or a place on the page (`#prices`). Nothing else, so no link ever runs a script. */
+export const WexTemplateLinkSchema = z.string().max(WEX_TEMPLATE_LINK_MAX)
+  .regex(/^(?:https?:\/\/[^\s\\/?#]+[^\s\\]*|mailto:[^\s\\@]+@[^\s\\@]+|tel:\+?[\d().-]+|\/(?!\/)[^\s\\]*|#[^\s\\]+)$/i, 'A link is a web, email or telephone address, a page or a place on one.');
+
 /** What an element holds of its own, apart from how it looks: words or a picture. `static` is given in WEX. */
 export const WexTemplateContentSchema = z.union([
   z.object({ kind: z.literal('static'), text: z.string().min(1).max(WEX_TEMPLATE_TEXT_MAX) }).strict(),
@@ -44,6 +52,8 @@ export interface WexTemplateElement {
   type: string;
   /** Absent while there is none. */
   content?: z.infer<typeof WexTemplateContentSchema> | undefined;
+  /** Absent while it goes nowhere. */
+  link?: string | undefined;
   /** The chosen codes by property, for each scope that has any. */
   settings: Partial<Record<WexTemplateSettingScope, Record<string, string>>>;
   children: WexTemplateElement[];
@@ -53,6 +63,7 @@ export const WexTemplateElementSchema: z.ZodType<WexTemplateElement> = z.lazy(()
   id: WexTemplateElementIdSchema,
   type: CodeSchema,
   content: WexTemplateContentSchema.optional(),
+  link: WexTemplateLinkSchema.optional(),
   settings: z.partialRecord(WexTemplateSettingScopeSchema, z.record(CodeSchema, ChosenSchema)),
   children: z.array(WexTemplateElementSchema),
 }).strict());
@@ -77,18 +88,19 @@ function elementsIn(element: WexTemplateElement): WexTemplateElement[] {
 
 /**
  * What in a template the registration does not have: an element, one held where it may not be, a property the element does
- * not have, a choice, one made for the wrong scope or one its others rule out, or content it cannot hold. Empty when it all is registered. An added colour is not looked up: the
+ * not have, a choice, one made for the wrong scope or one its others rule out, or content or a link it cannot have (the Main wrapper has none). Empty when it all is registered. An added colour is not looked up: the
  * business may remove one that a template still names.
  */
 export function unregisteredInTemplate(configuration: WexTemplateConfiguration, registration: WexElementRegistration): string[] {
   const properties = new Map(registration.properties.map((property) => [property.id, property]));
-  return elementsIn(configuration.root).flatMap(({ id, type, content, settings, children }) => {
+  return elementsIn(configuration.root).flatMap(({ id, type, content, link, settings, children }) => {
     const definition = registration.elements.find((element) => element.type === type);
     if (!definition) return [`${id}: element ${type}`];
     const own = new Set(definition.sections.flatMap((section) => section.properties));
     const held = children.filter((child) => !definition.children.includes(child.type)).map((child) => `${id}: ${type} holds ${child.type}`);
     const holds = content && ('text' in content ? 'text' : 'image');
     const wrongContent = holds && definition.content !== holds ? [`${id}: ${type} holds ${holds}`] : [];
+    const wrongLink = link !== undefined && (!definition.link || id === configuration.root.id) ? [`${id}: ${type} has a link`] : [];
     // On a device, what it has there or follows from a wider one.
     const onDevice = (scope: string) => (property: string) => {
       const scopes = ['mobile', 'tablet', 'desktop'] as const;
@@ -103,7 +115,7 @@ export function unregisteredInTemplate(configuration: WexTemplateConfiguration, 
       const allowed = property && known && (property.devices === 'all') === (scope === 'all');
       return allowed ? [] : [`${id}: ${scope} ${name} ${code}`];
     }));
-    return [...held, ...wrongContent, ...chosen];
+    return [...held, ...wrongContent, ...wrongLink, ...chosen];
   });
 }
 

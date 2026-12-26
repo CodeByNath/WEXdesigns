@@ -119,11 +119,6 @@
 /* One the business has since removed leaves the words in the theme's text colour, so they are still read. */
 .wex-admin-template-body-element[data-template-element="text"][data-template-text-color^="added-"] { color: var(--wex-admin-template-added-text, var(--wex-color-text-primary)); }
 
-/* In the Editor, the words' field stands clear of the section's title by the half of its label that is above its border. */
-.wex-admin-template-properties > .wex-admin-outlined-field {
-  margin-block-start: var(--wex-space-12);
-}
-
 /* The Foundation's type names are longer than any other choice, so Type takes the room its short name leaves. */
 .wex-admin-template-property[data-template-property="type"] {
   grid-template-columns: minmax(min-content, 1fr) minmax(0, 4fr);

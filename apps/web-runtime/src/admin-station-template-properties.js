@@ -4,6 +4,7 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
 import { templateElementType } from './admin-station-template-elements.js';
 import { endTyping, trackPropertyChange, trackTyping } from './admin-station-template-history.js';
+import { createLinkField, holdsLink } from './admin-station-template-link.js';
 import { createImageContent, holdsImage } from './admin-station-template-media.js';
 import { followedOnDevice, settingAttribute, valueOnDevice } from './admin-station-template-responsive.js';
 import { choicesOnDevice, createTextField, holdsText } from './admin-station-template-text.js';
@@ -154,14 +155,18 @@ export function createTemplateProperties(document, field, devices, tab, added) {
   // A Text's words or an Image's picture come first, in its first section.
   const content = tab !== 'settings' ? [] : holdsText(field) ? [createTextField(document, field)]
     : holdsImage(field) ? [createImageContent(document, field)] : [];
+  // Its link comes after them; after an Icon's own icon or a Div's Element, which are properties.
+  const link = tab === 'settings' && holdsLink(field) ? [createLinkField(document, field)] : [];
   /** @param {Property} property */
   const rows = (property) => propertyRows(document, field, devices.current(), property, added, drawn);
-  return registeredSections(templateElementType(field), tab).map(({ title, properties }, index) => createSection(document, title,
-    [...(index === 0 ? content : []), ...properties.filter(({ hoverOf }) => !hoverOf).flatMap((property) => {
+  return registeredSections(templateElementType(field), tab).map(({ title, properties }, index) => {
+    const settings = properties.filter(({ hoverOf }) => !hoverOf).flatMap((property) => {
       const hover = properties.find(({ hoverOf }) => hoverOf === property.id);
       return hover ? hoverRows(document, property.label ?? property.name, rows(property), rows(hover)) : rows(property);
-    })],
-    properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined));
+    });
+    const all = index > 0 ? settings : content.length ? [...content, ...link, ...settings] : [...settings.slice(0, 1), ...link, ...settings.slice(1)];
+    return createSection(document, title, all, properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined);
+  });
 }
 
 /** A section opened and closed by its header, the Editor's accordion (Owner-directed). `end` stands at the end of its title.

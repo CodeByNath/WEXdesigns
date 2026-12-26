@@ -1,6 +1,6 @@
 import { allowedPropertyChoices, WEX_TEMPLATE_TEXT_MAX } from '@weerax/schemas';
 import { elementRegistration, registeredElement, registeredProperties } from './admin-station-element-registration.js';
-import { createOutlinedField } from './admin-station-outlined-field.js';
+import { createTextBox } from './admin-station-property-controls.js';
 import { templateElementType } from './admin-station-template-elements.js';
 import { endTyping, trackTyping } from './admin-station-template-history.js';
 import { valueOnDevice } from './admin-station-template-responsive.js';
@@ -18,17 +18,12 @@ export const TEMPLATE_TEXT = 'data-template-text';
 /** @param {Element} field */
 export const holdsText = (field) => registeredElement(templateElementType(field))?.content === 'text';
 
-/** The field its words are typed in: the WEX outlined field. @param {Document} document @param {Element} field */
-export function createTextField(document, field) {
-  const box = createOutlinedField(document, { name: 'template-text', label: 'Text', value: field.getAttribute(TEMPLATE_TEXT) ?? '' });
-  const input = box.querySelector('textarea');
-  if (!input) return box;
-  input.maxLength = WEX_TEMPLATE_TEXT_MAX;
+/** The box its words are typed in; the section's title is its name. @param {Document} document @param {Element} field */
+export const createTextField = (document, field) => createTextBox(document, {
+  label: 'Text', named: false, value: field.getAttribute(TEMPLATE_TEXT) ?? '', placeholder: 'This is the heading', maxLength: WEX_TEMPLATE_TEXT_MAX, lines: 4,
   // What is typed without leaving the field is one step.
-  input.addEventListener('input', () => trackTyping(field, TEMPLATE_TEXT, input.value || null));
-  input.addEventListener('blur', () => endTyping(field));
-  return box;
-}
+  onType: (value) => trackTyping(field, TEMPLATE_TEXT, value || null), onTyped: () => endTyping(field),
+});
 
 /** What may be chosen for `property` on `device`, as the others are there. @param {Element} field @param {Property} property
  * @param {TemplateDevice} device */

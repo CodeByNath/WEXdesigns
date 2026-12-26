@@ -83,6 +83,15 @@ test('the words are drawn as text, and what is typed in one go is one step', () 
   assert.equal(field.words, null);
   assert.doesNotMatch(read('admin-station-template-text.js'), /innerHTML/);
   // Leaving the field and saving both end it.
-  assert.match(read('admin-station-template-text.js'), /addEventListener\('blur', \(\) => endTyping\(field\)\)/);
+  assert.match(read('admin-station-template-text.js'), /onTyped: \(\) => endTyping\(field\)/);
+  // Nothing here is the form set's field.
+  for (const name of ['text', 'media', 'link']) assert.doesNotMatch(read(`admin-station-template-${name}.js`), /outlined-field/);
   assert.match(read('admin-station-template-form-editor.js'), /if \(selected\) endTyping\(selected\);\s*const writing = store\.persist/);
+});
+
+test('the words\' box has a fixed height the user can stretch, the same when focused', () => {
+  const sheet = read('admin-station-property-controls.css');
+  assert.match(sheet, /__lines > textarea \{[^}]*resize: vertical;/);
+  assert.match(sheet, /__lines:focus-within::before \{ content: none; \}/);
+  assert.match(read('admin-station-template-text.js'), /named: false,[^\n]*lines: 4,/);
 });

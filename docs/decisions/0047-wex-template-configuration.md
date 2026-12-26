@@ -14,6 +14,7 @@ every page. The Owner decided that WEX edits and the other system stores and pub
 
 1. **One record.** `wex-template-configuration@1` in `@weerax/schemas` holds a template's `id`, its `kind` and its `root`, the
    Main wrapper: each element with its identity, type, own content, chosen settings and children in order.
+   A Div, a Text, an Image and an Icon may have a `link` (ADR 0046).
    A Text's words are `{ kind: 'static', text }`, so words from a connected system can be another kind later. It holds registered choices by
    code for `desktop`, `tablet`, `mobile` or `all`; an absent one inherits. A colour the business added is
    `added-` and its id, and a size the user typed is `320px` or `50pct` (ADR 0046). No token value, label or CSS.
