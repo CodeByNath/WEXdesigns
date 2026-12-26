@@ -67,7 +67,7 @@ function propertyRows(document, field, device, property, added, drawn) {
   if (devices === 'separate') {
     return TEMPLATE_DEVICES.map(([each, , eachName]) => {
       const attribute = settingAttribute(property, each);
-      return propertyRow(document, field, property, eachName, `${choices[0]?.name} on ${eachName}`, attribute,
+      return propertyRow(document, field, property, eachName, `${label} on ${eachName}`, attribute,
         () => ({ value: field.getAttribute(attribute), follows: '' }), drawn);
     });
   }

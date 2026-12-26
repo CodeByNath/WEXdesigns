@@ -352,7 +352,8 @@ with a choice of its own: None for Radius, Shadow and Border, No wrap, and 0 for
 
 The Style tab is hidden while it holds nothing; Settings and Advanced stay (Owner-directed, 26 December 2026). Advanced has
 Visibility for a div, the Main wrapper being one: a switch each for Desktop, Tablet and Mobile, the Editor's own On / Off
-switch with the words Show and Hide. Each device is on its own, none follows another, and Show is the default. While
+switch, its words On and Off in the Foundation's size 12 (Owner-directed, replacing Show and Hide). Buttons on the Editor's track were
+tried in its place and rejected by the Owner. Each device is on its own, none follows another, and On is the default. While
 editing, a div hidden on the shown device is at the disabled opacity, as a field that is off, so it can still be worked
 on; Preview leaves it out. Each press is one step in the change history and never changes the shown device.
 

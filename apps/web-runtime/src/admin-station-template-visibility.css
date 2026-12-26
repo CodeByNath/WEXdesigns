@@ -1,8 +1,8 @@
 /* A div shown or hidden per device (`admin-station-template-properties.js`; Owner-directed, 26 December 2026). The switches end
- * where the other controls end, and are a step wider than On / Off needs, so Show and Hide stay clear of the knob. */
+ * where the other controls end. On and Off are size 12 here (Owner-directed). */
 .wex-admin-template-property > .wex-admin-field-status {
-  inline-size: calc(var(--wex-space-64) + var(--wex-space-8));
   justify-self: end;
+  font-size: var(--wex-type-size-12);
 }
 
 /* Hidden on the shown device, it is as faint as a field that is off, even selected, so it can still be worked on. What it

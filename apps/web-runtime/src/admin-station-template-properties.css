@@ -127,20 +127,20 @@
 
 /* Laying out the elements it holds. Its own name is not one of them, so it stands out of the way in room of its own at the
  * top, which the preview takes back with the name. */
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap]):has(> .wex-admin-template-body-element) {
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap], :has(> :is([data-template-align-self], [data-template-flex-size], [data-template-order]))):has(> .wex-admin-template-body-element) {
   position: relative;
   display: flex;
   flex-direction: column;
   padding-block-start: calc(var(--wex-admin-template-padding) + var(--wex-type-body-small-line-height));
 }
 
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap]):has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap], :has(> :is([data-template-align-self], [data-template-flex-size], [data-template-order]))):has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {
   position: absolute;
   inset-block-start: var(--wex-admin-template-padding);
   inset-inline-start: var(--wex-admin-template-padding);
 }
 
-.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) :is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap]):has(> .wex-admin-template-body-element) {
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) :is(.wex-admin-template-canvas, .wex-admin-template-body-element):is([data-template-direction], [data-template-justify], [data-template-align], [data-template-wrap], [data-template-column-gap], [data-template-row-gap], :has(> :is([data-template-align-self], [data-template-flex-size], [data-template-order]))):has(> .wex-admin-template-body-element) {
   padding-block-start: var(--wex-admin-template-padding);
 }
 
@@ -163,6 +163,24 @@
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-wrap="no-wrap"] { flex-wrap: nowrap; }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-wrap="wrap"] { flex-wrap: wrap; }
+
+/* How an element sits in the one around it (Owner-directed, 26 December 2026), which lays out what it holds once one of them has
+ * such a choice. Stacked, its own Width, picture or icon would
+ * keep it in its place, so those give way. */
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-align-self="start"] { align-self: flex-start; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-align-self="center"] { align-self: center; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-align-self="end"] { align-self: flex-end; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-align-self="stretch"] { align-self: stretch; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element):not([data-template-direction^="row"]) > .wex-admin-template-body-element[data-template-align-self] { margin-inline: 0; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element):not([data-template-direction^="row"]) > .wex-admin-template-body-element[data-template-align-self="stretch"]:not([data-template-width]) { inline-size: auto; }
+
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-flex-size="none"] { flex: 0 0 auto; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-flex-size="grow"] { flex: 1 1 auto; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-flex-size="shrink"] { flex: 0 1 auto; }
+
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-order="none"] { order: 0; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-order="first"] { order: -1; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-order="last"] { order: 1; }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-column-gap="0"] { column-gap: 0; }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-column-gap="2"] { column-gap: var(--wex-space-2); }

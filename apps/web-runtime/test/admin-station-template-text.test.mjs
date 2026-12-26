@@ -26,7 +26,7 @@ function text(values = {}) {
 test('Text is one element: its words, a Foundation type, and that type\'s values', () => {
   const sections = [...registeredSections('text', 'settings'), ...registeredSections('text', 'advanced')];
   assert.deepEqual(sections.map(({ title, properties }) => [title, ...properties.map(({ name }) => name)]), [
-    ['Content', 'Type'], ['Typography', 'Size', 'Weight', 'Style', 'Line height', 'Align'], ['Appearance', 'Colour'], ['Visibility', 'Visibility'],
+    ['Content', 'Type'], ['Typography', 'Size', 'Weight', 'Style', 'Line height', 'Align'], ['Appearance', 'Colour'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility'],
   ]);
   assert.equal(registeredElement('text').content, 'text');
   // The types are those of the Foundation page, by its names.
@@ -36,9 +36,11 @@ test('Text is one element: its words, a Foundation type, and that type\'s values
 });
 
 test('every choice is drawn by a rule of its own from its registered token, never a typed value', () => {
+  // The Layout every element shares is drawn with a div's.
+  const drawn = `${css}\n${read('admin-station-template-properties.css')}`;
   for (const { id, choices } of registeredProperties('text').filter(({ devices }) => devices === 'follow')) {
     for (const { code, token } of choices) {
-      const rule = css.split('\n').find((line) => line.includes(`[data-template-${id}="${code}"]`));
+      const rule = drawn.split('\n').find((line) => line.includes(`[data-template-${id}="${code}"]`));
       assert.ok(rule, `${id} ${code}`);
       if (token) assert.ok(rule.includes(`var(${token})`), `${id} ${code}`);
     }

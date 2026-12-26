@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: Visibility's switches say On and Off, in size 12 (`admin-station-template-visibility.css`, ADR 0043).
+- 2026-12-26: Every element has Layout in Advanced: Align self, Size and Order, per device (`shared` in
+  `packages/wex/src/registrations/elements.mjs`, rules in `admin-station-template-properties.css`, ADR 0046).
 - 2026-12-26: The layer dropdown has Layers' plus beside the Main wrapper and every Div
   (`plusFor` in `admin-station-template-layer-picker.js`, ADR 0043).
 - 2026-12-26: Image and Icon have their settings, and an Image its picture and Alt text (`admin-station-template-media.js` and

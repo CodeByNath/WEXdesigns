@@ -19,7 +19,7 @@ test('a div has its properties in sections', () => {
   assert.deepEqual(sections.map(({ title, properties: rows }) => [title, ...rows.map(({ name }) => name)]), [
     ['Content', 'Element', 'Width', 'Content width', 'Padding', 'Overflow'],
     ['Items', 'Direction', 'Justify', 'Align', 'Wrap', 'Column gap', 'Row gap'], ['Appearance', 'Background', 'Radius', 'Shadow'],
-    ['Border', 'Width', 'Colour'], ['Visibility', 'Visibility'],
+    ['Border', 'Width', 'Colour'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility'],
   ]);
   assert.deepEqual(codes('direction'), ['row', 'column', 'row-reverse', 'column-reverse']);
   assert.deepEqual(codes('tag'), ['div', 'header', 'footer', 'main', 'article', 'section', 'aside', 'nav', 'a']);
@@ -63,7 +63,7 @@ test('a row is a name and a small WEX control, and every div has the same set, t
   assert.match(controls, /'wex-search-input wex-search-input--small wex-admin-property-select'/);
   assert.match(controls, /'wex-dropdown-menu--small wex-admin-property-select__menu'/);
   assert.match(controls, /'wex-admin-editor-control__item'/);
-  assert.deepEqual(properties.filter(({ control }) => control === 'buttons').map(({ id }) => id), ['direction', 'wrap', 'radius', 'border']);
+  assert.deepEqual(properties.filter(({ control }) => control === 'buttons').map(({ id }) => id), ['direction', 'wrap', 'radius', 'border', 'align-self', 'flex-size', 'order']);
   assert.match(controls, /\[DEFAULT, \.\.\.choices\]/);
   // Each section is the Editor's accordion, open at first, and stays as it was left; no line under the last.
   assert.match(source, /'wex-admin-accordion__header wex-type-navigation-small-semibold'/);
@@ -83,4 +83,23 @@ test('a row is a name and a small WEX control, and every div has the same set, t
   assert.match(css, /:has\(\[data-template-previewing\]\) [^{]*\{\s*padding-block-start: var\(--wex-admin-template-padding\);/);
   // Going back draws the Editor again, so the dropdowns show the values put back.
   assert.match(editor, /layers\.replaceChildren\(\);\s*drawSettings\(\);/);
+});
+
+test('every element has the same Layout and Visibility in Advanced, and a choice there makes the one around it lay out', () => {
+  const shared = registeredSections('div', 'advanced');
+  assert.deepEqual(shared.map(({ title }) => title), ['Layout', 'Visibility']);
+  for (const type of ['text', 'image', 'icon']) assert.deepEqual(registeredSections(type, 'advanced'), shared, type);
+  // Each differs by device, and None takes away what a wider device has.
+  for (const { devices } of shared[0].properties) assert.equal(devices, 'follow');
+  for (const name of ['flex-size', 'order']) assert.equal(codes(name)[0], 'none');
+  // Without a flex parent none of them would show, so the parent's three layout rules take these in too.
+  assert.equal(css.split(':has(> :is([data-template-align-self], [data-template-flex-size], [data-template-order]))').length, 4);
+  // A Width's own margins do not keep it from its place.
+  assert.match(css, /:not\(\[data-template-direction\^="row"\]\) > \.wex-admin-template-body-element\[data-template-align-self\] \{ margin-inline: 0; \}/);
+});
+
+test('Visibility is the Editor\'s own On / Off switch for each device, its words size 12', () => {
+  assert.deepEqual(choices('visibility').map(({ code, name }) => [code, name]), [['show', 'On'], ['hide', 'Off']]);
+  assert.match(controls, /if \(control === 'switch'\) return createSwitch\(/);
+  assert.match(visibility, /> \.wex-admin-field-status \{[^}]*font-size: var\(--wex-type-size-12\);/);
 });

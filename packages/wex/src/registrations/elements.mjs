@@ -114,8 +114,24 @@ const properties = [
     choice('end', 'Right', undefined, 'alignment-right'),
   ] },
   { id: 'icon-color', family: 'colour', name: 'Colour', label: 'Icon colour', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
+  // How the element sits among the others in the one around it (Owner-directed, 26 December 2026): the browser's own flexbox, so
+  // no tokens. None takes away what a wider device has.
+  { id: 'align-self', family: 'layout', name: 'Align self', control: 'buttons', devices: 'follow', choices: [
+    choice('start', 'Start', undefined, 'position-start'), choice('center', 'Centre', undefined, 'position-center'),
+    choice('end', 'End', undefined, 'position-end'), choice('stretch', 'Stretch', undefined, 'position-stretch'),
+  ] },
+  { id: 'flex-size', family: 'layout', name: 'Size', label: 'Size beside others', control: 'buttons', devices: 'follow',
+    choices: [choice('none', 'None'), choice('grow', 'Grow'), choice('shrink', 'Shrink')] },
+  { id: 'order', family: 'layout', name: 'Order', control: 'buttons', devices: 'follow',
+    choices: [choice('none', 'None'), choice('first', 'First'), choice('last', 'Last')] },
   { id: 'visibility', family: 'visibility', name: 'Visibility', control: 'switch', devices: 'separate',
-    choices: [choice('show', 'Show'), choice('hide', 'Hide')] },
+    choices: [choice('show', 'On'), choice('hide', 'Off')] },
+];
+
+/** What every element has in Advanced, whatever it is. */
+const shared = [
+  { tab: 'advanced', title: 'Layout', properties: ['align-self', 'flex-size', 'order'] },
+  { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
 ];
 
 /** Div is what a template's Main wrapper is too. */
@@ -125,24 +141,24 @@ const elements = [
     { tab: 'settings', title: 'Items', properties: ['direction', 'justify', 'align', 'wrap', 'column-gap', 'row-gap'] },
     { tab: 'settings', title: 'Appearance', properties: ['background', 'radius', 'shadow'] },
     { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
-    { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
+    ...shared,
   ] },
   { type: 'text', name: 'Text', children: [], content: 'text', sections: [
     { tab: 'settings', title: 'Content', properties: ['type'] },
     { tab: 'settings', title: 'Typography', properties: ['size', 'weight', 'style', 'line-height', 'text-align'] },
     { tab: 'settings', title: 'Appearance', properties: ['text-color'] },
-    { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
+    ...shared,
   ] },
   { type: 'image', name: 'Image', children: [], content: 'image', sections: [
     { tab: 'settings', title: 'Content', properties: ['width', 'shape', 'fit'] },
     { tab: 'settings', title: 'Appearance', properties: ['radius', 'shadow'] },
     { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
-    { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
+    ...shared,
   ] },
   { type: 'icon', name: 'Icon', children: [], sections: [
     { tab: 'settings', title: 'Content', properties: ['icon', 'icon-size', 'icon-align'] },
     { tab: 'settings', title: 'Appearance', properties: ['icon-color', 'background', 'padding', 'radius'] },
-    { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
+    ...shared,
   ] },
 ];
 
