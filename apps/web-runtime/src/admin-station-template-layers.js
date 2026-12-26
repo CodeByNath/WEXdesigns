@@ -1,5 +1,6 @@
 import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
+import { dragTemplateLayers } from './admin-station-template-layer-drag.js';
 import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
 import { canLeaveTemplate, canSwapTemplateElements, holdsTemplateElements, isMainWrapper, removeTemplateElement, templateElementsIn, templateLayerName, templatePlaceOf, templateWrappersIn } from './admin-station-template-elements.js';
 
@@ -10,6 +11,7 @@ const expanded = new WeakMap();
  * Choosing a place by a click (ADR 0049): while it lasts the layers are held still and only answer with where the thing goes.
  * @typedef {{ action: 'move' | 'swap' | 'add', field: Element, pick: (target: Element) => void }} LayerPlacing
  * @typedef {{ placing: LayerPlacing | null, start: (field: Element, action: 'move' | 'swap') => void, duplicate: (field: Element) => void,
+ *   move: (field: Element, at: { parent: Element, before: Element | null }) => void,
  *   renameForm: (field: Element) => { element: HTMLElement, focus: () => void },
  *   saveForm: (field: Element) => { element: HTMLElement, focus: () => void } }} LayerWork
  */
@@ -32,6 +34,8 @@ export function createTemplateLayers(document, selected, onSelect, onEdit, work)
   tree.setAttribute('role', 'tree');
   tree.setAttribute('aria-label', 'Layers');
   if (placing) tree.dataset.templatePlacing = placing.action;
+  /** @type {Map<Element, import('./admin-station-template-layer-drag.js').LayerRow>} */
+  const rows = new Map();
   const redraw = () => tree.replaceWith(createTemplateLayers(document, selected, onSelect, onEdit, work));
 
   /** @param {Element} field @param {number} level */
@@ -65,6 +69,8 @@ export function createTemplateLayers(document, selected, onSelect, onEdit, work)
       children.hidden = !open;
     };
     setOpen(expanded.get(field) !== false);
+    item.style.setProperty('--wex-admin-template-level', String(level - 1));
+    rows.set(row, { field, item, open: () => setOpen(true) });
     const leading = document.createElement('span');
     leading.className = 'wex-admin-template-layer__indents';
     for (let depth = 1; depth < level; depth++) leading.append(document.createElement('span'));
@@ -165,6 +171,7 @@ export function createTemplateLayers(document, selected, onSelect, onEdit, work)
     return item;
   };
   tree.append(...wrappers.map((wrapper) => build(wrapper, 1)));
+  if (!placing) dragTemplateLayers(tree, rows, work.move);
   // Once it is in the Editor, each row is fitted to the room it has.
   document.defaultView?.requestAnimationFrame(() => fitLayerRows(tree));
   return tree;

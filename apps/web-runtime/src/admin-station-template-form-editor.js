@@ -438,6 +438,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
       choose(field);
       startPlacing(action, field, templateLayerName(field), ({ parent, before }) => { moveTemplateElement(field, parent, before); settled(field); });
     },
+    move: (field, { parent, before }) => { if (moveTemplateElement(field, parent, before)) settled(field); },
     duplicate: (field) => { const copy = duplicateTemplateElement(field); if (copy) added([copy]); },
     // Only the label: what it is and its identity stay (Owner-directed).
     renameForm: (field) => createTemplateForm(document, {

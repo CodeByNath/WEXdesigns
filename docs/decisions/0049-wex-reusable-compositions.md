@@ -56,6 +56,11 @@ The template Editor composes elements in the Main wrapper and in Divs, and a tem
   page and template, by section, with New page under Pages; the layer dropdown is under it. What is chosen opens in the same place, so the
   layer dropdown has its layers at once, and the user stays in Editor (Owner-directed, 26 December 2026, replacing the Pages tab). A kind
   is listed once it is built or something of it is saved. Unsaved changes in what was open are kept until the editor is left.
+- **Dragging a layer.** In Layers a row is dragged to its place, with the marks of the page: the thick line where it lands, the blue outline on
+  the layer that takes it in, the rest at 50%. The upper and lower part of a row are beside it; the middle of a Div, and all of a Main wrapper,
+  is inside it. On an open Div the lower part is the place before what it holds. A closed one opens when held over, and the list scrolls at
+  its ends. The rules are those of the page: Main wrappers only among themselves. A press without a move is a click, Escape cancels, and it is one step for
+  Undo. Not by touch, which scrolls the list; Move and Swap stay (Owner-directed, 26 December 2026).
 
 ## Not decided
 

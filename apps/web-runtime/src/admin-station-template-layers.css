@@ -40,6 +40,7 @@
   letter-spacing: var(--wex-editor-layers-letter-spacing);
   text-align: start;
   cursor: pointer;
+  user-select: none;
 }
 
 .wex-admin-template-layer:hover {
@@ -188,3 +189,41 @@
   inset-block-start: auto;
   inset-block-end: calc(100% + var(--wex-space-4));
 }
+
+/* A layer being dragged (`admin-station-template-layer-drag.js`; Owner-directed, 26 December 2026), marked as in the body shell: the rest at
+ * 50%, the blue outline on the layer that takes it in, and the thick line where it lands, set in as far as that level is. */
+.wex-admin-template-layer-tree[data-layer-dragging],
+.wex-admin-template-layer-tree[data-layer-dragging] .wex-admin-template-layer {
+  cursor: grabbing;
+}
+
+.wex-admin-template-layer-tree[data-layer-dragging] .wex-admin-template-layer:not([data-layer-moving], [data-layer-landing]) {
+  opacity: 0.5;
+}
+
+.wex-admin-template-layer-tree[data-layer-dragging] .wex-admin-template-layer:not([aria-selected="true"]):hover {
+  background: var(--wex-editor-layers-background);
+}
+
+.wex-admin-template-layer[data-layer-landing] {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
+}
+
+.wex-admin-template-layer-tree li[data-layer-drop] {
+  position: relative;
+}
+
+.wex-admin-template-layer-tree li[data-layer-drop]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline: calc(var(--wex-editor-layers-padding-inline) + var(--wex-admin-template-level) * var(--wex-editor-layers-indent)) 0;
+  block-size: var(--wex-space-4);
+  background: var(--wex-outer-ring-color);
+  pointer-events: none;
+}
+
+.wex-admin-template-layer-tree li[data-layer-drop="before"]::after { inset-block-start: 0; }
+
+.wex-admin-template-layer-tree li[data-layer-drop="after"]::after { inset-block-end: 0; }

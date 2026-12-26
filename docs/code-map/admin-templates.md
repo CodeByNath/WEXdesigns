@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: Layers are dragged in the list: `admin-station-template-layer-drag.js` (`layerLanding` is where a row takes it), marks in
+  `-layers.css` (ADR 0049).
 - 2026-12-26: The tabs are Layers, Editor and Templates; pages are in Editor: `admin-station-template-page-picker.js`, filled by `placesOf` in
   `-editor.js`. It and the layer picker are both `createTemplatePicker` (`admin-station-template-picker.js`) (ADR 0049).
 - 2026-12-26: Reuse, several Main wrappers and pages (ADR 0049). `admin-station-template-library.js`: saved templates and copies.

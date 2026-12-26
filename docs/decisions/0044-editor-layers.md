@@ -33,7 +33,7 @@ background subtle and neutral.
 Other root values are unchanged.
 
 Every layer, the Main wrapper included, has the three dots menu (Owner-directed, 26 December 2026). Its actions, several Main
-wrappers and choosing a place by a click are [ADR 0049](0049-wex-reusable-compositions.md).
+wrappers, choosing a place by a click and dragging a layer are [ADR 0049](0049-wex-reusable-compositions.md).
 
 The template editor imports these tokens and its own Layers consumer styles.
 The token family defines presentation only, not a Global Component or template

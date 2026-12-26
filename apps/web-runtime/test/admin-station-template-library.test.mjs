@@ -4,6 +4,7 @@ import test from 'node:test';
 import { applyTemplate, readTemplate, setTemplateAdapter } from '../src/admin-station-template-configuration.js';
 import { addTemplateElement, createTemplateWrapper, duplicateTemplateElement, insertTemplateElements, moveTemplateElement, removeTemplateElement, renameTemplateElement, swapTemplateElements, templateLayerName, templatePlaceOf, templateWrappersIn } from '../src/admin-station-template-elements.js';
 import { templateChangeCount, undoTemplateChange } from '../src/admin-station-template-history.js';
+import { layerLanding } from '../src/admin-station-template-layer-drag.js';
 import { answersPlacing } from '../src/admin-station-template-layers.js';
 import { COMPONENT_KIND, createTemplateLibrary, elementsFrom, PAGE_KIND, sectionsFrom, templateFrom } from '../src/admin-station-template-library.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
@@ -194,6 +195,35 @@ test('the library lists what the host has, leaves out what it cannot read, and a
   const bare = createTemplateLibrary({});
   await bare.load();
   assert.deepEqual([bare.templates(), await bare.save(good)], [[], false]);
+});
+
+test('a dragged layer lands before, after or inside the row it is over, never where it is or inside itself', () => {
+  const { editor, wrappers: [root, second] } = page(2);
+  const [text, div, icon] = [addTemplateElement(root, 'text', 'Text'), addTemplateElement(root, 'div', 'Div'), addTemplateElement(root, 'icon', 'Icon')];
+  const inside = addTemplateElement(div, 'text', 'Text');
+  // Beside what holds nothing: its upper or lower half.
+  assert.deepEqual(layerLanding(icon, text, 0.2, false), { parent: root, before: text });
+  assert.deepEqual(layerLanding(icon, text, 0.8, false), { parent: root, before: div });
+  assert.deepEqual(layerLanding(text, icon, 0.8, false), { parent: root, before: null });
+  // A Div: before it, inside it, and after it, or first in it while it is open.
+  assert.deepEqual(layerLanding(icon, div, 0.1, true), { parent: root, before: div });
+  assert.deepEqual(layerLanding(icon, div, 0.5, true), { parent: div, before: null });
+  assert.deepEqual(layerLanding(icon, div, 0.9, true), { parent: div, before: inside });
+  assert.deepEqual(layerLanding(text, div, 0.9, false), { parent: root, before: icon });
+  // A Main wrapper takes an element in, at any height of its row.
+  assert.deepEqual([0.1, 0.5, 0.9].map((at) => layerLanding(text, second, at, true)), Array(3).fill({ parent: second, before: null }));
+  // Main wrappers only beside each other.
+  assert.deepEqual(layerLanding(root, second, 0.9, true), { parent: editor, before: null });
+  assert.deepEqual([layerLanding(second, text, 0.1, false), layerLanding(root, second, 0.1, true)], [null, null]);
+  // Where it is already, or inside itself.
+  assert.deepEqual([layerLanding(text, text, 0.5, false), layerLanding(text, div, 0.1, true), layerLanding(div, inside, 0.9, false), layerLanding(icon, root, 0.5, true)], [null, null, null, null]);
+  const { parent, before } = layerLanding(icon, inside, 0.1, false);
+  assert.equal(moveTemplateElement(icon, parent, before), true);
+  assert.deepEqual(div.children.filter((child) => child.hasAttribute('data-template-element')), [icon, inside]);
+  // The press of a finger scrolls the list, and Escape puts all back.
+  const drag = read('layer-drag.js');
+  assert.match(drag, /event\.pointerType === 'touch'/);
+  assert.match(drag, /event\.key !== 'Escape'/);
 });
 
 test('the Editor has Layers, Editor and Templates, the pages are inside Editor, and a place is chosen by a click, on a layer or on the page', () => {
