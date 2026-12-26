@@ -108,14 +108,16 @@ const properties = [
   { id: 'shape', family: 'layout', name: 'Shape', control: 'dropdown', devices: 'follow',
     choices: [choice('original', 'Original'), choice('1-1', '1:1'), choice('4-3', '4:3'), choice('16-9', '16:9')] },
   { id: 'fit', family: 'layout', name: 'Fit', control: 'buttons', devices: 'follow', choices: [choice('cover', 'Cover'), choice('contain', 'Contain')] },
-  { id: 'icon', family: 'element', name: 'Icon', control: 'dropdown', devices: 'all', choices: icons },
-  { id: 'icon-size', family: 'geometry', name: 'Size', label: 'Icon size', control: 'dropdown', devices: 'follow',
-    choices: ['14', '16', '20', '24', '32'].map((size) => choice(size, size, `--wex-icon-size-${size}`)) },
+  // Its settings look as an Image's (Owner-directed, 26 December 2026): chosen from a wide preview, its size and turn typed or slid.
+  { id: 'icon', family: 'element', name: 'Choose icon', label: 'Icon', control: 'preview', devices: 'all', base: 'star', choices: icons },
+  { id: 'icon-size', family: 'geometry', name: 'Size', label: 'Icon size', control: 'size', devices: 'follow', base: '24px', units: ['px'], slideTo: 300, choices: [] },
+  { id: 'icon-rotate', family: 'geometry', name: 'Rotate', label: 'Icon rotation', control: 'size', devices: 'follow', units: ['deg'], choices: [] },
   { id: 'icon-align', family: 'layout', name: 'Align', label: 'Icon align', control: 'buttons', devices: 'follow', choices: [
     choice('start', 'Left', undefined, 'alignment-left'), choice('center', 'Centre', undefined, 'alignment-center'),
     choice('end', 'Right', undefined, 'alignment-right'),
   ] },
   { id: 'icon-color', family: 'colour', name: 'Colour', label: 'Icon colour', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
+  { id: 'icon-hover-color', family: 'colour', name: 'Colour', label: 'Icon colour on hover', control: 'dropdown', devices: 'follow', addedColours: true, hoverOf: 'icon-color', choices: colours },
   // How the element sits among the others in the one around it (Owner-directed, 26 December 2026): the browser's own flexbox, so
   // no tokens. None takes away what a wider device has.
   { id: 'align-self', family: 'layout', name: 'Align self', control: 'buttons', devices: 'follow', choices: [
@@ -158,8 +160,8 @@ const elements = [
     ...shared,
   ] },
   { type: 'icon', name: 'Icon', children: [], sections: [
-    { tab: 'settings', title: 'Content', properties: ['icon', 'icon-size', 'icon-align'] },
-    { tab: 'settings', title: 'Appearance', properties: ['icon-color', 'background', 'padding', 'radius'] },
+    { tab: 'settings', title: 'Content', properties: ['icon', 'icon-align', 'icon-size', 'icon-rotate'] },
+    { tab: 'settings', title: 'Appearance', properties: ['icon-color', 'icon-hover-color', 'background', 'padding', 'radius'] },
     ...shared,
   ] },
 ];

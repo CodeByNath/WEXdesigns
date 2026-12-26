@@ -48,6 +48,15 @@
 
 .wex-admin-template-property[data-property-size] > .wex-admin-property-size { grid-column: 1 / -1; }
 
+/* An icon's preview is under its name, as an Image's; Normal and Hover have the whole width. */
+.wex-admin-template-property[data-template-property="icon"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--wex-button-small-target-size) auto;
+  row-gap: 0;
+}
+
+.wex-admin-template-property[hidden] { display: none; }
+
 /* As the Editor narrows, a track of buttons takes room from its short name, so the Editor still narrows as far as before. */
 .wex-admin-template-property:has(> .wex-admin-editor-control) {
   grid-template-columns: minmax(min-content, 2fr) minmax(min-content, 3fr);
@@ -63,6 +72,14 @@
   min-inline-size: max-content;
   padding-inline: var(--wex-space-4);
   cursor: pointer;
+}
+
+.wex-admin-template-property[data-template-states] { grid-template-columns: minmax(0, 1fr); }
+
+/* They are for the colour alone, so a line under it parts it from the settings below (the Owner's reference). */
+.wex-admin-template-property:is([data-template-property="icon-color"], [data-template-property="icon-hover-color"]) {
+  padding-block-end: var(--wex-space-12);
+  border-block-end: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
 }
 
 /* An arrow is as wide as its share of the track, not a fixed square, so the track can narrow. */

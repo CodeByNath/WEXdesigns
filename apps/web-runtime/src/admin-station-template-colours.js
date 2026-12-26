@@ -13,6 +13,7 @@ const CHANGED = '--wex-admin-template-colour-';
 const ADDED = /** @type {const} */ ([
   ['background', '--wex-admin-template-added-background'], ['border-color', '--wex-admin-template-added-border'],
   ['text-color', '--wex-admin-template-added-text'], ['icon-color', '--wex-admin-template-added-icon'],
+  ['icon-hover-color', '--wex-admin-template-added-icon-hover'],
 ]);
 
 /** @param {HTMLElement} shell @param {HTMLElement} main the body shell */

@@ -43,7 +43,14 @@ test('a size is typed in registered units and has no choices, and only a size do
   assert.equal(accepts([{ ...size, choices: padding.choices }], [div]), false);
   assert.equal(accepts([{ ...padding, units: ['px'] }], [div]), false);
   assert.equal(accepts([{ ...padding, choices: [] }], [div]), false);
+  // It may name the size it has with nothing typed, and a colour the one it replaces under the pointer.
+  assert.equal(accepts([{ ...size, base: '24px', slideTo: 300 }], [div]), true);
+  assert.equal(accepts([{ ...size, base: '24deg' }], [div]), false);
+  assert.equal(accepts([{ ...padding, slideTo: 300 }], [div]), false);
+  assert.equal(accepts([{ ...padding, control: 'preview' }], [div]), false);
+  assert.equal(accepts([{ ...padding, hoverOf: 'other' }], [div]), false);
+  assert.deepEqual(parsePropertySize('45deg'), { amount: 45, unit: 'deg' });
   assert.deepEqual(parsePropertySize('320px'), { amount: 320, unit: 'px' });
   assert.deepEqual(parsePropertySize('100pct'), { amount: 100, unit: 'pct' });
-  for (const wrong of [null, '', '0px', '10000px', '101pct', '1.5px', '-1px', '10', '10em', '50%']) assert.equal(parsePropertySize(wrong), null, String(wrong));
+  for (const wrong of [null, '', '0px', '10000px', '101pct', '361deg', '1.5px', '-1px', '10', '10em', '50%']) assert.equal(parsePropertySize(wrong), null, String(wrong));
 });

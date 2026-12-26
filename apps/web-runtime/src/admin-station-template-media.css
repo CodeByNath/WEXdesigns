@@ -60,10 +60,12 @@
 .wex-admin-template-body-element[data-template-element="image"][data-template-fit="cover"] > .wex-admin-template-picture { object-fit: cover; }
 .wex-admin-template-body-element[data-template-element="image"][data-template-fit="contain"] > .wex-admin-template-picture { object-fit: contain; }
 
-/* The Icon. With no size chosen it is 24, the size the Studio's icons are drawn at. */
+/* The Icon. Its size and turn are typed (`showSizes`). With no size chosen it is 24, the size the Studio's icons are drawn at. */
 .wex-admin-template-body-element[data-template-element="icon"] {
   --wex-admin-template-icon-size: var(--wex-icon-size-24);
+  --wex-admin-template-icon-rotate: 0deg;
   --wex-admin-template-added-icon: initial;
+  --wex-admin-template-added-icon-hover: initial;
   inline-size: fit-content;
 }
 
@@ -74,13 +76,9 @@
 .wex-admin-template-body-element[data-template-element="icon"] > .wex-admin-template-body-element__placeholder > svg {
   inline-size: var(--wex-admin-template-icon-size);
   block-size: var(--wex-admin-template-icon-size);
+  rotate: var(--wex-admin-template-icon-rotate);
 }
 
-.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-size="14"] { --wex-admin-template-icon-size: var(--wex-icon-size-14); }
-.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-size="16"] { --wex-admin-template-icon-size: var(--wex-icon-size-16); }
-.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-size="20"] { --wex-admin-template-icon-size: var(--wex-icon-size-20); }
-.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-size="24"] { --wex-admin-template-icon-size: var(--wex-icon-size-24); }
-.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-size="32"] { --wex-admin-template-icon-size: var(--wex-icon-size-32); }
 
 .wex-admin-template-body-element[data-template-element="icon"][data-template-icon-align="start"] { margin-inline: 0 auto; }
 .wex-admin-template-body-element[data-template-element="icon"][data-template-icon-align="center"] { margin-inline: auto; }
@@ -106,6 +104,27 @@
 .wex-admin-template-body-element[data-template-element="icon"][data-template-icon-color="red-dark"] > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-red-dark, var(--wex-color-red-dark)); }
 .wex-admin-template-body-element[data-template-element="icon"][data-template-icon-color="red-light"] > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-red-light, var(--wex-color-red-light)); }
 .wex-admin-template-body-element[data-template-element="icon"][data-template-icon-color^="added-"] > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-added-icon, var(--wex-color-text-primary)); }
+
+/* Under the pointer, its Hover colour where it has one. */
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="accent"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-accent, var(--wex-color-accent)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="accent-dark"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-accent-dark, var(--wex-color-accent-dark)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="accent-light"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-accent-light, var(--wex-color-accent-light)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="black"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-black, var(--wex-color-black)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="dark"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-dark, var(--wex-color-dark)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="dark-grey"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-dark-grey, var(--wex-color-dark-grey)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="white"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-white, var(--wex-color-white)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="light"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-light, var(--wex-color-light)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="light-grey"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-light-grey, var(--wex-color-light-grey)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="yellow"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-yellow, var(--wex-color-yellow)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="yellow-dark"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="yellow-light"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-yellow-light, var(--wex-color-yellow-light)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="green"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-green, var(--wex-color-green)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="green-dark"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-green-dark, var(--wex-color-green-dark)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="green-light"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-green-light, var(--wex-color-green-light)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="red"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-red, var(--wex-color-red)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="red-dark"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-red-dark, var(--wex-color-red-dark)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color="red-light"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-colour-red-light, var(--wex-color-red-light)); }
+.wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color^="added-"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-added-icon-hover, var(--wex-color-text-primary)); }
 
 /* In the Editor: the picture's field, its note and its description, one under the other. */
 .wex-admin-template-image-content {

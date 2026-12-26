@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: An Icon's settings look as an Image's: chosen from a wide preview (the `preview` control), Size and Rotate as
+  sliders, and Normal / Hover above Colour (`hoverRows` in `admin-station-template-properties.js`; ADR 0046).
 - 2026-12-26: Default spacing is the Foundation's: page padding on the Main wrapper, 8 in a Div, the grid gap between elements
   (`admin-station-template-properties.css`, ADR 0046).
 - 2026-12-26: An Image's sizes are a slider with a field and a unit dropdown (`createSizeField`, `admin-station-property-controls.css`),

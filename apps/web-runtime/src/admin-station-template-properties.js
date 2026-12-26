@@ -44,12 +44,12 @@ function namedRow(document, property, name) {
 /** A size's row. What is typed in one go is one step back, as a Text's words.
  * @param {Document} document @param {Element} field @param {TemplateDevice} device @param {Property} property */
 function sizeRow(document, field, device, property) {
-  const { id, name, label = name, units = [] } = property;
+  const { id, name, label = name, units = [], base = null, slideTo } = property;
   const attribute = settingAttribute(property, device);
   const { row } = namedRow(document, property, name);
   row.dataset.propertySize = '';
   const size = createSizeField(document, units, {
-    label, value: field.getAttribute(attribute), otherwise: followedOnDevice(field, id, device),
+    label, value: field.getAttribute(attribute), otherwise: followedOnDevice(field, id, device) ?? base, slideTo,
     onType: (code) => trackTyping(field, attribute, code), onTyped: () => endTyping(field),
   });
   row.append(size.units, size.line);
@@ -108,6 +108,29 @@ function propertyRows(document, field, device, property, added, drawn) {
   }, drawn, added)];
 }
 
+/** Whether the Hover side is in view; it stays so when the Editor is drawn again. */
+let onHover = false;
+
+/** A property's rows with, above them, Normal and Hover, which show its own rows or those of what replaces it under the pointer.
+ * @param {Document} document @param {string} label @param {HTMLElement[]} normal @param {HTMLElement[]} hover */
+function hoverRows(document, label, normal, hover) {
+  const row = document.createElement('div');
+  row.className = 'wex-admin-template-property';
+  row.dataset.templateStates = '';
+  const draw = () => {
+    for (const each of normal) each.hidden = onHover;
+    for (const each of hover) each.hidden = !onHover;
+    row.replaceChildren(createChoiceButtons(document, `${label} state`, [{ code: 'normal', name: 'Normal' }, { code: 'hover', name: 'Hover' }],
+      onHover ? 'hover' : 'normal', (code) => {
+        onHover = code === 'hover';
+        draw();
+        /** @type {HTMLElement | null} */ (row.querySelector(`[data-choice="${code}"]`))?.focus();
+      }));
+  };
+  draw();
+  return [row, ...normal, ...hover];
+}
+
 /** The devices in a section's title, one switch with the top bar's (Owner-directed): the Editor track's icon buttons.
  * @param {Document} document @param {string} title @param {Devices} devices */
 function sectionDevices(document, title, devices) {
@@ -131,8 +154,13 @@ export function createTemplateProperties(document, field, devices, tab, added) {
   // A Text's words or an Image's picture come first, in its first section.
   const content = tab !== 'settings' ? [] : holdsText(field) ? [createTextField(document, field)]
     : holdsImage(field) ? [createImageContent(document, field)] : [];
+  /** @param {Property} property */
+  const rows = (property) => propertyRows(document, field, devices.current(), property, added, drawn);
   return registeredSections(templateElementType(field), tab).map(({ title, properties }, index) => createSection(document, title,
-    [...(index === 0 ? content : []), ...properties.flatMap((property) => propertyRows(document, field, devices.current(), property, added, drawn))],
+    [...(index === 0 ? content : []), ...properties.filter(({ hoverOf }) => !hoverOf).flatMap((property) => {
+      const hover = properties.find(({ hoverOf }) => hoverOf === property.id);
+      return hover ? hoverRows(document, property.label ?? property.name, rows(property), rows(hover)) : rows(property);
+    })],
     properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined));
 }
 

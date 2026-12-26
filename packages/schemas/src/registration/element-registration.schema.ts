@@ -25,14 +25,15 @@ export const WexPropertyChoiceSchema = z.object({
 
 export const WexPropertyFamilySchema = z.enum(['element', 'typography', 'layout', 'spacing', 'colour', 'geometry', 'shadow', 'visibility']);
 
-/** Which shared control edits it. A `size` is typed by the user, in one of the property's `units`, and has no choices. */
-export const WexPropertyControlSchema = z.enum(['dropdown', 'buttons', 'switch', 'size']);
+/** Which shared control edits it. A `size` is typed by the user, in one of the property's `units`, and has no choices. A `preview`
+ * shows the chosen icon large and opens the choices when pressed. */
+export const WexPropertyControlSchema = z.enum(['dropdown', 'buttons', 'switch', 'size', 'preview']);
 
-/** What a typed size is counted in: pixels, or a percentage of the room there is. */
-export const WexPropertyUnitSchema = z.enum(['px', 'pct']);
+/** What a typed size is counted in: pixels, a percentage of the room there is, or degrees. */
+export const WexPropertyUnitSchema = z.enum(['px', 'pct', 'deg']);
 
 /** The largest number a typed size may have, by its unit. */
-export const WEX_PROPERTY_SIZE_MAX = Object.freeze({ px: 9999, pct: 100 });
+export const WEX_PROPERTY_SIZE_MAX = Object.freeze({ px: 9999, pct: 100, deg: 360 });
 
 /**
  * How it differs by device: `follow`, a smaller device follows the wider one until it has a choice of its own; `separate`,
@@ -50,10 +51,14 @@ export const WexPropertyRegistrationSchema = z.object({
   devices: WexPropertyDevicesSchema,
   /** Whether it also takes the colours the business added, after its own choices. */
   addedColours: z.literal(true).optional(),
-  /** The choice it is the same as with nothing chosen, where that sets limits. */
+  /** The choice, or typed size, it is the same as with nothing chosen, where that sets limits or is shown. */
   base: CodeSchema.optional(),
   /** What a typed size may be counted in, the first one unless another is picked. */
   units: z.array(WexPropertyUnitSchema).min(1).optional(),
+  /** Where a typed size's slider ends in pixels, when not at the widest page. More can be typed. */
+  slideTo: z.number().int().positive().optional(),
+  /** The property it takes the place of while the pointer is over the element. */
+  hoverOf: CodeSchema.optional(),
   choices: z.array(WexPropertyChoiceSchema)
     .refine((choices) => new Set(choices.map(({ code }) => code)).size === choices.length, 'Choice codes must be unique.'),
 }).strict()
@@ -61,7 +66,10 @@ export const WexPropertyRegistrationSchema = z.object({
     'A size has units and no choices; every other property has choices and no units.')
   // Its first choice is on, and is what it has with nothing chosen.
   .refine(({ control, choices }) => control !== 'switch' || choices.length === 2, 'A switch has two choices.')
-  .refine(({ base, choices }) => !base || choices.some(({ code }) => code === base), 'The base is one of its choices.')
+  .refine(({ base, choices, units }) => !base || (units ? units.some((unit) => unit === parsePropertySize(base)?.unit) : choices.some(({ code }) => code === base)),
+    'The base is one of its choices, or a size in one of its units.')
+  .refine(({ slideTo, control }) => !slideTo || control === 'size', 'Only a size has a slider.')
+  .refine(({ control, choices }) => control !== 'preview' || choices.every(({ icon }) => icon), 'A preview shows icons.')
   .refine(({ addedColours, family }) => !addedColours || family === 'colour', 'Only a colour takes added colours.');
 
 export const WexElementTabSchema = z.enum(['settings', 'advanced']);
@@ -100,6 +108,7 @@ export const WexElementRegistrationSchema = z.object({
     const used = sections.flatMap((section) => section.properties);
     if (new Set(used).size !== used.length) fail(`${type} has a property twice.`);
     for (const id of used) if (!ids.has(id)) fail(`${type} has an unregistered property: ${id}.`);
+    for (const { id, hoverOf } of properties) if (hoverOf && used.includes(id) && !used.includes(hoverOf)) fail(`${type} has ${id} without ${hoverOf}.`);
     for (const child of children) if (!types.has(child)) fail(`${type} holds an unregistered element: ${child}.`);
   }
 });
@@ -111,9 +120,9 @@ export type WexElementTab = z.infer<typeof WexElementTabSchema>;
 export type WexElementDefinition = z.infer<typeof WexElementDefinitionSchema>;
 export type WexElementRegistration = z.infer<typeof WexElementRegistrationSchema>;
 
-/** A typed size as it is kept, `320px` or `50pct`, or null when it is no whole number from 1 to its unit's largest. */
+/** A typed size as it is kept, `320px`, `50pct` or `45deg`, or null when it is no whole number from 1 to its unit's largest. */
 export function parsePropertySize(code: string | null): { amount: number; unit: WexPropertyUnit } | null {
-  const [, digits, unit] = /^([1-9]\d{0,3})(px|pct)$/.exec(code ?? '') ?? [];
+  const [, digits, unit] = /^([1-9]\d{0,3})(px|pct|deg)$/.exec(code ?? '') ?? [];
   const known = WexPropertyUnitSchema.safeParse(unit);
   if (!known.success || Number(digits) > WEX_PROPERTY_SIZE_MAX[known.data]) return null;
   return { amount: Number(digits), unit: known.data };

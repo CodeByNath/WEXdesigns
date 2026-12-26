@@ -110,9 +110,10 @@ function showAsPreview(image, picture) {
   add.replaceChildren(shown);
 }
 
-/** An Image's typed sizes, each with what it is handed to the stylesheet as; without one there is no property. */
+/** The typed sizes of an Image and an Icon, each with what it is handed to the stylesheet as; without one there is no property. */
 const SIZES = /** @type {const} */ ([
   ['data-template-image-width', '--wex-admin-template-image-width'], ['data-template-image-height', '--wex-admin-template-image-height'],
+  ['data-template-icon-size', '--wex-admin-template-icon-size'], ['data-template-icon-rotate', '--wex-admin-template-icon-rotate'],
 ]);
 
 /** @param {Element} field */
@@ -120,7 +121,7 @@ function showSizes(field) {
   const { style } = /** @type {HTMLElement} */ (field);
   for (const [attribute, handed] of SIZES) {
     const size = parsePropertySize(field.getAttribute(attribute));
-    if (size) style.setProperty(handed, `${size.amount}${size.unit === 'pct' ? '%' : 'px'}`);
+    if (size) style.setProperty(handed, `${size.amount}${size.unit === 'pct' ? '%' : size.unit}`);
     else style.removeProperty(handed);
   }
 }
@@ -143,6 +144,7 @@ export function showTemplateMedia(editor) {
       if (shown.getAttribute('src') !== picture.src) shown.setAttribute('src', picture.src);
       shown.setAttribute('alt', picture.alt);
     } else if (templateElementType(field) === 'icon') {
+      showSizes(field);
       const chosen = field.getAttribute('data-template-icon') ?? 'star';
       const holder = field.querySelector(':scope > .wex-admin-template-body-element__placeholder');
       if (!holder || (holder.getAttribute('data-icon') ?? 'star') === chosen || !systemIconNames.has(chosen)) continue;

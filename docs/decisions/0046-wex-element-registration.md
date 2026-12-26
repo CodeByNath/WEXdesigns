@@ -64,8 +64,15 @@ Background, Padding) goes around that.
 - The picture is chosen from one wide preview, after the same reference: the picture, or the placeholder, is the button, and Remove
   stands at the end of its name. Behind it the field is the service Media editor's, unchanged. WEX stores no files: one chosen from the device is shown and
   the Editor says it is not saved; the host stores it and hands back its https address (`studio-host/README.md`).
-- Icon: any of the Studio's own outline icons, the same on all devices; then Size (14 to 32), Align, Colour, Background, Padding
+- Icon: any of the Studio's own outline icons, the same on all devices; then Align, Size, Rotate, Colour, Background, Padding
   and Radius. With nothing chosen it is the star at 24 in the theme's text colour.
+- An Icon's settings have the look of an Image's (Owner-directed, 26 December 2026, after the Owner's Elementor reference). The icon
+  is chosen from the same wide preview (the `preview` control), which opens the list of icons below it; it stands on a
+  checkerboard, as an icon has no background of its own. Size (px, replacing 14
+  to 32) and Rotate (deg, to 360) are sliders with a field. The Size slider ends at 300 (`slideTo`); more can be typed. `base`
+  is the 24 it shows with nothing typed.
+- Normal and Hover above Colour choose which one is changed. The Hover colour is a property of its own that names the one it
+  replaces under the pointer (`hoverOf`); with none chosen the colour stays the same.
 
 ## Default spacing
 
@@ -94,6 +101,7 @@ before Visibility, registered once and shared. It says how the element sits amon
 - Which HTML tag a published Text gets, links, and marking single words.
 
 - The Foundation page reading the registration. Until then a test keeps its colour and width names the same.
+- An Icon's View (Default, Stacked, Framed), also in that reference.
 - Editable scopes for a property, an Image's or Icon's link, and an Image's caption and resolution.
 - CSS kits. The rules that draw each choice are still written by hand in `admin-station-template-properties.css`; a test
   checks every choice has one that uses its registered token.

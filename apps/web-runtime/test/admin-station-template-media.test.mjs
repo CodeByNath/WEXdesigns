@@ -22,7 +22,7 @@ function node(values = {}) {
 
 test('Image and Icon have their settings, each choice with a rule of its own', () => {
   assert.deepEqual(sections('image'), [['Content', 'Width', 'Height', 'Shape', 'Fit'], ['Appearance', 'Radius', 'Shadow'], ['Border', 'Width', 'Colour'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
-  assert.deepEqual(sections('icon'), [['Content', 'Icon', 'Size', 'Align'], ['Appearance', 'Colour', 'Background', 'Padding', 'Radius'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
+  assert.deepEqual(sections('icon'), [['Content', 'Choose icon', 'Align', 'Size', 'Rotate'], ['Appearance', 'Colour', 'Colour', 'Background', 'Padding', 'Radius'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
   assert.equal(registeredElement('image').content, 'image');
   for (const { id, choices } of ['image', 'icon'].flatMap(registeredProperties).filter(({ devices }) => devices === 'follow')) {
     for (const { code, token } of choices) {
@@ -80,9 +80,34 @@ test('an Image has only the width and height the user typed, and none to begin w
 test('a size is a slider with a field and its unit, and the picture is chosen from a wide preview', () => {
   const controls = read('admin-station-property-controls.js');
   assert.match(controls, /slider\.type = 'range'/);
-  assert.match(controls, /SLIDER_END = Object\.freeze\(\{ px: 1440, pct: 100 \}\)/);
+  assert.match(controls, /SLIDER_END = Object\.freeze\(\{ px: 1440, pct: 100, deg: 360 \}\)/);
   assert.match(controls, /createSizeField[\s\S]*smallSelect\(document, `\$\{label\} unit`/);
   assert.match(read('admin-station-property-controls.css'), /property-size__slider::-webkit-slider-thumb \{[^}]*--wex-tab-navigation-editor-selected-background/);
   assert.match(shared, /\[data-property-size\] > \.wex-admin-property-size \{ grid-column: 1 \/ -1; \}/);
   assert.match(css, /image-content__preview \{[^}]*aspect-ratio: 21 \/ 9/);
+});
+
+test('an Icon looks as an Image does: a wide preview, and a typed size and turn', () => {
+  const [icon, size, turn, hover] = ['icon', 'icon-size', 'icon-rotate', 'icon-hover-color'].map((id) => registeredProperties('icon').find((property) => property.id === id));
+  assert.deepEqual([icon.control, icon.base, size.base, size.units, turn.units, hover.hoverOf], ['preview', 'star', '24px', ['px'], ['deg'], 'icon-color']);
+  // Its size with nothing typed is the token the stylesheet draws.
+  assert.match(css, /--wex-admin-template-icon-size: var\(--wex-icon-size-24\);/);
+  const field = node({ 'data-template-element': 'icon' });
+  Object.assign(field, { querySelector: () => null });
+  const show = () => { showTemplateMedia({ querySelectorAll: () => [field] }); return [...field.drawn.entries()]; };
+  assert.deepEqual(show(), []);
+  field.setAttribute('data-template-icon-size', '48px');
+  field.setAttribute('data-template-icon-rotate', '45deg');
+  assert.deepEqual(show(), [['--wex-admin-template-icon-size', '48px'], ['--wex-admin-template-icon-rotate', '45deg']]);
+  assert.match(css, /rotate: var\(--wex-admin-template-icon-rotate\);/);
+  assert.equal(css.split('\n').filter((line) => line.includes('[data-template-icon-hover-color') && line.includes(']:hover >')).length, 19);
+  // The two previews are drawn alike, but an icon stands on a checkerboard: it has no background of its own.
+  const drawn = (sheet, name) => new RegExp(`\\.${name} \\{([^}]*)\\}`).exec(sheet)[1];
+  const mine = drawn(read('admin-station-property-controls.css'), 'wex-admin-property-preview__trigger');
+  const images = drawn(css, 'wex-admin-template-image-content__preview');
+  for (const rule of ['aspect-ratio', 'border', 'border-radius']) {
+    const value = (body) => new RegExp(`\\n  ${rule}: ([^;]*);`).exec(body)[1];
+    assert.equal(value(mine), value(images), rule);
+  }
+  assert.match(mine, /background: repeating-conic-gradient\(var\(--wex-color-light\) /);
 });

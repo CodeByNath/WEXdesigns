@@ -140,3 +140,40 @@
 .wex-admin-property-select :is(.wex-admin-property-select__trigger, .wex-dropdown-menu__item--small) > svg { flex: none; }
 .wex-admin-property-select__trigger > svg + span { flex: 1; }
 .wex-admin-property-select__menu > .wex-dropdown-menu__item--small > svg { margin-inline-end: var(--wex-space-8); }
+
+/* A preview: the Image's wide preview (`admin-station-template-media.css`) with the chosen icon in it (Owner-directed, 26 December
+ * 2026), on a checkerboard, which says it has no background of its own. Pressed, it opens the dropdown's menu below it. */
+.wex-admin-property-preview {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.wex-admin-property-preview__trigger {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 21 / 9;
+  padding: 0;
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+  background: repeating-conic-gradient(var(--wex-color-light) 0 25%, var(--wex-color-white) 0 50%) 0 0 / var(--wex-space-16) var(--wex-space-16);
+  color: var(--wex-color-light-grey);
+  cursor: pointer;
+}
+
+.wex-admin-shell .wex-admin-property-preview__trigger:focus-visible {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
+}
+
+.wex-admin-property-preview__trigger > svg {
+  inline-size: var(--wex-space-64);
+  block-size: var(--wex-space-64);
+}
+
+.wex-admin-property-preview > .wex-admin-property-select__menu > .wex-dropdown-menu__item--small > svg {
+  flex: none;
+  inline-size: var(--wex-icon-size-16);
+  block-size: var(--wex-icon-size-16);
+}

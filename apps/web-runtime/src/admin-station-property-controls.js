@@ -7,7 +7,7 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  * short choices are buttons on the Editor track, as the Editor's own controllers; more are a small dropdown, the Search Input
  * Small's field with the Dropdown Menu Small; a switch is the Editor's own On / Off switch, whose look is
  * `admin-station-field-status.css`, with its choices as the words; a size is a slider with the
- * Search Input Small's field to type in.
+ * Search Input Small's field to type in; a preview is the chosen icon, large, with the dropdown's menu.
  * @typedef {import('@weerax/schemas').WexPropertyChoice} Choice
  * @typedef {import('@weerax/schemas').WexPropertyRegistration} Property
  * @typedef {import('@weerax/schemas').WexPropertyUnit} Unit
@@ -23,12 +23,13 @@ const DEFAULT = Object.freeze({ code: 'default', name: 'Default' });
  * @param {{ label: string, value: string | null, follows?: string, onChoose: (code: string | null) => void }} state
  * @returns {HTMLElement}
  */
-export function createPropertyControl(document, { control, choices }, { label, value, follows = '', onChoose }) {
+export function createPropertyControl(document, { control, choices, base }, { label, value, follows = '', onChoose }) {
   if (control === 'switch') return createSwitch(document, label, choices, value, onChoose);
   const all = [DEFAULT, ...choices];
   const chosen = value ?? DEFAULT.code;
   /** @param {string} code */
   const choose = (code) => onChoose(code === DEFAULT.code ? null : code);
+  if (control === 'preview') return smallSelect(document, label, all, chosen, choose, follows, choices.find(({ code }) => code === (value ?? base)));
   return control === 'buttons'
     ? createChoiceButtons(document, label + follows, all, chosen, choose)
     : smallSelect(document, label, all, chosen, choose, follows);
@@ -57,20 +58,24 @@ function createSwitch(document, label, [on, off], value, onChoose) {
 }
 
 /** The units, as they are written on screen. @type {Readonly<Record<Unit, string>>} */
-const UNIT_NAMES = Object.freeze({ px: 'px', pct: '%' });
+const UNIT_NAMES = Object.freeze({ px: 'px', pct: '%', deg: 'deg' });
 
-/** Where the slider ends: WEX's widest page width, or the whole room. A larger number of pixels can be typed. */
-const SLIDER_END = Object.freeze({ px: 1440, pct: 100 });
+/** Each unit's name for screen readers. @type {Readonly<Record<Unit, string>>} */
+const UNIT_WORDS = Object.freeze({ px: 'pixels', pct: 'percent', deg: 'degrees' });
+
+/** Where the slider ends: WEX's widest page width, the whole room or a full turn. A larger number of pixels can be typed. */
+const SLIDER_END = Object.freeze({ px: 1440, pct: 100, deg: 360 });
 
 /**
  * A size, a whole number the user slides or types (Owner-directed, 26 December 2026): `units` stands beside its name, a small
  * dropdown where there is more than one, and `line` below them is the slider with the number's field. Empty, or the slider at its start, is
- * nothing chosen: it then shows in grey `otherwise`, the size it follows, or Auto. It is never drawn again while it is in use.
+ * nothing chosen: it then shows in grey `otherwise`, the size it follows, or Auto, and for a turn 0. `slideTo` ends the
+ * slider's pixels sooner. It is never drawn again while it is in use.
  * @param {Document} document @param {ReadonlyArray<Unit>} units
- * @param {{ label: string, value: string | null, otherwise: string | null, onType: (code: string | null) => void, onTyped: () => void }} state
+ * @param {{ label: string, value: string | null, otherwise: string | null, slideTo?: number | undefined, onType: (code: string | null) => void, onTyped: () => void }} state
  * @returns {{ units: HTMLElement, line: HTMLElement }}
  */
-export function createSizeField(document, units, { label, value, otherwise, onType, onTyped }) {
+export function createSizeField(document, units, { label, value, otherwise, slideTo, onType, onTyped }) {
   const own = parsePropertySize(value);
   const followed = parsePropertySize(otherwise);
   let unit = own?.unit ?? followed?.unit ?? units[0] ?? 'px';
@@ -92,12 +97,12 @@ export function createSizeField(document, units, { label, value, otherwise, onTy
   line.append(slider, field);
   /** Its names, its grey value and where the slider stands, for the number and the unit it has now. */
   const refresh = () => {
-    const inUnit = `in ${unit === 'px' ? 'pixels' : 'percent'}`;
+    const inUnit = `in ${UNIT_WORDS[unit]}`;
     input.setAttribute('aria-label', `${label}, ${inUnit}`);
-    input.placeholder = followed ? `${followed.amount}${followed.unit === unit ? '' : UNIT_NAMES[followed.unit]}` : 'Auto';
+    input.placeholder = followed ? `${followed.amount}${followed.unit === unit ? '' : UNIT_NAMES[followed.unit]}` : unit === 'deg' ? '0' : 'Auto';
     slider.setAttribute('aria-label', `${label} slider, ${inUnit}`);
     slider.setAttribute('aria-valuetext', input.value ? `${input.value}${UNIT_NAMES[unit]}` : `${input.placeholder}, not set here`);
-    slider.max = String(SLIDER_END[unit]);
+    slider.max = String(unit === 'px' ? slideTo ?? SLIDER_END.px : SLIDER_END[unit]);
     slider.value = input.value || (followed?.unit === unit ? String(followed.amount) : '0');
     line.toggleAttribute('data-size-unset', !input.value);
   };
@@ -165,20 +170,23 @@ export function createChoiceButtons(document, label, choices, chosen, onChoose) 
 }
 
 /** The choices in a small dropdown. `follows` is what a value that follows a wider device is said to be: its menu then has
- * Default checked. @param {Document} document @param {string} label @param {ReadonlyArray<Choice>} choices
- * @param {string} chosen @param {(code: string) => void} onChoose @param {string} follows */
-function smallSelect(document, label, choices, chosen, onChoose, follows) {
+ * Default checked. With `preview`, a choice with an icon, that icon shown large is the button.
+ * @param {Document} document @param {string} label @param {ReadonlyArray<Choice>} choices
+ * @param {string} chosen @param {(code: string) => void} onChoose @param {string} follows
+ * @param {Choice} [preview] */
+function smallSelect(document, label, choices, chosen, onChoose, follows, preview) {
   const box = document.createElement('div');
-  box.className = 'wex-search-input wex-search-input--small wex-admin-property-select';
+  box.className = preview ? 'wex-admin-property-preview' : 'wex-search-input wex-search-input--small wex-admin-property-select';
   const trigger = document.createElement('button');
   trigger.type = 'button';
-  trigger.className = 'wex-admin-property-select__trigger';
+  trigger.className = preview ? 'wex-admin-property-preview__trigger' : 'wex-admin-property-select__trigger';
   trigger.setAttribute('aria-haspopup', 'menu');
   const value = document.createElement('span');
   const current = choices.find(({ code }) => code === chosen);
   value.textContent = current?.name ?? '';
   trigger.setAttribute('aria-label', `${label}: ${value.textContent}${follows}`);
-  trigger.append(...(current?.icon ? [createSystemIcon(document, /** @type {SystemIconName} */ (current.icon))] : []), value, createSystemIcon(document, 'chevron-down'));
+  if (preview) trigger.append(createSystemIcon(document, /** @type {SystemIconName} */ (preview.icon)));
+  else trigger.append(...(current?.icon ? [createSystemIcon(document, /** @type {SystemIconName} */ (current.icon))] : []), value, createSystemIcon(document, 'chevron-down'));
   const menu = document.createElement('div');
   menu.className = 'wex-dropdown-menu--small wex-admin-property-select__menu';
   menu.setAttribute('role', 'menu');
