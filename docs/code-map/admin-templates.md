@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: The body shell shows no names: a Div its faint icon, an empty Text sample words in Heading Large, an Image a
+  placeholder landscape (`admin-station-template-placeholder-picture.js`; `createTemplateStandIn` in `admin-station-template-element-icons.js`, ADR 0043 and 0046).
 - 2026-12-26: The Text element: its words, a Foundation type and that type's values (ADR 0046): `admin-station-template-text.js`
   and `.css`, `limits` and `base` in the registration contract, `trackTyping` in `admin-station-template-history.js`.
 - 2026-12-26: Colours changed or added on the Foundation page reach Background and Border colour (ADR 0046):
@@ -49,7 +51,7 @@
   (`admin-station-template-form-editor.js`, ADR 0043).
 - 2026-12-25: The template Editor's General tab is labelled Editor; its key stays `general`
   (`editorTabs` in `admin-station-template-form-editor.js`, ADR 0043).
-- 2026-12-25: The Main wrapper shows its icon and name in the body shell (`createTemplateElementName`), and each name is
+- 2026-12-25: The Main wrapper shows its icon and name in the body shell (now `createTemplateStandIn`), and each name is
   indented by its Layers level (`setLevels` in `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-25: Selecting an element puts the others at 50% opacity, not the Divs around it; the Div it is moved over
   returns to full (`focusLanding` in `admin-station-template-canvas.js` and `.css`, ADR 0043).

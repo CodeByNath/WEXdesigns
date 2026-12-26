@@ -361,6 +361,10 @@ they have no plus, on the canvas or in Layers (Owner-directed, 25 December 2026,
 them): their tab has the six dots and the x, their Layers menu only Delete. A plus always adds last inside its own
 element, and the new element is then dragged where it belongs. Nothing can be dropped into them. One rule, `holdsTemplateElements`, decides it for adding and moving alike.
 
+The body shell has no names (Owner-directed, 26 December 2026, replacing the icon and name below): the Main wrapper and a Div
+have only their icon, faint at the disabled opacity; an empty Text has sample words, an Image a placeholder
+landscape as wide as there is room, after the Owner's Elementor reference, an Icon its glyph. Only a Div's icon is indented. Names are in Layers.
+
 A Div keeps its icon and name in the body shell when it holds elements, above them (Owner-directed, 25 December 2026), so
 it is always seen, pointed at and dropped into. Preview leaves them out and shows only what it holds.
 The Main wrapper has its icon and name there too, the first row, never dimmed and not in Preview. Every other icon and

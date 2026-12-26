@@ -141,8 +141,10 @@ test('the tabs and the browser hint are out of the way while an element moves', 
   assert.match(canvas, /drag = null;\s*place\(chosen\);\s*place\(hovered\);/);
 });
 
-test('the Main wrapper shows its icon and name, and each name is indented by its Layers level', () => {
-  assert.match(read('editor.js'), /shell\.append\(createTemplateElementName\(document, 'root', 'Main wrapper'\)\);/);
+test('the Main wrapper and a Div show only their icon, indented by its Layers level; Text sample words, Image a picture', () => {
+  assert.match(read('editor.js'), /shell\.append\(createTemplateStandIn\(document, 'root'\)\);/);
+  assert.match(read('element-icons.js'), /if \(type === 'text'\) standIn\.append\(TEMPLATE_TEXT_STAND_IN\);\s*else standIn\.append\(type === 'image' \? createPlaceholderPicture\(document\) : createTemplateElementIcon\(document, type\)\);/);
+  assert.match(read('media.css'), /\[data-template-element="image"\] > \.wex-admin-template-body-element__placeholder \{[^}]*background: var\(--wex-color-light-grey\);/);
   assert.match(canvas, /if \(canvas\) setLevels\(canvas, 1\);/);
   assert.match(read('editor.css'), /padding-inline-start: calc\(var\(--wex-admin-template-level\) \* var\(--wex-editor-layers-indent\)\);/);
   assert.match(read('preview.css'), /\.wex-admin-template-canvas > \.wex-admin-template-body-element__placeholder,/);

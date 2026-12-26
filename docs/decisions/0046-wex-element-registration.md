@@ -38,7 +38,8 @@ An added colour that was removed stays chosen, reads "Colour not found" and draw
 
 Text is one element (Owner-directed, 26 December 2026). `Type` makes it any of the Foundation's twelve type sets (Heading, Title,
 Navigation and Body, each Large, Default and Small), and Size, Weight, Style, Line height, Align and Colour then change that
-type's values, each from the Foundation's own scale. There is no HTML tag to choose. With nothing chosen it is Body Default.
+type's values, each from the Foundation's own scale. There is no HTML tag to choose. With nothing chosen it is
+Heading Large (Owner-directed, 26 December 2026), and an empty Text shows "This is the heading", which is never stored.
 
 - A choice may set `limits`: a type offers only the weights it has in the Foundation. `base` is the choice a property is the same
   as with nothing chosen. A weight the type does not have on a device is not in effect, not stored, and is refused.

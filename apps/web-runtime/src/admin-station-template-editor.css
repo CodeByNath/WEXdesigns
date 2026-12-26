@@ -5,6 +5,7 @@
 @import "./admin-station-property-controls.css";
 @import "./admin-station-template-properties.css";
 @import "./admin-station-template-text.css";
+@import "./admin-station-template-media.css";
 @import "./admin-station-template-visibility.css";
 @import "./admin-station-template-devices.css";
 @import "./admin-station-template-bar.css";
@@ -85,21 +86,27 @@
   color: var(--wex-color-text-primary);
 }
 
-/* Its icon and name, which the Main wrapper and a Div keep above the elements they hold, so they are always seen. One
- * Layers indent for each element around it shows what it is inside (Owner-directed); the element keeps its width. */
+/* What stands in for content, with no names (Owner-directed, 26 December 2026). The Main wrapper and a Div have only their
+ * icon, faint, and keep it above the elements they hold, so they are always seen. One Layers indent for each element around
+ * a Div shows what it is inside (Owner-directed); the element keeps its width. */
 .wex-admin-template-body-element__placeholder {
   display: flex;
   align-items: center;
+  min-block-size: var(--wex-type-body-small-line-height);
   color: var(--wex-color-text-primary);
 }
 
-.wex-admin-template-body-element > .wex-admin-template-body-element__placeholder {
+.wex-admin-template-body-element[data-template-element="div"] > .wex-admin-template-body-element__placeholder {
   padding-inline-start: calc(var(--wex-admin-template-level) * var(--wex-editor-layers-indent));
 }
 
 .wex-admin-template-body-element__placeholder > svg {
   inline-size: var(--wex-editor-layers-icon-size);
   block-size: var(--wex-editor-layers-icon-size);
+}
+
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element[data-template-element="div"]) > .wex-admin-template-body-element__placeholder > svg {
+  opacity: var(--wex-opacity-disabled);
 }
 
 .wex-admin-template-body-element[data-form-builder-selected] {

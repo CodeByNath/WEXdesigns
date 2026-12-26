@@ -1,4 +1,5 @@
 import { createSystemIcon } from './admin-station-system-icons.js';
+import { createPlaceholderPicture } from './admin-station-template-placeholder-picture.js';
 
 /** Element glyphs, all from the system icon registry (Heroicons outline).
  * @param {Document} document @param {string} type */
@@ -10,13 +11,19 @@ export function createTemplateElementIcon(document, type) {
   return createSystemIcon(document, 'star');
 }
 
-/** An element's icon and name in the body shell. @param {Document} document @param {string} type @param {string} label */
-export function createTemplateElementName(document, type, label) {
-  const name = document.createElement('span');
-  name.className = 'wex-admin-template-body-element__placeholder wex-type-body-small-regular';
-  name.setAttribute('aria-hidden', 'true');
-  name.append(createTemplateElementIcon(document, type), document.createTextNode(label));
-  return name;
+/** The words an empty Text shows (Owner-directed, 26 December 2026). They are never content, so they are not stored. */
+export const TEMPLATE_TEXT_STAND_IN = 'This is the heading';
+
+/** What stands in the body shell for an element without content: a Text's sample words, an Image's placeholder picture,
+ * else its icon, which is all a Div has. No names (Owner-directed, 26 December 2026): Layers has those.
+ * @param {Document} document @param {string} type */
+export function createTemplateStandIn(document, type) {
+  const standIn = document.createElement('span');
+  standIn.className = 'wex-admin-template-body-element__placeholder';
+  standIn.setAttribute('aria-hidden', 'true');
+  if (type === 'text') standIn.append(TEMPLATE_TEXT_STAND_IN);
+  else standIn.append(type === 'image' ? createPlaceholderPicture(document) : createTemplateElementIcon(document, type));
+  return standIn;
 }
 
 /** Visible empty element in the body shell. No invented product content or uploaded media.
@@ -27,6 +34,6 @@ export function createTemplateBodyElement(document, type, label) {
   element.dataset.templateElement = type;
   element.dataset.fieldLabel = label;
   element.setAttribute('aria-label', label);
-  element.append(createTemplateElementName(document, type, label));
+  element.append(createTemplateStandIn(document, type));
   return element;
 }

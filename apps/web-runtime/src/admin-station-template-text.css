@@ -1,18 +1,18 @@
 /* The Text element (`admin-station-template-text.js`; Owner-directed, 26 December 2026): the Foundation's types and the values
- * changed on top of them, each one WEX token. With nothing chosen it is Body Default in the theme's text colour, on what is
+ * changed on top of them, each one WEX token. With nothing chosen it is Heading Large in the theme's text colour, on what is
  * behind it. A colour the business changed or added is drawn as a div's is. */
 .wex-admin-template-body-element[data-template-element="text"] {
   --wex-admin-template-added-text: initial;
   background: transparent;
   font-family: var(--wex-type-family-sans);
-  font-size: var(--wex-type-body-default-font-size);
-  font-weight: var(--wex-type-body-default-primary-weight);
+  font-size: var(--wex-type-heading-large-font-size);
+  font-weight: var(--wex-type-heading-large-primary-weight);
   font-style: var(--wex-type-style-normal);
-  line-height: var(--wex-type-body-default-line-height);
-  letter-spacing: var(--wex-type-body-default-letter-spacing);
+  line-height: var(--wex-type-heading-large-line-height);
+  letter-spacing: var(--wex-type-heading-large-letter-spacing);
 }
 
-/* The words, with their line breaks. Until there are any, its icon and name stand in for them and look as they will. */
+/* The words, with their line breaks. Until there are any, sample words stand in for them and look as they will. */
 .wex-admin-template-text {
   display: block;
   white-space: pre-line;
@@ -25,13 +25,8 @@
 
 .wex-admin-template-body-element[data-template-element="text"]:not([data-template-text]) > .wex-admin-template-body-element__placeholder {
   display: block;
+  min-block-size: 0;
   color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-}
-
-.wex-admin-template-body-element[data-template-element="text"] > .wex-admin-template-body-element__placeholder > svg {
-  vertical-align: middle;
 }
 
 /* A type: its size, line height, letter spacing and primary weight together. */

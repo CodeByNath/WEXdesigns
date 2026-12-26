@@ -1,0 +1,14 @@
+/* The placeholder picture, after the Owner's Elementor reference: a landscape as wide as there is room, in the template cards'
+ * Light Grey and Light. */
+.wex-admin-template-body-element[data-template-element="image"] > .wex-admin-template-body-element__placeholder {
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--wex-color-light-grey);
+  color: var(--wex-color-light);
+}
+
+.wex-admin-template-body-element[data-template-element="image"] > .wex-admin-template-body-element__placeholder > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}

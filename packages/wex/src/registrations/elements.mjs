@@ -78,7 +78,7 @@ const properties = [
     choices: [['subtle', 'Subtle'], ['primary', 'Primary'], ['strong', 'Strong'], ['interactive', 'Interactive']]
       .map(([code, name]) => choice(code, name, `--wex-color-border-${code}`)) },
   // Text: one element that becomes any of the Foundation's types, whose values can then be changed (Owner-directed, 26 December 2026).
-  { id: 'type', family: 'typography', name: 'Type', control: 'dropdown', devices: 'follow', base: 'body-default', choices: types },
+  { id: 'type', family: 'typography', name: 'Type', control: 'dropdown', devices: 'follow', base: 'heading-large', choices: types },
   { id: 'size', family: 'typography', name: 'Size', control: 'dropdown', devices: 'follow',
     choices: scale('size', ['12', '14', '16', '18', '20', '24', '28', '32', '36', '42', '48', '54', '60', '68', '76', '84', '92']) },
   { id: 'weight', family: 'typography', name: 'Weight', control: 'dropdown', devices: 'follow',

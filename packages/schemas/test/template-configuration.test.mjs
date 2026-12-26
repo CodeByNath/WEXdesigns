@@ -39,7 +39,7 @@ test('a Text holds words, and only the weights its type has on that device', () 
   assert.equal(found(element('b', 'text', { desktop: { type: 'heading-large', weight: 'semibold' } })), 0);
   assert.equal(found(element('b', 'text', { desktop: { type: 'heading-large' }, mobile: { weight: 'semibold' } })), 0);
   assert.equal(found(element('b', 'text', { desktop: { type: 'body-large', weight: 'semibold' } })), 1);
-  // With no type it is Body Default.
-  assert.equal(found(element('b', 'text', { desktop: { weight: 'semibold' } })), 1);
+  // With no type it is Heading Large.
+  assert.equal(found(element('b', 'text', { desktop: { weight: 'semibold' } })), 0);
   assert.equal(found(element('b', 'text', { desktop: { type: 'heading-large' }, tablet: { type: 'navigation-small', weight: 'light' } })), 1);
 });
