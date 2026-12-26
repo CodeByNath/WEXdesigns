@@ -58,13 +58,13 @@ export const WexElementTabSchema = z.enum(['settings', 'advanced']);
 
 /**
  * `children` are the elements it may hold directly; with none it holds nothing. `content` is what it holds of its own: `text`,
- * words, which are content and never a property. `sections` name properties by id.
+ * words, or `image`, a picture. It is content and never a property. `sections` name properties by id.
  */
 export const WexElementDefinitionSchema = z.object({
   type: CodeSchema,
   name: z.string().trim().min(1),
   children: z.array(CodeSchema),
-  content: z.literal('text').optional(),
+  content: z.enum(['text', 'image']).optional(),
   sections: z.array(z.object({
     tab: WexElementTabSchema,
     title: z.string().trim().min(1),

@@ -166,6 +166,11 @@ calls it, and it must already be scoped to one business:
 templates can be edited, but nothing is stored and Save and Publish report `wex:admin-template-persist-failed`. A published
 template is a record only; WEX does not yet generate the CSS that renders it on a website.
 
+An Image holds only an https address the host gives, never a file. `wex:admin-media-pick` asks for a picture: cancel it to open
+the host's own library. `wex:admin-media-files` carries the files chosen from the device, for the host to store. For an Image in a
+template both have `detail.choose({ src, alt })`, called with the stored picture; it returns false for an address that is not
+https. Until then the picture is shown but left out of what is saved.
+
 Fixture proof: `fixture.html` stores templates for the browser session through `template-test-adapter.js`;
 `?templateStorage=fail` rejects the writes and `=off` supplies no adapter.
 

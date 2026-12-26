@@ -7,6 +7,7 @@ import { templateStoreFor } from './admin-station-template-configuration.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
 import { createTemplateLayerPicker } from './admin-station-template-layer-picker.js';
 import { createTemplateProperties } from './admin-station-template-properties.js';
+import { showTemplateMedia } from './admin-station-template-media.js';
 import { showTemplateText } from './admin-station-template-text.js';
 import { attributeDevice, showTemplateDevice } from './admin-station-template-responsive.js';
 import { createTemplateDevices } from './admin-station-template-devices.js';
@@ -266,6 +267,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours) {
     if (!editor) return;
     showTemplateDevice(editor, DEVICE_PROPERTIES, devices.current());
     showTemplateText(editor, devices.current());
+    showTemplateMedia(editor);
     colours.show(editor);
   };
   devices.onChange(() => {

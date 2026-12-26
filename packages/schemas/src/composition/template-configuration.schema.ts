@@ -23,16 +23,25 @@ export const WexTemplateSettingScopeSchema = z.enum(['all', 'desktop', 'tablet',
 /** The most characters one Text holds. */
 export const WEX_TEMPLATE_TEXT_MAX = 5000;
 
-/** What an element holds of its own, apart from how it looks. `static` is typed in WEX. */
-export const WexTemplateContentSchema = z.object({
-  kind: z.literal('static'),
-  text: z.string().min(1).max(WEX_TEMPLATE_TEXT_MAX),
+/** The most characters an Image's description holds. */
+export const WEX_TEMPLATE_ALT_MAX = 500;
+
+/** A picture the host stores: a safe web address, never the file itself. `alt` describes it for those who cannot see it. */
+export const WexTemplateImageSchema = z.object({
+  src: z.string().max(2048).url().refine((value) => /^https:\/\//i.test(value), 'Image URLs must use HTTPS.'),
+  alt: z.string().max(WEX_TEMPLATE_ALT_MAX),
 }).strict();
+
+/** What an element holds of its own, apart from how it looks: words or a picture. `static` is given in WEX. */
+export const WexTemplateContentSchema = z.union([
+  z.object({ kind: z.literal('static'), text: z.string().min(1).max(WEX_TEMPLATE_TEXT_MAX) }).strict(),
+  z.object({ kind: z.literal('static'), image: WexTemplateImageSchema }).strict(),
+]);
 
 export interface WexTemplateElement {
   id: string;
   type: string;
-  /** Absent while nothing is typed. */
+  /** Absent while there is none. */
   content?: z.infer<typeof WexTemplateContentSchema> | undefined;
   /** The chosen codes by property, for each scope that has any. */
   settings: Partial<Record<WexTemplateSettingScope, Record<string, string>>>;
@@ -77,7 +86,8 @@ export function unregisteredInTemplate(configuration: WexTemplateConfiguration, 
     if (!definition) return [`${id}: element ${type}`];
     const own = new Set(definition.sections.flatMap((section) => section.properties));
     const held = children.filter((child) => !definition.children.includes(child.type)).map((child) => `${id}: ${type} holds ${child.type}`);
-    const wrongContent = content && definition.content !== 'text' ? [`${id}: ${type} holds text`] : [];
+    const holds = content && ('text' in content ? 'text' : 'image');
+    const wrongContent = holds && definition.content !== holds ? [`${id}: ${type} holds ${holds}`] : [];
     // On a device, what it has there or follows from a wider one.
     const onDevice = (scope: string) => (property: string) => {
       const scopes = ['mobile', 'tablet', 'desktop'] as const;

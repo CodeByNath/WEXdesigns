@@ -12,7 +12,7 @@ const CHANGED = '--wex-admin-template-colour-';
 /** The properties that may have an added colour, each with what its own colour is handed over as. */
 const ADDED = /** @type {const} */ ([
   ['background', '--wex-admin-template-added-background'], ['border-color', '--wex-admin-template-added-border'],
-  ['text-color', '--wex-admin-template-added-text'],
+  ['text-color', '--wex-admin-template-added-text'], ['icon-color', '--wex-admin-template-added-icon'],
 ]);
 
 /** @param {HTMLElement} shell @param {HTMLElement} main the body shell */

@@ -52,3 +52,8 @@
 .wex-admin-property-select__menu[hidden] { display: none; }
 
 .wex-admin-property-select__menu > .wex-dropdown-menu__item--small { cursor: pointer; }
+
+/* Choices with icons show them before their names. */
+.wex-admin-property-select :is(.wex-admin-property-select__trigger, .wex-dropdown-menu__item--small) > svg { flex: none; }
+.wex-admin-property-select__trigger > svg + span { flex: 1; }
+.wex-admin-property-select__menu > .wex-dropdown-menu__item--small > svg { margin-inline-end: var(--wex-space-8); }

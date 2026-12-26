@@ -35,6 +35,16 @@ const types = [
 ].flatMap(([set, name, weight]) => [['large', 'Large'], ['default', 'Default'], ['small', 'Small']].map(([tier, tierName]) =>
   ({ ...choice(`${set}-${tier}`, `${name} ${tierName}`, `--wex-type-${set}-${tier}-font-size`), limits: { weight } })));
 
+/** The Studio's own outline icons (Heroicons, `admin-station-system-icons.js`), each named after its code. */
+const icons = [
+  'adjustments-horizontal', 'alignment-center', 'alignment-justify', 'alignment-left', 'alignment-right', 'arrow-left',
+  'arrow-right', 'calendar', 'cart', 'check', 'chevron-down', 'chevron-left', 'chevron-right', 'clock', 'columns',
+  'computer-desktop', 'device-phone-mobile', 'device-tablet', 'eye-dropper', 'filter', 'layers', 'link', 'list',
+  'pencil-square', 'photo', 'plus', 'position-center', 'position-end', 'position-start', 'position-stretch',
+  'presentation-chart-bar', 'row-down', 'row-reverse', 'row-up', 'square-2-stack', 'star', 'table', 'tag', 'tool', 'trash',
+  'tv', 'user', 'user-group', 'x',
+].map((code) => choice(code, code.charAt(0).toUpperCase() + code.slice(1).replaceAll('-', ' '), undefined, code));
+
 /** @param {string} token @param {string[]} sizes */
 const scale = (token, sizes) => sizes.map((size) => choice(size, size, `--wex-type-${token}-${size}`));
 
@@ -92,11 +102,23 @@ const properties = [
     choice('end', 'Right', undefined, 'alignment-right'), choice('justify', 'Justify', undefined, 'alignment-justify'),
   ] },
   { id: 'text-color', family: 'colour', name: 'Colour', label: 'Text colour', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
+  // Image and Icon (Owner-directed, 26 December 2026). A shape has no WEX token: it is the browser's own aspect ratio.
+  { id: 'shape', family: 'layout', name: 'Shape', control: 'dropdown', devices: 'follow',
+    choices: [choice('original', 'Original'), choice('1-1', '1:1'), choice('4-3', '4:3'), choice('16-9', '16:9')] },
+  { id: 'fit', family: 'layout', name: 'Fit', control: 'buttons', devices: 'follow', choices: [choice('cover', 'Cover'), choice('contain', 'Contain')] },
+  { id: 'icon', family: 'element', name: 'Icon', control: 'dropdown', devices: 'all', choices: icons },
+  { id: 'icon-size', family: 'geometry', name: 'Size', label: 'Icon size', control: 'dropdown', devices: 'follow',
+    choices: ['14', '16', '20', '24', '32'].map((size) => choice(size, size, `--wex-icon-size-${size}`)) },
+  { id: 'icon-align', family: 'layout', name: 'Align', label: 'Icon align', control: 'buttons', devices: 'follow', choices: [
+    choice('start', 'Left', undefined, 'alignment-left'), choice('center', 'Centre', undefined, 'alignment-center'),
+    choice('end', 'Right', undefined, 'alignment-right'),
+  ] },
+  { id: 'icon-color', family: 'colour', name: 'Colour', label: 'Icon colour', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
   { id: 'visibility', family: 'visibility', name: 'Visibility', control: 'switch', devices: 'separate',
     choices: [choice('show', 'Show'), choice('hide', 'Hide')] },
 ];
 
-/** Div is what a template's Main wrapper is too. Image and Icon have no properties yet. */
+/** Div is what a template's Main wrapper is too. */
 const elements = [
   { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon'], sections: [
     { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
@@ -111,8 +133,17 @@ const elements = [
     { tab: 'settings', title: 'Appearance', properties: ['text-color'] },
     { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
   ] },
-  { type: 'image', name: 'Image', children: [], sections: [] },
-  { type: 'icon', name: 'Icon', children: [], sections: [] },
+  { type: 'image', name: 'Image', children: [], content: 'image', sections: [
+    { tab: 'settings', title: 'Content', properties: ['width', 'shape', 'fit'] },
+    { tab: 'settings', title: 'Appearance', properties: ['radius', 'shadow'] },
+    { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
+    { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
+  ] },
+  { type: 'icon', name: 'Icon', children: [], sections: [
+    { tab: 'settings', title: 'Content', properties: ['icon', 'icon-size', 'icon-align'] },
+    { tab: 'settings', title: 'Appearance', properties: ['icon-color', 'background', 'padding', 'radius'] },
+    { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
+  ] },
 ];
 
 export const elementRegistration = Object.freeze({ schema: 'wex-element-registration@1', properties, elements });

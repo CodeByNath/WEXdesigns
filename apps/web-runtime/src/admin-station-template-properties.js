@@ -4,6 +4,7 @@ import { createSystemIcon } from './admin-station-system-icons.js';
 import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
 import { templateElementType } from './admin-station-template-elements.js';
 import { trackPropertyChange } from './admin-station-template-history.js';
+import { createImageContent, holdsImage } from './admin-station-template-media.js';
 import { settingAttribute, valueOnDevice } from './admin-station-template-responsive.js';
 import { choicesOnDevice, createTextField, holdsText } from './admin-station-template-text.js';
 
@@ -104,10 +105,11 @@ const closed = new Set();
 export function createTemplateProperties(document, field, devices, tab, added) {
   /** @type {Set<() => void>} */
   const drawn = new Set();
-  // A Text's words come first, in its first section.
-  const words = tab === 'settings' && holdsText(field) ? [createTextField(document, field)] : [];
+  // A Text's words or an Image's picture come first, in its first section.
+  const content = tab !== 'settings' ? [] : holdsText(field) ? [createTextField(document, field)]
+    : holdsImage(field) ? [createImageContent(document, field)] : [];
   return registeredSections(templateElementType(field), tab).map(({ title, properties }, index) => createSection(document, title,
-    [...(index === 0 ? words : []), ...properties.flatMap((property) => propertyRows(document, field, devices.current(), property, added, drawn))],
+    [...(index === 0 ? content : []), ...properties.flatMap((property) => propertyRows(document, field, devices.current(), property, added, drawn))],
     properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined));
 }
 

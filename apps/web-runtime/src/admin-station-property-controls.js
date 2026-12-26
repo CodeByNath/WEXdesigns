@@ -89,9 +89,10 @@ function smallSelect(document, label, choices, chosen, onChoose, follows) {
   trigger.className = 'wex-admin-property-select__trigger';
   trigger.setAttribute('aria-haspopup', 'menu');
   const value = document.createElement('span');
-  value.textContent = choices.find(({ code }) => code === chosen)?.name ?? '';
+  const current = choices.find(({ code }) => code === chosen);
+  value.textContent = current?.name ?? '';
   trigger.setAttribute('aria-label', `${label}: ${value.textContent}${follows}`);
-  trigger.append(value, createSystemIcon(document, 'chevron-down'));
+  trigger.append(...(current?.icon ? [createSystemIcon(document, /** @type {SystemIconName} */ (current.icon))] : []), value, createSystemIcon(document, 'chevron-down'));
   const menu = document.createElement('div');
   menu.className = 'wex-dropdown-menu--small wex-admin-property-select__menu';
   menu.setAttribute('role', 'menu');
@@ -104,13 +105,13 @@ function smallSelect(document, label, choices, chosen, onChoose, follows) {
     menu.scrollIntoView({ block: 'nearest' });
     /** @type {HTMLElement | null} */ (menu.querySelector('[aria-pressed="true"]'))?.focus();
   };
-  for (const { code, name } of choices) {
+  for (const { code, name, icon } of choices) {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'wex-dropdown-menu__item--small';
     item.setAttribute('role', 'menuitemradio');
     item.dataset.choice = code;
-    item.textContent = name;
+    item.append(...(icon ? [createSystemIcon(document, /** @type {SystemIconName} */ (icon))] : []), name);
     const checked = String(code === (follows ? DEFAULT.code : chosen));
     item.setAttribute('aria-pressed', checked);
     item.setAttribute('aria-checked', checked);

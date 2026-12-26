@@ -130,6 +130,7 @@ export {
 } from './registration/element-registration.schema.js';
 export {
   unregisteredInTemplate,
+  WEX_TEMPLATE_ALT_MAX,
   WEX_TEMPLATE_CONFIGURATION_SCHEMA,
   WEX_TEMPLATE_TEXT_MAX,
   WexTemplateConfigurationSchema,
@@ -137,6 +138,7 @@ export {
   WexTemplateElementIdSchema,
   WexTemplateElementSchema,
   WexTemplateIdSchema,
+  WexTemplateImageSchema,
   WexTemplateLoadResultSchema,
   WexTemplateReceiptSchema,
   WexTemplateSettingScopeSchema,

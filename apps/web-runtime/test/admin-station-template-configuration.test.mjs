@@ -83,6 +83,19 @@ test('a template is read as its elements and choices, and builds the same canvas
   assert.equal(templateChangeCount(other.editor), 0);
 });
 
+test('an Image is kept with its picture, once the host has it', () => {
+  const { editor, root } = header();
+  const field = addTemplateElement(root, 'image', 'Image');
+  field.setAttribute('data-template-image', JSON.stringify({ src: 'blob:x', alt: '' }));
+  assert.equal(readTemplate(editor).root.children[0].content, undefined);
+  field.setAttribute('data-template-image', JSON.stringify({ src: 'https://media.example/a.jpg', alt: 'A' }));
+  const template = readTemplate(editor);
+  assert.deepEqual(template.root.children[0].content, { kind: 'static', image: { src: 'https://media.example/a.jpg', alt: 'A' } });
+  const other = header();
+  applyTemplate(other.editor, template);
+  assert.deepEqual(readTemplate(other.editor), template);
+});
+
 test('a Text is kept with its words, and without a weight its type does not have', () => {
   const { editor, root } = header();
   const field = addTemplateElement(root, 'text', 'Text');

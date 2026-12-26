@@ -43,3 +43,12 @@ test('a Text holds words, and only the weights its type has on that device', () 
   assert.equal(found(element('b', 'text', { desktop: { weight: 'semibold' } })), 0);
   assert.equal(found(element('b', 'text', { desktop: { type: 'heading-large' }, tablet: { type: 'navigation-small', weight: 'light' } })), 1);
 });
+
+test('an Image holds a picture at a safe web address, and no other element does', () => {
+  const picture = { kind: 'static', image: { src: 'https://media.example/a.jpg', alt: '' } };
+  const found = (root) => unregisteredInTemplate(WexTemplateConfigurationSchema.parse(template(element('a', 'div', {}, [root]))), registration).length;
+  assert.equal(found({ ...element('b', 'image'), content: picture }), 0);
+  assert.equal(found({ ...element('b', 'text'), content: picture }), 1);
+  assert.equal(found({ ...element('b', 'image'), content: { kind: 'static', text: 'Words' } }), 1);
+  for (const src of ['blob:x', 'http://media.example/a.jpg', 'javascript:alert(1)']) assert.equal(accepts(template({ ...element('b', 'image'), content: { ...picture, image: { src, alt: '' } } })), false);
+});

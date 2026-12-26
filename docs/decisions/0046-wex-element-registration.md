@@ -22,8 +22,7 @@ have added another. The Owner's architecture plan asks to register once and use 
 5. **Devices.** `follow`: a smaller device follows the wider one. `separate`: each device on its own. `all`: one choice.
 6. **Shared controls.** `createPropertyControl` draws a dropdown, buttons or a switch from a registered property. It knows no
    template, storage or history; the surface using it keeps the choice. They are the controls the Editor already had.
-7. **The template Editor is the first reader.** The Main wrapper is a `div`. Text, Image and Icon are registered with no
-   properties yet, so their tabs stay empty.
+7. **The template Editor is the first reader.** The Main wrapper is a `div`. Text, Image and Icon have their own below.
 
 ## Business colours
 
@@ -47,11 +46,23 @@ Heading Large (Owner-directed, 26 December 2026), and an empty Text shows "This 
 - Its words are `content`, never a property: the same on all devices, drawn as plain text with their line breaks. What is typed
   in one go is one step back.
 
+## Image and Icon
+
+Owner-directed, 26 December 2026. Each is as large as its picture or icon, so what it shares with a div (Radius, Shadow, Border,
+Background, Padding) goes around that.
+
+- Image: its picture and Alt text are `content`, the same on all devices; then Width, Shape (Original, 1:1, 4:3, 16:9), Fit, Radius,
+  Shadow and Border. With a Shape and no Fit it is Cover. The shapes have no WEX token: they are the browser's aspect ratio.
+- The picture's field is the service Media editor's, unchanged. WEX stores no files: one chosen from the device is shown and
+  the Editor says it is not saved; the host stores it and hands back its https address (`studio-host/README.md`).
+- Icon: any of the Studio's own outline icons, the same on all devices; then Size (14 to 32), Align, Colour, Background, Padding
+  and Radius. With nothing chosen it is the star at 24 in the theme's text colour.
+
 ## Not decided
 
 - Which HTML tag a published Text gets, links, and marking single words.
 
 - The Foundation page reading the registration. Until then a test keeps its colour and width names the same.
-- Editable scopes for a property, and content for Image and Icon.
+- Editable scopes for a property, an Image's or Icon's link, and widths for an Image below 1200.
 - CSS kits. The rules that draw each choice are still written by hand in `admin-station-template-properties.css`; a test
   checks every choice has one that uses its registered token.

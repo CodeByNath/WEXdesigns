@@ -10,6 +10,7 @@ import { createTemplateBodyElement } from './admin-station-template-element-icon
 import { templateElementId, templateElementsIn, templateElementType } from './admin-station-template-elements.js';
 import { templateChangeCount, undoAllTemplateChanges } from './admin-station-template-history.js';
 import { settingAttribute } from './admin-station-template-responsive.js';
+import { holdsImage, imageValue, storableImage, TEMPLATE_IMAGE } from './admin-station-template-media.js';
 import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
 
 /**
@@ -34,6 +35,14 @@ const settingsOf = (field) => registeredProperties(templateElementType(field)).f
 /** @param {Element} editor */
 const rootOf = (editor) => editor.querySelector(':scope > .wex-admin-template-canvas');
 
+/** Its words, or its picture once the host has it. @param {Element} field @returns {TemplateElement['content']} */
+function readContent(field) {
+  const text = holdsText(field) ? field.getAttribute(TEMPLATE_TEXT) : null;
+  if (text !== null) return { kind: 'static', text };
+  const image = holdsImage(field) ? storableImage(field) : null;
+  return image ? { kind: 'static', image } : undefined;
+}
+
 /** @param {Element} field @returns {TemplateElement} */
 function readElement(field) {
   /** @type {TemplateElement['settings']} */
@@ -43,8 +52,8 @@ function readElement(field) {
     // One the element's other choices rule out is not in effect, so it is not stored.
     if (code !== null && (scope === 'all' || countsOnDevice(field, property, scope, code))) (settings[scope] ??= {})[id] = code;
   }
-  const text = holdsText(field) ? field.getAttribute(TEMPLATE_TEXT) : null;
-  return { id: templateElementId(field), type: templateElementType(field), ...(text === null ? {} : { content: { kind: 'static', text } }), settings, children: templateElementsIn(field).map(readElement) };
+  const content = readContent(field);
+  return { id: templateElementId(field), type: templateElementType(field), ...(content ? { content } : {}), settings, children: templateElementsIn(field).map(readElement) };
 }
 
 /** The template as it stands on the canvas. @param {Element} editor @returns {Template} */
@@ -62,8 +71,10 @@ export function readTemplate(editor) {
 /** @param {Element} field @param {TemplateElement} element */
 function buildElement(field, { id, content, settings, children }) {
   field.setAttribute('data-field-name', id);
-  if (content) field.setAttribute(TEMPLATE_TEXT, content.text);
+  if (content && 'text' in content) field.setAttribute(TEMPLATE_TEXT, content.text);
   else field.removeAttribute(TEMPLATE_TEXT);
+  if (content && 'image' in content) field.setAttribute(TEMPLATE_IMAGE, imageValue(content.image));
+  else field.removeAttribute(TEMPLATE_IMAGE);
   for (const { scope, id: property, attribute } of settingsOf(field)) {
     const code = settings[scope]?.[property];
     if (code === undefined) field.removeAttribute(attribute);
