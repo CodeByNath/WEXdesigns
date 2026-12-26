@@ -16,6 +16,9 @@
   `-elements.js`: Move, Swap, Duplicate. `startPlacing` in `-canvas.js` and `answersPlacing` in `-layers.js`: choosing a place by a click.
   `nestSections` in `-editor.js`: the lists under each section. Tests: `admin-station-template-library.test.mjs`.
   A layer's own name is `data-template-label` (`renameTemplateElement`), a label only; no numbers are shown.
+- 2026-12-26: Website CSS (ADR 0048): `scripts/generate-website-css.mjs` makes `src/website/wex-website.generated.css` from the editor's
+  own rules, and `src/website/render-template.js` makes the HTML. After changing a rule that draws an element run
+  `pnpm --filter @weerax/web-runtime generate:website-css`; `test/website-render.test.mjs` fails until then.
 - 2026-12-26: The blue tab stands outside a small element, as an Icon (`tabPlace` in `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-26: The Main wrapper and a Div show their icon only while empty or while an element is dragged, so only their Padding makes room
   (`admin-station-template-properties.css`, ADR 0043).

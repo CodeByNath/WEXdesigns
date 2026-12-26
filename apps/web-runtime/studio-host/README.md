@@ -166,7 +166,9 @@ calls it, and it must already be scoped to one business:
 
 `WexTemplateConfigurationSchema` and `unregisteredInTemplate` in `@weerax/schemas` check a record. Without an adapter
 templates can be edited, but nothing is stored and Save and Publish report `wex:admin-template-persist-failed`. A published
-template is a record only; WEX does not yet generate the CSS that renders it on a website.
+template is a record only. WEX can turn it into HTML and CSS (`src/website/`, ADR 0048), but how a website gets them is not decided, so
+no Studio release carries them yet. `website.html` shows the template published in `fixture.html` in the same tab, or a test Header with
+`?example`.
 
 An Image holds only an https address the host gives, never a file. `wex:admin-media-pick` asks for a picture: cancel it to open
 the host's own library. `wex:admin-media-files` carries the files chosen from the device, for the host to store. For an Image in a

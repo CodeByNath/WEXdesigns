@@ -1,0 +1,945 @@
+/* Generated from the template editor's own rules by scripts/generate-website-css.mjs (ADR 0048). Do not edit. */
+:root {
+  --wex-color-accent: #0f62fe;
+  --wex-color-accent-dark: #0043ce;
+  --wex-color-accent-light: #78a9ff;
+  --wex-color-yellow: #f1c21b;
+  --wex-color-yellow-dark: #b28600;
+  --wex-color-yellow-light: #fddc69;
+  --wex-color-green: #24a148;
+  --wex-color-green-dark: #198038;
+  --wex-color-green-light: #6fdc8c;
+  --wex-color-red: #da1e28;
+  --wex-color-red-dark: #a2191f;
+  --wex-color-red-light: #fa4d56;
+  --wex-color-black: #000000;
+  --wex-color-dark: #161616;
+  --wex-color-dark-grey: #393939;
+  --wex-color-white: #ffffff;
+  --wex-color-light: #f4f4f4;
+  --wex-color-light-grey: #e0e0e0;
+  --wex-color-border-interactive: var(--wex-color-accent);
+  --wex-radius-small: 0.25rem;
+  --wex-radius-default: 0.5rem;
+  --wex-radius-large: 0.75rem;
+  --wex-border-width-default: 1px;
+  --wex-layout-grid-gap: var(--wex-space-8);
+  --wex-layout-max-wide: 90rem;
+  --wex-layout-max-laptop: 75rem;
+  --wex-layout-page-padding: var(--wex-space-24);
+  --wex-layout-page-padding-compact: var(--wex-space-16);
+  --wex-shadow-light: 0 1px 2px rgb(0 0 0 / 8%);
+  --wex-shadow-default: 0 2px 4px rgb(0 0 0 / 16%);
+  --wex-shadow-dark: 0 4px 8px rgb(0 0 0 / 24%);
+  --wex-space-2: 0.125rem;
+  --wex-space-4: 0.25rem;
+  --wex-space-8: 0.5rem;
+  --wex-space-12: 0.75rem;
+  --wex-space-16: 1rem;
+  --wex-space-24: 1.5rem;
+  --wex-space-32: 2rem;
+  --wex-space-40: 2.5rem;
+  --wex-space-48: 3rem;
+  --wex-space-64: 4rem;
+  --wex-type-family-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --wex-type-weight-light: 300;
+  --wex-type-weight-regular: 400;
+  --wex-type-weight-semibold: 600;
+  --wex-type-style-normal: normal;
+  --wex-type-style-italic: italic;
+  --wex-type-size-12: 0.75rem;
+  --wex-type-size-14: 0.875rem;
+  --wex-type-size-16: 1rem;
+  --wex-type-size-18: 1.125rem;
+  --wex-type-size-20: 1.25rem;
+  --wex-type-size-24: 1.5rem;
+  --wex-type-size-28: 1.75rem;
+  --wex-type-size-32: 2rem;
+  --wex-type-size-36: 2.25rem;
+  --wex-type-size-42: 2.625rem;
+  --wex-type-size-48: 3rem;
+  --wex-type-size-54: 3.375rem;
+  --wex-type-size-60: 3.75rem;
+  --wex-type-size-68: 4.25rem;
+  --wex-type-size-76: 4.75rem;
+  --wex-type-size-84: 5.25rem;
+  --wex-type-size-92: 5.75rem;
+  --wex-type-line-height-16: 1rem;
+  --wex-type-line-height-18: 1.125rem;
+  --wex-type-line-height-20: 1.25rem;
+  --wex-type-line-height-22: 1.375rem;
+  --wex-type-line-height-24: 1.5rem;
+  --wex-type-line-height-26: 1.625rem;
+  --wex-type-line-height-28: 1.75rem;
+  --wex-type-line-height-30: 1.875rem;
+  --wex-type-line-height-32: 2rem;
+  --wex-type-line-height-36: 2.25rem;
+  --wex-type-line-height-40: 2.5rem;
+  --wex-type-line-height-44: 2.75rem;
+  --wex-type-line-height-48: 3rem;
+  --wex-type-line-height-50: 3.125rem;
+  --wex-type-line-height-52: 3.25rem;
+  --wex-type-line-height-56: 3.5rem;
+  --wex-type-line-height-60: 3.75rem;
+  --wex-type-line-height-64: 4rem;
+  --wex-type-line-height-72: 4.5rem;
+  --wex-type-line-height-80: 5rem;
+  --wex-type-line-height-88: 5.5rem;
+  --wex-type-line-height-96: 6rem;
+  --wex-type-letter-spacing-default: 0;
+  --wex-type-heading-small-font-size: var(--wex-type-size-32);
+  --wex-type-heading-small-line-height: var(--wex-type-line-height-40);
+  --wex-type-heading-small-letter-spacing: var(--wex-type-letter-spacing-default);
+  --wex-type-heading-default-font-size: var(--wex-type-size-36);
+  --wex-type-heading-default-line-height: var(--wex-type-line-height-44);
+  --wex-type-heading-default-letter-spacing: var(--wex-type-letter-spacing-default);
+  --wex-type-heading-large-font-size: var(--wex-type-size-42);
+  --wex-type-heading-large-line-height: var(--wex-type-line-height-50);
+  --wex-type-heading-large-letter-spacing: var(--wex-type-letter-spacing-default);
+  --wex-type-shared-small-font-size: var(--wex-type-size-14);
+  --wex-type-shared-small-line-height: var(--wex-type-line-height-20);
+  --wex-type-shared-small-letter-spacing: 0.16px;
+  --wex-type-shared-default-font-size: var(--wex-type-size-16);
+  --wex-type-shared-default-line-height: var(--wex-type-line-height-24);
+  --wex-type-shared-default-letter-spacing: var(--wex-type-letter-spacing-default);
+  --wex-type-shared-large-font-size: var(--wex-type-size-20);
+  --wex-type-shared-large-line-height: var(--wex-type-line-height-28);
+  --wex-type-shared-large-letter-spacing: var(--wex-type-letter-spacing-default);
+  --wex-type-navigation-small-font-size: var(--wex-type-shared-small-font-size);
+  --wex-type-navigation-small-line-height: var(--wex-type-shared-small-line-height);
+  --wex-type-navigation-small-letter-spacing: var(--wex-type-shared-small-letter-spacing);
+  --wex-type-navigation-default-font-size: var(--wex-type-shared-default-font-size);
+  --wex-type-navigation-default-line-height: var(--wex-type-shared-default-line-height);
+  --wex-type-navigation-default-letter-spacing: var(--wex-type-shared-default-letter-spacing);
+  --wex-type-navigation-large-font-size: var(--wex-type-shared-large-font-size);
+  --wex-type-navigation-large-line-height: var(--wex-type-shared-large-line-height);
+  --wex-type-navigation-large-letter-spacing: var(--wex-type-shared-large-letter-spacing);
+  --wex-type-body-small-font-size: var(--wex-type-shared-small-font-size);
+  --wex-type-body-small-line-height: var(--wex-type-shared-small-line-height);
+  --wex-type-body-small-letter-spacing: var(--wex-type-shared-small-letter-spacing);
+  --wex-type-body-default-font-size: var(--wex-type-shared-default-font-size);
+  --wex-type-body-default-line-height: var(--wex-type-shared-default-line-height);
+  --wex-type-body-default-letter-spacing: var(--wex-type-shared-default-letter-spacing);
+  --wex-type-body-large-font-size: var(--wex-type-shared-large-font-size);
+  --wex-type-body-large-line-height: var(--wex-type-shared-large-line-height);
+  --wex-type-body-large-letter-spacing: var(--wex-type-shared-large-letter-spacing);
+  --wex-icon-size-24: 1.5rem;
+  --wex-type-navigation-small-primary-weight: var(--wex-type-weight-semibold);
+  --wex-type-navigation-default-primary-weight: var(--wex-type-weight-semibold);
+  --wex-type-navigation-large-primary-weight: var(--wex-type-weight-semibold);
+  --wex-type-body-small-primary-weight: var(--wex-type-weight-regular);
+  --wex-type-body-default-primary-weight: var(--wex-type-weight-regular);
+  --wex-type-body-large-primary-weight: var(--wex-type-weight-regular);
+  --wex-type-title-small-font-size: var(--wex-type-size-20);
+  --wex-type-title-small-line-height: var(--wex-type-line-height-28);
+  --wex-type-title-small-letter-spacing: var(--wex-type-letter-spacing-default);
+  --wex-type-title-default-font-size: var(--wex-type-size-28);
+  --wex-type-title-default-line-height: var(--wex-type-line-height-36);
+  --wex-type-title-default-letter-spacing: var(--wex-type-letter-spacing-default);
+  --wex-type-title-large-font-size: var(--wex-type-size-36);
+  --wex-type-title-large-line-height: var(--wex-type-line-height-44);
+  --wex-type-title-large-letter-spacing: var(--wex-type-letter-spacing-default);
+  --wex-type-heading-small-primary-weight: var(--wex-type-weight-regular);
+  --wex-type-heading-default-primary-weight: var(--wex-type-weight-regular);
+  --wex-type-heading-large-primary-weight: var(--wex-type-weight-regular);
+  --wex-type-title-small-primary-weight: var(--wex-type-weight-regular);
+  --wex-type-title-default-primary-weight: var(--wex-type-weight-regular);
+  --wex-type-title-large-primary-weight: var(--wex-type-weight-light);
+}
+:root, [data-wex-theme="light"] {
+  --wex-color-background-primary: var(--wex-color-white);
+  --wex-color-border-primary: var(--wex-color-dark-grey);
+  --wex-color-border-subtle: var(--wex-color-light-grey);
+  --wex-color-text-primary: var(--wex-color-black);
+  --wex-color-border-strong: var(--wex-color-border-primary);
+}
+[data-wex-theme="dark"] {
+  --wex-color-background-primary: var(--wex-color-black);
+  --wex-color-border-primary: var(--wex-color-light-grey);
+  --wex-color-border-subtle: var(--wex-color-dark-grey);
+  --wex-color-text-primary: var(--wex-color-white);
+  --wex-color-border-strong: var(--wex-color-border-primary);
+}
+:where([data-wex-part], [data-wex-part] *) { box-sizing: border-box; min-width: 0; }
+:where([data-wex-template], [data-wex-element]) { display: block; text-decoration: none; }
+:where([data-wex-part]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+:where([data-wex-template]) { font-family: var(--wex-type-family-sans); }
+[data-wex-template] { box-sizing: border-box; min-block-size: var(--wex-space-64); border: 0; background: var(--wex-color-background-primary); }
+[data-wex-element] { box-sizing: border-box; border: 0; background: var(--wex-color-background-primary); color: var(--wex-color-text-primary); }
+[data-wex-icon] { display: flex; align-items: center; min-block-size: var(--wex-type-body-small-line-height); color: var(--wex-color-text-primary); }
+[data-wex-template] { --wex-template-border-subtle: var(--wex-business-colour-light-grey, var(--wex-color-border-subtle)); --wex-template-border-primary: var(--wex-business-colour-dark-grey, var(--wex-color-border-primary)); --wex-template-border-strong: var(--wex-business-colour-dark-grey, var(--wex-color-border-strong)); --wex-template-border-interactive: var(--wex-business-colour-accent, var(--wex-color-border-interactive)); }
+[data-wex-theme="dark"] [data-wex-template] { --wex-template-border-subtle: var(--wex-business-colour-dark-grey, var(--wex-color-border-subtle)); --wex-template-border-primary: var(--wex-business-colour-light-grey, var(--wex-color-border-primary)); --wex-template-border-strong: var(--wex-business-colour-light-grey, var(--wex-color-border-strong)); }
+:is([data-wex-template], [data-wex-element]) { --wex-template-padding: calc(0 * var(--wex-space-2)); --wex-template-padding-inline: var(--wex-template-padding); --wex-template-width: 100%; --wex-template-added-background: initial; --wex-template-added-border: initial; padding: var(--wex-template-padding) var(--wex-template-padding-inline); --wex-template-ink: initial; }
+@media (width > 1024px) {
+[data-wex-template]:not([data-wex-desktop-padding]) { --wex-template-padding: var(--wex-space-8); --wex-template-padding-inline: var(--wex-layout-page-padding); }
+[data-wex-element]:not([data-wex-desktop-padding])[data-wex-type="div"] { --wex-template-padding: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-width] { inline-size: 100%; max-inline-size: var(--wex-template-width); margin-inline: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-width="full"] { --wex-template-width: 100%; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-width="1440"] { --wex-template-width: var(--wex-layout-max-wide); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-width="1200"] { --wex-template-width: var(--wex-layout-max-laptop); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="0"] { --wex-template-padding: calc(0 * var(--wex-space-2)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="2"] { --wex-template-padding: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="4"] { --wex-template-padding: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="8"] { --wex-template-padding: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="12"] { --wex-template-padding: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="16"] { --wex-template-padding: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="24"] { --wex-template-padding: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="32"] { --wex-template-padding: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="40"] { --wex-template-padding: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="48"] { --wex-template-padding: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-padding="64"] { --wex-template-padding: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-content-width] { padding-inline: max(var(--wex-template-padding-inline), calc((min(100%, var(--wex-template-width)) - var(--wex-template-content-width)) / 2)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-content-width="full"] { --wex-template-content-width: 100%; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-content-width="1440"] { --wex-template-content-width: var(--wex-layout-max-wide); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-content-width="1200"] { --wex-template-content-width: var(--wex-layout-max-laptop); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-direction^="row"] > [data-wex-desktop-content-width] { padding-inline: var(--wex-template-padding-inline); }
+}
+@media (767px < width <= 1024px) {
+[data-wex-template]:not([data-wex-tablet-padding]) { --wex-template-padding: var(--wex-space-8); --wex-template-padding-inline: var(--wex-layout-page-padding); }
+[data-wex-element]:not([data-wex-tablet-padding])[data-wex-type="div"] { --wex-template-padding: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-width] { inline-size: 100%; max-inline-size: var(--wex-template-width); margin-inline: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-width="full"] { --wex-template-width: 100%; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-width="1440"] { --wex-template-width: var(--wex-layout-max-wide); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-width="1200"] { --wex-template-width: var(--wex-layout-max-laptop); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="0"] { --wex-template-padding: calc(0 * var(--wex-space-2)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="2"] { --wex-template-padding: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="4"] { --wex-template-padding: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="8"] { --wex-template-padding: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="12"] { --wex-template-padding: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="16"] { --wex-template-padding: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="24"] { --wex-template-padding: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="32"] { --wex-template-padding: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="40"] { --wex-template-padding: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="48"] { --wex-template-padding: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-padding="64"] { --wex-template-padding: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-content-width] { padding-inline: max(var(--wex-template-padding-inline), calc((min(100%, var(--wex-template-width)) - var(--wex-template-content-width)) / 2)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-content-width="full"] { --wex-template-content-width: 100%; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-content-width="1440"] { --wex-template-content-width: var(--wex-layout-max-wide); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-content-width="1200"] { --wex-template-content-width: var(--wex-layout-max-laptop); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-direction^="row"] > [data-wex-tablet-content-width] { padding-inline: var(--wex-template-padding-inline); }
+}
+@media (width <= 767px) {
+[data-wex-template]:not([data-wex-mobile-padding]) { --wex-template-padding: var(--wex-space-8); --wex-template-padding-inline: var(--wex-layout-page-padding); }
+[data-wex-template]:not([data-wex-mobile-padding]) { --wex-template-padding-inline: var(--wex-layout-page-padding-compact); }
+[data-wex-element]:not([data-wex-mobile-padding])[data-wex-type="div"] { --wex-template-padding: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-width] { inline-size: 100%; max-inline-size: var(--wex-template-width); margin-inline: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-width="full"] { --wex-template-width: 100%; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-width="1440"] { --wex-template-width: var(--wex-layout-max-wide); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-width="1200"] { --wex-template-width: var(--wex-layout-max-laptop); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="0"] { --wex-template-padding: calc(0 * var(--wex-space-2)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="2"] { --wex-template-padding: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="4"] { --wex-template-padding: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="8"] { --wex-template-padding: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="12"] { --wex-template-padding: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="16"] { --wex-template-padding: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="24"] { --wex-template-padding: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="32"] { --wex-template-padding: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="40"] { --wex-template-padding: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="48"] { --wex-template-padding: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-padding="64"] { --wex-template-padding: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-content-width] { padding-inline: max(var(--wex-template-padding-inline), calc((min(100%, var(--wex-template-width)) - var(--wex-template-content-width)) / 2)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-content-width="full"] { --wex-template-content-width: 100%; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-content-width="1440"] { --wex-template-content-width: var(--wex-layout-max-wide); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-content-width="1200"] { --wex-template-content-width: var(--wex-layout-max-laptop); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-direction^="row"] > [data-wex-mobile-content-width] { padding-inline: var(--wex-template-padding-inline); }
+}
+:is([data-wex-template], [data-wex-element]):has(> [data-wex-element]) { position: relative; display: flex; flex-direction: column; gap: var(--wex-layout-grid-gap); }
+@media (width > 1024px) {
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-direction][data-wex-desktop-direction="row"]:has(> [data-wex-element]) { flex-direction: row; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-direction][data-wex-desktop-direction="column"]:has(> [data-wex-element]) { flex-direction: column; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-direction][data-wex-desktop-direction="row-reverse"]:has(> [data-wex-element]) { flex-direction: row-reverse; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-direction][data-wex-desktop-direction="column-reverse"]:has(> [data-wex-element]) { flex-direction: column-reverse; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-justify="start"] { justify-content: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-justify="center"] { justify-content: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-justify="end"] { justify-content: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-justify="space-between"] { justify-content: space-between; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-justify="space-around"] { justify-content: space-around; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-justify="space-evenly"] { justify-content: space-evenly; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-align="start"] { align-items: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-align="center"] { align-items: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-align="end"] { align-items: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-align="stretch"] { align-items: stretch; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-wrap="no-wrap"] { flex-wrap: nowrap; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-wrap="wrap"] { flex-wrap: wrap; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-align-self="start"] { align-self: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-align-self="center"] { align-self: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-align-self="end"] { align-self: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-align-self="stretch"] { align-self: stretch; }
+:is([data-wex-template], [data-wex-element]):not([data-wex-desktop-direction^="row"]) > [data-wex-element][data-wex-desktop-align-self] { margin-inline: 0; }
+:is([data-wex-template], [data-wex-element]):not([data-wex-desktop-direction^="row"]) > [data-wex-element][data-wex-desktop-align-self="stretch"]:not([data-wex-desktop-width], [data-wex-desktop-image-width]) { inline-size: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-flex-size="none"] { flex: 0 0 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-flex-size="grow"] { flex: 1 1 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-flex-size="shrink"] { flex: 0 1 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-order="none"] { order: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-order="first"] { order: -1; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-order="last"] { order: 1; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="0"] { column-gap: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="2"] { column-gap: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="4"] { column-gap: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="8"] { column-gap: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="12"] { column-gap: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="16"] { column-gap: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="24"] { column-gap: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="32"] { column-gap: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="40"] { column-gap: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="48"] { column-gap: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-column-gap="64"] { column-gap: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="0"] { row-gap: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="2"] { row-gap: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="4"] { row-gap: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="8"] { row-gap: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="12"] { row-gap: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="16"] { row-gap: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="24"] { row-gap: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="32"] { row-gap: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="40"] { row-gap: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="48"] { row-gap: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-row-gap="64"] { row-gap: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="accent"] { background: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="accent-dark"] { background: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="accent-light"] { background: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="black"] { background: var(--wex-business-colour-black, var(--wex-color-black)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="dark"] { background: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="dark-grey"] { background: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="white"] { background: var(--wex-business-colour-white, var(--wex-color-white)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="light"] { background: var(--wex-business-colour-light, var(--wex-color-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="light-grey"] { background: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="yellow"] { background: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="yellow-dark"] { background: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="yellow-light"] { background: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="green"] { background: var(--wex-business-colour-green, var(--wex-color-green)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="green-dark"] { background: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="green-light"] { background: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="red"] { background: var(--wex-business-colour-red, var(--wex-color-red)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="red-dark"] { background: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background="red-light"] { background: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background^="added-"] { background: var(--wex-template-added-background, transparent); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-background] > [data-wex-icon] { color: var(--wex-template-ink, var(--wex-color-black)); }
+:is([data-wex-template], [data-wex-element]):is([data-wex-desktop-background="accent"], [data-wex-desktop-background="accent-dark"], [data-wex-desktop-background="black"], [data-wex-desktop-background="dark"], [data-wex-desktop-background="dark-grey"], [data-wex-desktop-background="green-dark"], [data-wex-desktop-background="red"], [data-wex-desktop-background="red-dark"]) > [data-wex-icon] { color: var(--wex-template-ink, var(--wex-color-white)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-border="none"] { border: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-border="1"] { border: var(--wex-border-width-default) solid var(--wex-template-border-subtle, var(--wex-color-border-subtle)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-border="1"][data-wex-desktop-border-color="subtle"] { border-color: var(--wex-template-border-subtle, var(--wex-color-border-subtle)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-border="1"][data-wex-desktop-border-color="primary"] { border-color: var(--wex-template-border-primary, var(--wex-color-border-primary)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-border="1"][data-wex-desktop-border-color="strong"] { border-color: var(--wex-template-border-strong, var(--wex-color-border-strong)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-border="1"][data-wex-desktop-border-color="interactive"] { border-color: var(--wex-template-border-interactive, var(--wex-color-border-interactive)); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-border="1"][data-wex-desktop-border-color^="added-"] { border-color: var(--wex-template-added-border, transparent); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-radius] { overflow: clip; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-radius="none"] { border-radius: 0; overflow: visible; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-radius="small"] { border-radius: var(--wex-radius-small); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-radius="default-8"] { border-radius: var(--wex-radius-default); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-radius="large"] { border-radius: var(--wex-radius-large); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-overflow="visible"] { overflow: visible; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-overflow="hidden"] { overflow: hidden; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-overflow="scroll"] { overflow: scroll; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-overflow="auto"] { overflow: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-shadow="none"] { box-shadow: none; }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-shadow="light"] { box-shadow: var(--wex-shadow-light); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-shadow="medium"] { box-shadow: var(--wex-shadow-default); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-shadow="dark"] { box-shadow: var(--wex-shadow-dark); }
+}
+@media (767px < width <= 1024px) {
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-direction][data-wex-tablet-direction="row"]:has(> [data-wex-element]) { flex-direction: row; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-direction][data-wex-tablet-direction="column"]:has(> [data-wex-element]) { flex-direction: column; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-direction][data-wex-tablet-direction="row-reverse"]:has(> [data-wex-element]) { flex-direction: row-reverse; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-direction][data-wex-tablet-direction="column-reverse"]:has(> [data-wex-element]) { flex-direction: column-reverse; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-justify="start"] { justify-content: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-justify="center"] { justify-content: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-justify="end"] { justify-content: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-justify="space-between"] { justify-content: space-between; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-justify="space-around"] { justify-content: space-around; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-justify="space-evenly"] { justify-content: space-evenly; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-align="start"] { align-items: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-align="center"] { align-items: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-align="end"] { align-items: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-align="stretch"] { align-items: stretch; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-wrap="no-wrap"] { flex-wrap: nowrap; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-wrap="wrap"] { flex-wrap: wrap; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-align-self="start"] { align-self: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-align-self="center"] { align-self: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-align-self="end"] { align-self: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-align-self="stretch"] { align-self: stretch; }
+:is([data-wex-template], [data-wex-element]):not([data-wex-tablet-direction^="row"]) > [data-wex-element][data-wex-tablet-align-self] { margin-inline: 0; }
+:is([data-wex-template], [data-wex-element]):not([data-wex-tablet-direction^="row"]) > [data-wex-element][data-wex-tablet-align-self="stretch"]:not([data-wex-tablet-width], [data-wex-tablet-image-width]) { inline-size: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-flex-size="none"] { flex: 0 0 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-flex-size="grow"] { flex: 1 1 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-flex-size="shrink"] { flex: 0 1 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-order="none"] { order: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-order="first"] { order: -1; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-order="last"] { order: 1; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="0"] { column-gap: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="2"] { column-gap: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="4"] { column-gap: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="8"] { column-gap: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="12"] { column-gap: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="16"] { column-gap: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="24"] { column-gap: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="32"] { column-gap: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="40"] { column-gap: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="48"] { column-gap: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-column-gap="64"] { column-gap: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="0"] { row-gap: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="2"] { row-gap: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="4"] { row-gap: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="8"] { row-gap: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="12"] { row-gap: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="16"] { row-gap: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="24"] { row-gap: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="32"] { row-gap: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="40"] { row-gap: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="48"] { row-gap: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-row-gap="64"] { row-gap: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="accent"] { background: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="accent-dark"] { background: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="accent-light"] { background: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="black"] { background: var(--wex-business-colour-black, var(--wex-color-black)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="dark"] { background: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="dark-grey"] { background: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="white"] { background: var(--wex-business-colour-white, var(--wex-color-white)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="light"] { background: var(--wex-business-colour-light, var(--wex-color-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="light-grey"] { background: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="yellow"] { background: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="yellow-dark"] { background: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="yellow-light"] { background: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="green"] { background: var(--wex-business-colour-green, var(--wex-color-green)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="green-dark"] { background: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="green-light"] { background: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="red"] { background: var(--wex-business-colour-red, var(--wex-color-red)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="red-dark"] { background: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background="red-light"] { background: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background^="added-"] { background: var(--wex-template-added-background, transparent); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-background] > [data-wex-icon] { color: var(--wex-template-ink, var(--wex-color-black)); }
+:is([data-wex-template], [data-wex-element]):is([data-wex-tablet-background="accent"], [data-wex-tablet-background="accent-dark"], [data-wex-tablet-background="black"], [data-wex-tablet-background="dark"], [data-wex-tablet-background="dark-grey"], [data-wex-tablet-background="green-dark"], [data-wex-tablet-background="red"], [data-wex-tablet-background="red-dark"]) > [data-wex-icon] { color: var(--wex-template-ink, var(--wex-color-white)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-border="none"] { border: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-border="1"] { border: var(--wex-border-width-default) solid var(--wex-template-border-subtle, var(--wex-color-border-subtle)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-border="1"][data-wex-tablet-border-color="subtle"] { border-color: var(--wex-template-border-subtle, var(--wex-color-border-subtle)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-border="1"][data-wex-tablet-border-color="primary"] { border-color: var(--wex-template-border-primary, var(--wex-color-border-primary)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-border="1"][data-wex-tablet-border-color="strong"] { border-color: var(--wex-template-border-strong, var(--wex-color-border-strong)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-border="1"][data-wex-tablet-border-color="interactive"] { border-color: var(--wex-template-border-interactive, var(--wex-color-border-interactive)); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-border="1"][data-wex-tablet-border-color^="added-"] { border-color: var(--wex-template-added-border, transparent); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-radius] { overflow: clip; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-radius="none"] { border-radius: 0; overflow: visible; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-radius="small"] { border-radius: var(--wex-radius-small); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-radius="default-8"] { border-radius: var(--wex-radius-default); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-radius="large"] { border-radius: var(--wex-radius-large); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-overflow="visible"] { overflow: visible; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-overflow="hidden"] { overflow: hidden; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-overflow="scroll"] { overflow: scroll; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-overflow="auto"] { overflow: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-shadow="none"] { box-shadow: none; }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-shadow="light"] { box-shadow: var(--wex-shadow-light); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-shadow="medium"] { box-shadow: var(--wex-shadow-default); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-shadow="dark"] { box-shadow: var(--wex-shadow-dark); }
+}
+@media (width <= 767px) {
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-direction][data-wex-mobile-direction="row"]:has(> [data-wex-element]) { flex-direction: row; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-direction][data-wex-mobile-direction="column"]:has(> [data-wex-element]) { flex-direction: column; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-direction][data-wex-mobile-direction="row-reverse"]:has(> [data-wex-element]) { flex-direction: row-reverse; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-direction][data-wex-mobile-direction="column-reverse"]:has(> [data-wex-element]) { flex-direction: column-reverse; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-justify="start"] { justify-content: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-justify="center"] { justify-content: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-justify="end"] { justify-content: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-justify="space-between"] { justify-content: space-between; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-justify="space-around"] { justify-content: space-around; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-justify="space-evenly"] { justify-content: space-evenly; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-align="start"] { align-items: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-align="center"] { align-items: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-align="end"] { align-items: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-align="stretch"] { align-items: stretch; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-wrap="no-wrap"] { flex-wrap: nowrap; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-wrap="wrap"] { flex-wrap: wrap; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-align-self="start"] { align-self: flex-start; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-align-self="center"] { align-self: center; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-align-self="end"] { align-self: flex-end; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-align-self="stretch"] { align-self: stretch; }
+:is([data-wex-template], [data-wex-element]):not([data-wex-mobile-direction^="row"]) > [data-wex-element][data-wex-mobile-align-self] { margin-inline: 0; }
+:is([data-wex-template], [data-wex-element]):not([data-wex-mobile-direction^="row"]) > [data-wex-element][data-wex-mobile-align-self="stretch"]:not([data-wex-mobile-width], [data-wex-mobile-image-width]) { inline-size: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-flex-size="none"] { flex: 0 0 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-flex-size="grow"] { flex: 1 1 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-flex-size="shrink"] { flex: 0 1 auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-order="none"] { order: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-order="first"] { order: -1; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-order="last"] { order: 1; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="0"] { column-gap: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="2"] { column-gap: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="4"] { column-gap: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="8"] { column-gap: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="12"] { column-gap: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="16"] { column-gap: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="24"] { column-gap: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="32"] { column-gap: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="40"] { column-gap: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="48"] { column-gap: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-column-gap="64"] { column-gap: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="0"] { row-gap: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="2"] { row-gap: var(--wex-space-2); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="4"] { row-gap: var(--wex-space-4); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="8"] { row-gap: var(--wex-space-8); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="12"] { row-gap: var(--wex-space-12); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="16"] { row-gap: var(--wex-space-16); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="24"] { row-gap: var(--wex-space-24); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="32"] { row-gap: var(--wex-space-32); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="40"] { row-gap: var(--wex-space-40); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="48"] { row-gap: var(--wex-space-48); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-row-gap="64"] { row-gap: var(--wex-space-64); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="accent"] { background: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="accent-dark"] { background: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="accent-light"] { background: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="black"] { background: var(--wex-business-colour-black, var(--wex-color-black)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="dark"] { background: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="dark-grey"] { background: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="white"] { background: var(--wex-business-colour-white, var(--wex-color-white)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="light"] { background: var(--wex-business-colour-light, var(--wex-color-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="light-grey"] { background: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="yellow"] { background: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="yellow-dark"] { background: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="yellow-light"] { background: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="green"] { background: var(--wex-business-colour-green, var(--wex-color-green)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="green-dark"] { background: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="green-light"] { background: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="red"] { background: var(--wex-business-colour-red, var(--wex-color-red)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="red-dark"] { background: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background="red-light"] { background: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background^="added-"] { background: var(--wex-template-added-background, transparent); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-background] > [data-wex-icon] { color: var(--wex-template-ink, var(--wex-color-black)); }
+:is([data-wex-template], [data-wex-element]):is([data-wex-mobile-background="accent"], [data-wex-mobile-background="accent-dark"], [data-wex-mobile-background="black"], [data-wex-mobile-background="dark"], [data-wex-mobile-background="dark-grey"], [data-wex-mobile-background="green-dark"], [data-wex-mobile-background="red"], [data-wex-mobile-background="red-dark"]) > [data-wex-icon] { color: var(--wex-template-ink, var(--wex-color-white)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-border="none"] { border: 0; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-border="1"] { border: var(--wex-border-width-default) solid var(--wex-template-border-subtle, var(--wex-color-border-subtle)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-border="1"][data-wex-mobile-border-color="subtle"] { border-color: var(--wex-template-border-subtle, var(--wex-color-border-subtle)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-border="1"][data-wex-mobile-border-color="primary"] { border-color: var(--wex-template-border-primary, var(--wex-color-border-primary)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-border="1"][data-wex-mobile-border-color="strong"] { border-color: var(--wex-template-border-strong, var(--wex-color-border-strong)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-border="1"][data-wex-mobile-border-color="interactive"] { border-color: var(--wex-template-border-interactive, var(--wex-color-border-interactive)); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-border="1"][data-wex-mobile-border-color^="added-"] { border-color: var(--wex-template-added-border, transparent); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-radius] { overflow: clip; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-radius="none"] { border-radius: 0; overflow: visible; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-radius="small"] { border-radius: var(--wex-radius-small); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-radius="default-8"] { border-radius: var(--wex-radius-default); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-radius="large"] { border-radius: var(--wex-radius-large); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-overflow="visible"] { overflow: visible; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-overflow="hidden"] { overflow: hidden; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-overflow="scroll"] { overflow: scroll; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-overflow="auto"] { overflow: auto; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-shadow="none"] { box-shadow: none; }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-shadow="light"] { box-shadow: var(--wex-shadow-light); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-shadow="medium"] { box-shadow: var(--wex-shadow-default); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-shadow="dark"] { box-shadow: var(--wex-shadow-dark); }
+}
+[data-wex-element][data-wex-type="text"] { --wex-template-added-text: initial; background: transparent; font-family: var(--wex-type-family-sans); font-size: var(--wex-type-heading-large-font-size); font-weight: var(--wex-type-heading-large-primary-weight); font-style: var(--wex-type-style-normal); line-height: var(--wex-type-heading-large-line-height); letter-spacing: var(--wex-type-heading-large-letter-spacing); }
+[data-wex-words] { display: block; white-space: pre-line; overflow-wrap: anywhere; }
+@media (width > 1024px) {
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="heading-large"] { font-size: var(--wex-type-heading-large-font-size); font-weight: var(--wex-type-heading-large-primary-weight); line-height: var(--wex-type-heading-large-line-height); letter-spacing: var(--wex-type-heading-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="heading-default"] { font-size: var(--wex-type-heading-default-font-size); font-weight: var(--wex-type-heading-default-primary-weight); line-height: var(--wex-type-heading-default-line-height); letter-spacing: var(--wex-type-heading-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="heading-small"] { font-size: var(--wex-type-heading-small-font-size); font-weight: var(--wex-type-heading-small-primary-weight); line-height: var(--wex-type-heading-small-line-height); letter-spacing: var(--wex-type-heading-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="title-large"] { font-size: var(--wex-type-title-large-font-size); font-weight: var(--wex-type-title-large-primary-weight); line-height: var(--wex-type-title-large-line-height); letter-spacing: var(--wex-type-title-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="title-default"] { font-size: var(--wex-type-title-default-font-size); font-weight: var(--wex-type-title-default-primary-weight); line-height: var(--wex-type-title-default-line-height); letter-spacing: var(--wex-type-title-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="title-small"] { font-size: var(--wex-type-title-small-font-size); font-weight: var(--wex-type-title-small-primary-weight); line-height: var(--wex-type-title-small-line-height); letter-spacing: var(--wex-type-title-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="navigation-large"] { font-size: var(--wex-type-navigation-large-font-size); font-weight: var(--wex-type-navigation-large-primary-weight); line-height: var(--wex-type-navigation-large-line-height); letter-spacing: var(--wex-type-navigation-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="navigation-default"] { font-size: var(--wex-type-navigation-default-font-size); font-weight: var(--wex-type-navigation-default-primary-weight); line-height: var(--wex-type-navigation-default-line-height); letter-spacing: var(--wex-type-navigation-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="navigation-small"] { font-size: var(--wex-type-navigation-small-font-size); font-weight: var(--wex-type-navigation-small-primary-weight); line-height: var(--wex-type-navigation-small-line-height); letter-spacing: var(--wex-type-navigation-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="body-large"] { font-size: var(--wex-type-body-large-font-size); font-weight: var(--wex-type-body-large-primary-weight); line-height: var(--wex-type-body-large-line-height); letter-spacing: var(--wex-type-body-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="body-default"] { font-size: var(--wex-type-body-default-font-size); font-weight: var(--wex-type-body-default-primary-weight); line-height: var(--wex-type-body-default-line-height); letter-spacing: var(--wex-type-body-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-type="body-small"] { font-size: var(--wex-type-body-small-font-size); font-weight: var(--wex-type-body-small-primary-weight); line-height: var(--wex-type-body-small-line-height); letter-spacing: var(--wex-type-body-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="12"] { font-size: var(--wex-type-size-12); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="14"] { font-size: var(--wex-type-size-14); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="16"] { font-size: var(--wex-type-size-16); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="18"] { font-size: var(--wex-type-size-18); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="20"] { font-size: var(--wex-type-size-20); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="24"] { font-size: var(--wex-type-size-24); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="28"] { font-size: var(--wex-type-size-28); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="32"] { font-size: var(--wex-type-size-32); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="36"] { font-size: var(--wex-type-size-36); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="42"] { font-size: var(--wex-type-size-42); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="48"] { font-size: var(--wex-type-size-48); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="54"] { font-size: var(--wex-type-size-54); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="60"] { font-size: var(--wex-type-size-60); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="68"] { font-size: var(--wex-type-size-68); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="76"] { font-size: var(--wex-type-size-76); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="84"] { font-size: var(--wex-type-size-84); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-size="92"] { font-size: var(--wex-type-size-92); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="16"] { line-height: var(--wex-type-line-height-16); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="18"] { line-height: var(--wex-type-line-height-18); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="20"] { line-height: var(--wex-type-line-height-20); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="22"] { line-height: var(--wex-type-line-height-22); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="24"] { line-height: var(--wex-type-line-height-24); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="26"] { line-height: var(--wex-type-line-height-26); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="28"] { line-height: var(--wex-type-line-height-28); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="30"] { line-height: var(--wex-type-line-height-30); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="32"] { line-height: var(--wex-type-line-height-32); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="36"] { line-height: var(--wex-type-line-height-36); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="40"] { line-height: var(--wex-type-line-height-40); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="44"] { line-height: var(--wex-type-line-height-44); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="48"] { line-height: var(--wex-type-line-height-48); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="50"] { line-height: var(--wex-type-line-height-50); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="52"] { line-height: var(--wex-type-line-height-52); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="56"] { line-height: var(--wex-type-line-height-56); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="60"] { line-height: var(--wex-type-line-height-60); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="64"] { line-height: var(--wex-type-line-height-64); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="72"] { line-height: var(--wex-type-line-height-72); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="80"] { line-height: var(--wex-type-line-height-80); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="88"] { line-height: var(--wex-type-line-height-88); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-line-height="96"] { line-height: var(--wex-type-line-height-96); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-weight="light"] { font-weight: var(--wex-type-weight-light); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-weight="regular"] { font-weight: var(--wex-type-weight-regular); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-weight="semibold"] { font-weight: var(--wex-type-weight-semibold); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-style="normal"] { font-style: var(--wex-type-style-normal); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-style="italic"] { font-style: var(--wex-type-style-italic); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-align="start"] { text-align: start; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-align="center"] { text-align: center; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-align="end"] { text-align: end; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-align="justify"] { text-align: justify; }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="accent"] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="accent-dark"] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="accent-light"] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="black"] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="dark"] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="dark-grey"] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="white"] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="light"] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="light-grey"] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="yellow"] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="yellow-dark"] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="yellow-light"] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="green"] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="green-dark"] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="green-light"] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="red"] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="red-dark"] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color="red-light"] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-desktop-text-color^="added-"] { color: var(--wex-template-added-text, var(--wex-color-text-primary)); }
+:is([data-wex-element][data-wex-type="image"], [data-wex-element][data-wex-type="icon"]):not([data-wex-desktop-background]) { background: transparent; }
+[data-wex-element][data-wex-type="image"][data-wex-image]:not([data-wex-desktop-image-width]) { inline-size: fit-content; max-inline-size: 100%; }
+}
+@media (767px < width <= 1024px) {
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="heading-large"] { font-size: var(--wex-type-heading-large-font-size); font-weight: var(--wex-type-heading-large-primary-weight); line-height: var(--wex-type-heading-large-line-height); letter-spacing: var(--wex-type-heading-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="heading-default"] { font-size: var(--wex-type-heading-default-font-size); font-weight: var(--wex-type-heading-default-primary-weight); line-height: var(--wex-type-heading-default-line-height); letter-spacing: var(--wex-type-heading-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="heading-small"] { font-size: var(--wex-type-heading-small-font-size); font-weight: var(--wex-type-heading-small-primary-weight); line-height: var(--wex-type-heading-small-line-height); letter-spacing: var(--wex-type-heading-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="title-large"] { font-size: var(--wex-type-title-large-font-size); font-weight: var(--wex-type-title-large-primary-weight); line-height: var(--wex-type-title-large-line-height); letter-spacing: var(--wex-type-title-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="title-default"] { font-size: var(--wex-type-title-default-font-size); font-weight: var(--wex-type-title-default-primary-weight); line-height: var(--wex-type-title-default-line-height); letter-spacing: var(--wex-type-title-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="title-small"] { font-size: var(--wex-type-title-small-font-size); font-weight: var(--wex-type-title-small-primary-weight); line-height: var(--wex-type-title-small-line-height); letter-spacing: var(--wex-type-title-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="navigation-large"] { font-size: var(--wex-type-navigation-large-font-size); font-weight: var(--wex-type-navigation-large-primary-weight); line-height: var(--wex-type-navigation-large-line-height); letter-spacing: var(--wex-type-navigation-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="navigation-default"] { font-size: var(--wex-type-navigation-default-font-size); font-weight: var(--wex-type-navigation-default-primary-weight); line-height: var(--wex-type-navigation-default-line-height); letter-spacing: var(--wex-type-navigation-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="navigation-small"] { font-size: var(--wex-type-navigation-small-font-size); font-weight: var(--wex-type-navigation-small-primary-weight); line-height: var(--wex-type-navigation-small-line-height); letter-spacing: var(--wex-type-navigation-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="body-large"] { font-size: var(--wex-type-body-large-font-size); font-weight: var(--wex-type-body-large-primary-weight); line-height: var(--wex-type-body-large-line-height); letter-spacing: var(--wex-type-body-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="body-default"] { font-size: var(--wex-type-body-default-font-size); font-weight: var(--wex-type-body-default-primary-weight); line-height: var(--wex-type-body-default-line-height); letter-spacing: var(--wex-type-body-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-type="body-small"] { font-size: var(--wex-type-body-small-font-size); font-weight: var(--wex-type-body-small-primary-weight); line-height: var(--wex-type-body-small-line-height); letter-spacing: var(--wex-type-body-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="12"] { font-size: var(--wex-type-size-12); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="14"] { font-size: var(--wex-type-size-14); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="16"] { font-size: var(--wex-type-size-16); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="18"] { font-size: var(--wex-type-size-18); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="20"] { font-size: var(--wex-type-size-20); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="24"] { font-size: var(--wex-type-size-24); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="28"] { font-size: var(--wex-type-size-28); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="32"] { font-size: var(--wex-type-size-32); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="36"] { font-size: var(--wex-type-size-36); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="42"] { font-size: var(--wex-type-size-42); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="48"] { font-size: var(--wex-type-size-48); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="54"] { font-size: var(--wex-type-size-54); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="60"] { font-size: var(--wex-type-size-60); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="68"] { font-size: var(--wex-type-size-68); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="76"] { font-size: var(--wex-type-size-76); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="84"] { font-size: var(--wex-type-size-84); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-size="92"] { font-size: var(--wex-type-size-92); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="16"] { line-height: var(--wex-type-line-height-16); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="18"] { line-height: var(--wex-type-line-height-18); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="20"] { line-height: var(--wex-type-line-height-20); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="22"] { line-height: var(--wex-type-line-height-22); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="24"] { line-height: var(--wex-type-line-height-24); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="26"] { line-height: var(--wex-type-line-height-26); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="28"] { line-height: var(--wex-type-line-height-28); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="30"] { line-height: var(--wex-type-line-height-30); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="32"] { line-height: var(--wex-type-line-height-32); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="36"] { line-height: var(--wex-type-line-height-36); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="40"] { line-height: var(--wex-type-line-height-40); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="44"] { line-height: var(--wex-type-line-height-44); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="48"] { line-height: var(--wex-type-line-height-48); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="50"] { line-height: var(--wex-type-line-height-50); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="52"] { line-height: var(--wex-type-line-height-52); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="56"] { line-height: var(--wex-type-line-height-56); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="60"] { line-height: var(--wex-type-line-height-60); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="64"] { line-height: var(--wex-type-line-height-64); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="72"] { line-height: var(--wex-type-line-height-72); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="80"] { line-height: var(--wex-type-line-height-80); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="88"] { line-height: var(--wex-type-line-height-88); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-line-height="96"] { line-height: var(--wex-type-line-height-96); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-weight="light"] { font-weight: var(--wex-type-weight-light); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-weight="regular"] { font-weight: var(--wex-type-weight-regular); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-weight="semibold"] { font-weight: var(--wex-type-weight-semibold); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-style="normal"] { font-style: var(--wex-type-style-normal); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-style="italic"] { font-style: var(--wex-type-style-italic); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-align="start"] { text-align: start; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-align="center"] { text-align: center; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-align="end"] { text-align: end; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-align="justify"] { text-align: justify; }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="accent"] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="accent-dark"] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="accent-light"] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="black"] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="dark"] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="dark-grey"] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="white"] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="light"] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="light-grey"] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="yellow"] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="yellow-dark"] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="yellow-light"] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="green"] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="green-dark"] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="green-light"] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="red"] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="red-dark"] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color="red-light"] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-tablet-text-color^="added-"] { color: var(--wex-template-added-text, var(--wex-color-text-primary)); }
+:is([data-wex-element][data-wex-type="image"], [data-wex-element][data-wex-type="icon"]):not([data-wex-tablet-background]) { background: transparent; }
+[data-wex-element][data-wex-type="image"][data-wex-image]:not([data-wex-tablet-image-width]) { inline-size: fit-content; max-inline-size: 100%; }
+}
+@media (width <= 767px) {
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="heading-large"] { font-size: var(--wex-type-heading-large-font-size); font-weight: var(--wex-type-heading-large-primary-weight); line-height: var(--wex-type-heading-large-line-height); letter-spacing: var(--wex-type-heading-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="heading-default"] { font-size: var(--wex-type-heading-default-font-size); font-weight: var(--wex-type-heading-default-primary-weight); line-height: var(--wex-type-heading-default-line-height); letter-spacing: var(--wex-type-heading-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="heading-small"] { font-size: var(--wex-type-heading-small-font-size); font-weight: var(--wex-type-heading-small-primary-weight); line-height: var(--wex-type-heading-small-line-height); letter-spacing: var(--wex-type-heading-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="title-large"] { font-size: var(--wex-type-title-large-font-size); font-weight: var(--wex-type-title-large-primary-weight); line-height: var(--wex-type-title-large-line-height); letter-spacing: var(--wex-type-title-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="title-default"] { font-size: var(--wex-type-title-default-font-size); font-weight: var(--wex-type-title-default-primary-weight); line-height: var(--wex-type-title-default-line-height); letter-spacing: var(--wex-type-title-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="title-small"] { font-size: var(--wex-type-title-small-font-size); font-weight: var(--wex-type-title-small-primary-weight); line-height: var(--wex-type-title-small-line-height); letter-spacing: var(--wex-type-title-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="navigation-large"] { font-size: var(--wex-type-navigation-large-font-size); font-weight: var(--wex-type-navigation-large-primary-weight); line-height: var(--wex-type-navigation-large-line-height); letter-spacing: var(--wex-type-navigation-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="navigation-default"] { font-size: var(--wex-type-navigation-default-font-size); font-weight: var(--wex-type-navigation-default-primary-weight); line-height: var(--wex-type-navigation-default-line-height); letter-spacing: var(--wex-type-navigation-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="navigation-small"] { font-size: var(--wex-type-navigation-small-font-size); font-weight: var(--wex-type-navigation-small-primary-weight); line-height: var(--wex-type-navigation-small-line-height); letter-spacing: var(--wex-type-navigation-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="body-large"] { font-size: var(--wex-type-body-large-font-size); font-weight: var(--wex-type-body-large-primary-weight); line-height: var(--wex-type-body-large-line-height); letter-spacing: var(--wex-type-body-large-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="body-default"] { font-size: var(--wex-type-body-default-font-size); font-weight: var(--wex-type-body-default-primary-weight); line-height: var(--wex-type-body-default-line-height); letter-spacing: var(--wex-type-body-default-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-type="body-small"] { font-size: var(--wex-type-body-small-font-size); font-weight: var(--wex-type-body-small-primary-weight); line-height: var(--wex-type-body-small-line-height); letter-spacing: var(--wex-type-body-small-letter-spacing); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="12"] { font-size: var(--wex-type-size-12); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="14"] { font-size: var(--wex-type-size-14); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="16"] { font-size: var(--wex-type-size-16); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="18"] { font-size: var(--wex-type-size-18); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="20"] { font-size: var(--wex-type-size-20); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="24"] { font-size: var(--wex-type-size-24); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="28"] { font-size: var(--wex-type-size-28); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="32"] { font-size: var(--wex-type-size-32); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="36"] { font-size: var(--wex-type-size-36); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="42"] { font-size: var(--wex-type-size-42); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="48"] { font-size: var(--wex-type-size-48); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="54"] { font-size: var(--wex-type-size-54); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="60"] { font-size: var(--wex-type-size-60); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="68"] { font-size: var(--wex-type-size-68); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="76"] { font-size: var(--wex-type-size-76); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="84"] { font-size: var(--wex-type-size-84); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-size="92"] { font-size: var(--wex-type-size-92); line-height: normal; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="16"] { line-height: var(--wex-type-line-height-16); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="18"] { line-height: var(--wex-type-line-height-18); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="20"] { line-height: var(--wex-type-line-height-20); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="22"] { line-height: var(--wex-type-line-height-22); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="24"] { line-height: var(--wex-type-line-height-24); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="26"] { line-height: var(--wex-type-line-height-26); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="28"] { line-height: var(--wex-type-line-height-28); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="30"] { line-height: var(--wex-type-line-height-30); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="32"] { line-height: var(--wex-type-line-height-32); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="36"] { line-height: var(--wex-type-line-height-36); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="40"] { line-height: var(--wex-type-line-height-40); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="44"] { line-height: var(--wex-type-line-height-44); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="48"] { line-height: var(--wex-type-line-height-48); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="50"] { line-height: var(--wex-type-line-height-50); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="52"] { line-height: var(--wex-type-line-height-52); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="56"] { line-height: var(--wex-type-line-height-56); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="60"] { line-height: var(--wex-type-line-height-60); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="64"] { line-height: var(--wex-type-line-height-64); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="72"] { line-height: var(--wex-type-line-height-72); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="80"] { line-height: var(--wex-type-line-height-80); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="88"] { line-height: var(--wex-type-line-height-88); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-line-height="96"] { line-height: var(--wex-type-line-height-96); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-weight="light"] { font-weight: var(--wex-type-weight-light); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-weight="regular"] { font-weight: var(--wex-type-weight-regular); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-weight="semibold"] { font-weight: var(--wex-type-weight-semibold); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-style="normal"] { font-style: var(--wex-type-style-normal); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-style="italic"] { font-style: var(--wex-type-style-italic); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-align="start"] { text-align: start; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-align="center"] { text-align: center; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-align="end"] { text-align: end; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-align="justify"] { text-align: justify; }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="accent"] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="accent-dark"] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="accent-light"] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="black"] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="dark"] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="dark-grey"] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="white"] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="light"] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="light-grey"] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="yellow"] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="yellow-dark"] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="yellow-light"] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="green"] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="green-dark"] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="green-light"] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="red"] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="red-dark"] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color="red-light"] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="text"][data-wex-mobile-text-color^="added-"] { color: var(--wex-template-added-text, var(--wex-color-text-primary)); }
+:is([data-wex-element][data-wex-type="image"], [data-wex-element][data-wex-type="icon"]):not([data-wex-mobile-background]) { background: transparent; }
+[data-wex-element][data-wex-type="image"][data-wex-image]:not([data-wex-mobile-image-width]) { inline-size: fit-content; max-inline-size: 100%; }
+}
+[data-wex-picture] { display: block; max-inline-size: 100%; block-size: auto; object-fit: cover; }
+@media (width > 1024px) {
+[data-wex-element][data-wex-type="image"][data-wex-desktop-image-width] { inline-size: var(--wex-template-image-width); max-inline-size: 100%; }
+[data-wex-element][data-wex-type="image"][data-wex-desktop-image-width] > [data-wex-picture] { box-sizing: border-box; inline-size: 100%; }
+[data-wex-element][data-wex-type="image"][data-wex-desktop-image-height] > [data-wex-picture] { block-size: var(--wex-template-image-height); }
+[data-wex-element][data-wex-type="image"][data-wex-desktop-shape="original"] > [data-wex-picture] { aspect-ratio: auto; }
+[data-wex-element][data-wex-type="image"][data-wex-desktop-shape="1-1"] > [data-wex-picture] { aspect-ratio: 1 / 1; }
+[data-wex-element][data-wex-type="image"][data-wex-desktop-shape="4-3"] > [data-wex-picture] { aspect-ratio: 4 / 3; }
+[data-wex-element][data-wex-type="image"][data-wex-desktop-shape="16-9"] > [data-wex-picture] { aspect-ratio: 16 / 9; }
+[data-wex-element][data-wex-type="image"][data-wex-desktop-fit="cover"] > [data-wex-picture] { object-fit: cover; }
+[data-wex-element][data-wex-type="image"][data-wex-desktop-fit="contain"] > [data-wex-picture] { object-fit: contain; }
+}
+@media (767px < width <= 1024px) {
+[data-wex-element][data-wex-type="image"][data-wex-tablet-image-width] { inline-size: var(--wex-template-image-width); max-inline-size: 100%; }
+[data-wex-element][data-wex-type="image"][data-wex-tablet-image-width] > [data-wex-picture] { box-sizing: border-box; inline-size: 100%; }
+[data-wex-element][data-wex-type="image"][data-wex-tablet-image-height] > [data-wex-picture] { block-size: var(--wex-template-image-height); }
+[data-wex-element][data-wex-type="image"][data-wex-tablet-shape="original"] > [data-wex-picture] { aspect-ratio: auto; }
+[data-wex-element][data-wex-type="image"][data-wex-tablet-shape="1-1"] > [data-wex-picture] { aspect-ratio: 1 / 1; }
+[data-wex-element][data-wex-type="image"][data-wex-tablet-shape="4-3"] > [data-wex-picture] { aspect-ratio: 4 / 3; }
+[data-wex-element][data-wex-type="image"][data-wex-tablet-shape="16-9"] > [data-wex-picture] { aspect-ratio: 16 / 9; }
+[data-wex-element][data-wex-type="image"][data-wex-tablet-fit="cover"] > [data-wex-picture] { object-fit: cover; }
+[data-wex-element][data-wex-type="image"][data-wex-tablet-fit="contain"] > [data-wex-picture] { object-fit: contain; }
+}
+@media (width <= 767px) {
+[data-wex-element][data-wex-type="image"][data-wex-mobile-image-width] { inline-size: var(--wex-template-image-width); max-inline-size: 100%; }
+[data-wex-element][data-wex-type="image"][data-wex-mobile-image-width] > [data-wex-picture] { box-sizing: border-box; inline-size: 100%; }
+[data-wex-element][data-wex-type="image"][data-wex-mobile-image-height] > [data-wex-picture] { block-size: var(--wex-template-image-height); }
+[data-wex-element][data-wex-type="image"][data-wex-mobile-shape="original"] > [data-wex-picture] { aspect-ratio: auto; }
+[data-wex-element][data-wex-type="image"][data-wex-mobile-shape="1-1"] > [data-wex-picture] { aspect-ratio: 1 / 1; }
+[data-wex-element][data-wex-type="image"][data-wex-mobile-shape="4-3"] > [data-wex-picture] { aspect-ratio: 4 / 3; }
+[data-wex-element][data-wex-type="image"][data-wex-mobile-shape="16-9"] > [data-wex-picture] { aspect-ratio: 16 / 9; }
+[data-wex-element][data-wex-type="image"][data-wex-mobile-fit="cover"] > [data-wex-picture] { object-fit: cover; }
+[data-wex-element][data-wex-type="image"][data-wex-mobile-fit="contain"] > [data-wex-picture] { object-fit: contain; }
+}
+[data-wex-element][data-wex-type="icon"] { --wex-template-icon-size: var(--wex-icon-size-24); --wex-template-icon-rotate: 0deg; --wex-template-added-icon: initial; --wex-template-added-icon-hover: initial; inline-size: fit-content; }
+[data-wex-element][data-wex-type="icon"] > [data-wex-icon] { min-block-size: 0; }
+[data-wex-element][data-wex-type="icon"] > [data-wex-icon] > svg { inline-size: var(--wex-template-icon-size); block-size: var(--wex-template-icon-size); rotate: var(--wex-template-icon-rotate); }
+@media (width > 1024px) {
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-align="start"] { margin-inline: 0 auto; }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-align="center"] { margin-inline: auto; }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-align="end"] { margin-inline: auto 0; }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="accent"] > [data-wex-icon] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="accent-dark"] > [data-wex-icon] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="accent-light"] > [data-wex-icon] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="black"] > [data-wex-icon] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="dark"] > [data-wex-icon] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="dark-grey"] > [data-wex-icon] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="white"] > [data-wex-icon] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="light"] > [data-wex-icon] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="light-grey"] > [data-wex-icon] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="yellow"] > [data-wex-icon] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="yellow-dark"] > [data-wex-icon] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="yellow-light"] > [data-wex-icon] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="green"] > [data-wex-icon] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="green-dark"] > [data-wex-icon] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="green-light"] > [data-wex-icon] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="red"] > [data-wex-icon] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="red-dark"] > [data-wex-icon] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color="red-light"] > [data-wex-icon] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-color^="added-"] > [data-wex-icon] { color: var(--wex-template-added-icon, var(--wex-color-text-primary)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="accent"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="accent-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="accent-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="black"]:hover > [data-wex-icon] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="dark-grey"]:hover > [data-wex-icon] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="white"]:hover > [data-wex-icon] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="light-grey"]:hover > [data-wex-icon] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="yellow"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="yellow-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="yellow-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="green"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="green-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="green-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="red"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="red-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color="red-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-desktop-icon-hover-color^="added-"]:hover > [data-wex-icon] { color: var(--wex-template-added-icon-hover, var(--wex-color-text-primary)); }
+:is([data-wex-template], [data-wex-element])[data-wex-id][data-wex-desktop-visibility="hide"] { display: none; }
+}
+@media (767px < width <= 1024px) {
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-align="start"] { margin-inline: 0 auto; }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-align="center"] { margin-inline: auto; }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-align="end"] { margin-inline: auto 0; }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="accent"] > [data-wex-icon] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="accent-dark"] > [data-wex-icon] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="accent-light"] > [data-wex-icon] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="black"] > [data-wex-icon] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="dark"] > [data-wex-icon] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="dark-grey"] > [data-wex-icon] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="white"] > [data-wex-icon] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="light"] > [data-wex-icon] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="light-grey"] > [data-wex-icon] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="yellow"] > [data-wex-icon] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="yellow-dark"] > [data-wex-icon] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="yellow-light"] > [data-wex-icon] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="green"] > [data-wex-icon] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="green-dark"] > [data-wex-icon] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="green-light"] > [data-wex-icon] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="red"] > [data-wex-icon] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="red-dark"] > [data-wex-icon] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color="red-light"] > [data-wex-icon] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-color^="added-"] > [data-wex-icon] { color: var(--wex-template-added-icon, var(--wex-color-text-primary)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="accent"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="accent-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="accent-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="black"]:hover > [data-wex-icon] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="dark-grey"]:hover > [data-wex-icon] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="white"]:hover > [data-wex-icon] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="light-grey"]:hover > [data-wex-icon] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="yellow"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="yellow-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="yellow-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="green"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="green-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="green-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="red"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="red-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color="red-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-tablet-icon-hover-color^="added-"]:hover > [data-wex-icon] { color: var(--wex-template-added-icon-hover, var(--wex-color-text-primary)); }
+:is([data-wex-template], [data-wex-element])[data-wex-id][data-wex-tablet-visibility="hide"] { display: none; }
+}
+@media (width <= 767px) {
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-align="start"] { margin-inline: 0 auto; }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-align="center"] { margin-inline: auto; }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-align="end"] { margin-inline: auto 0; }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="accent"] > [data-wex-icon] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="accent-dark"] > [data-wex-icon] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="accent-light"] > [data-wex-icon] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="black"] > [data-wex-icon] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="dark"] > [data-wex-icon] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="dark-grey"] > [data-wex-icon] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="white"] > [data-wex-icon] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="light"] > [data-wex-icon] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="light-grey"] > [data-wex-icon] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="yellow"] > [data-wex-icon] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="yellow-dark"] > [data-wex-icon] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="yellow-light"] > [data-wex-icon] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="green"] > [data-wex-icon] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="green-dark"] > [data-wex-icon] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="green-light"] > [data-wex-icon] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="red"] > [data-wex-icon] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="red-dark"] > [data-wex-icon] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color="red-light"] > [data-wex-icon] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-color^="added-"] > [data-wex-icon] { color: var(--wex-template-added-icon, var(--wex-color-text-primary)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="accent"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="accent-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="accent-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="black"]:hover > [data-wex-icon] { color: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="dark-grey"]:hover > [data-wex-icon] { color: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="white"]:hover > [data-wex-icon] { color: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="light-grey"]:hover > [data-wex-icon] { color: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="yellow"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="yellow-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="yellow-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="green"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="green-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="green-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="red"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="red-dark"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color="red-light"]:hover > [data-wex-icon] { color: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-element][data-wex-type="icon"][data-wex-mobile-icon-hover-color^="added-"]:hover > [data-wex-icon] { color: var(--wex-template-added-icon-hover, var(--wex-color-text-primary)); }
+:is([data-wex-template], [data-wex-element])[data-wex-id][data-wex-mobile-visibility="hide"] { display: none; }
+}

@@ -3,7 +3,8 @@
 ## Status
 
 Accepted — Owner-approved, 26 December 2026, as the template structure of
-[ADR 0046](0046-wex-element-registration.md). Generated CSS kits are not approved and wait.
+[ADR 0046](0046-wex-element-registration.md). The CSS that draws it on a website is
+[ADR 0048](0048-wex-website-css.md).
 
 ## Context
 

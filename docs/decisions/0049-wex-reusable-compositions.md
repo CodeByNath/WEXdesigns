@@ -25,7 +25,7 @@ The template Editor composes elements in the Main wrapper and in Divs, and a tem
    | Page | Actual website destination |
 
 3. **One foundation.** All use the same Element registration ([ADR 0046](0046-wex-element-registration.md)), Foundation, Editor and
-   website rendering. A Widget may need a contract for its behaviour, never a visual system.
+   website rendering ([ADR 0048](0048-wex-website-css.md)). A Widget may need a contract for its behaviour, never a visual system.
 4. **Two ways to reuse.** A linked instance follows its original. An independent copy is a structure of its own.
 5. **Identities are never shared.** Each element in a copy gets a new permanent identity. A linked instance has an identity of its
    own and names its original.
@@ -69,4 +69,4 @@ The template Editor composes elements in the Main wrapper and in Divs, and a tem
 - What may be changed on a linked instance, when a change to the original reaches a published page, and what happens to its
   instances when the original is deleted.
 - How a composition is kept from holding itself.
-- What a Style Set holds here, and how it differs from the Business Style Set.
+- What a Style Set holds here, and how it differs from the Business Style Set that ADR 0048 leaves room for.

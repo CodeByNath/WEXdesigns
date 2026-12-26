@@ -10,7 +10,7 @@ import { foundationProfileStoreFor, swatchKey } from './admin-station-foundation
  */
 const CHANGED = '--wex-admin-template-colour-';
 /** The properties that may have an added colour, each with what its own colour is handed over as. */
-const ADDED = /** @type {const} */ ([
+export const TEMPLATE_ADDED_COLOURS = /** @type {const} */ ([
   ['background', '--wex-admin-template-added-background'], ['border-color', '--wex-admin-template-added-border'],
   ['text-color', '--wex-admin-template-added-text'], ['icon-color', '--wex-admin-template-added-icon'],
   ['icon-hover-color', '--wex-admin-template-added-icon-hover'],
@@ -36,7 +36,7 @@ export function createTemplateColours(shell, main) {
       const values = new Map(added().map(({ code, value }) => [code, value]));
       for (const field of editor.querySelectorAll('.wex-admin-template-canvas, [data-template-element]')) {
         if (!(field instanceof HTMLElement)) continue;
-        for (const [property, handed] of ADDED) {
+        for (const [property, handed] of TEMPLATE_ADDED_COLOURS) {
           const value = values.get(field.getAttribute(`data-template-${property}`) ?? '');
           if (value) field.style.setProperty(handed, value);
           else field.style.removeProperty(handed);

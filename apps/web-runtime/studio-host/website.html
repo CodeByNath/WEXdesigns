@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-wex-theme="light">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>WEX website fixture</title>
+    <style>body { margin: 0; }</style>
+  </head>
+  <body>
+    <script type="module">
+      // Fixture only: a page of a website, with none of the Studio. It shows the template published in `fixture.html` in this
+      // tab (?template=footer for another), or the test Header with ?example.
+      import '../../../packages/wex/src/foundations/font-family.css';
+      import '../src/website/wex-website.generated.css';
+      import { createTestFoundationProfileAdapter } from './foundation-profile-test-adapter.js';
+      import { businessColoursTestSnapshot, headerTemplateTestSnapshot } from './header-template-test-snapshot.js';
+      import { createTestTemplateAdapter } from './template-test-adapter.js';
+      import { renderBusinessColours, renderTemplate } from '../src/website/render-template.js';
+      const asked = new URLSearchParams(location.search);
+      const example = asked.has('example');
+      const template = example ? headerTemplateTestSnapshot() : (await createTestTemplateAdapter(sessionStorage).load(asked.get('template') ?? 'header')).published;
+      const profile = example ? businessColoursTestSnapshot() : (await createTestFoundationProfileAdapter(sessionStorage).load()).published;
+      if (template) {
+        const { html, css } = renderTemplate(template);
+        const style = document.createElement('style');
+        style.textContent = renderBusinessColours(profile) + css;
+        document.head.append(style);
+        document.body.insertAdjacentHTML('afterbegin', html);
+      } else document.body.textContent = 'Nothing is published yet.';
+    </script>
+  </body>
+</html>

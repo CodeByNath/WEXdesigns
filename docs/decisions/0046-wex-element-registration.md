@@ -2,8 +2,8 @@
 
 ## Status
 
-Accepted — Owner-approved, 26 December 2026: the machine-readable registration and the template structure. Generated CSS
-kits are not approved yet and wait.
+Accepted — Owner-approved, 26 December 2026: the machine-readable registration and the template structure. The CSS that
+draws them on a website is [ADR 0048](0048-wex-website-css.md).
 
 ## Context
 
@@ -116,5 +116,5 @@ before Visibility, registered once and shared. It says how the element sits amon
 - Formatting or linking single words, and opening a link in a new tab.
 - An Icon's View (Default, Stacked, Framed), also in that reference.
 - Editable scopes for a property, and an Image's caption and resolution.
-- CSS kits. The rules that draw each choice are still written by hand in `admin-station-template-properties.css`; a test
-  checks every choice has one that uses its registered token.
+- Generating the editor's own rules from the registration. They are written by hand in `admin-station-template-properties.css`; a
+  test checks every choice has one that uses its registered token, and the website's are made from them (ADR 0048).

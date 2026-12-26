@@ -7,6 +7,7 @@ import { templateChangeCount, undoTemplateChange } from '../src/admin-station-te
 import { layerLanding } from '../src/admin-station-template-layer-drag.js';
 import { answersPlacing } from '../src/admin-station-template-layers.js';
 import { COMPONENT_KIND, createTemplateLibrary, elementsFrom, PAGE_KIND, sectionsFrom, templateFrom } from '../src/admin-station-template-library.js';
+import { renderTemplate } from '../src/website/render-template.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
 import { document, element } from './template-test-dom.mjs';
 
@@ -108,6 +109,7 @@ test('a layer is renamed by its label only, which goes with it wherever it is mo
     renameTemplateElement(div, none);
     assert.equal(readTemplate(editor).roots[0].children[0].label, undefined);
   }
+  assert.doesNotMatch(renderTemplate(template).html, /Main menu|Top bar/);
 });
 
 test('a duplicate stands right after it, with identities of its own', () => {

@@ -1,0 +1,164 @@
+/**
+ * Makes `src/website/wex-website.generated.css` from the rules the template editor draws with, so a website and the editor are one
+ * styling system (ADR 0048). A website is the editor in Preview without the editor: what only editing needs is left out, the Studio's
+ * names become the page's, the shown device becomes a media query, and the WEX tokens those rules use come with them.
+ * `--check` fails when the file is not what the rules now give.
+ */
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { propertiesByDevice } from '../src/admin-station-element-registration.js';
+import { WEBSITE_DEVICES, websiteAttribute } from '../src/website/website-devices.js';
+
+const at = (path) => fileURLToPath(new URL(path, import.meta.url));
+const OUTPUT = at('../src/website/wex-website.generated.css');
+const FOUNDATIONS = at('../../../packages/wex/src/foundations/');
+/** What draws an element, in the order the editor loads them. `-preview.css` only takes the editor's own marks away. */
+const DRAWING = ['editor', 'properties', 'text', 'media', 'visibility'];
+
+/** The top-level rules of a stylesheet; `nested` has the text of its at-rules' blocks. @param {string} css */
+function rulesOf(css) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]*;/g, '');
+  const rules = [];
+  const nested = [];
+  let from = 0;
+  let open = 0;
+  let depth = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] === '{' && (depth += 1) === 1) open = index;
+    if (text[index] !== '}' || (depth -= 1) !== 0) continue;
+    const selector = text.slice(from, open).trim().replace(/\s+/g, ' ');
+    const body = text.slice(open + 1, index);
+    if (selector.startsWith('@')) nested.push(body);
+    else rules.push({ selector, declarations: body.split(';').map((each) => each.trim().replace(/\s+/g, ' ')).filter(Boolean) });
+    from = index + 1;
+  }
+  return { rules, nested };
+}
+
+/** The selectors of a list; a comma in brackets is part of one. @param {string} list */
+const selectorsOf = (list) => list.split(/,(?![^(]*\))/).map((each) => each.trim());
+
+const MAIN = '.wex-admin-template-canvas';
+const ELEMENT = '.wex-admin-template-body-element';
+const HOLDER = `${ELEMENT}__placeholder`;
+const PICTURE = '.wex-admin-template-picture';
+const DRAWN = [MAIN, ELEMENT, PICTURE, '.wex-admin-template-text', '.wex-admin-template-main'];
+const isDrawn = (text) => DRAWN.some((name) => new RegExp(`\\${name}(?![\\w-])|\\${HOLDER}`).test(text));
+
+/** A selector as it is on a website, or null for one only the editor has.
+ * @param {string} selector @returns {{ selector: string, only?: string } | null} */
+function onWebsite(selector) {
+  if (!isDrawn(selector) || /data-form-builder-selected|data-template-dragging|data-template-ink/.test(selector)) return null;
+  // The Main wrapper's borders in the business's colours are set on the body shell around it.
+  if (/^(?:\[data-wex-theme="dark"\] )?\.wex-admin-template-main$/.test(selector)) return { selector: selector.replace('.wex-admin-template-main', MAIN) };
+  const mobile = '.wex-admin-modal:has([data-template-device="mobile"]) ';
+  if (selector.startsWith(mobile)) return { selector: selector.slice(mobile.length), only: 'mobile' };
+  const inEditor = /^\.wex-admin-modal.*\[data-admin-template-editor\] /.exec(selector)?.[0];
+  if (inEditor) return inEditor.includes('data-template-previewing') ? { selector: selector.slice(inEditor.length) } : null;
+  if (/\.wex-admin-(?!template-)/.test(selector)) return null;
+  const shown = selector.replace(`:is(${PICTURE}, ${HOLDER})`, PICTURE);
+  // The placeholder is an Icon's icon; for every other element it only stands in.
+  if (shown.includes(HOLDER) && (/data-template-element="(?:div|text|image)"|:has\(/.test(shown) || shown === `${HOLDER} > svg`)) return null;
+  return { selector: shown };
+}
+
+const byDevice = [...propertiesByDevice('follow'), ...propertiesByDevice('separate')];
+const DEVICE_PROPERTY = new RegExp(`data-template-(${byDevice.sort((a, b) => b.length - a.length).join('|')})(?=[\\]=^])`, 'g');
+
+/** The page's names for the editor's. @param {string} text @param {string} [device] */
+const renamed = (text, device) => text
+  .replace(DEVICE_PROPERTY, (_all, property) => websiteAttribute(device, property))
+  .replaceAll(HOLDER, '[data-wex-icon]').replaceAll(MAIN, '[data-wex-template]').replaceAll(ELEMENT, '[data-wex-element]')
+  .replaceAll(PICTURE, '[data-wex-picture]').replaceAll('.wex-admin-template-text', '[data-wex-words]')
+  .replaceAll('data-template-element', 'data-wex-type').replaceAll('data-field-name', 'data-wex-id')
+  .replace(/data-template-(text|image)(?=\])/g, 'data-wex-$1')
+  .replaceAll('--wex-admin-template-colour-', '--wex-business-colour-').replaceAll('--wex-admin-template-', '--wex-template-');
+
+/** What draws the elements, in the editor's order. */
+function drawing() {
+  const out = [];
+  /** Rules by device that follow one another share their media queries. @type {Record<string, string[]>} */
+  let devices = {};
+  const close = () => {
+    for (const [device, when] of WEBSITE_DEVICES) if (devices[device]?.length) out.push(`@media ${when} {`, ...devices[device], '}');
+    devices = {};
+  };
+  for (const name of DRAWING) {
+    const { rules, nested } = rulesOf(readFileSync(at(`../src/admin-station-template-${name}.css`), 'utf8'));
+    if (nested.some((block) => rulesOf(block).rules.some(({ selector }) => selectorsOf(selector).some(onWebsite)))) throw new Error(`An at-rule in ${name}.css draws an element; the website would not have it.`);
+    for (const rule of rules) {
+      const kept = selectorsOf(rule.selector).map(onWebsite).filter(Boolean);
+      const only = kept[0]?.only;
+      const selector = kept.map((each) => each.selector).join(', ');
+      // Its own ink on a background, unless the business's own colour there needs the other.
+      const onBackground = selector.includes(HOLDER) && selector.includes('data-template-background');
+      const declarations = rule.declarations.filter((each) => !/^outline/.test(each))
+        .map((each) => (onBackground ? each.replace(/^color: (.*)$/, 'color: var(--wex-template-ink, $1)') : each));
+      if (!kept.length || !declarations.length) continue;
+      // An element's ink is its own, never that of one around it.
+      if (declarations.includes('--wex-admin-template-added-background: initial')) declarations.push('--wex-template-ink: initial');
+      const line = (device) => {
+        const text = renamed(`${selector} { ${declarations.join('; ')}; }`, device);
+        if (/wex-admin|data-template|data-admin|undefined/.test(text)) throw new Error(`No website name for: ${text}`);
+        return text;
+      };
+      if (!only && !new RegExp(DEVICE_PROPERTY.source).test(selector)) { close(); out.push(line()); continue; }
+      for (const [device] of WEBSITE_DEVICES) if (!only || only === device) (devices[device] ??= []).push(line(device));
+    }
+  }
+  close();
+  return out;
+}
+
+/** The WEX tokens `css` uses, and those they use, as the foundations give them. @param {string} css */
+function tokensFor(css) {
+  /** @type {Map<string, Map<string, string>>} */
+  const blocks = new Map([[':root', new Map()], [':root, [data-wex-theme="light"]', new Map()], ['[data-wex-theme="dark"]', new Map()]]);
+  const files = readdirSync(FOUNDATIONS, { recursive: true }).filter((file) => file.endsWith('.css')).sort();
+  for (const file of files) {
+    for (const { selector, declarations } of rulesOf(readFileSync(`${FOUNDATIONS}${file}`, 'utf8')).rules) {
+      const block = blocks.get(selector);
+      for (const declaration of block ? declarations : []) {
+        const [, name, value] = /^(--[\w-]+): ?(.*)$/.exec(declaration) ?? [];
+        if (!name) continue;
+        if (block.has(name) && block.get(name) !== value) throw new Error(`${name} has two values.`);
+        block.set(name, value);
+      }
+    }
+  }
+  const used = new Set();
+  const use = (text) => {
+    for (const [, name] of text.matchAll(/var\((--wex-(?!template-|business-)[\w-]+)/g)) {
+      if (used.has(name)) continue;
+      used.add(name);
+      const values = [...blocks.values()].flatMap((block) => (block.has(name) ? [block.get(name)] : []));
+      if (!values.length) throw new Error(`${name} is not a WEX token.`);
+      values.forEach(use);
+    }
+  };
+  use(css);
+  return [...blocks].map(([selector, block]) =>
+    `${selector} {\n${[...block].filter(([name]) => used.has(name)).map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`);
+}
+
+export function websiteCss() {
+  const rules = drawing();
+  return [
+    '/* Generated from the template editor\'s own rules by scripts/generate-website-css.mjs (ADR 0048). Do not edit. */',
+    ...tokensFor(rules.join('\n')),
+    // What the Studio's own page gives every element (`layout.css`); a link looks as the element it is.
+    ':where([data-wex-part], [data-wex-part] *) { box-sizing: border-box; min-width: 0; }',
+    ':where([data-wex-template], [data-wex-element]) { display: block; text-decoration: none; }',
+    // The editor holds the Main wrapper in a grid, which gives it a height its elements can wrap in.
+    ':where([data-wex-part]) { display: grid; grid-template-columns: minmax(0, 1fr); }',
+    ':where([data-wex-template]) { font-family: var(--wex-type-family-sans); }',
+    ...rules, '',
+  ].join('\n');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const css = websiteCss();
+  if (!process.argv.includes('--check')) writeFileSync(OUTPUT, css);
+  else if (readFileSync(OUTPUT, 'utf8') !== css) throw new Error('The website CSS is stale. Run pnpm --filter @weerax/web-runtime generate:website-css.');
+}
