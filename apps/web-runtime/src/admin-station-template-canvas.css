@@ -64,12 +64,13 @@
   outline-offset: calc(-1 * var(--wex-border-width-default));
 }
 
-/* The tab hangs from the outline's top centre, after the Owner's reference: slanted sides and rounded lower corners. Each
+/* The tab hangs from the outline's top centre, after the Owner's reference: slanted sides and rounded lower corners; it is
+ * outside an element it would cover (`tabPlace`). Each
  * half of its shape is a leaning box, spacing 12 in over the tab's height. */
 .wex-admin-template-control__tab {
   --wex-admin-template-control-size: var(--wex-space-24);
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: var(--wex-admin-template-control-tab-y);
   z-index: 1;
   inset-inline-start: calc(var(--wex-admin-template-control-tab-x) - var(--wex-admin-template-control-left, var(--wex-admin-template-control-x)));
   display: flex;

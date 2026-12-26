@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { holdsTemplateElements, moveTemplateElement } from '../src/admin-station-template-elements.js';
-import { filledDivEdge } from '../src/admin-station-template-canvas.js';
+import { filledDivEdge, tabPlace } from '../src/admin-station-template-canvas.js';
 import { systemIconNames } from '../src/admin-station-system-icons.js';
 
 const read = (name) => readFileSync(new URL(`../src/admin-station-template-${name}`, import.meta.url), 'utf8');
@@ -304,4 +304,13 @@ test('the canvas controls lie over the page, take their colours and sizes from t
 test('while an element is dragged, a filled Div and the Main wrapper show their icon without taking room', () => {
   const rule = /\.wex-admin-template-main\[data-template-dragging\] [^{]*__placeholder \{([^}]*)\}/.exec(read('properties.css'))[1];
   for (const part of [/position: absolute;/, /display: flex;/, /pointer-events: none;/]) assert.match(rule, part);
+});
+
+test('the tab never covers an element as small as an Icon, so a click still opens its settings', () => {
+  const tab = { width: 72, height: 24 };
+  assert.equal(tabPlace({ width: 24, height: 24 }, tab, false), 'beside');
+  assert.equal(tabPlace({ width: 24, height: 24 }, tab, true), 'under');
+  // One with room to be clicked beside or below the tab keeps it at its top centre.
+  assert.equal(tabPlace({ width: 780, height: 36 }, tab, false), 'in');
+  assert.equal(tabPlace({ width: 64, height: 64 }, tab, false), 'in');
 });

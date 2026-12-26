@@ -56,6 +56,16 @@ export function filledDivEdge(inside, x, y) {
   return null;
 }
 
+/** Where the tab goes for an element it would cover, as an Icon: outside it, touching it so the pointer can go across, and the
+ * element itself is still clicked (Owner-directed, 26 December 2026). Beside it; under it when others stand beside it, whose place
+ * that is. `in` is its usual place, at the element's top centre.
+ * @param {{ width: number, height: number }} element @param {{ width: number, height: number }} tab @param {boolean} inRow
+ * @returns {'in' | 'beside' | 'under'} */
+export const tabPlace = (element, tab, inRow) => {
+  if (element.width >= tab.width * 2 || element.height >= tab.height * 2) return 'in';
+  return inRow ? 'under' : 'beside';
+};
+
 /**
  * @param {Document} document @param {HTMLElement} main the body shell, which scrolls
  * @param {{ selected: () => Element | null, choose: (field: Element, settings: boolean) => void }} editor `choose` selects
@@ -133,7 +143,7 @@ export function createTemplateCanvas(document, main, editor) {
     for (const [name, value] of Object.entries(values)) box.style.setProperty(`${PLACE}${name}`, `${value}px`);
   };
 
-  /** Lays the control over its field; its tab, and the outline its dropdown opens in, are centred on it and never pass the
+  /** Lays the control over its field; its tab (but see `tabPlace`), and the outline its dropdown opens in, are centred on it and never pass the
    * body shell's sides.
    * @param {Control} control */
   const place = (control) => {
@@ -154,9 +164,15 @@ export function createTemplateCanvas(document, main, editor) {
     const shell = main.getBoundingClientRect();
     setPlace(frame, at);
     const openWidth = Math.max(at.width, menu.offsetWidth);
+    const size = { width: tab.offsetWidth, height: tab.offsetHeight };
+    // With its dropdown open the outline is as wide as that, so the tab has its usual place.
+    const where = isRoot(field) || !menu.hidden ? 'in' : tabPlace(at, size, besideOthers(field));
+    frame.style.setProperty(`${PLACE}tab-y`, `${where === 'under' ? at.height : 0}px`);
     for (const [name, width] of /** @type {const} */ ([['tab', tab.offsetWidth], ['open', openWidth]])) {
       const centred = at.x - shell.x + (at.width - width) / 2;
-      const start = Math.max(0, Math.min(centred, main.clientWidth - width));
+      const right = at.right - shell.x;
+      const wanted = name === 'tab' && where === 'beside' ? (right + width > main.clientWidth ? at.x - shell.x - width : right) : centred;
+      const start = Math.max(0, Math.min(wanted, main.clientWidth - width));
       frame.style.setProperty(`${PLACE}${name}-x`, `${start + main.scrollLeft}px`);
     }
     frame.style.setProperty(`${PLACE}open-width`, `${openWidth}px`);

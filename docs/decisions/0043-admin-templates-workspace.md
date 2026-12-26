@@ -374,6 +374,9 @@ what they hold): it took room there, and their Padding alone decides that room. 
 and in Layers. While an element is dragged they show it again, in their corner and over what they hold, so nothing moves. An empty Div's icon is indented by one `--wex-editor-layers-indent` for each element around it; Preview has no
 indent.
 
+The blue tab stands outside an element it would cover, as an Icon (Owner-directed, 26 December 2026): beside it, or under it when
+others stand beside it, and touching it. So the element itself can still be clicked, which opens its settings.
+
 An element narrower than the dropdown is outlined as wide as it.
 The outline is the dropdown's frame there: it has no border or shadow of its own, and its elements stand four in a row.
 
