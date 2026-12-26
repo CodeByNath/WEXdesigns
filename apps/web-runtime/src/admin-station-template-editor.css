@@ -224,7 +224,12 @@
 
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-product-editor[data-admin-template-place="bottom"]:not([hidden]) {
   align-content: end;
-  min-block-size: 100%;
+}
+
+/* The plus under it stays in view. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main:has(> [data-admin-template-place="bottom"]:not([hidden])) {
+  display: grid;
+  grid-template-rows: minmax(max-content, 1fr) auto;
 }
 
 /* Selection stays inside the wrapper's own frame, using the same ring tokens as inserted elements. */
@@ -330,7 +335,7 @@
   grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 0 0 0;
 }
 
-/* A kind not built yet has no Editor: no column, no handle. */
+/* Nothing is selected, so there is no Editor: no column, no handle. */
 .wex-admin-modal[data-admin-drawer-mode="full"]:has(.wex-admin-template-main) .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__frame:not(:has([data-editor-active])) {
   grid-template-columns: var(--wex-space-16) 0 0 minmax(0, 1fr) 0 0 0 0;
 }

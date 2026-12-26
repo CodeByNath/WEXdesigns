@@ -101,11 +101,10 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(editor, /\[`\$\{templateId\(title\)\}\/\$\{templateId\(name\)\}`, name\]/);
   assert.match(editor, /button: 'Create', required: false,/);
   assert.match(shelf, /className = 'wex-button wex-button--small wex-button--neutral';/);
-  // Only the Header's body shell holds its one shell; every other kind's stays empty, from a card or Add New.
-  assert.match(editor, /const BUILT_KINDS = \['Header'\];/);
   // Create opens a fresh blank editor with its path and one shell: a Footer's at the bottom, others at the top.
   assert.match(editor, /editor\.dataset\.adminTemplatePath = path;\s*editor\.dataset\.adminTemplatePlace = id === 'footer' \? 'bottom' : 'top';/);
-  assert.match(editor, /if \(built\) editor\.append\(createTemplateWrapper\(document, name\)\);/);
+  // Every kind has its one shell, from a card or Add New.
+  assert.match(editor, /\n  editor\.append\(createTemplateWrapper\(document, name\)\);/);
   assert.match(cards, /\[data-admin-template-place="bottom"\]:not\(\[hidden\]\) \{\s*align-content: end;/);
   // The canvas answers clicks itself (admin-station-template-canvas.test.mjs); its text is never selected.
   assert.doesNotMatch(editor, /formEditor\.select\(field\)/);
@@ -181,7 +180,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.doesNotMatch(editorCss + layers, /width < 840px/);
   // The heading and tabs stay in view; the open tab scrolls.
   assert.match(editorCss, /\[data-admin-template-editor-unit\] \{\s*grid-template-rows: auto auto minmax\(0, 1fr\);/);
-  // A kind not built yet has no Editor.
+  // Nothing selected, no Editor.
   assert.match(editorCss, /\.wex-admin-drawer-connections:not\(:has\(\[data-editor-active\]\)\) \{\s*display: none;/);
   // Mobile, the Editor comes and goes over the body shell, as wide as the Sidebar's own compact overlay.
   const compact = editorCss.slice(editorCss.indexOf('@media (max-width: 767px)'));

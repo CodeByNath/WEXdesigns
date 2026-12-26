@@ -7,6 +7,7 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: Every kind opens with one empty Main wrapper (no `BUILT_KINDS` any more) (ADR 0043, 0049).
 - 2026-12-26: Layers are dragged in the list: `admin-station-template-layer-drag.js` (`layerLanding` is where a row takes it), marks in
   `-layers.css` (ADR 0049).
 - 2026-12-26: The tabs are Layers, Editor and Templates; pages are in Editor: `admin-station-template-page-picker.js`, filled by `placesOf` in

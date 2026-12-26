@@ -105,10 +105,9 @@ It opens, inside the same menu, a select of every kind grouped by its section,
 drawn as the Search Input, Small, as the colour editor's HEX field, and a small
 neutral Create button under it at the end (Owner-directed). Create opens a fresh blank editor for that kind with the
 template's path assigned (`data-admin-template-path`, for example
-`template-parts/footer`). Only the Header is worked on for now: its editor
-holds its one shell at the top of the body shell; every other kind's body shell
-stays empty, with no shell or content (Owner-directed). A Footer's editor is
-marked for the bottom of the body shell for when it gets content. Leaving the editor discards it,
+`template-parts/footer`). Every kind's editor holds one empty Main wrapper, ready to build in, from Add New and
+from its card alike (Owner-directed, 26 December 2026, replacing an empty body shell for every kind but the Header):
+at the top of the body shell, a new Footer's at the bottom, with the plus for another section in view under it. Leaving the editor discards it,
 unless it was saved (ADR 0047).
 
 While an editor is open the body shell takes no interaction: nothing in it can

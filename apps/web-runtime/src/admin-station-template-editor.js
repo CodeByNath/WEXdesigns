@@ -14,8 +14,6 @@ export const TEMPLATE_EDITOR_OWNER = 'templates';
 const ALL_TEMPLATES = 'All Templates';
 /** What was saved from a Div or a Main wrapper as no website part of its own (ADR 0049). */
 const COMPONENTS = 'Components';
-// Only the Header is built for now (Owner-directed): its workflow is finished first, then carried to the rest.
-const BUILT_KINDS = ['Header'];
 
 /** @typedef {ReadonlyArray<readonly [title: string, names: readonly string[]]>} TemplateGroups */
 
@@ -67,11 +65,11 @@ function templateCard(document, id, name, picture) {
  * The kind's editor: the shell where the website part is built up, drawn with the WEX root tokens like every
  * editor frame (nothing of the Foundation builds the editor).
  * The shell is the editor's one field, so the Form Editor selects it and its Layout controls it. The form key is
- * the kind. Its template identity is the kind, or its own for every other template (ADR 0047). A new template (`path`, from Add New) opens blank: a Header with its one shell
- * at the top of the body shell, every other kind with an empty body shell (Owner-directed). A page, and one that was saved, always has its shell.
- * @param {Document} document @param {string} kindName @param {{ path?: string, id?: string, title?: string, built?: boolean }} [own]
+ * the kind. Its template identity is the kind, or its own for every other template (ADR 0047). Every kind opens with one empty Main wrapper, ready to
+ * build in, from its card and from Add New (`path`) alike (Owner-directed, 26 December 2026).
+ * @param {Document} document @param {string} kindName @param {{ path?: string, id?: string, title?: string }} [own]
  */
-function templateEditor(document, kindName, { path, id: ownId, title, built = BUILT_KINDS.includes(kindName) } = {}) {
+function templateEditor(document, kindName, { path, id: ownId, title } = {}) {
   const id = templateId(kindName);
   const name = title || kindName;
   const editor = document.createElement('div');
@@ -90,9 +88,7 @@ function templateEditor(document, kindName, { path, id: ownId, title, built = BU
   editor.dataset.formScope = 'local';
   editor.hidden = true;
   // No heading in the editor view (Owner-directed): the shell starts at the top of the body shell.
-  // Only the Header is built for now (Owner-directed): the other kinds' body shells stay empty until the Header is
-  // settled and carried over.
-  if (built) editor.append(createTemplateWrapper(document, name));
+  editor.append(createTemplateWrapper(document, name));
   return editor;
 }
 
@@ -240,11 +236,11 @@ export function openTemplateEditor(shell, groups, trigger) {
   let openTemplate = () => {};
   /** New templates Add New made, kept until the editor is left. @type {HTMLElement[]} */
   let created = [];
-  /** What of a kind can be opened from the Editor: its own template once it is built or saved, then the others, saved or made here.
+  /** What of a kind can be opened from the Editor: the website part's own template, then the others, saved or made here.
    * @param {string} name */
   const placesOf = (name) => {
     const kind = templateId(name);
-    const own = BUILT_KINDS.includes(name) || library.find(kind) ? [{ id: kind, name }] : [];
+    const own = kinds.includes(name) ? [{ id: kind, name }] : [];
     const saved = library.templates(kind).filter(({ id }) => id !== kind).map((template) => ({ id: template.id, name: nameOf(template) }));
     const unsaved = [...editors, ...created].filter(({ dataset }) => dataset.templateKind === kind && dataset.templateId !== kind && !library.find(dataset.templateId ?? ''));
     return [...own, ...saved, ...unsaved.map(({ dataset }) => ({ id: dataset.templateId ?? '', name: dataset.adminTemplateName ?? name }))];
@@ -252,7 +248,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   /** Another template's editor, kept while the Modal is open so its unsaved changes are too.
    * @param {string} kind @param {string} id @param {string} title */
   const addEditor = (kind, id, title) => {
-    const editor = templateEditor(document, kindName(kind), { id, title, built: true });
+    const editor = templateEditor(document, kindName(kind), { id, title });
     editors.at(-1)?.after(editor);
     editors.push(editor);
     openTemplateStore(shell, editor);
