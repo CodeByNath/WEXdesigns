@@ -112,20 +112,20 @@ export function createTemplateForm(document, { button, value = '', placeholder =
 }
 
 /**
- * The Templates tab: two pictures in a row, each with its name.
- * @param {Document} document @param {readonly Template[]} templates @param {(template: Template) => string} nameOf
+ * The Templates tab: each kind's heading, then its pictures, two in a row, each with its name.
+ * @param {Document} document @param {ReadonlyArray<{ title: string, templates: readonly Template[] }>} groups the most related first
+ * @param {(template: Template) => string} nameOf
  * @param {TemplateColours} colours @param {string} hint what a click does @param {(template: Template) => void} onPick
  */
-export function createTemplateShelf(document, templates, nameOf, colours, hint, onPick) {
+export function createTemplateShelf(document, groups, nameOf, colours, hint, onPick) {
   const shelf = document.createElement('div');
   shelf.className = 'wex-admin-template-shelf';
-  if (!templates.length) {
+  if (!groups.length) {
     shelf.append(createShelfNote(document, 'No templates yet. In Layers, open the three dots of a Div or a Main wrapper and choose Save as Template.'));
     return shelf;
   }
-  const list = document.createElement('ul');
-  list.className = 'wex-admin-template-shelf__list';
-  for (const template of templates) {
+  /** @param {Template} template */
+  const itemOf = (template) => {
     const item = document.createElement('li');
     const pick = document.createElement('button');
     pick.type = 'button';
@@ -137,8 +137,15 @@ export function createTemplateShelf(document, templates, nameOf, colours, hint, 
     pick.append(createTemplatePicture(document, template, colours), name);
     pick.addEventListener('click', () => onPick(template));
     item.append(pick);
-    list.append(item);
+    return item;
+  };
+  shelf.append(createShelfNote(document, hint));
+  for (const { title, templates } of groups) {
+    const list = document.createElement('ul');
+    list.className = 'wex-admin-template-shelf__list';
+    list.setAttribute('aria-label', title);
+    list.append(...templates.map(itemOf));
+    shelf.append(createShelfNote(document, title), list);
   }
-  shelf.append(createShelfNote(document, hint), list);
   return shelf;
 }

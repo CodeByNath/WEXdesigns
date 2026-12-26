@@ -44,6 +44,14 @@ export const elementsFrom = (document, template) => template.roots.map((root) =>
   return createElementFrom(document, renewed(only && !others.length && !Object.keys(root.settings).length ? only : root));
 });
 
+/** The saved templates by kind, the most related first: those of the kind that is open, then the others in the order given. A kind with
+ * none is left out, and so are pages, which are no part of another template.
+ * @param {readonly Template[]} templates @param {string | null} open the kind that is open
+ * @param {ReadonlyArray<readonly [kind: string, title: string]>} kinds */
+export const relatedTemplates = (templates, open, kinds) => [...kinds.filter(([kind]) => kind === open), ...kinds.filter(([kind]) => kind !== open)]
+  .map(([kind, title]) => ({ title, templates: templates.filter((template) => template.kind === kind) }))
+  .filter((group) => group.templates.length);
+
 /** The saved templates of one business, as its host has them. What is saved while the page is open is added to them.
  * @param {Element} shell */
 export function createTemplateLibrary(shell) {

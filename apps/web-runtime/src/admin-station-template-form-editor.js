@@ -29,7 +29,7 @@ import { endTyping, latestPropertyChange, noteLayoutChange, undoTemplateChange }
  * @typedef {{ host: HTMLElement, unit: HTMLElement, bar: HTMLElement,
  *   select: (field: Element | null) => void }} TemplateFormEditor
  * @typedef {import('./admin-station-template-library.js').Template} Template
- * @typedef {{ kinds: ReadonlyArray<readonly [string, ReadonlyArray<readonly [value: string, name: string]>]>, templates: () => Template[],
+ * @typedef {{ kinds: ReadonlyArray<readonly [string, ReadonlyArray<readonly [value: string, name: string]>]>, templates: (kind: string | null) => Array<{ title: string, templates: Template[] }>,
  *   nameOf: (template: Template) => string, saveAs: (field: Element, kind: string, name: string) => Promise<boolean>,
  *   pages: () => import('./admin-station-template-page-picker.js').PageGroup[], openPage: (id: string) => void, addPage: (name: string) => void,
  *   onChange: (listener: () => void) => void }} TemplateSite what of the website the Editor reaches beside the open template (ADR 0049)
@@ -349,7 +349,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     pagePicker.show(site.pages(), open.getAttribute('data-template-id'), open.getAttribute('data-admin-template-name') ?? '');
     if (!templates.hidden) {
       const hint = forSection ? 'Choose a template. It becomes a new section, under the last one.' : 'Choose a template, then click where it goes.';
-      templates.replaceChildren(createTemplateShelf(document, site.templates(), site.nameOf, colours, hint, pickTemplate));
+      templates.replaceChildren(createTemplateShelf(document, site.templates(open.getAttribute('data-template-kind')), site.nameOf, colours, hint, pickTemplate));
     }
   };
   site.onChange(() => drawShelves());

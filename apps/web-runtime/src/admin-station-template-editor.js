@@ -5,7 +5,7 @@ import { createTemplateColours } from './admin-station-template-colours.js';
 import { createTemplateFormEditor } from './admin-station-template-form-editor.js';
 import { createTemplateWrapper } from './admin-station-template-elements.js';
 import { ADMIN_TEMPLATE_PUBLISH_EVENT, ADMIN_TEMPLATE_SAVE_EVENT } from './admin-station-template-bar.js';
-import { COMPONENT_KIND, createTemplateId, createTemplateLibrary, PAGE_KIND, templateFrom } from './admin-station-template-library.js';
+import { COMPONENT_KIND, createTemplateId, createTemplateLibrary, PAGE_KIND, relatedTemplates, templateFrom } from './admin-station-template-library.js';
 import { createShelfNote, createTemplateForm, createTemplatePicture } from './admin-station-template-shelf.js';
 import { openTemplateStore, templateStoreFor } from './admin-station-template-configuration.js';
 import { createTemplateWireframe } from './admin-station-template-wireframes.js';
@@ -256,7 +256,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   };
   const formEditor = createTemplateFormEditor(document, connections, main, () => leaveEditor(), colours, {
     kinds: [...groups.map(([title, names]) => /** @type {const} */ ([title, names.map((name) => /** @type {const} */ ([templateId(name), name]))])), [COMPONENTS, [[COMPONENT_KIND, component]]]],
-    templates: () => library.templates().filter(({ kind }) => kind !== PAGE_KIND),
+    templates: (kind) => relatedTemplates(library.templates(), kind, [[COMPONENT_KIND, COMPONENTS], ...kinds.map((name) => /** @type {const} */ ([templateId(name), name]))]),
     nameOf,
     saveAs: (field, kind, name) => library.save(templateFrom(field, kind, name)),
     pages: () => [{ title: 'Pages', pages: true, items: placesOf('Page') }, ...groups.map(([title, names]) => ({ title, items: names.flatMap(placesOf) })),

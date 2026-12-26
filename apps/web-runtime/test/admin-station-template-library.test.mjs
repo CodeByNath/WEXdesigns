@@ -6,7 +6,7 @@ import { addTemplateElement, createTemplateWrapper, duplicateTemplateElement, in
 import { templateChangeCount, undoTemplateChange } from '../src/admin-station-template-history.js';
 import { layerLanding } from '../src/admin-station-template-layer-drag.js';
 import { answersPlacing } from '../src/admin-station-template-layers.js';
-import { COMPONENT_KIND, createTemplateLibrary, elementsFrom, PAGE_KIND, sectionsFrom, templateFrom } from '../src/admin-station-template-library.js';
+import { COMPONENT_KIND, createTemplateLibrary, elementsFrom, PAGE_KIND, relatedTemplates, sectionsFrom, templateFrom } from '../src/admin-station-template-library.js';
 import { renderTemplate } from '../src/website/render-template.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
 import { document, element } from './template-test-dom.mjs';
@@ -243,4 +243,14 @@ test('the Editor has Layers, Editor and Templates, the pages are inside Editor, 
   assert.match(read('preview.css'), /\.wex-admin-template-body-element > \* \{\s*outline: 0;\s*opacity: 1;/);
   // The rest at 50%, and full again for what is pointed at.
   assert.match(read('shelf.css'), /\.wex-admin-template-main\[data-template-placing\] \.wex-admin-template-body-element > :not\(\.wex-admin-template-body-element\) \{\s*opacity: 0\.5;/);
+});
+
+test('the Templates tab has the kind that is open first, then Components, then the rest, and no pages', () => {
+  const saved = [['footer', 'a'], [COMPONENT_KIND, 'b'], [PAGE_KIND, 'c'], ['header', 'd'], ['header', 'e']].map(([kind, id]) => ({ kind, id }));
+  const kinds = [[COMPONENT_KIND, 'Components'], ['header', 'Header'], ['footer', 'Footer'], ['hero', 'Hero']];
+  const listed = (open) => relatedTemplates(saved, open, kinds).map(({ title, templates }) => [title, templates.map(({ id }) => id).join('')]);
+  assert.deepEqual(listed('header'), [['Header', 'de'], ['Components', 'b'], ['Footer', 'a']]);
+  assert.deepEqual(listed('footer'), [['Footer', 'a'], ['Components', 'b'], ['Header', 'de']]);
+  // A kind with none of its own, and a page, start with Components.
+  for (const open of ['hero', PAGE_KIND, null]) assert.deepEqual(listed(open).map(([title]) => title), ['Components', 'Header', 'Footer']);
 });
