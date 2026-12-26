@@ -161,11 +161,13 @@ export type WexTemplateLoadResult = z.infer<typeof WexTemplateLoadResultSchema>;
 /**
  * The host-supplied storage adapter, already scoped by the host to one business. `save` keeps a working copy; `publish` makes
  * the template the live one. Each resolves with a receipt only once persistence succeeded, and rejects otherwise. `list` gives
- * every stored template, as it was last saved; a host without it stores templates that the Editor cannot show in a list.
+ * every stored template, as it was last saved; a host without it stores templates that the Editor cannot show in a list. `remove`
+ * deletes a template, both what was saved and what was published; without it the Studio offers no Delete.
  */
 export interface WexTemplateAdapter {
   load(id: string): Promise<WexTemplateLoadResult>;
   save(template: WexTemplateConfiguration): Promise<WexTemplateReceipt>;
   publish(template: WexTemplateConfiguration): Promise<WexTemplateReceipt>;
   list?(): Promise<WexTemplateConfiguration[]>;
+  remove?(id: string): Promise<WexTemplateReceipt>;
 }

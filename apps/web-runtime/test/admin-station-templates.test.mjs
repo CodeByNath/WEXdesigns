@@ -56,11 +56,12 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(editor, /names\.map\(\(name, at\) => \(\{ title: name, names: \[name\], under: templateId\(title\),/);
   assert.match(editor, /const nav = createSectionNav\(content, entries, \{ label: 'Template sections', onShow \}\);\s*nestSections\(nav, entries\);/);
   assert.match(editor, /unit\.append\(createSectionHead\(document, title, place, total\), list, note\);/);
-  // Each card: title with the three dots menu and Remove at the top end, then the wireframe as the shortcut.
-  assert.match(editor, /head\.append\(title, actions\);/);
-  assert.match(editor, /actions\.append\(more, remove\);/);
-  assert.match(editor, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
-  assert.match(editor, /createSystemIcon\(document, 'trash'\)/);
+  // Each card: title with the three dots menu and Delete at the top end, then the wireframe as the shortcut.
+  const card = await readFile(new URL('../src/admin-station-template-card.js', import.meta.url), 'utf8');
+  assert.match(card, /head\.append\(title, actions\);/);
+  assert.match(card, /actions\.append\(menu\.element, remove\);/);
+  assert.match(card, /createSystemIcon\(document, 'trash'\)/);
+  assert.deepEqual([...card.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Edit', 'Rename', 'Duplicate', 'Delete']);
   assert.match(editor, /return template \? createTemplatePicture\(document, template, colours\) : createTemplateWireframe\(document, name\);/);
   const { templateWireframes } = await import('../src/admin-station-template-wireframes.js');
   const kinds = [...templates.matchAll(/\['([A-Za-z ]+)', \[([^\]]+)\]\]/g)].flatMap(([, , names]) => [...names.matchAll(/'([^']+)'/g)].map((name) => name[1]));
@@ -150,7 +151,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(editorCss, /\.wex-admin-form-tabs \{\s*margin-inline: calc\(-1 \* var\(--wex-space-24\)\);\s*padding-inline: var\(--wex-space-24\);/);
   assert.match(editorCss, /\.wex-admin-form-tab-panels \{\s*margin-inline: calc\(-1 \* var\(--wex-space-24\)\);/);
   // Every layer that holds elements has an icon only plus opening the element dropdown under its own row; there is no Add New row.
-  const layerSource = (await Promise.all(['layers', 'element-menu', 'elements'].map((part) => readFile(new URL(`../src/admin-station-template-${part}.js`, import.meta.url), 'utf8')))).join('\n');
+  const layerSource = (await Promise.all(['layers', 'actions', 'element-menu', 'elements'].map((part) => readFile(new URL(`../src/admin-station-template-${part}.js`, import.meta.url), 'utf8')))).join('\n');
   // The first element is named Div, with no "section".
   assert.deepEqual((await import('../src/admin-station-template-elements.js')).TEMPLATE_ELEMENTS, [['div', 'Div'], ['text', 'Text'], ['image', 'Image'], ['icon', 'Icon']]);
   assert.doesNotMatch(layerSource, /Div\/section/);

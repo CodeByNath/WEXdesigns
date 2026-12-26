@@ -1,11 +1,12 @@
 import { openAdminModalEditor } from './admin-station-modal-editor.js';
-import { createMoreActionIcon, createSystemIcon } from './admin-station-system-icons.js';
+import { createSystemIcon } from './admin-station-system-icons.js';
 import { createSectionHead, createSectionNav } from './admin-station-product-sections.js';
+import { createTemplateCard } from './admin-station-template-card.js';
 import { createTemplateColours } from './admin-station-template-colours.js';
 import { createTemplateFormEditor } from './admin-station-template-form-editor.js';
 import { createTemplateWrapper } from './admin-station-template-elements.js';
 import { ADMIN_TEMPLATE_PUBLISH_EVENT, ADMIN_TEMPLATE_SAVE_EVENT } from './admin-station-template-bar.js';
-import { COMPONENT_KIND, createTemplateId, createTemplateLibrary, PAGE_KIND, relatedTemplates, templateFrom } from './admin-station-template-library.js';
+import { COMPONENT_KIND, copyOfTemplate, createTemplateId, createTemplateLibrary, PAGE_KIND, relatedTemplates, templateFrom } from './admin-station-template-library.js';
 import { createShelfNote, createTemplateForm, createTemplatePicture } from './admin-station-template-shelf.js';
 import { openTemplateStore, templateStoreFor } from './admin-station-template-configuration.js';
 import { createTemplateWireframe } from './admin-station-template-wireframes.js';
@@ -19,47 +20,6 @@ const COMPONENTS = 'Components';
 
 /** @param {string} name */
 const templateId = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-/**
- * One card per template: its title with the three dots menu and Remove at the top end, then its picture: its kind's wireframe, or
- * what was saved. The picture is the shortcut that opens its editor. The menu and Remove open nothing yet.
- * @param {Document} document @param {string} id @param {string} name @param {Element} picture
- */
-function templateCard(document, id, name, picture) {
-  const item = document.createElement('li');
-  item.className = 'wex-admin-template-card';
-  const head = document.createElement('div');
-  head.className = 'wex-admin-template-card__head';
-  const title = document.createElement('span');
-  title.className = 'wex-admin-template-card__title wex-type-navigation-small-semibold';
-  title.textContent = name;
-  const actions = document.createElement('div');
-  actions.className = 'wex-admin-template-card__actions';
-  // The service list item's three dots button, and the Foundation rows' icon only button.
-  const more = document.createElement('button');
-  more.type = 'button';
-  more.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';
-  more.setAttribute('aria-label', `Actions for ${name}`);
-  more.setAttribute('aria-haspopup', 'menu');
-  more.setAttribute('aria-expanded', 'false');
-  more.append(createMoreActionIcon(document, 'small'));
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small';
-  remove.setAttribute('aria-label', `Remove ${name}`);
-  remove.title = `Remove ${name}`;
-  remove.append(createSystemIcon(document, 'trash'));
-  actions.append(more, remove);
-  head.append(title, actions);
-  const open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'wex-admin-template-card__open';
-  open.dataset.adminTemplateOpen = id;
-  open.setAttribute('aria-label', `Edit ${name} template`);
-  open.append(picture);
-  item.append(head, open);
-  return item;
-}
 
 /**
  * The kind's editor: the shell where the website part is built up, drawn with the WEX root tokens like every
@@ -196,9 +156,56 @@ export function openTemplateEditor(shell, groups, trigger) {
   /** The cards of these kinds: each kind's own template, then every other one saved of that kind. @param {readonly string[]} names */
   const cardsOf = (names) => names.flatMap((name) => {
     const id = templateId(name);
-    const own = kinds.includes(name) ? [templateCard(document, id, name, cardPicture(id, name))] : [];
-    return [...own, ...library.templates(id).filter((template) => template.id !== id).map((template) => templateCard(document, template.id, nameOf(template), cardPicture(template.id, name)))];
+    const own = kinds.includes(name) ? [createTemplateCard(document, id, name, cardPicture(id, name), cardWork(id))] : [];
+    return [...own, ...library.templates(id).filter((template) => template.id !== id)
+      .map((template) => createTemplateCard(document, template.id, nameOf(template), cardPicture(template.id, name), cardWork(template.id)))];
   });
+  /** @type {(id: string) => void} */
+  let openTemplate = () => {};
+  /** What the card of a template does. @param {string} id @returns {import('./admin-station-template-card.js').TemplateCardWork} */
+  const cardWork = (id) => {
+    const template = library.find(id);
+    return {
+      edit: () => openTemplate(id),
+      stored: Boolean(template),
+      ...(kinds.some((name) => templateId(name) === id) ? {} : { rename: async (/** @type {string} */ name) => {
+        if (!template || !await library.save({ ...template, name })) return false;
+        const editor = editors.find(({ dataset }) => dataset.templateId === id);
+        if (editor) {
+          templateStoreFor(editor)?.rename(name);
+          editor.dataset.adminTemplateName = name;
+        }
+        toCard(id);
+        return true;
+      } }),
+      duplicate: async (name) => {
+        const copy = template && copyOfTemplate(template, name);
+        if (!copy || !await library.save(copy)) return false;
+        toCard(copy.id);
+        return true;
+      },
+      ...(library.canRemove ? { remove: async () => {
+        if (!await library.remove(id)) return false;
+        forget(id);
+        units.find((unit) => !unit.hidden)?.querySelector('button')?.focus();
+        return true;
+      } } : {}),
+    };
+  };
+  /** The cards are drawn again after a change, so the focus goes to the one it is about. @param {string} id */
+  const toCard = (id) => /** @type {HTMLElement | null | undefined} */ (units.find((unit) => !unit.hidden)?.querySelector(`[data-admin-template-open="${id}"]`))?.focus();
+  /** A deleted template's editor goes too; a website part's own opens blank again. @param {string} id */
+  const forget = (id) => {
+    const at = editors.findIndex(({ dataset }) => dataset.templateId === id);
+    const editor = editors[at];
+    if (!editor) return;
+    const name = kinds.find((kind) => templateId(kind) === id);
+    if (!name) { editor.remove(); editors.splice(at, 1); return; }
+    const blank = templateEditor(document, name);
+    editor.replaceWith(blank);
+    editors[at] = blank;
+    void openTemplateStore(shell, blank)?.load();
+  };
   /** @param {string} id @param {string} name */
   const cardPicture = (id, name) => {
     const template = library.find(id);
@@ -232,8 +239,6 @@ export function openTemplateEditor(shell, groups, trigger) {
   connections.className = 'wex-admin-drawer-connections';
   /** @type {() => void} */
   let leaveEditor = () => {};
-  /** @type {(id: string) => void} */
-  let openTemplate = () => {};
   /** New templates Add New made, kept until the editor is left. @type {HTMLElement[]} */
   let created = [];
   /** What of a kind can be opened from the Editor: the website part's own template, then the others, saved or made here.

@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: The cards' three dots and trash can work: `createTemplateCard` (`admin-station-template-card.js`), what they do is `cardWork` in
+  `-editor.js`. Layers and cards share `createTemplateActions` (`-actions.js`). `remove` joins the host adapter (ADR 0047, 0049).
 - 2026-12-26: Every kind opens with one empty Main wrapper (no `BUILT_KINDS` any more), and the Templates tab lists by kind, the open one
   first: `relatedTemplates` in `-library.js`, drawn by `createTemplateShelf` (ADR 0043, 0049).
 - 2026-12-26: Layers are dragged in the list: `admin-station-template-layer-drag.js` (`layerLanding` is where a row takes it), marks in

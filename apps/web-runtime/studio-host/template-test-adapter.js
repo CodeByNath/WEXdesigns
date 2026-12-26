@@ -23,6 +23,14 @@ export function createTestTemplateAdapter(storage, { fail = false } = {}) {
     /** @param {{ id: string }} template */
     async save(template) { return write(`${KEY}-${template.id}`, template); },
     async list() { return /** @type {string[]} */ (read(LIST) ?? []).flatMap((id) => read(`${KEY}-${id}`) ?? read(`${KEY}-${id}-published`) ?? []); },
+    /** @param {string} id */
+    async remove(id) {
+      if (fail) throw new Error('Fixture storage rejected the delete.');
+      for (const key of [`${KEY}-${id}`, `${KEY}-${id}-published`]) storage.setItem(key, 'null');
+      storage.setItem(LIST, JSON.stringify((read(LIST) ?? []).filter((/** @type {string} */ stored) => stored !== id)));
+      revision += 1;
+      return { persisted: /** @type {const} */ (true), revision };
+    },
     /** @param {{ id: string }} template */
     async publish(template) { return write(`${KEY}-${template.id}-published`, template); },
   };

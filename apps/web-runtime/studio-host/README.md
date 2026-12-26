@@ -161,6 +161,7 @@ calls it, and it must already be scoped to one business:
 - `load(id)` resolves with `{ template, published }`, each the stored `wex-template-configuration@2` record or `null`.
 - `save(template)` keeps a working copy; `publish(template)` makes that template the live one. Each resolves with
   `{ persisted: true, revision }` only once it is stored, and rejects otherwise.
+- `remove(id)`, optional, deletes the saved and the published template and resolves with a receipt. Without it the cards offer no Delete.
 - `list()`, optional, resolves with every stored template as last saved: other Headers, components and pages (ADR 0049). Without it they
   are stored but not shown again after a refresh. Ids are not limited to WEX's kinds, and `@1` records are still read.
 

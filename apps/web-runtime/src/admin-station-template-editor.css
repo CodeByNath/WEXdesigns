@@ -27,7 +27,6 @@
 .wex-admin-template-card {
   display: grid;
   min-inline-size: 0;
-  overflow: hidden;
   border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
   border-radius: var(--wex-radius-large);
 }
@@ -53,7 +52,10 @@
   display: block;
   inline-size: 100%;
   padding: 0;
+  overflow: hidden;
   border: 0;
+  border-end-start-radius: var(--wex-radius-large);
+  border-end-end-radius: var(--wex-radius-large);
   background: transparent;
   cursor: pointer;
 }
@@ -513,6 +515,10 @@
 .wex-admin-template-add__panel {
   display: grid;
   gap: var(--wex-dropdown-menu-default-gap);
+}
+
+.wex-admin-template-add__panel:focus {
+  outline: 0;
 }
 
 .wex-admin-template-add__panel[hidden] {

@@ -30,6 +30,7 @@ every page. The Owner decided that WEX edits and the other system stores and pub
 4. **Host adapter.** `templateAdapter` in the Studio host options: `load(id)` → `{ template, published }`, and
    `save(template)` and `publish(template)` → `{ persisted: true, revision }`, already scoped by the host to one business. The
    saved template opens, or else the published one. `list()`, which a host may leave out, gives every stored template as last saved.
+   `remove(id)`, which a host may leave out too, deletes the saved and the published one and gives a receipt.
 5. **Save and Publish.** Publish saves first. Each is offered only when it has something to write, and is done only with a
    valid receipt: then `wex:admin-template-save` or `wex:admin-template-publish` carries the template and the receipt. A failure
    keeps every change and step and sends `wex:admin-template-persist-failed`.

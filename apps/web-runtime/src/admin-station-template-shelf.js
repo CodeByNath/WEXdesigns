@@ -111,6 +111,32 @@ export function createTemplateForm(document, { button, value = '', placeholder =
   return { element: form, focus: () => { name.focus(); name.select(); } };
 }
 
+/** A question before something is lost, in the menu it was asked from: the words, and a red button.
+ * @param {Document} document @param {{ text: string, button: string, submit: () => Promise<string | void> }} options `submit` may give back
+ *   words to show, when it could not be done. */
+export function createTemplateQuestion(document, { text, button, submit }) {
+  const element = document.createElement('div');
+  element.className = 'wex-admin-template-add__panel';
+  element.setAttribute('role', 'group');
+  element.setAttribute('aria-label', text);
+  // The question has the focus, never its button, so a key held down cannot answer it.
+  element.tabIndex = -1;
+  const note = createShelfNote(document, text);
+  note.setAttribute('role', 'status');
+  const send = document.createElement('button');
+  send.type = 'button';
+  send.className = 'wex-button wex-button--small wex-button--danger';
+  send.textContent = button;
+  send.addEventListener('click', async () => {
+    send.disabled = true;
+    const problem = await submit();
+    if (problem) note.textContent = problem;
+    send.disabled = false;
+  });
+  element.append(note, send);
+  return { element, focus: () => element.focus() };
+}
+
 /**
  * The Templates tab: each kind's heading, then its pictures, two in a row, each with its name.
  * @param {Document} document @param {ReadonlyArray<{ title: string, templates: readonly Template[] }>} groups the most related first

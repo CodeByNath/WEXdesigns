@@ -253,7 +253,7 @@ test('a new element is the selected one, added on the canvas or from Layers', ()
 
 test('the selected layer ends with a pencil that shows its settings, whatever its other actions fold into', () => {
   const layers = read('layers.js');
-  assert.match(layers, /row\.append\(layerActions\([^;]*;[^;]*?if \(field === selected && !placing\) \{[\s\S]*?createSystemIcon\(document, 'pencil-square'\)[\s\S]*?onEdit\(\);[\s\S]*?row\.append\(edit\);/);
+  assert.match(layers, /row\.append\(createTemplateActions\([^;]*;[^;]*?if \(field === selected && !placing\) \{[\s\S]*?createSystemIcon\(document, 'pencil-square'\)[\s\S]*?onEdit\(\);[\s\S]*?row\.append\(edit\);/);
   assert.equal((read('layers.css').match(/icon-only--small:not\(\.wex-admin-template-layer__edit\) \{\s*display: none;/g) ?? []).length, 2);
   assert.match(read('form-editor.js'), /showTab\('general'\);/);
 });

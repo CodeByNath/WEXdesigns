@@ -30,6 +30,9 @@ export function templateFrom(field, kind, name) {
   return WexTemplateConfigurationSchema.parse({ schema: WEX_TEMPLATE_CONFIGURATION_SCHEMA, id: createTemplateId(kind), kind, name, roots: [root] });
 }
 
+/** A template of its own that is the same as `template`. @param {Template} template @param {string} name @returns {Template} */
+export const copyOfTemplate = (template, name) => ({ ...template, id: createTemplateId(template.kind), name, roots: template.roots.map(renewed) });
+
 /** A template's Main wrappers, to be sections of another one. @param {Document} document @param {Template} template @param {string} label */
 export const sectionsFrom = (document, template, label) => template.roots.map((root) => {
   const wrapper = createTemplateWrapper(document, label);
@@ -81,7 +84,7 @@ export function createTemplateLibrary(shell) {
       held.set(template.id, template);
       changed();
     },
-    /** Saves a new template; false when the host did not confirm it, and then it is not in the list. @param {Template} template */
+    /** Saves a template that is new, or has a new name; false when the host did not confirm it, and then it is not in the list. @param {Template} template */
     async save(template) {
       if (!adapter) return false;
       try {
@@ -90,6 +93,20 @@ export function createTemplateLibrary(shell) {
         return false;
       }
       held.set(template.id, template);
+      changed();
+      return true;
+    },
+    /** Whether the host can delete a stored template. */
+    canRemove: typeof adapter?.remove === 'function',
+    /** Deletes a stored template, the published one too; false when the host did not confirm it, and then it stays in the list. @param {string} id */
+    async remove(id) {
+      if (!adapter?.remove) return false;
+      try {
+        WexTemplateReceiptSchema.parse(await adapter.remove(id));
+      } catch {
+        return false;
+      }
+      held.delete(id);
       changed();
       return true;
     },

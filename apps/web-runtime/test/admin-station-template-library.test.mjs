@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { applyTemplate, readTemplate, setTemplateAdapter } from '../src/admin-station-template-configuration.js';
+import { applyTemplate, createTemplateStore, readTemplate, setTemplateAdapter } from '../src/admin-station-template-configuration.js';
 import { addTemplateElement, createTemplateWrapper, duplicateTemplateElement, insertTemplateElements, moveTemplateElement, removeTemplateElement, renameTemplateElement, swapTemplateElements, templateLayerName, templatePlaceOf, templateWrappersIn } from '../src/admin-station-template-elements.js';
 import { templateChangeCount, undoTemplateChange } from '../src/admin-station-template-history.js';
 import { layerLanding } from '../src/admin-station-template-layer-drag.js';
 import { answersPlacing } from '../src/admin-station-template-layers.js';
-import { COMPONENT_KIND, createTemplateLibrary, elementsFrom, PAGE_KIND, relatedTemplates, sectionsFrom, templateFrom } from '../src/admin-station-template-library.js';
+import { COMPONENT_KIND, copyOfTemplate, createTemplateLibrary, elementsFrom, PAGE_KIND, relatedTemplates, sectionsFrom, templateFrom } from '../src/admin-station-template-library.js';
 import { renderTemplate } from '../src/website/render-template.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
 import { document, element } from './template-test-dom.mjs';
@@ -253,4 +253,59 @@ test('the Templates tab has the kind that is open first, then Components, then t
   assert.deepEqual(listed('footer'), [['Footer', 'a'], ['Components', 'b'], ['Header', 'de']]);
   // A kind with none of its own, and a page, start with Components.
   for (const open of ['hero', PAGE_KIND, null]) assert.deepEqual(listed(open).map(([title]) => title), ['Components', 'Header', 'Footer']);
+});
+
+test('a card renames, copies and deletes a stored template, and only what the host confirmed', async () => {
+  const adapter = createTestTemplateAdapter(storage());
+  const { editor, wrappers: [root] } = page();
+  addTemplateElement(root, 'text', 'Text');
+  const shell = {};
+  setTemplateAdapter(shell, adapter);
+  const library = createTemplateLibrary(shell);
+  const made = templateFrom(root, 'header', 'Landing');
+  await library.save(made);
+  await adapter.publish(made);
+  const copy = copyOfTemplate(made, 'Landing copy');
+  assert.equal(await library.save(copy), true);
+  // Its own identities throughout, and the same build.
+  assert.notEqual(copy.id, made.id);
+  assert.equal(idsOf(copy).some((id) => idsOf(made).includes(id)), false);
+  assert.deepEqual(copy.roots.map(shape), made.roots.map(shape));
+  await library.save({ ...made, name: 'Home' });
+  assert.deepEqual(library.templates('header').map(({ name }) => name), ['Home', 'Landing copy']);
+  // Deleted, it is gone from the host too, the published one with it.
+  assert.deepEqual([library.canRemove, await library.remove(made.id)], [true, true]);
+  assert.deepEqual(await adapter.load(made.id), { template: null, published: null });
+  const again = createTemplateLibrary(shell);
+  await again.load();
+  assert.deepEqual(again.templates().map(({ id }) => id), [copy.id]);
+  // Refused, or by a host that cannot delete, it stays.
+  const refusing = {};
+  setTemplateAdapter(refusing, { ...adapter, remove: async () => { throw new Error('no'); } });
+  const kept = createTemplateLibrary(refusing);
+  await kept.load();
+  assert.deepEqual([await kept.remove(copy.id), kept.templates().length], [false, 1]);
+  const { remove, ...without } = adapter;
+  const older = {};
+  setTemplateAdapter(older, without);
+  const unable = createTemplateLibrary(older);
+  assert.deepEqual([typeof remove, unable.canRemove, await unable.remove(copy.id)], ['function', false, false]);
+  // An open one takes the new name in, and what else changed in it stays unsaved.
+  const store = createTemplateStore(editor, adapter);
+  await store.persist('save');
+  addTemplateElement(root, 'div', 'Div');
+  store.rename('Main');
+  assert.deepEqual([readTemplate(editor).name, store.state().changed], ['Main', true]);
+  undoTemplateChange(editor);
+  assert.equal(store.state().changed, false);
+});
+
+test('a card has one three dots menu, and its trash can asks before it deletes', () => {
+  const card = read('card.js');
+  assert.match(card, /remove\.addEventListener\('click', \(\) => menu\.openAt\('Delete'\)\);/);
+  assert.match(card, /This cannot be undone\./);
+  assert.match(card, /remove\.disabled = !canDelete;/);
+  assert.match(read('shelf.js'), /wex-button wex-button--small wex-button--danger/);
+  // The menu may stand outside the card.
+  assert.doesNotMatch(read('editor.css'), /\.wex-admin-template-card \{[^}]*overflow/);
 });

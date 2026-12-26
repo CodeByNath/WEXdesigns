@@ -198,6 +198,11 @@ export function createTemplateStore(editor, adapter) {
         busy = false;
       }
     },
+    /** Takes in a name the template was given and stored with elsewhere, its card; what else is changed here stays unsaved. @param {string} name */
+    rename(name) {
+      editor.setAttribute('data-template-title', name);
+      if (saved) saved = { ...saved, name };
+    },
     /** Back to what was last saved; with nothing saved, to how it opened. */
     discard() {
       undoAllTemplateChanges(editor);
