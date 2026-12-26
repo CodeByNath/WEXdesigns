@@ -44,7 +44,7 @@ test('the shown device is what every div is drawn from, and nothing chosen is lo
 });
 
 test('every setting is per device but Element, Icon and Visibility', () => {
-  assert.equal(DEVICE_PROPERTIES.follow.length, 30);
+  assert.equal(DEVICE_PROPERTIES.follow.length, 32);
   assert.deepEqual(propertiesByDevice('all'), ['tag', 'icon']);
   assert.equal(attributeDevice(deviceAttribute('tablet', 'column-gap')), 'tablet');
   assert.equal(attributeDevice('data-template-tag'), null);

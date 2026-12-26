@@ -52,3 +52,13 @@ test('an Image holds a picture at a safe web address, and no other element does'
   assert.equal(found({ ...element('b', 'image'), content: { kind: 'static', text: 'Words' } }), 1);
   for (const src of ['blob:x', 'http://media.example/a.jpg', 'javascript:alert(1)']) assert.equal(accepts(template({ ...element('b', 'image'), content: { ...picture, image: { src, alt: '' } } })), false);
 });
+
+test('an Image keeps a typed width and height, each in its own units, and nothing else takes one', () => {
+  const found = (root) => unregisteredInTemplate(WexTemplateConfigurationSchema.parse(template(element('a', 'div', {}, [root]))), registration).length;
+  assert.equal(found(element('b', 'image', { desktop: { 'image-width': '320px', 'image-height': '120px' }, mobile: { 'image-width': '100pct' } })), 0);
+  assert.equal(found(element('b', 'image', { desktop: { 'image-height': '50pct' } })), 1);
+  assert.equal(found(element('b', 'image', { desktop: { 'image-width': '99999px' } })), 1);
+  assert.equal(found(element('b', 'image', { all: { 'image-width': '320px' } })), 1);
+  assert.equal(found(element('b', 'div', { desktop: { padding: '320px' } })), 1);
+  assert.equal(found(element('b', 'div', { desktop: { 'image-width': '320px' } })), 1);
+});

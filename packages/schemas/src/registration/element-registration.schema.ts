@@ -25,8 +25,14 @@ export const WexPropertyChoiceSchema = z.object({
 
 export const WexPropertyFamilySchema = z.enum(['element', 'typography', 'layout', 'spacing', 'colour', 'geometry', 'shadow', 'visibility']);
 
-/** Which shared control edits it. */
-export const WexPropertyControlSchema = z.enum(['dropdown', 'buttons', 'switch']);
+/** Which shared control edits it. A `size` is typed by the user, in one of the property's `units`, and has no choices. */
+export const WexPropertyControlSchema = z.enum(['dropdown', 'buttons', 'switch', 'size']);
+
+/** What a typed size is counted in: pixels, or a percentage of the room there is. */
+export const WexPropertyUnitSchema = z.enum(['px', 'pct']);
+
+/** The largest number a typed size may have, by its unit. */
+export const WEX_PROPERTY_SIZE_MAX = Object.freeze({ px: 9999, pct: 100 });
 
 /**
  * How it differs by device: `follow`, a smaller device follows the wider one until it has a choice of its own; `separate`,
@@ -46,9 +52,13 @@ export const WexPropertyRegistrationSchema = z.object({
   addedColours: z.literal(true).optional(),
   /** The choice it is the same as with nothing chosen, where that sets limits. */
   base: CodeSchema.optional(),
-  choices: z.array(WexPropertyChoiceSchema).min(1)
+  /** What a typed size may be counted in, the first one unless another is picked. */
+  units: z.array(WexPropertyUnitSchema).min(1).optional(),
+  choices: z.array(WexPropertyChoiceSchema)
     .refine((choices) => new Set(choices.map(({ code }) => code)).size === choices.length, 'Choice codes must be unique.'),
 }).strict()
+  .refine(({ control, choices, units }) => (control === 'size' ? choices.length === 0 && Boolean(units) : choices.length > 0 && !units),
+    'A size has units and no choices; every other property has choices and no units.')
   // Its first choice is on, and is what it has with nothing chosen.
   .refine(({ control, choices }) => control !== 'switch' || choices.length === 2, 'A switch has two choices.')
   .refine(({ base, choices }) => !base || choices.some(({ code }) => code === base), 'The base is one of its choices.')
@@ -94,11 +104,20 @@ export const WexElementRegistrationSchema = z.object({
   }
 });
 
+export type WexPropertyUnit = z.infer<typeof WexPropertyUnitSchema>;
 export type WexPropertyChoice = z.infer<typeof WexPropertyChoiceSchema>;
 export type WexPropertyRegistration = z.infer<typeof WexPropertyRegistrationSchema>;
 export type WexElementTab = z.infer<typeof WexElementTabSchema>;
 export type WexElementDefinition = z.infer<typeof WexElementDefinitionSchema>;
 export type WexElementRegistration = z.infer<typeof WexElementRegistrationSchema>;
+
+/** A typed size as it is kept, `320px` or `50pct`, or null when it is no whole number from 1 to its unit's largest. */
+export function parsePropertySize(code: string | null): { amount: number; unit: WexPropertyUnit } | null {
+  const [, digits, unit] = /^([1-9]\d{0,3})(px|pct)$/.exec(code ?? '') ?? [];
+  const known = WexPropertyUnitSchema.safeParse(unit);
+  if (!known.success || Number(digits) > WEX_PROPERTY_SIZE_MAX[known.data]) return null;
+  return { amount: Number(digits), unit: known.data };
+}
 
 /**
  * What may be chosen for a property of an element while its others are what `chosen` says, null for nothing: the property's

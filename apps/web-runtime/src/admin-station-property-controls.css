@@ -1,5 +1,88 @@
 /* The shared property controls (`admin-station-property-controls.js`, ADR 0046); the buttons and the switch are the Editor's own. */
 
+/* A size: its slider, then the number's field (Owner-directed, 26 December 2026). */
+.wex-admin-property-size {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wex-space-12);
+  min-inline-size: 0;
+}
+
+/* A thin line with the Editor's selected look as its knob; pressed and focused as the Editor's Width bar. */
+.wex-admin-property-size__slider {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--wex-space-24);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.wex-admin-shell .wex-admin-property-size__slider:focus-visible { outline: none; }
+
+.wex-admin-property-size__slider::-webkit-slider-runnable-track {
+  block-size: var(--wex-space-4);
+  border-radius: var(--wex-radius-small);
+  background: var(--wex-color-border-subtle);
+}
+
+.wex-admin-property-size__slider::-moz-range-track {
+  block-size: var(--wex-space-4);
+  border-radius: var(--wex-radius-small);
+  background: var(--wex-color-border-subtle);
+}
+
+.wex-admin-property-size__slider::-webkit-slider-thumb {
+  box-sizing: border-box;
+  inline-size: var(--wex-space-16);
+  block-size: var(--wex-space-16);
+  margin-block-start: calc((var(--wex-space-4) - var(--wex-space-16)) / 2);
+  border: var(--wex-tab-navigation-editor-border-width) solid var(--wex-tab-navigation-editor-selected-border-color);
+  border-radius: 50%;
+  background: var(--wex-tab-navigation-editor-selected-background);
+  box-shadow: var(--wex-tab-navigation-editor-selected-shadow);
+  appearance: none;
+}
+
+.wex-admin-property-size__slider::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: var(--wex-space-16);
+  block-size: var(--wex-space-16);
+  border: var(--wex-tab-navigation-editor-border-width) solid var(--wex-tab-navigation-editor-selected-border-color);
+  border-radius: 50%;
+  background: var(--wex-tab-navigation-editor-selected-background);
+  box-shadow: var(--wex-tab-navigation-editor-selected-shadow);
+}
+
+.wex-admin-property-size__slider:active::-webkit-slider-thumb { background: var(--wex-button-neutral-background-pressed); }
+.wex-admin-property-size__slider:active::-moz-range-thumb { background: var(--wex-button-neutral-background-pressed); }
+
+.wex-admin-property-size__slider:focus-visible::-webkit-slider-thumb {
+  outline: var(--wex-tab-navigation-editor-focus-outer-width) solid var(--wex-tab-navigation-editor-focus-color);
+}
+
+.wex-admin-property-size__slider:focus-visible::-moz-range-thumb {
+  outline: var(--wex-tab-navigation-editor-focus-outer-width) solid var(--wex-tab-navigation-editor-focus-color);
+}
+
+/* Its unit, at the end of the name's line: the small dropdown without its field. */
+.wex-admin-property-unit { justify-self: end; }
+
+.wex-admin-property-select.wex-admin-property-unit {
+  inline-size: auto;
+  border-color: transparent;
+  background: transparent;
+}
+
+.wex-admin-property-unit > .wex-admin-property-select__trigger { padding-inline: var(--wex-space-8) 0; }
+
+.wex-admin-property-unit > .wex-admin-property-select__menu {
+  inset-inline: auto 0;
+  inline-size: max-content;
+}
+
 /* The Search Input Small's field, whose value is a button over the whole of it. */
 .wex-admin-property-select {
   padding-inline: 0;

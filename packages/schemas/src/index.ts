@@ -112,8 +112,10 @@ export {
 } from './forms/foundation-profile.schema.js';
 export {
   allowedPropertyChoices,
+  parsePropertySize,
   WEX_ADDED_COLOUR_PREFIX,
   WEX_ELEMENT_REGISTRATION_SCHEMA,
+  WEX_PROPERTY_SIZE_MAX,
   WexElementDefinitionSchema,
   WexElementRegistrationSchema,
   WexElementTabSchema,
@@ -122,11 +124,13 @@ export {
   WexPropertyDevicesSchema,
   WexPropertyFamilySchema,
   WexPropertyRegistrationSchema,
+  WexPropertyUnitSchema,
   type WexElementDefinition,
   type WexElementRegistration,
   type WexElementTab,
   type WexPropertyChoice,
   type WexPropertyRegistration,
+  type WexPropertyUnit,
 } from './registration/element-registration.schema.js';
 export {
   unregisteredInTemplate,

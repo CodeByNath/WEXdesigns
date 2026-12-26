@@ -39,6 +39,15 @@
   gap: var(--wex-space-12);
 }
 
+/* A size has two lines: its name and unit, then its slider and field over the whole width (Owner-directed, 26 December 2026). */
+.wex-admin-template-property[data-property-size] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: var(--wex-button-small-target-size) auto;
+  row-gap: 0;
+}
+
+.wex-admin-template-property[data-property-size] > .wex-admin-property-size { grid-column: 1 / -1; }
+
 /* As the Editor narrows, a track of buttons takes room from its short name, so the Editor still narrows as far as before. */
 .wex-admin-template-property:has(> .wex-admin-editor-control) {
   grid-template-columns: minmax(min-content, 2fr) minmax(min-content, 3fr);
@@ -172,7 +181,7 @@
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-align-self="end"] { align-self: flex-end; }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-align-self="stretch"] { align-self: stretch; }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element):not([data-template-direction^="row"]) > .wex-admin-template-body-element[data-template-align-self] { margin-inline: 0; }
-:is(.wex-admin-template-canvas, .wex-admin-template-body-element):not([data-template-direction^="row"]) > .wex-admin-template-body-element[data-template-align-self="stretch"]:not([data-template-width]) { inline-size: auto; }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element):not([data-template-direction^="row"]) > .wex-admin-template-body-element[data-template-align-self="stretch"]:not([data-template-width], [data-template-image-width]) { inline-size: auto; }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-flex-size="none"] { flex: 0 0 auto; }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-flex-size="grow"] { flex: 1 1 auto; }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { WEX_ELEMENT_REGISTRATION_SCHEMA, WexElementRegistrationSchema } from '../dist/index.js';
+import { parsePropertySize, WEX_ELEMENT_REGISTRATION_SCHEMA, WexElementRegistrationSchema } from '../dist/index.js';
 
 const padding = { id: 'padding', family: 'spacing', name: 'Padding', control: 'dropdown', devices: 'follow', choices: [{ code: '8', name: '8', token: '--wex-space-8' }] };
 const div = { type: 'div', name: 'Div', children: ['div'], sections: [{ tab: 'settings', title: 'Content', properties: ['padding'] }] };
@@ -34,4 +34,16 @@ test('a choice names a WEX token, never a value, and Default is no choice', () =
   assert.equal(accepts([padding, role('8')], [div]), true);
   assert.equal(accepts([padding, role('9')], [div]), false);
   assert.equal(accepts([{ ...padding, base: '9' }], [div]), false);
+});
+
+test('a size is typed in registered units and has no choices, and only a size does', () => {
+  const size = { ...padding, control: 'size', units: ['px', 'pct'], choices: [] };
+  assert.equal(accepts([size], [div]), true);
+  assert.equal(accepts([{ ...size, units: undefined }], [div]), false);
+  assert.equal(accepts([{ ...size, choices: padding.choices }], [div]), false);
+  assert.equal(accepts([{ ...padding, units: ['px'] }], [div]), false);
+  assert.equal(accepts([{ ...padding, choices: [] }], [div]), false);
+  assert.deepEqual(parsePropertySize('320px'), { amount: 320, unit: 'px' });
+  assert.deepEqual(parsePropertySize('100pct'), { amount: 100, unit: 'pct' });
+  for (const wrong of [null, '', '0px', '10000px', '101pct', '1.5px', '-1px', '10', '10em', '50%']) assert.equal(parsePropertySize(wrong), null, String(wrong));
 });

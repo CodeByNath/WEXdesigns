@@ -51,9 +51,18 @@ Heading Large (Owner-directed, 26 December 2026), and an empty Text shows "This 
 Owner-directed, 26 December 2026. Each is as large as its picture or icon, so what it shares with a div (Radius, Shadow, Border,
 Background, Padding) goes around that.
 
-- Image: its picture and Alt text are `content`, the same on all devices; then Width, Shape (Original, 1:1, 4:3, 16:9), Fit, Radius,
+- Image: its picture and Alt text are `content`, the same on all devices; then Width, Height, Shape (Original, 1:1, 4:3, 16:9), Fit, Radius,
   Shadow and Border. With a Shape and no Fit it is Cover. The shapes have no WEX token: they are the browser's aspect ratio.
-- The picture's field is the service Media editor's, unchanged. WEX stores no files: one chosen from the device is shown and
+- Width and Height are typed by the user (Owner-directed, 26 December 2026, replacing Full width, 1440 and 1200), with none to begin
+  with: the picture then has its own size, never wider than the room there is. Width is in px or %, Height in px, whole numbers, each
+  per device. With only one of them the picture keeps its proportions.
+- They are the first properties with the `size` control: it names `units` and has no choices. What is typed is kept as `320px`
+  or `50pct`, the one visual value WEX keeps, and is handed to the stylesheet as a property once it is checked.
+- A size is shown after the Owner's Elementor reference (26 December 2026): its name with the unit at the end, a small dropdown
+  where there is more than one, and below them a slider with the number's field. The slider ends at 1440 px, WEX's widest page width, or 100%;
+  up to 9999 px can be typed. At its start nothing is set.
+- The picture is chosen from one wide preview, after the same reference: the picture, or the placeholder, is the button, and Remove
+  stands at the end of its name. Behind it the field is the service Media editor's, unchanged. WEX stores no files: one chosen from the device is shown and
   the Editor says it is not saved; the host stores it and hands back its https address (`studio-host/README.md`).
 - Icon: any of the Studio's own outline icons, the same on all devices; then Size (14 to 32), Align, Colour, Background, Padding
   and Radius. With nothing chosen it is the star at 24 in the theme's text colour.
@@ -75,6 +84,6 @@ before Visibility, registered once and shared. It says how the element sits amon
 - Which HTML tag a published Text gets, links, and marking single words.
 
 - The Foundation page reading the registration. Until then a test keeps its colour and width names the same.
-- Editable scopes for a property, an Image's or Icon's link, and widths for an Image below 1200.
+- Editable scopes for a property, an Image's or Icon's link, and an Image's caption and resolution.
 - CSS kits. The rules that draw each choice are still written by hand in `admin-station-template-properties.css`; a test
   checks every choice has one that uses its registered token.

@@ -1,10 +1,11 @@
 import { z } from 'zod';
 
-import { allowedPropertyChoices, WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
+import { allowedPropertyChoices, parsePropertySize, WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
 
 /**
  * WEX Template configuration v1: one website part as WEX keeps it, its elements in order and what was chosen for each. A
- * setting that is absent inherits. It holds registered choices by code, never a visual value, a token's value or CSS. The
+ * setting that is absent inherits. It holds registered choices by code, and a size the user typed (`320px`, `50pct`) where one is
+ * registered, never a token's value or CSS. The
  * host supplies the storage adapter; WEX owns this record.
  */
 export const WEX_TEMPLATE_CONFIGURATION_SCHEMA = 'wex-template-configuration@1';
@@ -97,7 +98,8 @@ export function unregisteredInTemplate(configuration: WexTemplateConfiguration, 
     const chosen = Object.entries(settings).flatMap(([scope, choices]) => Object.entries(choices).flatMap(([name, code]) => {
       const property = own.has(name) ? properties.get(name) : undefined;
       const known = allowedPropertyChoices(registration, type, name, onDevice(scope)).some((choice) => choice.code === code)
-        || (property?.addedColours && code.startsWith(WEX_ADDED_COLOUR_PREFIX));
+        || (property?.addedColours && code.startsWith(WEX_ADDED_COLOUR_PREFIX))
+        || (own.has(name) && property?.units?.some((unit) => unit === parsePropertySize(code)?.unit));
       const allowed = property && known && (property.devices === 'all') === (scope === 'all');
       return allowed ? [] : [`${id}: ${scope} ${name} ${code}`];
     }));

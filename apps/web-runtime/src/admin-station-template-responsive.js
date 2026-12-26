@@ -37,6 +37,13 @@ export function valueOnDevice(field, property, device) {
   return value !== null || !wider ? { value, from: device } : valueOnDevice(field, property, wider);
 }
 
+/** What a property has on a device with nothing of its own there. @param {Element} field @param {string} property
+ * @param {TemplateDevice} device */
+export function followedOnDevice(field, property, device) {
+  const wider = FOLLOWS[device];
+  return wider ? valueOnDevice(field, property, wider).value : null;
+}
+
 /** Shows `editor`'s elements as they are on `device`. @param {Element} editor
  * @param {{ follow: ReadonlyArray<string>, separate: ReadonlyArray<string> }} properties @param {TemplateDevice} device */
 export function showTemplateDevice(editor, { follow, separate }, device) {

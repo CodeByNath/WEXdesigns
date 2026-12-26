@@ -5,7 +5,7 @@
   background: transparent;
 }
 
-.wex-admin-template-body-element[data-template-element="image"][data-template-image]:not([data-template-width]) {
+.wex-admin-template-body-element[data-template-element="image"][data-template-image]:not([data-template-image-width]) {
   inline-size: fit-content;
   max-inline-size: 100%;
 }
@@ -21,8 +21,20 @@
   object-fit: cover;
 }
 
-.wex-admin-template-body-element[data-template-element="image"][data-template-width] > .wex-admin-template-picture {
+/* The width and height the user typed (`showSizes`), never wider than the room there is. With only one of them the picture keeps
+ * its own proportions, or its Shape's. */
+.wex-admin-template-body-element[data-template-element="image"][data-template-image-width] {
+  inline-size: var(--wex-admin-template-image-width);
+  max-inline-size: 100%;
+}
+
+.wex-admin-template-body-element[data-template-element="image"][data-template-image-width] > :is(.wex-admin-template-picture, .wex-admin-template-body-element__placeholder) {
+  box-sizing: border-box;
   inline-size: 100%;
+}
+
+.wex-admin-template-body-element[data-template-element="image"][data-template-image-height] > :is(.wex-admin-template-picture, .wex-admin-template-body-element__placeholder) {
+  block-size: var(--wex-admin-template-image-height);
 }
 
 /* The placeholder picture, after the Owner's Elementor reference: a landscape as wide as there is room, in the template cards'
@@ -99,6 +111,55 @@
 .wex-admin-template-image-content {
   display: grid;
   gap: var(--wex-space-12);
+}
+
+/* The service's field, drawn as one wide preview after the Owner's Elementor reference: its name, with Remove at the end, then
+ * the picture, which chooses another when pressed. */
+.wex-admin-template-image-content > .wex-admin-image-field {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: var(--wex-button-small-target-size) auto;
+  align-items: center;
+  gap: 0;
+}
+
+.wex-admin-template-image-content__name {
+  margin: 0;
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-template-image-content .wex-admin-image-field__images { justify-self: end; }
+.wex-admin-template-image-content .wex-admin-image-field__item > .wex-admin-product-media__image { display: none; }
+
+.wex-admin-template-image-content > .wex-admin-image-field.wex-admin-field-repeater > .wex-admin-image-field__actions {
+  display: grid;
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+.wex-admin-template-image-content__preview {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 21 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+  background: var(--wex-color-light-grey);
+  color: var(--wex-color-light);
+  cursor: pointer;
+}
+
+.wex-admin-shell .wex-admin-template-image-content__preview:focus-visible {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
+}
+
+.wex-admin-template-image-content__preview > :is(svg, img) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
 }
 
 .wex-admin-template-image-content__note {

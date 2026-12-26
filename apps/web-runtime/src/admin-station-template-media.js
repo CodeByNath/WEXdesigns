@@ -1,8 +1,9 @@
-import { WEX_TEMPLATE_ALT_MAX, WexTemplateImageSchema } from '@weerax/schemas';
+import { parsePropertySize, WEX_TEMPLATE_ALT_MAX, WexTemplateImageSchema } from '@weerax/schemas';
 import { registeredElement } from './admin-station-element-registration.js';
 import { ADMIN_MEDIA_FILES_EVENT, ADMIN_MEDIA_PICK_EVENT, createImageField, imageFieldImages } from './admin-station-image-field.js';
 import { createOutlinedField } from './admin-station-outlined-field.js';
 import { createSystemIcon, systemIconNames } from './admin-station-system-icons.js';
+import { createPlaceholderPicture } from './admin-station-template-placeholder-picture.js';
 import { templateElementType } from './admin-station-template-elements.js';
 import { endTyping, trackPropertyChange, trackTyping } from './admin-station-template-history.js';
 
@@ -64,6 +65,7 @@ export function createImageContent(document, field) {
         };
       });
     }
+    showAsPreview(image, picture);
     box.replaceChildren(image);
     if (!picture) return;
     if (!storableImage(field)) {
@@ -88,11 +90,47 @@ export function createImageContent(document, field) {
   return box;
 }
 
+/** The field as one wide preview, after the Owner's Elementor reference (26 December 2026): its add action holds the picture, or
+ * the placeholder's, and chooses another; Remove stands at the end of its name. @param {HTMLElement} image @param {Picture | null} picture */
+function showAsPreview(image, picture) {
+  const { ownerDocument: document } = image;
+  const title = image.querySelector('.wex-admin-field-repeater__title');
+  if (title) {
+    title.className = 'wex-admin-template-image-content__name wex-type-body-small-regular';
+    title.textContent = 'Choose image';
+  }
+  const add = image.querySelector('[data-image-add]');
+  if (!add) return;
+  add.className = 'wex-admin-template-image-content__preview';
+  add.setAttribute('aria-label', picture ? 'Choose another image' : 'Choose image');
+  if (!picture) { add.replaceChildren(createPlaceholderPicture(document)); return; }
+  const shown = document.createElement('img');
+  shown.src = picture.src;
+  shown.alt = '';
+  add.replaceChildren(shown);
+}
+
+/** An Image's typed sizes, each with what it is handed to the stylesheet as; without one there is no property. */
+const SIZES = /** @type {const} */ ([
+  ['data-template-image-width', '--wex-admin-template-image-width'], ['data-template-image-height', '--wex-admin-template-image-height'],
+]);
+
+/** @param {Element} field */
+function showSizes(field) {
+  const { style } = /** @type {HTMLElement} */ (field);
+  for (const [attribute, handed] of SIZES) {
+    const size = parsePropertySize(field.getAttribute(attribute));
+    if (size) style.setProperty(handed, `${size.amount}${size.unit === 'pct' ? '%' : 'px'}`);
+    else style.removeProperty(handed);
+  }
+}
+
 /** Shows every Image's picture and every Icon's icon. @param {Element} editor */
 export function showTemplateMedia(editor) {
   for (const field of editor.querySelectorAll('[data-template-element]')) {
     const document = field.ownerDocument;
     if (holdsImage(field)) {
+      showSizes(field);
       const picture = templateImage(field);
       let shown = field.querySelector(':scope > .wex-admin-template-picture');
       if (!picture) { shown?.remove(); continue; }

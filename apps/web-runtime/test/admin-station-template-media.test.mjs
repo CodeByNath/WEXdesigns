@@ -12,14 +12,16 @@ const sections = (type) => [...registeredSections(type, 'settings'), ...register
 
 function node(values = {}) {
   const held = new Map(Object.entries(values));
+  const drawn = new Map();
   return {
+    drawn, style: { setProperty: (name, value) => { drawn.set(name, value); }, removeProperty: (name) => { drawn.delete(name); } },
     children: [], getAttribute: (name) => held.get(name) ?? null, setAttribute: (name, value) => { held.set(name, value); },
     append(child) { this.children.push(child); }, replaceChildren(...next) { this.children = next; }, remove() { this.removed = true; },
   };
 }
 
 test('Image and Icon have their settings, each choice with a rule of its own', () => {
-  assert.deepEqual(sections('image'), [['Content', 'Width', 'Shape', 'Fit'], ['Appearance', 'Radius', 'Shadow'], ['Border', 'Width', 'Colour'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
+  assert.deepEqual(sections('image'), [['Content', 'Width', 'Height', 'Shape', 'Fit'], ['Appearance', 'Radius', 'Shadow'], ['Border', 'Width', 'Colour'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
   assert.deepEqual(sections('icon'), [['Content', 'Icon', 'Size', 'Align'], ['Appearance', 'Colour', 'Background', 'Padding', 'Radius'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
   assert.equal(registeredElement('image').content, 'image');
   for (const { id, choices } of ['image', 'icon'].flatMap(registeredProperties).filter(({ devices }) => devices === 'follow')) {
@@ -57,4 +59,30 @@ test('the picture and the icon chosen are shown', () => {
   showTemplateMedia(editor);
   assert.equal(image.children[0].removed, true);
   assert.equal(holder.getAttribute('data-icon'), 'star');
+});
+
+test('an Image has only the width and height the user typed, and none to begin with', () => {
+  const [width, height] = ['image-width', 'image-height'].map((id) => registeredProperties('image').find((property) => property.id === id));
+  assert.deepEqual([width.units, height.units, width.choices, height.choices, width.devices], [['px', 'pct'], ['px'], [], [], 'follow']);
+  const image = node({ 'data-template-element': 'image' });
+  Object.assign(image, { querySelector: () => null });
+  const show = () => { showTemplateMedia({ querySelectorAll: () => [image] }); return [...image.drawn.values()]; };
+  assert.deepEqual(show(), []);
+  image.setAttribute('data-template-image-width', '50pct');
+  image.setAttribute('data-template-image-height', '120px');
+  assert.deepEqual(show(), ['50%', '120px']);
+  // What is no size is never handed to the stylesheet.
+  image.setAttribute('data-template-image-width', '50%;color:red');
+  assert.deepEqual(show(), ['120px']);
+  for (const side of ['width', 'height']) assert.ok(css.includes(`var(--wex-admin-template-image-${side})`), side);
+});
+
+test('a size is a slider with a field and its unit, and the picture is chosen from a wide preview', () => {
+  const controls = read('admin-station-property-controls.js');
+  assert.match(controls, /slider\.type = 'range'/);
+  assert.match(controls, /SLIDER_END = Object\.freeze\(\{ px: 1440, pct: 100 \}\)/);
+  assert.match(controls, /createSizeField[\s\S]*smallSelect\(document, `\$\{label\} unit`/);
+  assert.match(read('admin-station-property-controls.css'), /property-size__slider::-webkit-slider-thumb \{[^}]*--wex-tab-navigation-editor-selected-background/);
+  assert.match(shared, /\[data-property-size\] > \.wex-admin-property-size \{ grid-column: 1 \/ -1; \}/);
+  assert.match(css, /image-content__preview \{[^}]*aspect-ratio: 21 \/ 9/);
 });

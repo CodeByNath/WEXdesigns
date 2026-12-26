@@ -1,3 +1,4 @@
+import { parsePropertySize, WEX_PROPERTY_SIZE_MAX } from '@weerax/schemas';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
 /**
@@ -5,9 +6,11 @@ import { createSystemIcon } from './admin-station-system-icons.js';
  * edited. They show a value and tell which choice was made; what is kept, and where, is for the surface that uses them. Few
  * short choices are buttons on the Editor track, as the Editor's own controllers; more are a small dropdown, the Search Input
  * Small's field with the Dropdown Menu Small; a switch is the Editor's own On / Off switch, whose look is
- * `admin-station-field-status.css`, with its choices as the words.
+ * `admin-station-field-status.css`, with its choices as the words; a size is a slider with the
+ * Search Input Small's field to type in.
  * @typedef {import('@weerax/schemas').WexPropertyChoice} Choice
  * @typedef {import('@weerax/schemas').WexPropertyRegistration} Property
+ * @typedef {import('@weerax/schemas').WexPropertyUnit} Unit
  * @typedef {import('./admin-station-system-icons.js').SystemIconName} SystemIconName
  */
 /** Nothing chosen. */
@@ -51,6 +54,89 @@ function createSwitch(document, label, [on, off], value, onChoose) {
   button.append(word, knob);
   button.addEventListener('click', () => onChoose(isOn ? off?.code ?? null : null));
   return button;
+}
+
+/** The units, as they are written on screen. @type {Readonly<Record<Unit, string>>} */
+const UNIT_NAMES = Object.freeze({ px: 'px', pct: '%' });
+
+/** Where the slider ends: WEX's widest page width, or the whole room. A larger number of pixels can be typed. */
+const SLIDER_END = Object.freeze({ px: 1440, pct: 100 });
+
+/**
+ * A size, a whole number the user slides or types (Owner-directed, 26 December 2026): `units` stands beside its name, a small
+ * dropdown where there is more than one, and `line` below them is the slider with the number's field. Empty, or the slider at its start, is
+ * nothing chosen: it then shows in grey `otherwise`, the size it follows, or Auto. It is never drawn again while it is in use.
+ * @param {Document} document @param {ReadonlyArray<Unit>} units
+ * @param {{ label: string, value: string | null, otherwise: string | null, onType: (code: string | null) => void, onTyped: () => void }} state
+ * @returns {{ units: HTMLElement, line: HTMLElement }}
+ */
+export function createSizeField(document, units, { label, value, otherwise, onType, onTyped }) {
+  const own = parsePropertySize(value);
+  const followed = parsePropertySize(otherwise);
+  let unit = own?.unit ?? followed?.unit ?? units[0] ?? 'px';
+  const line = document.createElement('div');
+  line.className = 'wex-admin-property-size';
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.className = 'wex-admin-property-size__slider';
+  slider.min = '0';
+  slider.step = '1';
+  const field = document.createElement('div');
+  field.className = 'wex-search-input wex-search-input--small';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.autocomplete = 'off';
+  input.value = own ? String(own.amount) : '';
+  field.append(input);
+  line.append(slider, field);
+  /** Its names, its grey value and where the slider stands, for the number and the unit it has now. */
+  const refresh = () => {
+    const inUnit = `in ${unit === 'px' ? 'pixels' : 'percent'}`;
+    input.setAttribute('aria-label', `${label}, ${inUnit}`);
+    input.placeholder = followed ? `${followed.amount}${followed.unit === unit ? '' : UNIT_NAMES[followed.unit]}` : 'Auto';
+    slider.setAttribute('aria-label', `${label} slider, ${inUnit}`);
+    slider.setAttribute('aria-valuetext', input.value ? `${input.value}${UNIT_NAMES[unit]}` : `${input.placeholder}, not set here`);
+    slider.max = String(SLIDER_END[unit]);
+    slider.value = input.value || (followed?.unit === unit ? String(followed.amount) : '0');
+    line.toggleAttribute('data-size-unset', !input.value);
+  };
+  /** @param {string} typed */
+  const set = (typed) => {
+    const amount = Math.min(Number(typed.replace(/\D/g, '').slice(0, 4)), WEX_PROPERTY_SIZE_MAX[unit]);
+    input.value = amount ? String(amount) : '';
+    onType(amount ? `${amount}${unit}` : null);
+  };
+  input.addEventListener('input', () => { set(input.value); refresh(); });
+  input.addEventListener('blur', onTyped);
+  // Under the pointer the slider stays where it is; let go at its start, it goes to what it follows.
+  slider.addEventListener('input', () => { set(slider.value); line.toggleAttribute('data-size-unset', !input.value); });
+  slider.addEventListener('change', () => { onTyped(); refresh(); });
+  slider.addEventListener('blur', onTyped);
+  const drawUnit = () => {
+    refresh();
+    if (units.length < 2) {
+      const word = document.createElement('span');
+      word.className = 'wex-admin-property-unit wex-type-body-small-regular';
+      word.setAttribute('aria-hidden', 'true');
+      word.textContent = UNIT_NAMES[unit];
+      return word;
+    }
+    const select = smallSelect(document, `${label} unit`, units.map((code) => ({ code, name: UNIT_NAMES[code] })), unit, (code) => {
+      if (code !== unit) {
+        onTyped();
+        unit = /** @type {Unit} */ (code);
+        if (input.value) set(input.value);
+        onTyped();
+      }
+      const next = drawUnit();
+      select.replaceWith(next);
+      next.querySelector('button')?.focus();
+    }, '');
+    select.classList.add('wex-admin-property-unit');
+    return select;
+  };
+  return { units: drawUnit(), line };
 }
 
 /** The choices as buttons, all in view. @param {Document} document @param {string} label @param {ReadonlyArray<Choice>} choices

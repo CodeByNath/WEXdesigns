@@ -1,11 +1,11 @@
 import { registeredSections } from './admin-station-element-registration.js';
-import { createChoiceButtons, createPropertyControl } from './admin-station-property-controls.js';
+import { createChoiceButtons, createPropertyControl, createSizeField } from './admin-station-property-controls.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
 import { templateElementType } from './admin-station-template-elements.js';
-import { trackPropertyChange } from './admin-station-template-history.js';
+import { endTyping, trackPropertyChange, trackTyping } from './admin-station-template-history.js';
 import { createImageContent, holdsImage } from './admin-station-template-media.js';
-import { settingAttribute, valueOnDevice } from './admin-station-template-responsive.js';
+import { followedOnDevice, settingAttribute, valueOnDevice } from './admin-station-template-responsive.js';
 import { choicesOnDevice, createTextField, holdsText } from './admin-station-template-text.js';
 
 /**
@@ -29,18 +29,40 @@ function withAdded(property, added, value) {
   return { ...property, choices };
 }
 
-/** A row, drawn again after each choice, and with it the others in `drawn` when the choice limits theirs. `state` gives the
- * control's value, what it follows and, where its choices are limited, those it has.
- * @param {Document} document @param {Element} field @param {Property} property @param {string} name @param {string} label
- * @param {string} attribute @param {() => { value: string | null, follows: string, choices?: Choice[] }} state
- * @param {Set<() => void>} drawn @param {ReadonlyArray<Choice>} [added] */
-function propertyRow(document, field, property, name, label, attribute, state, drawn, added = []) {
+/** @param {Document} document @param {Property} property @param {string} name */
+function namedRow(document, property, name) {
   const row = document.createElement('div');
   row.className = 'wex-admin-template-property';
   row.dataset.templateProperty = property.id;
   const text = document.createElement('span');
   text.className = 'wex-type-body-small-regular';
   text.textContent = name;
+  row.append(text);
+  return { row, text };
+}
+
+/** A size's row. What is typed in one go is one step back, as a Text's words.
+ * @param {Document} document @param {Element} field @param {TemplateDevice} device @param {Property} property */
+function sizeRow(document, field, device, property) {
+  const { id, name, label = name, units = [] } = property;
+  const attribute = settingAttribute(property, device);
+  const { row } = namedRow(document, property, name);
+  row.dataset.propertySize = '';
+  const size = createSizeField(document, units, {
+    label, value: field.getAttribute(attribute), otherwise: followedOnDevice(field, id, device),
+    onType: (code) => trackTyping(field, attribute, code), onTyped: () => endTyping(field),
+  });
+  row.append(size.units, size.line);
+  return row;
+}
+
+/** A row, drawn again after each choice, and with it the others in `drawn` when the choice limits theirs. `state` gives the
+ * control's value, what it follows and, where its choices are limited, those it has.
+ * @param {Document} document @param {Element} field @param {Property} property @param {string} name @param {string} label
+ * @param {string} attribute @param {() => { value: string | null, follows: string, choices?: Choice[] }} state
+ * @param {Set<() => void>} drawn @param {ReadonlyArray<Choice>} [added] */
+function propertyRow(document, field, property, name, label, attribute, state, drawn, added = []) {
+  const { row, text } = namedRow(document, property, name);
   const draw = () => {
     const { value, follows, choices = property.choices } = state();
     row.toggleAttribute('data-template-follows', follows !== '');
@@ -64,6 +86,7 @@ function propertyRow(document, field, property, name, label, attribute, state, d
  * @param {ReadonlyArray<Choice>} added @param {Set<() => void>} drawn */
 function propertyRows(document, field, device, property, added, drawn) {
   const { id, name, label = name, devices, choices } = property;
+  if (property.control === 'size') return [sizeRow(document, field, device, property)];
   if (devices === 'separate') {
     return TEMPLATE_DEVICES.map(([each, , eachName]) => {
       const attribute = settingAttribute(property, each);

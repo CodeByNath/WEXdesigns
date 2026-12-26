@@ -185,3 +185,18 @@ test('a stored template that cannot be read, or came after a change, is never wr
     assert.equal(root.getAttribute(padding), '8');
   }
 });
+
+test('an Image\'s typed width and height are saved for their device and open again', async () => {
+  const kept = storage();
+  const first = header();
+  const image = addTemplateElement(first.root, 'image', 'Image');
+  const store = createTemplateStore(first.editor, createTestTemplateAdapter(kept));
+  await store.load();
+  trackPropertyChange(image, deviceAttribute('desktop', 'image-width'), '320px');
+  trackPropertyChange(image, deviceAttribute('desktop', 'image-height'), '120px');
+  trackPropertyChange(image, deviceAttribute('mobile', 'image-width'), '100pct');
+  assert.equal((await store.persist('save')).ok, true);
+  const second = header();
+  assert.equal(await createTemplateStore(second.editor, createTestTemplateAdapter(kept)).load(), true);
+  assert.deepEqual(readTemplate(second.editor).root.children[0].settings, { desktop: { 'image-width': '320px', 'image-height': '120px' }, mobile: { 'image-width': '100pct' } });
+});
