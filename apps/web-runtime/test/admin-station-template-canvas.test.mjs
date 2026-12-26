@@ -224,6 +224,13 @@ test('while an element is edited, a dropdown under the heading holds the whole l
   // The existing select and its menu.
   assert.match(picker, /'wex-admin-outlined-field wex-admin-choice-field wex-admin-template-layer-picker'/);
   assert.match(picker, /'wex-dropdown-menu--default wex-admin-choice-field__menu'/);
+  // What holds elements has Layers' plus there too, and the element added is edited.
+  assert.match(picker, /if \(holdsTemplateElements\(field\)\) row\.append\(\.\.\.plusFor\(field, label, row\)\);/);
+  assert.match(picker, /createTemplateElementMenu\(document, \(\) => field, plus, row,/);
+  assert.match(picker, /onPick\(element\);/);
+  // Escape closes only the elements, then the dropdown.
+  assert.match(read('element-menu.js'), /event\.preventDefault\(\); toggle\.focus\(\); close\(\);/);
+  assert.match(picker, /menu\.hidden \|\| event\.defaultPrevented/);
   assert.match(read('layer-picker.css'), /inline-size: 100%;/);
   assert.match(read('layer-picker.css'), /background: var\(--wex-search-input-default-background\);/);
   // The layer it shows is the selected layer's blue, not its chevron.

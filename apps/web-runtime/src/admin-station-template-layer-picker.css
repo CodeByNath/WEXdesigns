@@ -39,7 +39,23 @@
   scrollbar-width: none;
 }
 
+/* A layer, its plus at the end, and under both the elements the plus opens. */
+.wex-admin-template-layer-picker__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: none;
+}
+
+.wex-admin-template-layer-picker__row > .wex-admin-template-element-menu {
+  position: static;
+  border: 0;
+  box-shadow: none;
+}
+
 .wex-admin-template-layer-picker .wex-dropdown-menu__item--default {
+  flex: 1;
+  inline-size: auto;
   gap: var(--wex-editor-layers-gap);
   min-inline-size: 0;
   cursor: pointer;

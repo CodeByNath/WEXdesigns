@@ -47,7 +47,8 @@ export function createTemplateElementMenu(document, targetOf, toggle, host, on) 
     menu.focus({ preventScroll: true });
   });
   host.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); close(); toggle.focus(); }
+    // The focus goes back first: hiding what has it would count as leaving a dropdown this one stands in.
+    if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); toggle.focus(); close(); }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       if (menu.hidden || !menu.contains(document.activeElement)) return;
       event.preventDefault();

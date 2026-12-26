@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-26: The layer dropdown has Layers' plus beside the Main wrapper and every Div
+  (`plusFor` in `admin-station-template-layer-picker.js`, ADR 0043).
 - 2026-12-26: Image and Icon have their settings, and an Image its picture and Alt text (`admin-station-template-media.js` and
   `.css`, registered in `packages/wex/src/registrations/elements.mjs`, ADR 0046).
 - 2026-12-26: The body shell shows no names: a Div its faint icon, an empty Text sample words in Heading Large, an Image a
