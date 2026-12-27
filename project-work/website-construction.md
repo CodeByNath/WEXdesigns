@@ -1,6 +1,6 @@
 # Website construction
 
-Status: READY — the way from WEX to QSD's website is proven; next is the Owner's scuba kit
+Status: WAITING — the Owner explains how templates are to be built, and how display conditions look and work
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -202,12 +202,24 @@ Open:
 - The page answers with `img-src 'none'`. QSD to confirm that this changes when a Header has a picture.
 - Not tried: a picture, a Foundation change, going back, and a draft on top of a published Header.
 
-## Newer versions of a sent template, 27 December 2026 (built, not released)
+## Newer versions of a sent template, 27 December 2026 (released, pointer 521)
 
 Owner-directed. Closes the first open point above. A copy QSD stored exactly as WEX sent it gives way to WEX's newer version, shown as a draft; the website
 changes only when that is published in QSD's Studio. A copy QSD changed stays, and its card offers "Use WEX version", not saved until Save or Publish.
 388/388 runtime tests and the type-check pass; both cases seen in a local stand-in for QSD. The Header stored on staging is recognised as untouched.
-Not proven on staging: that needs a release. Local commit only, not on `main`. QSD needs no change.
+Released on the Owner's word: source `61a79d0ee2101d92d9366db3c1d92811b81f6d5f`, publication `ca698b9969caea65168e0dfbecb26e7567c84259`, GitHub run
+52099620120 passed, live pointer and manifest verified. Staging's Studio and test page both use it. Not proven there yet: a newer version arriving,
+as the kit still holds the version QSD has. QSD needs no change.
+
+## Display conditions (Owner's request, 27 December 2026; not designed or built)
+
+The Owner wants a setting for where a template is shown, reached from two places: inside the Editor, and directly from outside, on the template's card.
+Waiting for the Owner's explanation and design. To settle with it:
+- Kept beside the template rather than in it: otherwise choosing pages in QSD's Studio would count as changing the template, and newer versions from
+  WEX would stop showing by themselves (ADR 0052, rule 6).
+- WEX keeps the choice; QSD supplies the list of pages and applies it. That needs a contract. The WEX Studio on this computer has no list of
+  scuba's pages.
+- Which one wins when two Headers fit the same page.
 
 ## Queued successor — managed WordPress Pages
 
