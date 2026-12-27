@@ -9,6 +9,9 @@
 
 - 2026-12-27: Each kind's first card is always its sketch and makes a new one: `create` in `createTemplateCard`; every record, a website part's
   own too, has a card beside it (ADR 0049). `nameEditor` in `-configuration.js` sets a template's name wherever its editor has it.
+- 2026-12-27: Newer versions of a sent template (ADR 0052, rule 6): `src/admin-station-template-versions.js` tells an untouched copy by the digests
+  in `kits/scuba/versions` (`KIT_VERSIONS`). The library and the store then show WEX's as a draft; for a changed copy the card has
+  Use WEX version (`differsFromSent`, `takeSent`). Test: `test/admin-station-template-kit.test.mjs`.
 - 2026-12-27: A Studio release sends the kit (ADR 0052): `studio-workspace/kit-plugin.mjs` puts what is published in `kits/scuba` into
   `src/admin-station-template-kit.js`, empty in the source. `createTemplateLibrary` lists it and `createTemplateStore` opens it (`sent`)
   where the host has none under that identity. Test: `test/admin-station-template-kit.test.mjs`.

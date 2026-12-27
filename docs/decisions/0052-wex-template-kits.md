@@ -51,12 +51,14 @@ This is the most important choice in the plan, as it decides where a business's 
 3. **Built in the WEX Studio.** WEX is where the scuba website is made; the business's Studio is where it arrives (Owner-directed, 27 December
    2026). The Studio, run on the Owner's computer, saves into the kit's files, `kits/scuba`, instead of a business's storage. No server is
    needed. A kit is sent only at the Owner's word.
-4. **A business gets a copy.** It is the business's own once saved there, and a later change to the master then never reaches it. A sent template
+4. **A business gets a copy.** It is the business's own once saved there, and a later change to the master never changes it by itself. A sent template
    keeps its identity, unlike a copy within one site (ADR 0049), so that WEX's and the business's are known to be the same one.
 5. **It arrives as drafts.** The business's Studio shows what was sent among its templates. Nothing is written to its storage until it saves or
    publishes one there, so visitors see no change.
-6. **It never writes over work.** What the business saved under that identity is shown and WEX's is not. Deleting it there brings WEX's back, as it
-   does a website part's sketch. When the business's storage cannot be read, WEX's is not shown in the editor in its place.
+6. **It never writes over work.** What the business changed and saved under that identity is shown and WEX's is not; its card then offers **Use WEX
+   version**, which opens WEX's as a change not saved yet, so Discard goes back. What it stored exactly as WEX sent it is no work of its own: a
+   newer version from WEX is shown in its place, as a draft, and the website keeps the old one until it is published there. A new name counts as a
+   change. When it cannot be told, it is the business's own. Deleting it there brings WEX's back, as it does a website part's sketch. When the business's storage cannot be read, WEX's is not shown in the editor in its place.
 7. **Names, not storage.** A data field names what it wants and its type: words, picture, link, number, date or list. The host connects each name
    to its own storage. WEX never knows a table, a post type or an address, so the same kit works for scuba and for dance.
 8. **The host reads and checks.** On the website the host finds the value, checks who may see it, escapes it and writes it, as safeguard 4 of ADR
@@ -78,6 +80,9 @@ has to be a placeholder: WEX stores no files.
 
 Every business on the Studio's release would be sent this one kit. That is right while there is one business; the library and the default kit (rules
 11 and 12) come before the second.
+
+To tell an untouched copy from a changed one, `kits/scuba/versions` keeps the digest of every version ever published in the WEX Studio, and the
+Studio is built with them. A published template that is not in its list stops the build. The lists are never shortened.
 
 ## Options
 
@@ -141,7 +146,7 @@ page on the website. Step 6 is the real test of the idea: if it needs new code, 
 
 ## Not decided
 
-- How a business that uses a kit compares a newer version of that same kit with what it changed. A new kit is no such case: it is only added.
+- How a business that changed its copy sees what is different in WEX's newer one, side by side. Today it takes the whole of WEX's or keeps its own.
 - Selling, licences, and accounts for others who make kits.
 - Names and types of the first fields; they are agreed with the host before step 3.
 - How all of it looks. Each screen comes from the Owner's design or from existing WEX components.

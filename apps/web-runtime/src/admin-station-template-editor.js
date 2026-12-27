@@ -162,13 +162,14 @@ export function openTemplateEditor(shell, groups, trigger) {
     return [...own, ...library.templates(id)
       .map((template) => createTemplateCard(document, template.id, nameOf(template), cardPicture(template.id, name), cardWork(template.id)))];
   });
-  /** @type {(id: string) => void} */
+  /** @type {(id: string, sent?: boolean) => void} */
   let openTemplate = () => {};
   /** What the card of a template does. @param {string} id @returns {import('./admin-station-template-card.js').TemplateCardWork} */
   const cardWork = (id) => {
     const template = library.find(id);
     return {
       edit: () => openTemplate(id),
+      ...(library.differsFromSent(id) ? { useSent: () => openTemplate(id, true) } : {}),
       filled: Boolean(template),
       stored: library.isStored(id),
       rename: async (/** @type {string} */ name) => {
@@ -337,15 +338,18 @@ export function openTemplateEditor(shell, groups, trigger) {
   surface.querySelector('.wex-admin-shell__drawer-header-actions')?.append(closeEditor);
 
   /** A card opens its kind's editor straight in the Editor (no content editor): its first field, the shell the
-   * part is built in, is selected and the Editor controls it. @param {string} id */
-  const open = (id) => {
+   * part is built in, is selected and the Editor controls it. `sent`: with what WEX sent in place of its own.
+   * @param {string} id @param {boolean} [sent] */
+  const open = (id, sent = false) => {
     const saved = library.find(id);
     const editor = [...editors, ...created].find((candidate) => candidate.dataset.templateId === id) ?? (saved && addEditor(saved.kind, id, nameOf(saved)));
     if (!editor) return;
     // Shown once its stored template is; when that could not be read it opens as it is, and nothing is written over it.
     opening = editor;
     void (templateStoreFor(editor)?.load() ?? Promise.resolve()).then(() => {
-      if (opening === editor) show(editor);
+      if (opening !== editor) return;
+      if (sent) templateStoreFor(editor)?.takeSent();
+      show(editor);
     });
   };
   openTemplate = open;

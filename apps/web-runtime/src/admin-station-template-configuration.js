@@ -13,7 +13,8 @@ import { settingAttribute } from './admin-station-template-responsive.js';
 import { holdsImage, imageValue, storableImage, TEMPLATE_IMAGE } from './admin-station-template-media.js';
 import { holdsLink, storableLink, TEMPLATE_LINK } from './admin-station-template-link.js';
 import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
-import { KIT_TEMPLATES } from './admin-station-template-kit.js';
+import { KIT_TEMPLATES, KIT_VERSIONS } from './admin-station-template-kit.js';
+import { isEarlierVersion, sameTemplate } from './admin-station-template-versions.js';
 import { lacksPart, publishTemplate } from './admin-station-website-parts.js';
 
 /**
@@ -108,22 +109,17 @@ export function applyTemplate(editor, template) {
   wrappers.slice(template.roots.length).forEach((wrapper) => wrapper.remove());
 }
 
-/** The template's name wherever its editor has it: its record, the Header, and the heading of its Main wrappers. @param {Element} editor @param {string} name */
-function nameEditor(editor, name) {
-  editor.setAttribute('data-template-title', name);
+/** The template's name wherever its editor has it: its record, the Header, and the heading of its Main wrappers. Without one it is `called`
+ * what its kind is, which is no part of the record. @param {Element} editor @param {string | undefined} given @param {string} [called] */
+function nameEditor(editor, given, called = '') {
+  if (given) editor.setAttribute('data-template-title', given); else editor.removeAttribute('data-template-title');
+  const name = given ?? called;
   editor.setAttribute('data-admin-template-name', name);
   for (const wrapper of templateWrappersIn(editor)) {
     wrapper.setAttribute('data-field-label', name);
     wrapper.setAttribute('aria-label', `${name} shell`);
   }
 }
-
-/** The same whatever order a host's storage gives the keys back in. @param {unknown} value @returns {string} */
-const canonical = (value) => JSON.stringify(value, (_key, held) => (typeof held === 'object' && held !== null && !Array.isArray(held)
-  ? Object.fromEntries(Object.entries(held).sort(([a], [b]) => (a < b ? -1 : 1)))
-  : held));
-/** @param {Template} a @param {Template} b */
-const same = (a, b) => canonical(a) === canonical(b);
 
 /** @param {unknown} value @returns {value is TemplateAdapter} */
 export function isTemplateAdapter(value) {
@@ -132,10 +128,12 @@ export function isTemplateAdapter(value) {
 }
 
 /** One open template and what the host last confirmed of it. `sent` is the one WEX sent under this identity, a draft shown where the host has
- * none and stored only by Save or Publish (ADR 0052). @param {Element} editor @param {TemplateAdapter | null} adapter @param {Template | null} [sent] */
-export function createTemplateStore(editor, adapter, sent = null) {
+ * none, or has one of WEX's `versions` before it and nothing of the business's own, and stored only by Save or Publish (ADR 0052).
+ * @param {Element} editor @param {TemplateAdapter | null} adapter @param {Template | null} [sent] @param {readonly string[]} [versions] */
+export function createTemplateStore(editor, adapter, sent = null, versions = []) {
   /** As it opens with nothing stored. */
   const blank = readTemplate(editor);
+  const called = editor.getAttribute('data-admin-template-name') ?? '';
   /** @type {Template | null} */
   let saved = null;
   /** @type {Template | null} */
@@ -149,7 +147,12 @@ export function createTemplateStore(editor, adapter, sent = null) {
   /** @type {Promise<boolean> | null} */
   let loading = null;
   /** What Discard goes back to. */
-  const kept = () => saved ?? published ?? draft ?? blank;
+  const kept = () => saved ?? draft ?? published ?? blank;
+  /** @param {Template} template */
+  const show = (template) => {
+    applyTemplate(editor, template);
+    nameEditor(editor, template.name, called);
+  };
 
   /**
    * Reads the stored template once and shows it; false when it could not be read, and the next call tries again. A template
@@ -157,7 +160,7 @@ export function createTemplateStore(editor, adapter, sent = null) {
    */
   function load() {
     if (loaded || !adapter) return Promise.resolve(true);
-    loading ??= Promise.resolve().then(() => Promise.all([adapter.load(blank.id), lacksPart(adapter, blank.id)])).then(([result, lacks]) => {
+    loading ??= Promise.resolve().then(() => Promise.all([adapter.load(blank.id), lacksPart(adapter, blank.id)])).then(async ([result, lacks]) => {
       const stored = WexTemplateLoadResultSchema.parse(result);
       for (const template of [stored.template, stored.published]) {
         if (!template) continue;
@@ -165,19 +168,16 @@ export function createTemplateStore(editor, adapter, sent = null) {
         const unknown = unregisteredInTemplate(template, elementRegistration);
         if (unknown.length) throw new Error(`The template has what is not registered: ${unknown.join('; ')}`);
       }
-      const shown = stored.template ?? stored.published;
-      if (shown && templateChangeCount(editor) > 0) return false;
-      saved = stored.template;
+      const own = stored.template ?? stored.published;
+      const newer = own !== null && await isEarlierVersion(own, sent, versions);
+      if (own && templateChangeCount(editor) > 0) return false;
+      saved = newer ? null : stored.template;
       published = stored.published;
       republish = lacks && published !== null;
       // Changed here already, it stays as it is: there is nothing stored to protect.
-      if (!shown && sent && templateChangeCount(editor) === 0) draft = sent;
-      const opened = shown ?? draft;
-      if (opened) {
-        applyTemplate(editor, opened);
-        // A website part's own record may have been given a name too.
-        if (opened.name) nameEditor(editor, opened.name);
-      }
+      if ((!own || newer) && sent && templateChangeCount(editor) === 0) draft = sent;
+      const opened = draft ?? own;
+      if (opened) show(opened);
       loaded = true;
       return true;
     }).catch(() => false).finally(() => { loading = null; });
@@ -187,7 +187,7 @@ export function createTemplateStore(editor, adapter, sent = null) {
   /** @param {'save' | 'publish'} action @param {Template} template @returns {Promise<Receipt | null>} */
   async function write(action, template) {
     const before = action === 'save' ? saved : published;
-    if (!adapter || (before && same(before, template) && !(action === 'publish' && republish))) return null;
+    if (!adapter || (before && sameTemplate(before, template) && !(action === 'publish' && republish))) return null;
     const receipt = WexTemplateReceiptSchema.parse(await (action === 'save' ? adapter.save(template) : publishTemplate(adapter, template)));
     if (action === 'save') saved = template; else { published = template; republish = false; }
     return receipt;
@@ -199,8 +199,8 @@ export function createTemplateStore(editor, adapter, sent = null) {
     state() {
       const now = readTemplate(editor);
       return {
-        saveable: !same(now, kept()), publishable: republish || !same(now, published ?? blank),
-        canUndo: templateChangeCount(editor) > 0, changed: !same(now, kept()), busy,
+        saveable: !sameTemplate(now, kept()), publishable: republish || !sameTemplate(now, published ?? blank),
+        canUndo: templateChangeCount(editor) > 0, changed: !sameTemplate(now, kept()), busy,
       };
     },
     /**
@@ -228,10 +228,16 @@ export function createTemplateStore(editor, adapter, sent = null) {
       nameEditor(editor, name);
       if (saved ?? draft) saved = { .../** @type {Template} */ (saved ?? draft), name };
     },
+    /** Shows what WEX sent in place of the business's own, as a change not saved yet: Discard goes back. */
+    takeSent() {
+      if (!loaded || busy || !sent) return;
+      undoAllTemplateChanges(editor);
+      show(sent);
+    },
     /** Back to what was last saved; with nothing saved, to how it opened. */
     discard() {
       undoAllTemplateChanges(editor);
-      if (!same(readTemplate(editor), kept())) applyTemplate(editor, kept());
+      if (!sameTemplate(readTemplate(editor), kept())) show(kept());
     },
   };
 }
@@ -251,7 +257,8 @@ export function setTemplateAdapter(shell, adapter) {
 /** Starts a template's store, once its canvas is built. @param {Element} shell @param {Element} editor */
 export function openTemplateStore(shell, editor) {
   if (!templateWrappersIn(editor).length) return null;
-  const store = createTemplateStore(editor, adapters.get(shell) ?? null, KIT_TEMPLATES.find(({ id }) => id === editor.getAttribute('data-template-id')) ?? null);
+  const id = editor.getAttribute('data-template-id') ?? '';
+  const store = createTemplateStore(editor, adapters.get(shell) ?? null, KIT_TEMPLATES.find((template) => template.id === id) ?? null, KIT_VERSIONS[id]);
   stores.set(editor, store);
   return store;
 }

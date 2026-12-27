@@ -2,7 +2,8 @@ import { unregisteredInTemplate, WEX_TEMPLATE_CONFIGURATION_SCHEMA, WexTemplateC
 import { elementRegistration } from './admin-station-element-registration.js';
 import { buildElement, createElementFrom, readElement, templateAdapterFor } from './admin-station-template-configuration.js';
 import { createTemplateElementId, createTemplateWrapper, isMainWrapper } from './admin-station-template-elements.js';
-import { KIT_TEMPLATES } from './admin-station-template-kit.js';
+import { KIT_TEMPLATES, KIT_VERSIONS } from './admin-station-template-kit.js';
+import { isEarlierVersion, sameTemplate } from './admin-station-template-versions.js';
 
 /**
  * Reusing what was built (ADR 0049): a Div or a Main wrapper saved as a template of its own, the list of saved templates, and
@@ -58,13 +59,22 @@ export const relatedTemplates = (templates, open, kinds) => [...kinds.filter(([k
   .filter((group) => group.templates.length);
 
 /** The saved templates of one business, as its host has them. What is saved while the page is open is added to them.
- * A template WEX sent is among them until the business has its own under that identity (ADR 0052).
- * @param {Element} shell @param {readonly Template[]} [kit] */
-export function createTemplateLibrary(shell, kit = KIT_TEMPLATES) {
+ * A template WEX sent is among them until the business has its own under that identity; one of WEX's `versions` before it is not its own (ADR 0052).
+ * @param {Element} shell @param {readonly Template[]} [kit] @param {Readonly<Record<string, readonly string[]>>} [versions] */
+export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT_VERSIONS) {
   const adapter = templateAdapterFor(shell);
   /** @type {Map<string, Template>} */
   const held = new Map();
   const sent = new Map((adapter ? kit : []).map((template) => [template.id, template]));
+  /** Those the business stored as WEX sent them before. @type {Set<string>} */
+  const earlier = new Set();
+  /** @param {string} id */
+  const shown = (id) => (earlier.has(id) ? sent.get(id) : held.get(id) ?? sent.get(id)) ?? null;
+  /** @param {Template} template */
+  const hold = (template) => {
+    held.set(template.id, template);
+    earlier.delete(template.id);
+  };
   /** @type {Set<() => void>} */
   const listeners = new Set();
   const changed = () => listeners.forEach((listener) => listener());
@@ -74,20 +84,29 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES) {
       const listed = await Promise.resolve().then(() => adapter?.list?.() ?? []).catch(() => []);
       for (const record of Array.isArray(listed) ? listed : []) {
         const { success, data } = WexTemplateConfigurationSchema.safeParse(record);
+        if (!success || unregisteredInTemplate(data, elementRegistration).length) continue;
+        const before = await isEarlierVersion(data, sent.get(data.id) ?? null, versions[data.id] ?? []);
         // One saved since then is newer than the list.
-        if (success && !held.has(data.id) && !unregisteredInTemplate(data, elementRegistration).length) held.set(data.id, data);
+        if (held.has(data.id)) continue;
+        hold(data);
+        if (before) earlier.add(data.id);
       }
       changed();
     },
     /** @param {string} [kind] */
-    templates: (kind) => [...held.values(), ...[...sent.values()].filter(({ id }) => !held.has(id))].filter((template) => !kind || template.kind === kind),
+    templates: (kind) => [...new Set([...held.keys(), ...sent.keys()])].flatMap((id) => shown(id) ?? []).filter((template) => !kind || template.kind === kind),
     /** @param {string} id */
-    find: (id) => held.get(id) ?? sent.get(id) ?? null,
+    find: shown,
     /** Whether the business has it, not only WEX. @param {string} id */
     isStored: (id) => held.has(id),
+    /** Whether the business's own is another than what WEX sent. @param {string} id */
+    differsFromSent(id) {
+      const [own, other] = [shown(id), sent.get(id)];
+      return Boolean(own && other && !sameTemplate(own, other));
+    },
     /** Takes in what an open template was saved as. @param {Template} template */
     keep(template) {
-      held.set(template.id, template);
+      hold(template);
       changed();
     },
     /** Saves a template that is new, or has a new name; false when the host did not confirm it, and then it is not in the list. @param {Template} template */
@@ -98,7 +117,7 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES) {
       } catch {
         return false;
       }
-      held.set(template.id, template);
+      hold(template);
       changed();
       return true;
     },
@@ -113,6 +132,7 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES) {
         return false;
       }
       held.delete(id);
+      earlier.delete(id);
       changed();
       return true;
     },

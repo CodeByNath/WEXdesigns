@@ -7,3 +7,6 @@
  * @type {readonly Template[]}
  */
 export const KIT_TEMPLATES = [];
+
+/** The digests of every version of them WEX has published, by template. @type {Readonly<Record<string, readonly string[]>>} */
+export const KIT_VERSIONS = {};

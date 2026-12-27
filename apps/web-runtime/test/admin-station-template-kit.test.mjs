@@ -8,6 +8,7 @@ import { createTemplateStore, readTemplate, setTemplateAdapter } from '../src/ad
 import { addTemplateElement, createTemplateWrapper } from '../src/admin-station-template-elements.js';
 import { KIT_TEMPLATES } from '../src/admin-station-template-kit.js';
 import { createTemplateLibrary } from '../src/admin-station-template-library.js';
+import { templateDigest } from '../src/admin-station-template-versions.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
 import { createKitFiles } from '../studio-workspace/kit-files.mjs';
 import { kitPlugin, kitTemplates } from '../studio-workspace/kit-plugin.mjs';
@@ -112,7 +113,7 @@ test('a build sends what is published in the WEX Studio, checked, and nothing th
   assert.deepEqual(await kitTemplates(folder), [template()]);
   const plugin = kitPlugin(folder);
   assert.equal(await plugin.load('/x/src/other.js'), null);
-  assert.equal(await plugin.load('/x/src/admin-station-template-kit.js'), `export const KIT_TEMPLATES = ${JSON.stringify([template()])};\n`);
+  assert.equal(await plugin.load('/x/src/admin-station-template-kit.js'), `export const KIT_TEMPLATES = ${JSON.stringify([template()])};\nexport const KIT_VERSIONS = ${JSON.stringify({ [ID]: [await templateDigest(template())] })};\n`);
   // The source itself has none.
   assert.deepEqual(KIT_TEMPLATES, []);
 
@@ -134,4 +135,107 @@ test('a name given to a website part\'s own record is there when it is opened ag
   assert.deepEqual(readTemplate(editor), named);
   assert.equal(editor.children[0].getAttribute('data-field-label'), 'Main header');
   assert.equal(store.state().changed, false);
+});
+
+/** WEX's first version, its newer one, and the digests of both. */
+const first = template();
+const newer = template(ID, 'Newer from WEX');
+const versions = async () => [await templateDigest(first), await templateDigest(newer)];
+const libraryOf = async (adapter, sent = newer) => {
+  const library = createTemplateLibrary(shellWith(adapter), [sent], { [ID]: await versions() });
+  await library.load();
+  return library;
+};
+
+test('a business that changed nothing sees the newer version as a draft, and its website keeps the old one until it publishes', async () => {
+  const adapter = createTestTemplateAdapter(storage());
+  await adapter.save(first);
+  await adapter.publish(first);
+  const library = await libraryOf(adapter);
+  assert.deepEqual(library.templates('header'), [newer]);
+  assert.equal(library.isStored(ID), true);
+  assert.equal(library.differsFromSent(ID), false);
+  const editor = opened();
+  const store = createTemplateStore(editor, adapter, newer, await versions());
+  await store.load();
+  assert.equal(words(editor), 'Newer from WEX');
+  const { saveable, publishable, changed } = store.state();
+  assert.deepEqual({ saveable, publishable, changed }, { saveable: false, publishable: true, changed: false });
+  assert.deepEqual(await adapter.load(ID), { template: first, published: first });
+  // Discard goes back to the newer one, not to the one it replaces.
+  addTemplateElement(editor.children[0], 'text', 'Text');
+  store.discard();
+  assert.deepEqual(readTemplate(editor), newer);
+  assert.equal((await store.persist('publish')).ok, true);
+  assert.deepEqual(await adapter.load(ID), { template: newer, published: newer });
+  assert.equal(store.state().publishable, false);
+});
+
+test('the order in which a host gives the keys back does not make a version the business\'s own', async () => {
+  const turned = (value) => (Array.isArray(value) ? value.map(turned) : typeof value === 'object' && value !== null
+    ? Object.fromEntries(Object.entries(value).reverse().map(([key, held]) => [key, turned(held)])) : value);
+  const adapter = createTestTemplateAdapter(storage());
+  await adapter.save(turned(first));
+  assert.deepEqual((await libraryOf(adapter)).find(ID), newer);
+});
+
+test('a business that changed its copy keeps it, may take WEX\'s, and can go back until it saves', async () => {
+  const adapter = createTestTemplateAdapter(storage());
+  const own = { ...template(ID, 'Our own words'), name: 'Our header' };
+  await adapter.save(own);
+  await adapter.publish(own);
+  const library = await libraryOf(adapter);
+  assert.deepEqual(library.find(ID), own);
+  assert.equal(library.differsFromSent(ID), true);
+  const editor = opened();
+  const store = createTemplateStore(editor, adapter, newer, await versions());
+  // Not before the business's own is there to go back to.
+  store.takeSent();
+  assert.equal(words(editor), undefined);
+  await store.load();
+  assert.equal(words(editor), 'Our own words');
+  store.takeSent();
+  assert.deepEqual(readTemplate(editor), newer);
+  assert.equal(store.state().changed, true);
+  assert.deepEqual(await adapter.load(ID), { template: own, published: own });
+  store.discard();
+  assert.deepEqual(readTemplate(editor), own);
+  assert.equal(store.state().changed, false);
+  store.takeSent();
+  const saved = await store.persist('save');
+  assert.equal(saved.ok, true);
+  library.keep(saved.template);
+  assert.equal(library.differsFromSent(ID), false);
+  assert.deepEqual(await adapter.load(ID), { template: newer, published: own });
+});
+
+test('a changed copy, even only its name, and one that cannot be told are the business\'s own', async (t) => {
+  const adapter = createTestTemplateAdapter(storage());
+  await adapter.save({ ...first, name: 'Another name' });
+  assert.equal((await libraryOf(adapter)).find(ID).name, 'Another name');
+  await adapter.save(first);
+  const none = createTemplateLibrary(shellWith(adapter), [newer]);
+  await none.load();
+  assert.deepEqual(none.find(ID), first);
+  t.mock.method(globalThis.crypto.subtle, 'digest', async () => { throw new Error('not here'); });
+  const editor = opened();
+  const store = createTemplateStore(editor, adapter, newer, ['sha256-x']);
+  assert.equal(await store.load(), true);
+  assert.equal(words(editor), 'Scuba Diving');
+});
+
+test('the kit keeps every version published, once each, also when the template is deleted', async (t) => {
+  const folder = await mkdtemp(join(tmpdir(), 'wex-kit-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const files = createKitFiles(folder);
+  await files.write(ID, 'saved', template(ID, 'Not published'));
+  for (const each of [first, newer, first]) await files.write(ID, 'published', each);
+  assert.deepEqual(await files.versions(ID), await versions());
+  await files.remove(ID);
+  assert.deepEqual(await files.list(), []);
+  assert.deepEqual(await files.versions(ID), await versions());
+  // A file changed by hand is not a version WEX published.
+  await files.write(ID, 'published', first);
+  await writeFile(join(folder, `templates/${ID}.published.json`), JSON.stringify(template(ID, 'By hand')));
+  await assert.rejects(kitPlugin(folder).load('/x/src/admin-station-template-kit.js'), /was not published in the WEX Studio/);
 });

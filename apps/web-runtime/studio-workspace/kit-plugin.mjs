@@ -2,6 +2,7 @@
 import { unregisteredInTemplate, WEX_ADDED_COLOUR_PREFIX } from '@weerax/schemas';
 
 import { elementRegistration } from '../src/admin-station-element-registration.js';
+import { templateDigest } from '../src/admin-station-template-versions.js';
 import { createKitFiles } from './kit-files.mjs';
 
 const elementsIn = (element) => [element, ...element.children.flatMap(elementsIn)];
@@ -20,12 +21,24 @@ export async function kitTemplates(folder) {
   return templates;
 }
 
+/** Every version of these templates there has been. @param {string} folder @param {ReadonlyArray<{ id: string, name?: string }>} templates */
+export async function kitVersions(folder, templates) {
+  const files = createKitFiles(folder);
+  return Object.fromEntries(await Promise.all(templates.map(async (template) => {
+    const versions = await files.versions(template.id);
+    // Without it a website that takes this version could never be told from one that changed it.
+    if (!versions.includes(await templateDigest(template))) throw new Error(`The kit's ${template.name ?? template.id} was not published in the WEX Studio.`);
+    return [template.id, versions];
+  })));
+}
+
 /** @param {string} folder */
 export const kitPlugin = (folder) => ({
   name: 'wex-kit-templates',
   enforce: 'pre',
   async load(id) {
     if (!id.split('?')[0].endsWith('/src/admin-station-template-kit.js')) return null;
-    return `export const KIT_TEMPLATES = ${JSON.stringify(await kitTemplates(folder))};\n`;
+    const templates = await kitTemplates(folder);
+    return `export const KIT_TEMPLATES = ${JSON.stringify(templates)};\nexport const KIT_VERSIONS = ${JSON.stringify(await kitVersions(folder, templates))};\n`;
   },
 });

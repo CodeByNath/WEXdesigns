@@ -2,6 +2,7 @@
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { templateDigest } from '../src/admin-station-template-versions.js';
 import { WexFoundationProfileSchema, WexTemplateConfigurationSchema, WexTemplateIdSchema } from '@weerax/schemas';
 
 export const KIT_PATH = '/__wex-kit';
@@ -14,7 +15,8 @@ class Refused extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
-/** The records of one kit, each a file: `templates/<id>.<state>.json` and `foundation.<state>.json`. @param {string} folder */
+/** The records of one kit, each a file: `templates/<id>.<state>.json` and `foundation.<state>.json`. `versions/<id>.json` has the digest of every
+ * version ever published, so that a website still on one of them is known to have changed nothing. It is kept when the template is deleted. @param {string} folder */
 export function createKitFiles(folder) {
   const templates = join(folder, 'templates');
   let revision = 0;
@@ -28,6 +30,7 @@ export function createKitFiles(folder) {
   };
   const file = (id, state) => join(templates, `${idOf(id)}.${stateOf(state)}.json`);
   const foundation = (state) => join(folder, `foundation.${stateOf(state)}.json`);
+  const history = (id) => join(folder, 'versions', `${idOf(id)}.json`);
   const missing = (error) => { if (error.code !== 'ENOENT') throw error; return null; };
   const read = (path) => readFile(path, 'utf8').then(JSON.parse, missing);
   /** Whole or not at all: written beside the file, then put in its place. */
@@ -60,9 +63,15 @@ export function createKitFiles(folder) {
         return template;
       }));
     },
+    versions: async (id) => await read(history(id)) ?? [],
     write: async (id, state, record) => {
       const template = checked(WexTemplateConfigurationSchema, record);
       if (template.id !== id) throw new Refused(422, 'The record is another template.');
+      if (state === 'published') {
+        const versions = await read(history(id)) ?? [];
+        const digest = await templateDigest(template);
+        if (!versions.includes(digest)) await write(history(id), [...versions, digest]);
+      }
       return write(file(id, state), template);
     },
     remove: async (id) => {

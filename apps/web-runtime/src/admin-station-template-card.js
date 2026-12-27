@@ -7,7 +7,8 @@ import { createTemplateForm, createTemplateQuestion } from './admin-station-temp
  * What a card can do with its template (ADR 0049). Each answers false when the host did not confirm it. A kind's own card has `create` and nothing
  * else: it always stays its sketch and starts a new one, and what is built has a card of its own; without `filled` there is nothing to copy yet, and without `stored`, as for one WEX only sent, nothing to
  * delete; without `remove` the host cannot delete.
- * @typedef {{ create?: (name: string) => void, edit?: () => void, filled?: boolean, stored?: boolean, rename?: (name: string) => Promise<boolean>, duplicate?: (name: string) => Promise<boolean>,
+ * `useSent` is there while the business's own is another than what WEX sent: it opens WEX's in its place, not saved.
+ * @typedef {{ create?: (name: string) => void, edit?: () => void, useSent?: () => void, filled?: boolean, stored?: boolean, rename?: (name: string) => Promise<boolean>, duplicate?: (name: string) => Promise<boolean>,
  *   remove?: () => Promise<boolean> }} TemplateCardWork
  */
 
@@ -16,7 +17,7 @@ import { createTemplateForm, createTemplateQuestion } from './admin-station-temp
  * what was saved. The picture is the shortcut that opens its editor, or Add New on a kind's own card. Delete opens the menu at its question, so nothing goes at one click.
  * @param {Document} document @param {string} id @param {string} name @param {Element} picture @param {TemplateCardWork} work
  */
-export function createTemplateCard(document, id, name, picture, { create, edit, filled = false, stored = false, rename, duplicate, remove: deleteStored }) {
+export function createTemplateCard(document, id, name, picture, { create, edit, useSent, filled = false, stored = false, rename, duplicate, remove: deleteStored }) {
   const item = document.createElement('li');
   item.className = 'wex-admin-template-card';
   const head = document.createElement('div');
@@ -35,6 +36,7 @@ export function createTemplateCard(document, id, name, picture, { create, edit, 
       button: 'Create', required: false, submit: (given) => { menu.close(); create(given); },
     }) }] : []),
     { text: 'Edit', run: edit, disabled: !edit },
+    ...(useSent ? [{ text: 'Use WEX version', run: useSent }] : []),
     ...(rename ? [{ text: 'Rename', form: () => createTemplateForm(document, { button: 'Save', value: name, submit: saving(rename) }) }] : []),
     { text: 'Duplicate', disabled: !filled, form: () => createTemplateForm(document, {
       button: 'Duplicate', value: `${name.slice(0, WEX_TEMPLATE_NAME_MAX - 5)} copy`, submit: saving(async (given) => await duplicate?.(given) ?? false),

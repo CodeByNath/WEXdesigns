@@ -61,7 +61,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(card, /head\.append\(title, actions\);/);
   assert.match(card, /actions\.append\(menu\.element, remove\);/);
   assert.match(card, /createSystemIcon\(document, 'trash'\)/);
-  assert.deepEqual([...card.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Add New', 'Edit', 'Rename', 'Duplicate', 'Delete']);
+  assert.deepEqual([...card.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Add New', 'Edit', 'Use WEX version', 'Rename', 'Duplicate', 'Delete']);
   assert.match(editor, /return template \? createTemplatePicture\(document, template, colours\) : createTemplateWireframe\(document, name\);/);
   const { templateWireframes } = await import('../src/admin-station-template-wireframes.js');
   const kinds = [...templates.matchAll(/\['([A-Za-z ]+)', \[([^\]]+)\]\]/g)].flatMap(([, , names]) => [...names.matchAll(/'([^']+)'/g)].map((name) => name[1]));
