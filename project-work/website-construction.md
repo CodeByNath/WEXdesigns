@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING FOR QSD
+Status: BUILDER ACTION REQUIRED — waiting for the Owner's Release now
 Phase: 1B — Foundation editors, and the settings in the Editor and website CSS
 Branch: `foundation-settings`, from `main` `68032936cade81e41219c0b2b37bffdb9c024836`
 Builder: BUILDER
@@ -91,7 +91,19 @@ A missing token or value; a profile QSD would refuse; an Editor and website diff
   Editor Preview and website page the same for the test Header and 4 random templates on 3 devices, with and without a profile.
 - Not proven: anything on QSD staging. Content Width, Border and the typeface stay unconnected.
 
+## QSD confirmed, 27 December 2026
+
+Recorded from the Chat Handover; WEX did not open QSD. QSD accepts versions 1 and 2 on staging at `66a7fb01d1ba5da8b569e1bafb4786555f4537ca`;
+saved and published profiles were both empty. No live write was tested. QSD must not go back below that commit once version 2 is stored.
+
+Checked again by the Builder on 27 December 2026:
+- `main` `68032936`: 45 of 45 check tasks, web-runtime 352/352. `foundation-settings` `7cad8bf4`: web-runtime 360/360, types pass; it fast-forwards `main`.
+- `pnpm audit:foundation` still fails, as before. Live pointer 515 verified. Retained releases 734 MB of about 1 GB.
+- No locked service file and no root token file changed since pointer 515.
+
 ## Next action
 
-QSD BUILDER: accept version 2 by the contract in the Chat Handover and report the result.
-BUILDER, after QSD confirms: merge `foundation-settings` into `main` and make the Studio release. No routine review.
+BUILDER, each release only on the Owner's "Release now" (ADR 0050, reader first):
+1. Release `main` `68032936` as it is: reads version 2, cannot write it. Verify it live and in QSD Studio; keep it as the fallback.
+2. Then merge `foundation-settings` into `main` and release it.
+3. Then the public website delivery ADR.
