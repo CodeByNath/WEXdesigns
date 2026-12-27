@@ -2,21 +2,22 @@ import { allowedPropertyChoices, parsePropertySize, unregisteredInTemplate, WEX_
 import { inkFor } from '../admin-station-colour-math.js';
 import { elementRegistration, registeredProperties } from '../admin-station-element-registration.js';
 import { foundationValues } from '../admin-station-foundation-values.js';
-import { systemIconMarkup } from '../admin-station-system-icons.js';
+import { systemIconNode } from '../admin-station-system-icons.js';
 import { TEMPLATE_ADDED_COLOURS } from '../admin-station-template-colours.js';
 import { WEBSITE_DEVICES, websiteAttribute } from './website-devices.js';
+import { writeWebsiteFoundation, writeWebsitePart } from './write-website.js';
 
 /**
- * A saved template as part of a web page (ADR 0048): plain HTML and CSS, made without a browser. It decides nothing about how an
- * element looks. It says what was chosen, as attributes, and `wex-website.generated.css`, made from the editor's own rules, draws
- * that. Its own CSS is only what no rule can hold: the sizes the user typed and which added colour an element has.
+ * A saved template as part of a web page (ADR 0048), as data that is then written as HTML and CSS (ADR 0051), made without a browser.
+ * It decides nothing about how an element looks. It says what was chosen, as attributes, and `wex-website.generated.css`, made from
+ * the editor's own rules, draws that. Its own values are only what no rule can hold: typed sizes, and which added colour an element has.
  * @typedef {import('@weerax/schemas').WexTemplateConfiguration} Template
  * @typedef {import('@weerax/schemas').WexTemplateElement} TemplateElement
  * @typedef {import('../admin-station-template-responsive.js').TemplateDevice} TemplateDevice
+ * @typedef {import('@weerax/schemas').WexWebsiteNode} Node
+ * @typedef {Pick<import('@weerax/schemas').WexWebsitePart, 'root' | 'values'>} Part
+ * @typedef {Pick<import('@weerax/schemas').WexWebsiteFoundation, 'values' | 'inks'>} Foundation
  */
-
-/** @param {string} value */
-const escaped = (value) => value.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** The widest device first; each follows the one before it. */
 const DEVICES = WEBSITE_DEVICES.map(([device]) => device);
@@ -33,90 +34,93 @@ function valueOn({ type, settings }, property, device) {
   return ruledOut ? null : value;
 }
 
-/** The page's own values for a choice that has no rule: a typed size, or an added colour. @param {string} property @param {string} value */
+/** The page's own value for a choice that has no rule: a typed size, or an added colour. @param {string} property @param {string} value
+ * @returns {[name: string, value: string] | null} */
 function handedOver(property, value) {
   const size = parsePropertySize(value);
-  if (size) return `--wex-template-${property}: ${size.amount}${size.unit === 'pct' ? '%' : size.unit}`;
+  if (size) return [`--wex-template-${property}`, `${size.amount}${size.unit === 'pct' ? '%' : size.unit}`];
   const added = TEMPLATE_ADDED_COLOURS.find(([id]) => id === property);
   if (!added || !value.startsWith(WEX_ADDED_COLOUR_PREFIX)) return null;
-  return `${added[1].replace('--wex-admin-template-', '--wex-template-')}: var(--wex-business-${value})`;
+  return [added[1].replace('--wex-admin-template-', '--wex-template-'), `var(--wex-business-${value})`];
 }
 
 /** An empty Text or Image has only the editor's stand-in, which is never content. @param {TemplateElement} element */
 const isEmpty = ({ type, content }) => (type === 'text' || type === 'image') && !content;
 
+/** @param {string} tag @param {Record<string, string | true>} attributes @param {Node[]} [children] @returns {Exclude<Node, string>} */
+const node = (tag, attributes, children = []) => ({ tag, attributes, children });
+
 /**
- * The template's HTML and its own CSS. Throws for a template that is not valid, or has what is not registered.
- * @param {unknown} configuration @returns {{ html: string, css: string }}
+ * The template as a page part. Throws for a template that is not valid, or has what is not registered.
+ * @param {unknown} configuration @returns {Part}
  */
-export function renderTemplate(configuration) {
+export function drawTemplate(configuration) {
   const template = WexTemplateConfigurationSchema.parse(configuration);
   const unknown = unregisteredInTemplate(template, elementRegistration);
   if (unknown.length) throw new Error(`The template has what is not registered: ${unknown.join('; ')}`);
-  /** @type {Map<TemplateDevice, string[]>} */
-  const rules = new Map(DEVICES.map((device) => [device, []]));
+  /** @type {Map<TemplateDevice, Part['values']>} */
+  const values = new Map(DEVICES.map((device) => [device, []]));
 
-  /** @param {TemplateElement} element @param {boolean} linked whether an element around it has a link @returns {string} */
+  /** @param {TemplateElement} element @param {boolean} linked whether an element around it has a link @returns {Node[]} */
   const draw = (element, linked) => {
-    if (isEmpty(element)) return '';
+    if (isEmpty(element)) return [];
     const { id, type, content, link, settings, children } = element;
     // A page cannot have one link in another, so the outer one counts.
     const href = linked ? undefined : link;
     const tag = settings.all?.tag;
     const name = href !== undefined ? 'a' : !tag || tag === 'a' ? 'div' : tag;
-    const attributes = [template.roots.includes(element) ? `data-wex-template="${template.id}"` : `data-wex-element data-wex-type="${type}"`, `data-wex-id="${id}"`];
-    if (href !== undefined) attributes.push(`href="${escaped(href)}"`);
-    if (content) attributes.push('text' in content ? 'data-wex-text' : 'data-wex-image');
+    /** @type {Record<string, string | true>} */
+    const attributes = template.roots.includes(element) ? { 'data-wex-template': template.id } : { 'data-wex-element': true, 'data-wex-type': type };
+    attributes['data-wex-id'] = id;
+    if (href !== undefined) attributes.href = href;
+    if (content) attributes['text' in content ? 'data-wex-text' : 'data-wex-image'] = true;
     for (const device of DEVICES) {
-      const own = [];
+      /** @type {Record<string, string>} */
+      const set = {};
       for (const property of registeredProperties(type)) {
         if (property.devices === 'all') continue;
         const value = valueOn(element, property, device);
         if (value === null) continue;
-        attributes.push(`${websiteAttribute(device, property.id)}="${value}"`);
+        attributes[websiteAttribute(device, property.id)] = value;
         const handed = handedOver(property.id, value);
-        if (handed) own.push(handed);
+        if (handed) set[handed[0]] = handed[1];
       }
-      // Stated three times to count for more than the default each has in the rules.
-      if (own.length) rules.get(device)?.push(`${`[data-wex-id="${id}"]`.repeat(3)} { ${own.join('; ')}; }`);
+      if (Object.keys(set).length) values.get(device)?.push({ device, element: id, set });
     }
-    const inside = content && 'text' in content ? `<span data-wex-words>${escaped(content.text)}</span>`
-      : content ? `<img data-wex-picture src="${escaped(content.image.src)}" alt="${escaped(content.image.alt)}">`
-        : type === 'icon' ? `<span data-wex-icon>${systemIconMarkup(settings.all?.icon ?? 'star')}</span>`
-          : children.map((child) => draw(child, linked || href !== undefined)).join('');
-    return `<${name} ${attributes.join(' ')}>${inside}</${name}>`;
+    const inside = content && 'text' in content ? [node('span', { 'data-wex-words': true }, [content.text])]
+      : content ? [node('img', { 'data-wex-picture': true, src: content.image.src, alt: content.image.alt })]
+        : type === 'icon' ? [node('span', { 'data-wex-icon': true }, [systemIconNode(settings.all?.icon ?? 'star')])]
+          : children.flatMap((child) => draw(child, linked || href !== undefined));
+    return [node(name, attributes, inside)];
   };
 
-  const html = `<div data-wex-part>${template.roots.map((root) => draw(root, false)).join('')}</div>`;
-  return { html, css: perDevice((device) => rules.get(device) ?? []) };
+  return { root: node('div', { 'data-wex-part': true }, template.roots.flatMap((root) => draw(root, false))), values: [...values.values()].flat() };
 }
 
-/** @param {(device: TemplateDevice) => string[]} rulesFor */
-const perDevice = (rulesFor) => WEBSITE_DEVICES.map(([device, when]) => {
-  const rules = rulesFor(device);
-  return rules.length ? `@media ${when} {\n${rules.join('\n')}\n}\n` : '';
-}).join('');
+/** The template's HTML and its own CSS. @param {unknown} configuration @returns {{ html: string, css: string }} */
+export const renderTemplate = (configuration) => writeWebsitePart(drawTemplate(configuration));
 
 /**
  * The business's Foundation for its website: the colours it changed and added, and its type, padding and gap settings by device,
  * given once for the whole site. Templates name them, so a changed one needs no template published again. Empty when it has none.
- * @param {unknown} profile a `wex-foundation-profile` record of either version, or null
+ * @param {unknown} profile a `wex-foundation-profile` record of either version, or null @returns {Foundation}
  */
-export function renderBusinessFoundation(profile) {
-  if (profile === null) return '';
+export function drawBusinessFoundation(profile) {
+  if (profile === null) return { values: [], inks: [] };
   const parsed = WexFoundationProfileSchema.parse(profile);
   const { colours, custom = [] } = parsed;
   const changed = Object.entries(colours).flatMap(([name, value]) => (value ? [{ code: name, token: `--wex-business-colour-${name}`, value }] : []));
   const added = custom.map(({ id, value }) => ({ code: `${WEX_ADDED_COLOUR_PREFIX}${id}`, token: `--wex-business-${WEX_ADDED_COLOUR_PREFIX}${id}`, value }));
   const all = [...changed, ...added];
-  const own = all.length ? `:root {\n${all.map(({ token, value }) => `  ${token}: ${value};`).join('\n')}\n}\n` : '';
-  return own + perDevice((device) => {
-    const settings = foundationValues('settings' in parsed ? parsed.settings : undefined, device)
-      .flatMap(([name, value]) => (value ? [`--wex-business-foundation-${name}: ${value}`] : []));
-    return [
-      ...(settings.length ? [`:root { ${settings.join('; ')}; }`] : []),
-      // An Icon with no colour of its own stays readable on a colour of the business's own.
-      ...all.map(({ code, value }) => `[data-wex-element][${websiteAttribute(device, 'background')}="${code}"] { --wex-template-ink: var(--wex-color-${inkFor(value)}); }`),
-    ];
-  });
+  /** @type {Foundation['values']} */
+  const values = [
+    { device: 'all', set: Object.fromEntries(all.map(({ token, value }) => [token, value])) },
+    ...DEVICES.map((device) => ({ device, set: Object.fromEntries(foundationValues('settings' in parsed ? parsed.settings : undefined, device)
+      .flatMap(([name, value]) => (value ? [[`--wex-business-foundation-${name}`, value]] : []))) })),
+  ];
+  // An Icon with no colour of its own stays readable on a colour of the business's own.
+  return { values: values.filter(({ set }) => Object.keys(set).length), inks: all.map(({ code, value }) => ({ background: code, ink: inkFor(value) })) };
 }
+
+/** The same as CSS. @param {unknown} profile */
+export const renderBusinessFoundation = (profile) => writeWebsiteFoundation(drawBusinessFoundation(profile));

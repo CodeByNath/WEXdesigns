@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { parsePropertySize, WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
+import type { WexWebsiteFoundation } from '../website/website-version.schema.js';
 
 /**
  * WEX Foundation profile. A business's own design rules, recorded as changes
@@ -127,5 +128,8 @@ export type WexFoundationProfileLoadResult = z.infer<typeof WexFoundationProfile
 export interface WexFoundationProfileAdapter {
   load(): Promise<WexFoundationProfileLoadResult>;
   save(profile: WexFoundationProfile): Promise<WexFoundationProfileReceipt>;
-  publish(profile: WexFoundationProfile): Promise<WexFoundationProfileReceipt>;
+  /** With `website()`, `website` comes along: the profile's exact JSON text and its website version, stored with it or not at all (ADR 0051). */
+  publish(profile: WexFoundationProfile, website?: { record: string; foundation: WexWebsiteFoundation }): Promise<WexFoundationProfileReceipt>;
+  /** The contract of the published profile's website version, null for none. A host without it is sent none. */
+  website?(): Promise<{ contract: string } | null>;
 }

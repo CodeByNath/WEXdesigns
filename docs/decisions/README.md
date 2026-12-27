@@ -40,12 +40,12 @@ presentation authority and explicit domain ownership.
 - [0048: WEX Website CSS](0048-wex-website-css.md)
 - [0049: WEX Reusable Compositions](0049-wex-reusable-compositions.md)
 - [0050: WEX Foundation Settings Contract](0050-wex-foundation-settings-contract.md)
+- [0051: WEX Website Delivery](0051-wex-website-delivery.md)
 
 ## Proposed
 
 - [0024: Versioned Studio Release Delivery](0024-versioned-studio-release-delivery.md)
 - [0025: Studio Staging Release Pointer](0025-studio-staging-release-pointer.md)
-- [0051: WEX Website Delivery](0051-wex-website-delivery.md)
 
 ## Superseded
 

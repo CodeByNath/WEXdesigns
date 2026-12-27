@@ -100,13 +100,15 @@ const systemIconShapes = {
 /** The names `createSystemIcon` accepts. */
 export const systemIconNames = new Set(Object.keys(systemIconShapes));
 
-/** `createSystemIcon`'s icon as text, for a page made without a browser. @param {string} name */
-export function systemIconMarkup(name) {
+/** `createSystemIcon`'s icon as data, for a page made without a browser. @param {string} name @returns {import('@weerax/schemas').WexWebsiteNode} */
+export function systemIconNode(name) {
   const shapes = systemIconShapes[/** @type {SystemIconName} */ (name)];
   if (!shapes) throw new Error(`There is no icon ${name}.`);
-  /** @param {Readonly<Record<string, string>>} attributes */
-  const written = (attributes) => Object.entries(attributes).map(([attribute, value]) => ` ${attribute}="${value}"`).join('');
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${OUTLINE_STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${shapes.map(([shape, attributes]) => `<${shape}${written(attributes)}></${shape}>`).join('')}</svg>`;
+  return {
+    tag: 'svg',
+    attributes: { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': OUTLINE_STROKE_WIDTH, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' },
+    children: shapes.map(([tag, attributes]) => ({ tag, attributes: { ...attributes }, children: [] })),
+  };
 }
 
 /** @param {Document} document @param {SystemIconName} name */

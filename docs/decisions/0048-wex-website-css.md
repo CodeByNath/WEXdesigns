@@ -34,6 +34,5 @@ style, place and size of every element on Desktop, Tablet and Mobile. The Header
 
 ## Not decided
 
-- How a website gets the HTML and CSS. The host's `publish(template)` is unchanged, and the Studio release does not carry these files.
-- Where a website loads IBM Plex Sans from. Without it the browser's own sans-serif is shown.
+- How a website gets the HTML, the CSS and IBM Plex Sans: decided since, in [ADR 0051](0051-wex-website-delivery.md).
 - A name for a linked Icon, which a screen reader needs, and which heading a Text is; every Text is a `div` or a link.

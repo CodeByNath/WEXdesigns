@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { allowedPropertyChoices, parsePropertySize, WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
+import type { WexWebsitePart } from '../website/website-version.schema.js';
 
 /**
  * WEX Template configuration v2: one website part as WEX keeps it, its Main wrappers and their elements in order and what was chosen for each. A
@@ -167,7 +168,10 @@ export type WexTemplateLoadResult = z.infer<typeof WexTemplateLoadResultSchema>;
 export interface WexTemplateAdapter {
   load(id: string): Promise<WexTemplateLoadResult>;
   save(template: WexTemplateConfiguration): Promise<WexTemplateReceipt>;
-  publish(template: WexTemplateConfiguration): Promise<WexTemplateReceipt>;
+  /** With `website()`, `website` comes along: the template's exact JSON text and its website version, stored with it or not at all (ADR 0051). */
+  publish(template: WexTemplateConfiguration, website?: { record: string; part: WexWebsitePart }): Promise<WexTemplateReceipt>;
+  /** Which published templates have a website version, and of which contract. A host without it is sent none. */
+  website?(): Promise<Array<{ id: string; contract: string }>>;
   list?(): Promise<WexTemplateConfiguration[]>;
   remove?(id: string): Promise<WexTemplateReceipt>;
 }
