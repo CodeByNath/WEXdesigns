@@ -1,8 +1,8 @@
 # Website construction
 
-Status: WAITING — the brief for QSD (Display Conditions, then menus) is written locally; the Owner's word puts it on `main`, then QSD builds from it
+Status: WAITING — QSD builds from `docs/integration/qsd-brief-conditions-and-menus.md` on `main`: Display Conditions, then menus
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
-Branch: `main` at `2c34f75a65bcffcd5b268443a19bb5bc16b638ed`
+Branch: `main` at `181a3d7a8f1be1158f26c7f325f4e2fcb4b3ef2f`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -247,7 +247,7 @@ The Owner approved ADR 0055 with the three proposals: a white panel with Navy wo
 
 ### Brief for QSD, 27 December 2026
 
-`docs/integration/qsd-brief-conditions-and-menus.md`, local commit `181a3d7a8f1be1158f26c7f325f4e2fcb4b3ef2f`, not pushed. One work order over the two contracts, pinned at `2c34f75a65bcffcd5b268443a19bb5bc16b638ed`: order,
+`docs/integration/qsd-brief-conditions-and-menus.md`, `main` `181a3d7a8f1be1158f26c7f325f4e2fcb4b3ef2f`, pushed on the Owner's word on 28 December 2026; the Studio pointer stays 525. One work order over the two contracts, pinned at `2c34f75a65bcffcd5b268443a19bb5bc16b638ed`: order,
 what the Studio refuses in an answer (tried against the schemas), what can break a menu on a WordPress page, tests, going back and the report. Documentation only; needs no Studio release.
 
 ## Brand colours, 27 December 2026 (released, pointer 524)
