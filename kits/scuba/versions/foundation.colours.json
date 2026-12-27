@@ -1,0 +1,34 @@
+{
+  "brand-navy": [
+    {
+      "id": "brand-navy",
+      "group": "base",
+      "name": "Navy",
+      "value": "#03154b"
+    }
+  ],
+  "brand-pink": [
+    {
+      "id": "brand-pink",
+      "group": "base",
+      "name": "Pink",
+      "value": "#ff2781"
+    }
+  ],
+  "brand-yellow": [
+    {
+      "id": "brand-yellow",
+      "group": "base",
+      "name": "Yellow",
+      "value": "#ffc30f"
+    }
+  ],
+  "brand-teal": [
+    {
+      "id": "brand-teal",
+      "group": "base",
+      "name": "Teal",
+      "value": "#038793"
+    }
+  ]
+}

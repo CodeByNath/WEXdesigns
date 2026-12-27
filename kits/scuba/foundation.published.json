@@ -1,0 +1,30 @@
+{
+  "schema": "wex-foundation-profile@1",
+  "colours": {},
+  "custom": [
+    {
+      "id": "brand-navy",
+      "group": "base",
+      "name": "Navy",
+      "value": "#03154b"
+    },
+    {
+      "id": "brand-pink",
+      "group": "base",
+      "name": "Pink",
+      "value": "#ff2781"
+    },
+    {
+      "id": "brand-yellow",
+      "group": "base",
+      "name": "Yellow",
+      "value": "#ffc30f"
+    },
+    {
+      "id": "brand-teal",
+      "group": "base",
+      "name": "Teal",
+      "value": "#038793"
+    }
+  ]
+}

@@ -34,4 +34,8 @@ The second is not lost: it is what the business does after the kit has arrived.
 
 - Sending changed base and system colours, and type and spacing settings.
 - Fonts: WEX has IBM Plex Sans only. Another needs its file and a licence for the web.
-- The exact brand codes. Navy `#03154b`, Pink `#ff2781`, Yellow `#ffc30f` and Teal `#038793` are estimates from the Owner's designs, saved in the kit and not published.
+
+## The scuba kit's colours
+
+Navy `#03154b`, Pink `#ff2781`, Yellow `#ffc30f` and Teal `#038793`, read from the Owner's designs and confirmed by the Owner on 27 December 2026. They are
+published in the WEX Studio, so the next Studio release sends them.
