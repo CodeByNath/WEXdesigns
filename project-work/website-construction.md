@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner explains how templates are to be built, and how display conditions look and work
+Status: WAITING — the Owner tries Display Conditions in the WEX Studio and says Release now; then QSD builds its part
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -211,15 +211,17 @@ Released on the Owner's word: source `61a79d0ee2101d92d9366db3c1d92811b81f6d5f`,
 52099620120 passed, live pointer and manifest verified. Staging's Studio and test page both use it. Not proven there yet: a newer version arriving,
 as the kit still holds the version QSD has. QSD needs no change.
 
-## Display conditions (Owner's request, 27 December 2026; not designed or built)
+## Display conditions, 27 December 2026 (built, not released)
 
-The Owner wants a setting for where a template is shown, reached from two places: inside the Editor, and directly from outside, on the template's card.
-Waiting for the Owner's explanation and design. To settle with it:
-- Kept beside the template rather than in it: otherwise choosing pages in QSD's Studio would count as changing the template, and newer versions from
-  WEX would stop showing by themselves (ADR 0052, rule 6).
-- WEX keeps the choice; QSD supplies the list of pages and applies it. That needs a contract. The WEX Studio on this computer has no list of
-  scuba's pages.
-- Which one wins when two Headers fit the same page.
+Owner-directed after the Owner's page editor reference, for Header and Footer: ADR 0053. The first Publish asks where it is shown; later it is changed from the
+menu beside Publish and from the card. It is in the Editor's sidebar, not in a window (the Owner's correction). Under Header and Footer each template is a
+row with its state, author, date and Instances, as the reference; the first card still makes a new one.
+Kept beside the template, so newer versions from WEX still arrive. 396/396 runtime tests, the schema tests and the type-check pass; seen in the local fixture on
+desktop and mobile, with a refusing host and with one that has no conditions, which stays exactly as it is today.
+Local commit on `website-delivery`, not on `main`.
+
+QSD's part: `docs/integration/qsd-display-conditions.md`. Until QSD adds it, QSD's Studio shows none of this. The website's present header and footer stay until the
+Owner says otherwise. Not built: Single Post and Loop Item of the reference, which need data fields (ADR 0052).
 
 ## Queued successor — managed WordPress Pages
 
