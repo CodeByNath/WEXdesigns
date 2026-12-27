@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — QSD builds its part of Display Conditions; the Owner builds the main Header in the WEX Studio
+Status: WAITING — the Owner's Release now for the full list of places; then QSD builds its part of Display Conditions
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -221,7 +221,11 @@ desktop and mobile, with a refusing host and with one that has no conditions, wh
 Released on the Owner's word: source `c1193ac1849b967bcf86c6e6c4c1748b2396328c`, publication `14e89f14dc043c3a063c34ab37ca5f9a564ce7d8`, GitHub run
 52102234410 passed, live pointer and manifest verified. Retained releases measure 749 MB of about 1 GB.
 
-QSD's part: `docs/integration/qsd-display-conditions.md`. Until QSD adds it, QSD's Studio shows none of this. The website's present header and footer stay until the
+After 522, on the Owner's word (built, local commit on `website-delivery`, not released): the full grouped list of the reference: categories, tags, authors,
+media, direct and any children; the fourth dropdown is always there. The groups are what scuba's staging site publicly has (Posts, Pages, Media); QSD adds its own
+content, such as services. In the WEX Studio the fourth offers All only, as the kit has no pages. 397/397 runtime tests and the type-check pass.
+
+QSD's part: `docs/integration/qsd-display-conditions.md`, which now lists every place and code. Until QSD adds it, QSD's Studio shows none of this. The website's present header and footer stay until the
 Owner says otherwise. Not built: Single Post and Loop Item of the reference, which need data fields (ADR 0052).
 
 ## Queued successor — managed WordPress Pages
