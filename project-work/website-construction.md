@@ -1,7 +1,7 @@
 # Website construction
 
-Status: BUILDER ACTION REQUIRED — reader release seen in QSD Studio; Phase 1B waits for the Owner's Release now
-Phase: 1B — Foundation editors, and the settings in the Editor and website CSS
+Status: BUILDER ACTION REQUIRED — public website delivery ADR
+Phase: 1B released; next, the public website delivery contract
 Branch: `foundation-settings`, from `main` `68032936cade81e41219c0b2b37bffdb9c024836`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
@@ -108,9 +108,17 @@ Owner said Release now for pointer 516 only. Source `68032936cade81e41219c0b2b37
 pointer and manifest. QSD adoption verified: the signed-in Studio on staging runs release
 `68032936` (read from its page on 27 December 2026). This release is the fallback for Phase 1B.
 
+## Phase 1B: released as pointer 517, 27 December 2026
+
+- Source `5ea3e7a2a6b9cc0322befc3afc75e7cd2ff8e63b` (merges `foundation-settings` `7cad8bf4`, with the layer names fix `2088196b`); publish and `main`
+  `19d512e23b5f4e6c2d6c0cfe77037bc3039607f2`. Fallback: pointer 516.
+- 45 of 45 check tasks, web-runtime 360/360, types, release and pointer checks; website CSS current. The Button radius audit still fails, as before.
+- Fixture: Editor Preview and website page the same for the test Header and 4 templates on 3 devices, with and without a profile. Save, Publish, Undo,
+  Discard, Reset and reload are right; saved and published stay apart; colours and unknown settings are kept.
+- Live pointer and manifest verified. The signed-in QSD staging Studio runs the release and opens the Paddings settings. Nothing was saved there.
+- Not proven: a real setting or template saved and published in QSD; it waits for the Owner's first real use.
+- Remote branch `foundation-settings` is merged and still there. Retained releases 739 MB of about 1 GB.
+
 ## Next action
 
-1. Done: pointer 516 seen in QSD Studio.
-2. BUILDER, on the Owner's next "Release now": bring `foundation-settings` up to date with `main` (it no longer fast-forwards, because of the publish
-   commit), run the checks again, merge and release it.
-3. Then the public website delivery ADR.
+BUILDER: the public website delivery ADR (see "After this package" and the Chat Handover), before any renderer or QSD work.
