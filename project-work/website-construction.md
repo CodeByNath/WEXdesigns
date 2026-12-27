@@ -1,8 +1,8 @@
 # Website construction
 
-Status: WAITING — QSD builds from the pinned contract
-Phase: 2 — public website delivery, WEX side released as pointer 518
-Branch: `main` at `a95bad394ea45fd39295036996e662721f711784`
+Status: WAITING — Owner saves the plain Header on QSD staging, QSD checks, then Publish
+Phase: 2 — public website delivery, WEX side released as pointer 519
+Branch: `main` at `0c834436b9cd3cce23fcec363c70b8611d8950f9`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -164,6 +164,17 @@ QSD pins this commit: `docs/integration/qsd-website-delivery.md` and `docs/integ
 passed; live pointer and manifest verified. QSD staging Studio loads it, so its loader accepts a release with more files, and the Header
 editor opens. Nothing was saved or published there. QSD had not reported its side when this was released; until it adds `website()`, the
 Studio publishes to it as before.
+
+## Pointer 519, 27 December 2026
+
+Owner: Save keeps the work in the open template and makes no other one; reuse goes through Save as Template. Saving a website part
+also listed it in the Editor's Templates tab; `relatedTemplates` now leaves it out (`2b6dae188bda33311959d0b55e68c1c5cfe3039e`, ADR 0049).
+Contract and fixtures are unchanged, so QSD's pin stays. Released on "Release now": `main` `0c834436b9cd3cce23fcec363c70b8611d8950f9`,
+GitHub run 52087781910 passed, live pointer and manifest verified, web-runtime 374/374. Previous: 518.
+
+Seen on QSD staging: Studio loads 519; the Header editor opens; `website()` answers. The Owner's first Publish went into the card
+"QSD Audit Header 2026-12-27" (`header-el-244ag2iciu4ufga7`) and its website version is stored (`wex-website-part@1`). `/website-test/` said
+"Header: none shown" then; that it shows only the plain Header is assumed, for QSD to confirm. The plain Header and the Foundation are not saved yet.
 
 ## Queued successor — managed WordPress Pages
 
