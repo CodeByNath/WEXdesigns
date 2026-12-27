@@ -1,0 +1,29 @@
+{
+  "schema": "wex-template-configuration@2",
+  "id": "header",
+  "kind": "header",
+  "roots": [
+    {
+      "id": "el-q7nhg35zfy3ftwlg",
+      "type": "div",
+      "settings": {},
+      "children": [
+        {
+          "id": "el-j3kbl5d4ghdjrq24",
+          "type": "text",
+          "content": {
+            "kind": "static",
+            "text": "Test 1"
+          },
+          "settings": {
+            "desktop": {
+              "type": "title-large",
+              "text-color": "accent-light"
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}
