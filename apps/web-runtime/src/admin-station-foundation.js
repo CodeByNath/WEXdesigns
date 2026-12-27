@@ -1,6 +1,8 @@
 import { WexFoundationColourNameSchema } from '@weerax/schemas';
+import { breakPoints } from './admin-station-break-points.js';
 import { createColourBlock, createColourEditor, rootColour } from './admin-station-colour-editor.js';
 import { foundationProfileStoreFor, swatchKey } from './admin-station-foundation-profile.js';
+import { connectFoundationSettings } from './admin-station-foundation-settings.js';
 import { openAdminModalEditor } from './admin-station-modal-editor.js';
 import { createOverviewFrame } from './admin-station-overview.js';
 import { createRowEdit, createRowList } from './admin-station-module-rows.js';
@@ -40,12 +42,6 @@ const navigationRows = { lead: ['Navigation Large', 'Navigation Default', 'Navig
  * each group under its own divider. */
 const contentWidth = Object.freeze({ name: 'Content Width', value: '1440px' });
 const layoutRowGroups = Object.freeze([['Paddings', 'Gaps', 'Border'], ['Break Points']]);
-/** The Break Points cards, two by two: each device's single width, then its icon (WEX page bands, `layout.css`). */
-export const breakPoints = Object.freeze(/** @type {Array<[icon: import('./admin-station-system-icons.js').SystemIconName, device: string, width: string]>} */ ([
-  ['tv', 'Wide Desktop', '1440px'], ['computer-desktop', 'Laptop', '1200px'],
-  ['device-tablet', 'Tablet', '1024px'], ['device-phone-mobile', 'Mobile', '767px'],
-]));
-
 /** @typedef {import('./admin-station-foundation-profile.js').ColourName} ColourName */
 /** @typedef {import('./admin-station-foundation-profile.js').FoundationProfileStore} FoundationProfileStore */
 /** @typedef {import('@weerax/schemas').WexFoundationSwatchGroup} SwatchGroup */
@@ -97,19 +93,23 @@ function createSwatchList(shell, store, colours) {
   return { list, paint: () => swatches.forEach((swatch) => swatch.paint()) };
 }
 
+/** @param {HTMLElement} shell @returns {(name: string, edit: HTMLButtonElement) => void} */
+const connect = (shell) => (name, edit) => connectFoundationSettings(shell, name, edit);
+
 /**
  * A type module's content: its rows right under the title, then each group under a divider from side to side of
- * the module, with its label and rows. The rows' edit buttons are not connected to an editor yet.
- * @param {Document} document @param {HTMLElement} frame @param {TypeRows} content
+ * the module, with its label and rows. A size's edit button opens its settings; the typeface's opens nothing yet.
+ * @param {HTMLElement} shell @param {HTMLElement} frame @param {TypeRows} content
  */
-function mountTypeRows(document, frame, { lead, groups }) {
+function mountTypeRows(shell, frame, { lead, groups }) {
+  const document = shell.ownerDocument;
   const sections = groups.map(([title, names]) => {
     const group = document.createElement('div'); group.className = 'wex-admin-foundation__scale';
     const heading = document.createElement('h3'); heading.id = `wex-admin-foundation-${title.toLowerCase()}`; heading.className = 'wex-admin-foundation__custom-title wex-type-navigation-small-semibold'; heading.textContent = title;
-    group.append(heading, createRowList(document, heading.id, names));
+    group.append(heading, createRowList(document, heading.id, names, connect(shell)));
     return group;
   });
-  frame.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), lead), ...sections);
+  frame.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), lead, connect(shell)), ...sections);
 }
 
 /** The Break Points cards, to read only. The icon names its device for screen readers and on hover.
@@ -128,10 +128,12 @@ function createBreakPointCards(document) {
 
 /**
  * The Layout module's content: Content Width with its edit button and its value right under the name, to read only,
- * then the other rules as rows, each group under the type modules' full width divider; Break Points has its cards.
- * @param {Document} document @param {HTMLElement} frame
+ * then the other rules as rows, each group under the type modules' full width divider; Break Points has its cards. Paddings
+ * and Gaps open their settings; the other edit buttons open nothing yet.
+ * @param {HTMLElement} shell @param {HTMLElement} frame
  */
-function mountLayoutRules(document, frame) {
+function mountLayoutRules(shell, frame) {
+  const document = shell.ownerDocument;
   const width = document.createElement('div');
   const head = document.createElement('div'); head.className = 'wex-admin-module-row';
   const label = document.createElement('span'); label.className = 'wex-type-body-small-regular'; label.textContent = contentWidth.name;
@@ -140,7 +142,7 @@ function mountLayoutRules(document, frame) {
   width.append(head, value);
   const groups = layoutRowGroups.map((names) => {
     const group = document.createElement('div'); group.className = 'wex-admin-foundation__scale';
-    group.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), names));
+    group.append(createRowList(document, /** @type {string} */ (frame.getAttribute('aria-labelledby')), names, connect(shell)));
     if (names.includes('Break Points')) group.append(createBreakPointCards(document));
     return group;
   });
@@ -242,9 +244,9 @@ export function mountFoundationBody(shell) {
   // Further modules in one row, each with its plus menu: the type system, the navigation and body sizes, the layout rules.
   const row = document.createElement('div'); row.className = 'wex-admin-modules';
   const [typography, navigations, layout] = ['Typography', 'Navigations', 'Layout'].map((title, place) => createOverviewFrame(document, { title, titleId: `wex-admin-foundation-module-${place + 1}` }));
-  mountTypeRows(document, /** @type {HTMLElement} */ (typography), typographyRows);
-  mountTypeRows(document, /** @type {HTMLElement} */ (navigations), navigationRows);
-  mountLayoutRules(document, /** @type {HTMLElement} */ (layout));
+  mountTypeRows(shell, /** @type {HTMLElement} */ (typography), typographyRows);
+  mountTypeRows(shell, /** @type {HTMLElement} */ (navigations), navigationRows);
+  mountLayoutRules(shell, /** @type {HTMLElement} */ (layout));
   row.append(/** @type {HTMLElement} */ (typography), /** @type {HTMLElement} */ (navigations), /** @type {HTMLElement} */ (layout));
   page.append(mount, row); main.replaceChildren(page);
   const paint = () => { colours.paint(); statuses.paint(); };

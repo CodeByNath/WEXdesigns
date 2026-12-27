@@ -45,11 +45,19 @@ padding and gap defaults on the Foundation page to be the business's own, chosen
   and loses nothing. Going back that far needs an earlier version 1 record restored on purpose.
 - The host may go back only while no version 2 record is stored, or if it still returns one as it is.
 
-## Built with this decision
+## How the settings are drawn and changed
 
-The schema, the targets, and the Studio's store, which writes back the settings it read. Not built: the Foundation page's editors, and
-drawing the settings in the Editor and on a website. They use one set of rules: WEX token, then this profile, then a style set
-(reserved), then the element's own choice.
+- **One set of rules.** The WEX token, then this profile, then a style set (reserved), then the element's own choice. Each rule that
+  gives a type, the default padding or the default gap names `--wex-admin-template-foundation-<target>-<property>` before its WEX token;
+  the generated website CSS has the same rule with `--wex-business-foundation-*` ([ADR 0048](0048-wex-website-css.md)).
+- **One reading.** `foundationValues` turns the settings into those names for one device, for the Editor and the website alike. The value
+  is the registered choice's token. A smaller device follows the wider ones.
+- A Size without a Line height has lines as high as its letters need, as a Text's own Size has.
+- The Main wrapper's Padding is on every side; at the WEX value it stays 8 above and below and the page padding at the sides.
+- **Editors** (Owner's choices, 27 December 2026). Each type's edit button, Paddings and Gaps open the Admin Modal Editor with the template
+  Editor's section, rows, controls and devices. Only registered choices are offered; nothing is typed. Paddings has Main wrapper and Div.
+- **Records.** Each target is one record of the profile, with its own undo steps. Save and Publish write all targets of the open editor in
+  one write, and nothing else that is unsaved. Reset takes them back to the WEX values as one step.
 
 ## Not decided
 

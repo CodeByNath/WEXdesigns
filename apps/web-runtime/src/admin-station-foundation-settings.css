@@ -1,0 +1,9 @@
+/* The Foundation's settings in the Admin Modal Editor (`admin-station-foundation-settings.js`): the template Editor's section with the
+ * room the colour editor has around it. */
+.wex-admin-foundation-settings {
+  min-inline-size: 0;
+  padding: var(--wex-space-16);
+}
+
+/* That room is all there is at the end, so the devices end where the controls below them do. */
+.wex-admin-foundation-settings .wex-admin-template-section__head { padding-inline-end: 0; }

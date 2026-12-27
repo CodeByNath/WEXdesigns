@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: The Foundation's type, padding and gap settings are drawn in place of the WEX values, on the canvas, the cards and the website
+  (ADR 0050): `admin-station-foundation-values.js`, `admin-station-template-colours.js`. Rows and sections of the Settings are now in
+  `admin-station-property-sections.js`, shared with the Foundation page.
 - 2026-12-27: The cards view is flush, as the editor: no gap, border, radius or Modal handle (`admin-station-template-bar.css`, ADR 0043).
 - 2026-12-26: The cards' three dots and trash can work: `createTemplateCard` (`admin-station-template-card.js`), what they do is `cardWork` in
   `-editor.js`. Layers and cards share `createTemplateActions` (`-actions.js`). `remove` joins the host adapter (ADR 0047, 0049).

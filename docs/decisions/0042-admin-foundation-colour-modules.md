@@ -42,12 +42,14 @@ wrapper's border and padding.
    Navigations: Navigation Large, Default and Small under its title, then a
    divider and the Body label with Body Large, Default and Small. The two
    modules stay separate in the row with Layout (no wrapper). Each row has its name and an edit button; the
-   buttons are not connected to an editor yet.
+   buttons of the twelve sizes open their settings (27 December 2026, ADR 0050); the
+   typeface's opens nothing yet.
 
 7. **Layout rows** (Owner-directed, 2 December 2026). The Layout module lists
    Content Width, Paddings, Gaps, Border and Break Points, one row each in the
-   same design as the type rows (name and edit button); the buttons are not
-   connected to an editor yet. Only these layout rules are taken from the
+   same design as the type rows (name and edit button); Paddings
+   and Gaps open their settings (27 December 2026, ADR 0050); the other buttons
+   open nothing yet. Only these layout rules are taken from the
    Owner's Elementor Site Settings reference; the rest are not included.
 
 8. **Content Width value** (Owner-directed, 4 December 2026). Content Width is
