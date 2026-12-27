@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: Save makes no template: `relatedTemplates` in `-library.js` leaves a website part's own record (its id is its kind) out of the
+  Templates tab (ADR 0049).
 - 2026-12-27: Website versions (ADR 0051): `src/website/render-template.js` draws a record as data, `write-website.js` writes that as HTML
   and CSS, and `website-version.js` binds it to the record's exact text. `admin-station-website-parts.js` sends it with Publish, only to a
   host with `website()`. Contracts: `packages/schemas/src/website/`. After a change to the contract, the registration or a test snapshot run

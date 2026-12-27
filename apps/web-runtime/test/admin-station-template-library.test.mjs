@@ -255,6 +255,26 @@ test('the Templates tab has the kind that is open first, then Components, then t
   for (const open of ['hero', PAGE_KIND, null]) assert.deepEqual(listed(open).map(([title]) => title), ['Components', 'Header', 'Footer']);
 });
 
+test('saving a website part makes no template in the Templates tab; Save as Template does', async () => {
+  const { editor, wrappers: [root] } = page();
+  addTemplateElement(root, 'text', 'Text');
+  const shell = {};
+  setTemplateAdapter(shell, createTestTemplateAdapter(storage()));
+  const store = createTemplateStore(editor, createTestTemplateAdapter(storage()));
+  const library = createTemplateLibrary(shell);
+  const listed = () => relatedTemplates(library.templates(), 'header', [['header', 'Header']]).flatMap(({ templates }) => templates.map(({ name }) => name));
+  const saved = await store.persist('save');
+  assert.equal(saved.ok, true);
+  library.keep(saved.template);
+  assert.equal(library.find('header'), saved.template);
+  // What was built is in that one record.
+  assert.equal(saved.template.id, 'header');
+  assert.deepEqual(saved.template.roots.map(shape), [['div', ['text']]]);
+  assert.deepEqual(listed(), []);
+  await library.save(templateFrom(root, 'header', 'Landing'));
+  assert.deepEqual(listed(), ['Landing']);
+});
+
 test('a card renames, copies and deletes a stored template, and only what the host confirmed', async () => {
   const adapter = createTestTemplateAdapter(storage());
   const { editor, wrappers: [root] } = page();

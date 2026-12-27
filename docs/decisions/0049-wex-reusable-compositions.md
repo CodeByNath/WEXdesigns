@@ -62,6 +62,8 @@ The template Editor composes elements in the Main wrapper and in Divs, and a tem
   saved, and Delete until the host can do it (Owner-directed, 26 December 2026).
 - **The Templates tab.** It shows the one list the Templates modal has, under each kind's heading: the kind that is open first, then Components,
   then the rest in the modal's order. A kind with nothing saved is left out. Searching comes later (Owner-directed, 26 December 2026).
+  Save keeps everything built in the open template, a heading included, in that template and makes no other one. So a website part's own
+  template is not in this tab once saved; what Save as Template, Add New or Duplicate made is (Owner-directed, 27 December 2026).
 - **Dragging a layer.** In Layers a row is dragged to its place, with the marks of the page: the thick line where it lands, the blue outline on
   the layer that takes it in, the rest at 50%. The upper and lower part of a row are beside it; the middle of a Div, and all of a Main wrapper,
   is inside it. On an open Div the lower part is the place before what it holds. A closed one opens when held over, and the list scrolls at

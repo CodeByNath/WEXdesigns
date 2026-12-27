@@ -48,11 +48,12 @@ export const elementsFrom = (document, template) => template.roots.map((root) =>
 });
 
 /** The saved templates by kind, the most related first: those of the kind that is open, then the others in the order given. A kind with
- * none is left out, and so are pages, which are no part of another template.
+ * none is left out, and so are pages, which are no part of another template, and a website part's own template (its id is its kind):
+ * saving that one makes no template to reuse, only Save as Template, Add New and Duplicate do.
  * @param {readonly Template[]} templates @param {string | null} open the kind that is open
  * @param {ReadonlyArray<readonly [kind: string, title: string]>} kinds */
 export const relatedTemplates = (templates, open, kinds) => [...kinds.filter(([kind]) => kind === open), ...kinds.filter(([kind]) => kind !== open)]
-  .map(([kind, title]) => ({ title, templates: templates.filter((template) => template.kind === kind) }))
+  .map(([kind, title]) => ({ title, templates: templates.filter((template) => template.kind === kind && template.id !== kind) }))
   .filter((group) => group.templates.length);
 
 /** The saved templates of one business, as its host has them. What is saved while the page is open is added to them.
