@@ -1,7 +1,7 @@
 # Website construction
 
-Status: WAITING — QSD builds from the pinned contract; a Studio release only on the Owner's "Release now"
-Phase: 2 — public website delivery, WEX side on `main`, not released
+Status: WAITING — QSD builds from the pinned contract
+Phase: 2 — public website delivery, WEX side released as pointer 518
 Branch: `main` at `a95bad394ea45fd39295036996e662721f711784`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
@@ -158,3 +158,9 @@ Next: the Owner says whether it goes on `main`; then QSD builds from the pinned 
 **On `main`, 27 December 2026**, by the Owner's word: `a95bad394ea45fd39295036996e662721f711784`, fast-forward from `19d512e2`. GitHub's run
 52073025678 passed (type-check, web-runtime tests, releases, pointer, deployment). No Studio release was made; pointer 517 is still live.
 QSD pins this commit: `docs/integration/qsd-website-delivery.md` and `docs/integration/website-version-fixtures.json`.
+
+**Released as pointer 518, 27 December 2026**, on the Owner's "Release now": source `a95bad394ea45fd39295036996e662721f711784`, publication
+`3defb1cc6bc6b0594a6812aa6aa84c5583c8640f`, previous 517. Checks: web-runtime 373/373, type-check, releases and pointer; GitHub run 52076142266
+passed; live pointer and manifest verified. QSD staging Studio loads it, so its loader accepts a release with more files, and the Header
+editor opens. Nothing was saved or published there. QSD had not reported its side when this was released; until it adds `website()`, the
+Studio publishes to it as before.
