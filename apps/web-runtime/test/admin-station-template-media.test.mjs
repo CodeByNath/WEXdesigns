@@ -81,7 +81,7 @@ test('a size is a slider with a field and its unit, and the picture is chosen fr
   const controls = read('admin-station-property-controls.js');
   assert.match(controls, /slider\.type = 'range'/);
   assert.match(controls, /SLIDER_END = Object\.freeze\(\{ px: 1440, pct: 100, deg: 360 \}\)/);
-  assert.match(controls, /createSizeField[\s\S]*smallSelect\(document, `\$\{label\} unit`/);
+  assert.match(controls, /createSizeField[\s\S]*createSmallSelect\(document, `\$\{label\} unit`/);
   assert.match(read('admin-station-property-controls.css'), /property-size__slider::-webkit-slider-thumb \{[^}]*--wex-tab-navigation-editor-selected-background/);
   assert.match(shared, /\[data-property-size\] > \.wex-admin-property-size \{ grid-column: 1 \/ -1; \}/);
   assert.match(css, /image-content__preview \{[^}]*aspect-ratio: 21 \/ 9/);

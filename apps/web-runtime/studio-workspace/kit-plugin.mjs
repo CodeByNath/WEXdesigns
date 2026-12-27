@@ -39,6 +39,8 @@ export const kitPlugin = (folder) => ({
   async load(id) {
     if (!id.split('?')[0].endsWith('/src/admin-station-template-kit.js')) return null;
     const templates = await kitTemplates(folder);
-    return `export const KIT_TEMPLATES = ${JSON.stringify(templates)};\nexport const KIT_VERSIONS = ${JSON.stringify(await kitVersions(folder, templates))};\n`;
+    const sent = new Set(templates.map(({ id }) => id));
+    const conditions = (await createKitFiles(folder).conditions()).filter(({ template }) => sent.has(template)).map((record) => [record.template, record.conditions]);
+    return `export const KIT_TEMPLATES = ${JSON.stringify(templates)};\nexport const KIT_VERSIONS = ${JSON.stringify(await kitVersions(folder, templates))};\nexport const KIT_CONDITIONS = ${JSON.stringify(Object.fromEntries(conditions))};\n`;
   },
 });

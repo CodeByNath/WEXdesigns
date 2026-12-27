@@ -1,7 +1,7 @@
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const OUTLINE_STROKE_WIDTH = '1.5';
 
-/** @typedef {'list' | 'table' | 'columns' | 'filter' | 'plus' | 'user' | 'x' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'calendar' | 'clock' | 'tag' | 'document' | 'layers' | 'tool' | 'cart' | 'user-group' | 'presentation-chart-bar' | 'pencil-square' | 'position-start' | 'position-center' | 'position-end' | 'position-stretch' | 'alignment-left' | 'alignment-center' | 'alignment-right' | 'alignment-justify' | 'row-up' | 'row-down' | 'arrow-right' | 'arrow-left' | 'row-reverse' | 'adjustments-horizontal' | 'link' | 'eye-dropper' | 'square-2-stack' | 'check' | 'tv' | 'computer-desktop' | 'device-tablet' | 'device-phone-mobile' | 'trash' | 'photo' | 'star' | 'move'} SystemIconName */
+/** @typedef {'list' | 'table' | 'columns' | 'filter' | 'plus' | 'user' | 'x' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'calendar' | 'clock' | 'tag' | 'document' | 'layers' | 'sitemap' | 'tool' | 'cart' | 'user-group' | 'presentation-chart-bar' | 'pencil-square' | 'position-start' | 'position-center' | 'position-end' | 'position-stretch' | 'alignment-left' | 'alignment-center' | 'alignment-right' | 'alignment-justify' | 'row-up' | 'row-down' | 'arrow-right' | 'arrow-left' | 'row-reverse' | 'adjustments-horizontal' | 'link' | 'eye-dropper' | 'square-2-stack' | 'check' | 'tv' | 'computer-desktop' | 'device-tablet' | 'device-phone-mobile' | 'trash' | 'photo' | 'star' | 'move'} SystemIconName */
 
 /* Heroicons 24/outline system glyphs, MIT License, Copyright Tailwind Labs. */
 /** @type {Record<SystemIconName, ReadonlyArray<readonly [string, Readonly<Record<string, string>>]>>} */
@@ -91,6 +91,10 @@ const systemIconShapes = {
   ],
   document: [
     ['path', { d: 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z' }],
+  ],
+  // Not of Heroicons, which has none: three boxes joined by lines, for Display Conditions, after the Owner's reference.
+  sitemap: [
+    ['path', { d: 'M9 3h6v4.5H9zM3 16.5h6V21H3zM15 16.5h6V21h-6zM12 7.5V12M6 16.5V12h12v4.5' }],
   ],
   layers: [
     ['path', { d: 'M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3' }],

@@ -10,3 +10,6 @@ export const KIT_TEMPLATES = [];
 
 /** The digests of every version of them WEX has published, by template. @type {Readonly<Record<string, readonly string[]>>} */
 export const KIT_VERSIONS = {};
+
+/** Where WEX suggests to show them, by template (ADR 0053). @type {Readonly<Record<string, readonly import('@weerax/schemas').WexTemplateCondition[]>>} */
+export const KIT_CONDITIONS = {};

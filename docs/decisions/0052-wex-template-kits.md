@@ -150,6 +150,4 @@ page on the website. Step 6 is the real test of the idea: if it needs new code, 
 - Selling, licences, and accounts for others who make kits.
 - Names and types of the first fields; they are agreed with the host before step 3.
 - How all of it looks. Each screen comes from the Owner's design or from existing WEX components.
-- Where a template is shown: on every page or on chosen ones. The Owner wants it as a setting of a Header; WEX would keep the choice
-  and the host apply it. It needs the Owner's design and a contract with the host (ADR 0049 leaves it open).
 - Menus made from the site's pages, forms, and production.

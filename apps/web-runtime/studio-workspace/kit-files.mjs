@@ -1,9 +1,9 @@
 // The files of one kit, and the small local server part that reads and writes them for the WEX Studio workspace (ADR 0052).
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { templateDigest } from '../src/admin-station-template-versions.js';
-import { WexFoundationProfileSchema, WexTemplateConfigurationSchema, WexTemplateIdSchema } from '@weerax/schemas';
+import { WexFoundationProfileSchema, WexTemplateConditionsSchema, WexTemplateConfigurationSchema, WexTemplateIdSchema } from '@weerax/schemas';
 
 export const KIT_PATH = '/__wex-kit';
 /** The most one record may be, as the website version of a template (ADR 0051). */
@@ -16,7 +16,8 @@ class Refused extends Error {
 }
 
 /** The records of one kit, each a file: `templates/<id>.<state>.json` and `foundation.<state>.json`. `versions/<id>.json` has the digest of every
- * version ever published, so that a website still on one of them is known to have changed nothing. It is kept when the template is deleted. @param {string} folder */
+ * version ever published, so that a website still on one of them is known to have changed nothing. It is kept when the template is deleted.
+ * `conditions/<id>.json` is where it is shown (ADR 0053). @param {string} folder */
 export function createKitFiles(folder) {
   const templates = join(folder, 'templates');
   let revision = 0;
@@ -31,6 +32,8 @@ export function createKitFiles(folder) {
   const file = (id, state) => join(templates, `${idOf(id)}.${stateOf(state)}.json`);
   const foundation = (state) => join(folder, `foundation.${stateOf(state)}.json`);
   const history = (id) => join(folder, 'versions', `${idOf(id)}.json`);
+  const shownIn = join(folder, 'conditions');
+  const place = (id) => join(shownIn, `${idOf(id)}.json`);
   const missing = (error) => { if (error.code !== 'ENOENT') throw error; return null; };
   const read = (path) => readFile(path, 'utf8').then(JSON.parse, missing);
   /** Whole or not at all: written beside the file, then put in its place. */
@@ -63,6 +66,29 @@ export function createKitFiles(folder) {
         return template;
       }));
     },
+    conditions: async () => {
+      const names = (await readdir(shownIn).catch(missing) ?? []).filter((name) => name.endsWith('.json')).sort();
+      return Promise.all(names.map(async (name) => {
+        const record = checked(WexTemplateConditionsSchema, await read(join(shownIn, name)));
+        if (`${record.template}.json` !== name) throw new Refused(422, `${name} holds another template's.`);
+        return record;
+      }));
+    },
+    writeConditions: async (id, given) => {
+      const record = checked(WexTemplateConditionsSchema, given);
+      if (record.template !== id) throw new Refused(422, 'The record is of another template.');
+      return write(place(id), record);
+    },
+    /** Whether each is published, and when its files were last written. */
+    overview: async () => {
+      const names = await readdir(templates).catch(missing) ?? [];
+      const ids = [...new Set(names.flatMap((name) => /^(.+)\.(?:saved|published)\.json$/.exec(name)?.[1] ?? []))].sort();
+      return Promise.all(ids.map(async (id) => {
+        const states = STATES.filter((state) => names.includes(`${id}.${state}.json`));
+        const times = await Promise.all(states.map(async (state) => (await stat(file(id, state))).mtimeMs));
+        return { id, published: states.includes('published'), updated: new Date(Math.max(...times)).toISOString() };
+      }));
+    },
     versions: async (id) => await read(history(id)) ?? [],
     write: async (id, state, record) => {
       const template = checked(WexTemplateConfigurationSchema, record);
@@ -76,6 +102,7 @@ export function createKitFiles(folder) {
     },
     remove: async (id) => {
       await Promise.all(STATES.map((state) => rm(file(id, state), { force: true })));
+      await rm(place(id), { force: true });
       revision += 1;
       return { persisted: true, revision };
     },
@@ -114,6 +141,9 @@ export const createKitHandler = (files) => async (request, response) => {
     if (route === 'GET templates 1') return send(200, await files.load(rest[0]));
     if (route === 'PUT templates 2') return send(200, await files.write(rest[0], rest[1], await bodyOf(request)));
     if (route === 'DELETE templates 1') return send(200, await files.remove(rest[0]));
+    if (route === 'GET overview 0') return send(200, await files.overview());
+    if (route === 'GET conditions 0') return send(200, await files.conditions());
+    if (route === 'PUT conditions 1') return send(200, await files.writeConditions(rest[0], await bodyOf(request)));
     if (route === 'GET foundation 0') return send(200, await files.loadFoundation());
     if (route === 'PUT foundation 1') return send(200, await files.writeFoundation(rest[0], await bodyOf(request)));
     throw new Refused(404, 'Nothing here.');

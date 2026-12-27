@@ -1,4 +1,4 @@
-import { unregisteredInTemplate, WEX_TEMPLATE_CONFIGURATION_SCHEMA, WexTemplateConfigurationSchema, WexTemplateReceiptSchema } from '@weerax/schemas';
+import { unregisteredInTemplate, WEX_TEMPLATE_CONFIGURATION_SCHEMA, WexTemplateConfigurationSchema, WexTemplateOverviewSchema, WexTemplateReceiptSchema } from '@weerax/schemas';
 import { elementRegistration } from './admin-station-element-registration.js';
 import { buildElement, createElementFrom, readElement, templateAdapterFor } from './admin-station-template-configuration.js';
 import { createTemplateElementId, createTemplateWrapper, isMainWrapper } from './admin-station-template-elements.js';
@@ -78,6 +78,22 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
   /** @type {Set<() => void>} */
   const listeners = new Set();
   const changed = () => listeners.forEach((listener) => listener());
+  /** What the host tells of each besides its record; null where it tells nothing. @type {Map<string, import('@weerax/schemas').WexTemplateOverview[number]> | null} */
+  let facts = null;
+  let factsAsked = 0;
+  const readFacts = async () => {
+    if (typeof adapter?.overview !== 'function') return;
+    factsAsked += 1;
+    const question = factsAsked;
+    const read = await Promise.resolve().then(() => adapter.overview?.()).then((told) => WexTemplateOverviewSchema.parse(told), () => null);
+    // A later question has a later answer.
+    if (question === factsAsked && read) facts = new Map(read.map((each) => [each.id, each]));
+  };
+  /** Shown at once, and again with what the host then tells of it. */
+  const stored = () => {
+    changed();
+    void readFacts().then(changed);
+  };
   return {
     /** Reads the host's list. One that is not valid, or has what is not registered, is left out. */
     async load() {
@@ -91,7 +107,7 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
         hold(data);
         if (before) earlier.add(data.id);
       }
-      changed();
+      stored();
     },
     /** @param {string} [kind] */
     templates: (kind) => [...new Set([...held.keys(), ...sent.keys()])].flatMap((id) => shown(id) ?? []).filter((template) => !kind || template.kind === kind),
@@ -99,6 +115,8 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
     find: shown,
     /** Whether the business has it, not only WEX. @param {string} id */
     isStored: (id) => held.has(id),
+    /** Whether it is published, and by whom and when it was changed; null when the host does not tell. @param {string} id */
+    facts: (id) => (facts ? facts.get(id) ?? { id, published: false } : null),
     /** Whether the business's own is another than what WEX sent. @param {string} id */
     differsFromSent(id) {
       const [own, other] = [shown(id), sent.get(id)];
@@ -107,7 +125,7 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
     /** Takes in what an open template was saved as. @param {Template} template */
     keep(template) {
       hold(template);
-      changed();
+      stored();
     },
     /** Saves a template that is new, or has a new name; false when the host did not confirm it, and then it is not in the list. @param {Template} template */
     async save(template) {
@@ -118,7 +136,7 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
         return false;
       }
       hold(template);
-      changed();
+      stored();
       return true;
     },
     /** Whether the host can delete a stored template. */
@@ -133,7 +151,7 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
       }
       held.delete(id);
       earlier.delete(id);
-      changed();
+      stored();
       return true;
     },
     /** @param {() => void} listener */

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { allowedPropertyChoices, parsePropertySize, WEX_ADDED_COLOUR_PREFIX, type WexElementRegistration } from '../registration/element-registration.schema.js';
+import type { WexTemplateConditionsAdapter, WexTemplateOverview } from './template-conditions.schema.js';
 import type { WexWebsitePart } from '../website/website-version.schema.js';
 
 /**
@@ -174,4 +175,8 @@ export interface WexTemplateAdapter {
   website?(): Promise<Array<{ id: string; contract: string }>>;
   list?(): Promise<WexTemplateConfiguration[]>;
   remove?(id: string): Promise<WexTemplateReceipt>;
+  /** Which stored templates are published, and by whom and when they were last changed. A host without it shows none of that. */
+  overview?(): Promise<WexTemplateOverview>;
+  /** Where templates are shown (ADR 0053). */
+  conditions?: WexTemplateConditionsAdapter;
 }

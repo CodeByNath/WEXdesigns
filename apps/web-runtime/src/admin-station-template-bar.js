@@ -6,7 +6,7 @@ export const ADMIN_TEMPLATE_PERSIST_FAILED_EVENT = 'wex:admin-template-persist-f
 
 /**
  * The template editor's top bar (Owner-directed, 24 December 2026): the device switcher in the middle, and at the end a
- * split button: Publish, and beside it a chevron whose menu lists Preview, Save, Undo, Discard and Cancel. It is the
+ * split button: Publish, and beside it a chevron whose menu lists Preview, Save, Display Conditions (a Header or a Footer that is stored), Undo, Discard and Cancel. It is the
  * frame's first row, outside everything that scrolls, so it is always in view.
  * Save and Publish go through the host's template adapter (ADR 0047) and announce themselves once it has confirmed them.
  * @param {Document} document @param {HTMLElement} devices @param {() => void} leave
@@ -54,6 +54,7 @@ export function createTemplateBar(document, devices, leave) {
   // Discard all of them. Cancel is last and always there, to leave the editor.
   const preview = menuItem('Preview');
   const save = menuItem('Save');
+  const conditions = menuItem('Display Conditions');
   const undo = menuItem('Undo');
   const discardAll = menuItem('Discard');
   const cancel = menuItem('Cancel');
@@ -70,6 +71,7 @@ export function createTemplateBar(document, devices, leave) {
 
   const closeMenu = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
   toggle.addEventListener('click', () => {
+    conditions.hidden = !conditionsOf.offered();
     if (menu.hidden) { menu.hidden = false; toggle.setAttribute('aria-expanded', 'true'); } else closeMenu();
   });
   root.addEventListener('keydown', (event) => {
@@ -101,6 +103,8 @@ export function createTemplateBar(document, devices, leave) {
   /** @type {() => void} */ let undoStep = () => {};
   /** @type {() => void} */ let discard = () => {};
   /** @type {(action: 'save' | 'publish') => void} */ let persist = () => {};
+  let conditionsOf = { offered: () => false, open: () => {} };
+  conditions.addEventListener('click', () => { closeMenu(); conditionsOf.open(); });
   // The menu stays open for another step back; with none left it closes.
   undo.addEventListener('click', () => { undoStep(); if (menu.hidden) toggle.focus(); });
   cancel.addEventListener('click', () => { closeMenu(); leave(); });
@@ -132,5 +136,6 @@ export function createTemplateBar(document, devices, leave) {
     /** @param {() => void} run */ onUndo: (run) => { undoStep = run; },
     /** @param {(action: 'save' | 'publish') => void} run */ onPersist: (run) => { persist = run; },
     /** @param {() => void} run */ onDiscard: (run) => { discard = run; },
+    /** @param {{ offered: () => boolean, open: () => void }} work */ onConditions: (work) => { conditionsOf = work; },
   };
 }

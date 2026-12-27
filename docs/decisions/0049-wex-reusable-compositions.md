@@ -73,7 +73,6 @@ The template Editor composes elements in the Main wrapper and in Divs, and a tem
 
 ## Not decided
 
-- Display conditions: which pages show which Header (the Owner wants them later).
 - What may be changed on a linked instance, when a change to the original reaches a published page, and what happens to its
   instances when the original is deleted.
 - How a composition is kept from holding itself.

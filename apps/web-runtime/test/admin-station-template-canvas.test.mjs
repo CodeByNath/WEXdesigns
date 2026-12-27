@@ -199,8 +199,8 @@ test('a collapsed Editor opens on Editor from a click on an element, and on Laye
 test('while an element is edited, the heading says so and its own tabs replace the Editor\'s, in the same WEX mode', () => {
   const editor = read('form-editor.js');
   assert.match(editor, /= \/\*\* @type \{const\} \*\/ \(\[\['settings', 'Settings'\], \['advanced', 'Advanced'\]\]\)/);
-  assert.match(editor, /tabs\.hidden = key === 'general';\s*editingTabs\.hidden = !tabs\.hidden;/);
-  assert.match(editor, /name\.textContent = editing \? `Editing \$\{templateLayerName\(selected\)\}` : label;/);
+  assert.match(editor, /tabs\.hidden = key === 'general' \|\| key === 'conditions';\s*editingTabs\.hidden = key !== 'general';/);
+  assert.match(editor, /name\.textContent = !conditions\.element\.hidden \? 'Display Conditions' : editing \? `Editing \$\{templateLayerName\(selected\)\}` : label;/);
   // The heading takes the full width: a back chevron that returns to Layers, then the label at the end.
   assert.match(editor, /'Back to Layers'\);\s*back\.append\(createSystemIcon\(document, 'chevron-left'\)\);\s*back\.addEventListener\('click', \(event\) => \{\s*showTab\('layers'\);/);
   assert.match(editor, /back\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';/);
@@ -219,7 +219,7 @@ test('while an element is edited, a dropdown under the heading holds the whole l
   const editor = read('form-editor.js');
   const picker = read('layer-picker.js') + read('picker.js');
   assert.match(editor, /unit\.append\(header, pagePicker\.element, picker\.element, tabs, editingTabs, panels\);/);
-  assert.match(editor, /for \(const \{ element \} of \[pagePicker, picker\]\) element\.hidden = !tabs\.hidden;/);
+  assert.match(editor, /for \(const \{ element \} of \[pagePicker, picker\]\) element\.hidden = key !== 'general';/);
   assert.match(editor, /createTemplateLayerPicker\(document, \(field\) => \{ choose\(field\); showTab\('general'\); \}\)/);
   // The whole tree, every level.
   assert.match(picker, /for \(const child of templateElementsIn\(field\)\) add\(child, depth \+ 1\);/);

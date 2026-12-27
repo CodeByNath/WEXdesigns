@@ -29,10 +29,10 @@ export function createPropertyControl(document, { control, choices, base }, { la
   const chosen = value ?? DEFAULT.code;
   /** @param {string} code */
   const choose = (code) => onChoose(code === DEFAULT.code ? null : code);
-  if (control === 'preview') return smallSelect(document, label, all, chosen, choose, follows, choices.find(({ code }) => code === (value ?? base)));
+  if (control === 'preview') return createSmallSelect(document, label, all, chosen, choose, follows, choices.find(({ code }) => code === (value ?? base)));
   return control === 'buttons'
     ? createChoiceButtons(document, label + follows, all, chosen, choose)
-    : smallSelect(document, label, all, chosen, choose, follows);
+    : createSmallSelect(document, label, all, chosen, choose, follows);
 }
 
 /** Two choices: the first is on, and is what it has with nothing chosen. @param {Document} document @param {string} label
@@ -127,7 +127,7 @@ export function createSizeField(document, units, { label, value, otherwise, slid
       word.textContent = UNIT_NAMES[unit];
       return word;
     }
-    const select = smallSelect(document, `${label} unit`, units.map((code) => ({ code, name: UNIT_NAMES[code] })), unit, (code) => {
+    const select = createSmallSelect(document, `${label} unit`, units.map((code) => ({ code, name: UNIT_NAMES[code] })), unit, (code) => {
       if (code !== unit) {
         onTyped();
         unit = /** @type {Unit} */ (code);
@@ -209,10 +209,10 @@ export function createChoiceButtons(document, label, choices, chosen, onChoose) 
 
 /** The choices in a small dropdown. `follows` is what a value that follows a wider device is said to be: its menu then has
  * Default checked. With `preview`, a choice with an icon, that icon shown large is the button.
- * @param {Document} document @param {string} label @param {ReadonlyArray<Choice>} choices
- * @param {string} chosen @param {(code: string) => void} onChoose @param {string} follows
+ * @param {Document} document @param {string} label @param {ReadonlyArray<Choice & { group?: string }>} choices those of one `group` stand under its name
+ * @param {string} chosen @param {(code: string) => void} onChoose @param {string} [follows]
  * @param {Choice} [preview] */
-function smallSelect(document, label, choices, chosen, onChoose, follows, preview) {
+export function createSmallSelect(document, label, choices, chosen, onChoose, follows = '', preview = undefined) {
   const box = document.createElement('div');
   box.className = preview ? 'wex-admin-property-preview' : 'wex-search-input wex-search-input--small wex-admin-property-select';
   const trigger = document.createElement('button');
@@ -237,7 +237,17 @@ function smallSelect(document, label, choices, chosen, onChoose, follows, previe
     menu.scrollIntoView({ block: 'nearest' });
     /** @type {HTMLElement | null} */ (menu.querySelector('[aria-pressed="true"]'))?.focus();
   };
-  for (const { code, name, icon } of choices) {
+  /** @type {string | undefined} */
+  let group;
+  for (const choice of choices) {
+    const { code, name, icon } = choice;
+    if (choice.group && choice.group !== group) {
+      const title = document.createElement('p');
+      title.className = 'wex-admin-property-select__group wex-type-body-small-regular';
+      title.textContent = choice.group;
+      menu.append(title);
+    }
+    group = choice.group;
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'wex-dropdown-menu__item--small';

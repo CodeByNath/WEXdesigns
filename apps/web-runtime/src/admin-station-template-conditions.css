@@ -1,0 +1,91 @@
+/* Display Conditions in the Editor's sidebar, and what a template's card tells of it (Owner-directed, 27 December 2026; ADR 0053). */
+.wex-admin-template-conditions:not([hidden]) {
+  display: grid;
+  gap: var(--wex-space-16);
+  align-content: start;
+  padding: var(--wex-space-16) var(--wex-space-24);
+}
+
+/* The heading stays; the panel has all the room below it, so a dropdown's menu can open past the last condition. */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-connections > [data-admin-template-editor-unit]:has(> .wex-admin-form-tab-panels > .wex-admin-template-conditions:not([hidden])) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.wex-admin-template-conditions > .wex-button { justify-self: end; }
+.wex-admin-template-conditions .wex-admin-template-shelf__note:empty { display: none; }
+
+.wex-admin-template-conditions__list {
+  display: grid;
+  gap: var(--wex-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-template-conditions__list:empty { display: none; }
+
+.wex-admin-template-conditions__row {
+  display: grid;
+  gap: var(--wex-space-8);
+  padding-block-end: var(--wex-space-16);
+  border-block-end: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+}
+
+.wex-admin-template-conditions__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wex-admin-template-conditions__results { display: grid; }
+
+/* The heading over a group of choices. */
+.wex-admin-property-select__group {
+  margin: 0;
+  padding: var(--wex-space-8) var(--wex-space-8) var(--wex-space-4);
+  color: var(--wex-color-text-secondary);
+}
+
+/* A template's card: its state before its name; in the list of one kind each card is a row, with its places under it. */
+.wex-admin-template-cards.wex-admin-template-cards--rows { grid-template-columns: minmax(0, 1fr); }
+
+.wex-admin-template-card__about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wex-space-4) var(--wex-space-8);
+  min-inline-size: 0;
+}
+
+.wex-admin-template-card__state {
+  flex: none;
+  inline-size: var(--wex-space-8);
+  block-size: var(--wex-space-8);
+  border-radius: 50%;
+  background: var(--wex-color-border-subtle);
+}
+
+.wex-admin-template-card__state[data-published] { background: var(--wex-color-background-success); }
+
+.wex-admin-template-card__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wex-space-4);
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-template-card__fact > svg {
+  flex: none;
+  inline-size: var(--wex-icon-size-16);
+  block-size: var(--wex-icon-size-16);
+}
+
+.wex-admin-template-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wex-space-4) var(--wex-space-8);
+  padding-block: var(--wex-space-4);
+  padding-inline: var(--wex-space-12) var(--wex-space-4);
+  border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+}

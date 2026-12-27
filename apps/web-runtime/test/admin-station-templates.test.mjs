@@ -58,10 +58,10 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   assert.match(editor, /unit\.append\(createSectionHead\(document, title, place, total\), list, note\);/);
   // Each card: title with the three dots menu and Delete at the top end, then the wireframe as the shortcut.
   const card = await readFile(new URL('../src/admin-station-template-card.js', import.meta.url), 'utf8');
-  assert.match(card, /head\.append\(title, actions\);/);
+  assert.match(card, /head\.append\(about, actions\);/);
   assert.match(card, /actions\.append\(menu\.element, remove\);/);
   assert.match(card, /createSystemIcon\(document, 'trash'\)/);
-  assert.deepEqual([...card.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Add New', 'Edit', 'Use WEX version', 'Rename', 'Duplicate', 'Delete']);
+  assert.deepEqual([...card.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Add New', 'Edit', 'Display Conditions', 'Use WEX version', 'Rename', 'Duplicate', 'Delete']);
   assert.match(editor, /return template \? createTemplatePicture\(document, template, colours\) : createTemplateWireframe\(document, name\);/);
   const { templateWireframes } = await import('../src/admin-station-template-wireframes.js');
   const kinds = [...templates.matchAll(/\['([A-Za-z ]+)', \[([^\]]+)\]\]/g)].flatMap(([, , names]) => [...names.matchAll(/'([^']+)'/g)].map((name) => name[1]));

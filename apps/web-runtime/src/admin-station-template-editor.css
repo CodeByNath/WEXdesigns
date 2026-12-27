@@ -12,6 +12,7 @@
 @import "./admin-station-template-preview.css";
 @import "./admin-station-template-canvas.css";
 @import "./admin-station-template-shelf.css";
+@import "./admin-station-template-conditions.css";
 
 /* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
  * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */

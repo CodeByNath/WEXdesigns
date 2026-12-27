@@ -163,7 +163,8 @@ calls it, and it must already be scoped to one business:
   `{ persisted: true, revision }` only once it is stored, and rejects otherwise.
 - `remove(id)`, optional, deletes the saved and the published template and resolves with a receipt. Without it the cards offer no Delete.
 - `list()`, optional, resolves with every stored template as last saved: other Headers, components and pages (ADR 0049). Without it they
-  are stored but not shown again after a refresh. Ids are not limited to WEX's kinds, and `@1` records are still read.
+  are stored but not shown again after a refresh. `overview()` and `conditions`, both optional, tell what is published and keep where a Header or a
+  Footer is shown (ADR 0053, `docs/integration/qsd-display-conditions.md`). Ids are not limited to WEX's kinds, and `@1` records are still read.
 
 `WexTemplateConfigurationSchema` and `unregisteredInTemplate` in `@weerax/schemas` check a record. Without an adapter
 templates can be edited, but nothing is stored and Save and Publish report `wex:admin-template-persist-failed`. A published
@@ -177,7 +178,8 @@ template both have `detail.choose({ src, alt })`, called with the stored picture
 https. Until then the picture is shown but left out of what is saved.
 
 Fixture proof: `fixture.html` stores templates for the browser session through `template-test-adapter.js`;
-`?templateStorage=fail` rejects the writes, `=off` supplies no adapter and `=old` takes no website versions.
+`?templateStorage=fail` rejects the writes, `=off` supplies no adapter and `=old` takes no website versions. `?conditions=off` is a host without
+`conditions` and `overview()`.
 
 ## Website versions
 

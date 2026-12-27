@@ -4,6 +4,7 @@ import { ADMIN_FIELD_HISTORY_EVENT } from './admin-station-field-history.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { ADMIN_TEMPLATE_PERSIST_FAILED_EVENT, ADMIN_TEMPLATE_PUBLISH_EVENT, ADMIN_TEMPLATE_SAVE_EVENT, createTemplateBar } from './admin-station-template-bar.js';
 import { templateStoreFor } from './admin-station-template-configuration.js';
+import { createTemplateConditionsPanel } from './admin-station-template-conditions-panel.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
 import { createTemplateLayerPicker } from './admin-station-template-layer-picker.js';
 import { createTemplateProperties } from './admin-station-template-properties.js';
@@ -27,11 +28,12 @@ import { endTyping, latestPropertyChange, noteLayoutChange, undoTemplateChange }
  * Save / Discard button are in the top bar (Owner-directed, 24 December 2026). The toolkit's pure parts (the
  * change history and the footer's action choices) are used unchanged.
  * @typedef {{ host: HTMLElement, unit: HTMLElement, bar: HTMLElement,
- *   select: (field: Element | null) => void }} TemplateFormEditor
+ *   select: (field: Element | null) => void, openConditions: () => void }} TemplateFormEditor
  * @typedef {import('./admin-station-template-library.js').Template} Template
  * @typedef {{ kinds: ReadonlyArray<readonly [string, ReadonlyArray<readonly [value: string, name: string]>]>, templates: (kind: string | null) => Array<{ title: string, templates: Template[] }>,
  *   nameOf: (template: Template) => string, saveAs: (field: Element, kind: string, name: string) => Promise<boolean>,
  *   pages: () => import('./admin-station-template-page-picker.js').PageGroup[], openPage: (id: string) => void, addPage: (name: string) => void,
+ *   conditions: import('./admin-station-template-conditions.js').TemplateConditions, isStored: (id: string) => boolean, others: (id: string) => Array<{ id: string, name: string }>,
  *   onChange: (listener: () => void) => void }} TemplateSite what of the website the Editor reaches beside the open template (ADR 0049)
  */
 
@@ -100,7 +102,8 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
   templates.className = 'wex-admin-form-tab-panel';
   templates.dataset.formTab = 'templates';
   templates.hidden = true;
-  panels.append(layers, general, templates);
+  const conditions = createTemplateConditionsPanel(document, site.conditions, { others: site.others, onDone: () => { showTab('layers'); tabs.querySelector('button')?.focus(); } });
+  panels.append(layers, general, templates, conditions.element);
   const editingTabs = editorTabs(document, 'Element settings', EDITING_TABS, (key) => showPanel(general, key));
   editingTabs.tabIndex = -1;
   const tabs = editorTabs(document, 'Editor tabs', EDITOR_TABS, (key) => showTab(key));
@@ -113,10 +116,10 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     if (key !== 'templates') forSection = false;
     for (const tab of tabs.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab.dataset.formTabFor === key));
     showPanel(panels, key);
-    tabs.hidden = key === 'general';
-    editingTabs.hidden = !tabs.hidden;
-    for (const { element } of [pagePicker, picker]) element.hidden = !tabs.hidden;
-    if (tabs.hidden) editingTabs.querySelector('button')?.click();
+    tabs.hidden = key === 'general' || key === 'conditions';
+    editingTabs.hidden = key !== 'general';
+    for (const { element } of [pagePicker, picker]) element.hidden = key !== 'general';
+    if (key === 'general') editingTabs.querySelector('button')?.click();
     nameHeading();
     drawShelves();
   };
@@ -266,7 +269,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     const name = document.createElement('span');
     // The selected part's name only, without the service Editor's "(Field)" label (Owner-directed).
     const label = isMainWrapper(selected) ? selected.getAttribute('data-field-label') ?? '' : templateLayerName(selected);
-    name.textContent = editing ? `Editing ${templateLayerName(selected)}` : label;
+    name.textContent = !conditions.element.hidden ? 'Display Conditions' : editing ? `Editing ${templateLayerName(selected)}` : label;
     if (editing) {
       const back = document.createElement('button');
       back.type = 'button';
@@ -511,9 +514,18 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     if (device && device !== devices.current()) devices.choose(device);
   }));
   bar.onDiscard(() => goBack((editor) => templateStoreFor(editor)?.discard()));
-  bar.onPersist(async (action) => {
+  const openId = () => form()?.getAttribute('data-template-id') ?? '';
+  const hasConditions = () => site.conditions.has(form()?.getAttribute('data-template-kind') ?? '');
+  const openConditions = (/** @type {(() => Promise<boolean>) | null} */ first = null) => {
+    setCollapsed(false);
+    showTab('conditions');
+    void conditions.open(openId(), first);
+    heading.querySelector('button')?.focus();
+  };
+  bar.onConditions({ offered: () => hasConditions() && site.isStored(openId()), open: () => openConditions() });
+  const persist = async (/** @type {'save' | 'publish'} */ action) => {
     const store = templateStoreFor(form());
-    if (!store) return;
+    if (!store) return false;
     // What is typed after a save is a step of its own, so Undo comes back to what was saved.
     if (selected) endTyping(selected);
     const writing = store.persist(action);
@@ -524,10 +536,18 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
       ? [action === 'save' ? ADMIN_TEMPLATE_SAVE_EVENT : ADMIN_TEMPLATE_PUBLISH_EVENT, { template: result.template, receipt: result.receipt }]
       : [ADMIN_TEMPLATE_PERSIST_FAILED_EVENT, { action, error: result.error }];
     bar.element.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+    return result.ok;
+  };
+  bar.onPersist(async (action) => {
+    const id = openId();
+    if (action === 'publish' && conditions.isAsking(id)) return void conditions.submit();
+    // The first Publish asks where it is shown; what cannot be read keeps nobody from publishing.
+    const asks = action === 'publish' && hasConditions() && await site.conditions.load() && !site.conditions.isSet(id);
+    if (openId() === id) void (asks ? openConditions(() => persist('publish')) : persist(action));
   });
 
   return {
-    host, unit, bar: bar.element,
+    host, unit, bar: bar.element, openConditions: () => openConditions(),
     select: (field) => {
       endPlacing();
       selected?.removeAttribute('data-form-builder-selected');

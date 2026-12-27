@@ -47,6 +47,7 @@ presentation authority and explicit domain ownership.
 - [0024: Versioned Studio Release Delivery](0024-versioned-studio-release-delivery.md)
 - [0025: Studio Staging Release Pointer](0025-studio-staging-release-pointer.md)
 - [0052: WEX Template Kits](0052-wex-template-kits.md)
+- [0053: Display Conditions](0053-display-conditions.md)
 
 ## Superseded
 

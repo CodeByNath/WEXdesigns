@@ -9,6 +9,10 @@
 
 - 2026-12-27: Each kind's first card is always its sketch and makes a new one: `create` in `createTemplateCard`; every record, a website part's
   own too, has a card beside it (ADR 0049). `nameEditor` in `-configuration.js` sets a template's name wherever its editor has it.
+- 2026-12-27: Display Conditions of a Header and a Footer (ADR 0053): `src/admin-station-template-conditions.js` reads and stores them through the
+  host's optional `templateAdapter.conditions`, `-conditions-panel.js` is their place in the Editor's sidebar, opened by the first Publish, the bar's menu and
+  the cards. `createSmallSelect` in `admin-station-property-controls.js` is the shared dropdown, now with groups. The rows under Header and Footer and the state
+  on each card come from the optional `overview()`. Styles: `admin-station-template-conditions.css`. Test: `test/admin-station-template-conditions.test.mjs`.
 - 2026-12-27: Newer versions of a sent template (ADR 0052, rule 6): `src/admin-station-template-versions.js` tells an untouched copy by the digests
   in `kits/scuba/versions` (`KIT_VERSIONS`). The library and the store then show WEX's as a draft; for a changed copy the card has
   Use WEX version (`differsFromSent`, `takeSent`). Test: `test/admin-station-template-kit.test.mjs`.

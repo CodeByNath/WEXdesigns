@@ -2,6 +2,7 @@ import { openAdminModalEditor } from './admin-station-modal-editor.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { createSectionHead, createSectionNav } from './admin-station-product-sections.js';
 import { createTemplateCard } from './admin-station-template-card.js';
+import { createTemplateConditions } from './admin-station-template-conditions.js';
 import { createTemplateColours } from './admin-station-template-colours.js';
 import { createTemplateFormEditor } from './admin-station-template-form-editor.js';
 import { createTemplateWrapper } from './admin-station-template-elements.js';
@@ -91,15 +92,16 @@ function addNewOptions(document, groups, create, close) {
 
 /**
  * One section per navigation entry: its heading with the step count, then its cards, drawn again whenever a template is saved.
- * @param {Document} document @param {string} title @param {number} place @param {number} total @param {() => Element[]} cards
+ * @param {Document} document @param {string} title @param {number} place @param {number} total @param {() => Element[]} cards @param {boolean} rows each card is a row
  */
-function templateSection(document, title, place, total, cards) {
+function templateSection(document, title, place, total, cards, rows) {
   const unit = document.createElement('section');
   unit.className = 'wex-admin-drawer-section';
   unit.dataset.adminTemplateUnit = templateId(title);
   unit.setAttribute('aria-label', title);
   const list = document.createElement('ul');
   list.className = 'wex-admin-template-cards';
+  list.classList.toggle('wex-admin-template-cards--rows', rows);
   const note = createShelfNote(document, 'No components yet. In a template, open the three dots of a Div and choose Save as Template.');
   unit.append(createSectionHead(document, title, place, total), list, note);
   const draw = () => {
@@ -149,27 +151,31 @@ export function openTemplateEditor(shell, groups, trigger) {
   const kinds = groups.flatMap(([, names]) => names);
   const library = createTemplateLibrary(shell);
   const colours = createTemplateColours(shell, main);
+  const conditions = createTemplateConditions(shell);
   /** @param {string} kind */
   const kindName = (kind) => kinds.find((name) => templateId(name) === kind) ?? (kind === PAGE_KIND ? 'Page' : 'Component');
   /** The section and the kind, as Add New has them. @param {string} name */
   const pathOf = (name) => `${templateId(groups.find(([, names]) => names.includes(name))?.[0] ?? '')}/${templateId(name)}`;
   /** @param {import('./admin-station-template-library.js').Template} template */
   const nameOf = ({ kind, name }) => name ?? kindName(kind);
-  /** The cards of these kinds: each kind's own, always its sketch, which makes a new one, then every one there is of that kind. @param {readonly string[]} names */
-  const cardsOf = (names) => names.flatMap((name) => {
+  /** The cards of these kinds: each kind's own, always its sketch, which makes a new one, then every one there is of that kind. `rows`: each is a row of its own (Owner-directed, 27 December 2026).
+   * @param {readonly string[]} names @param {boolean} rows */
+  const cardsOf = (names, rows) => names.flatMap((name) => {
     const id = templateId(name);
     const own = kinds.includes(name) ? [createTemplateCard(document, id, name, createTemplateWireframe(document, name), { create: (title) => create(pathOf(name), name, title) })] : [];
     return [...own, ...library.templates(id)
-      .map((template) => createTemplateCard(document, template.id, nameOf(template), cardPicture(template.id, name), cardWork(template.id)))];
+      .map((template) => createTemplateCard(document, template.id, nameOf(template), cardPicture(template.id, name), cardWork(template.id),
+        { facts: library.facts(template.id), ...(rows ? { places: conditions.text(template.id) } : {}) }))];
   });
-  /** @type {(id: string, sent?: boolean) => void} */
+  /** @type {(id: string, into?: 'sent' | 'conditions') => void} */
   let openTemplate = () => {};
   /** What the card of a template does. @param {string} id @returns {import('./admin-station-template-card.js').TemplateCardWork} */
   const cardWork = (id) => {
     const template = library.find(id);
     return {
       edit: () => openTemplate(id),
-      ...(library.differsFromSent(id) ? { useSent: () => openTemplate(id, true) } : {}),
+      ...(library.differsFromSent(id) ? { useSent: () => openTemplate(id, 'sent') } : {}),
+      ...(template && conditions.has(template.kind) && library.isStored(id) ? { conditions: () => openTemplate(id, 'conditions') } : {}),
       filled: Boolean(template),
       stored: library.isStored(id),
       rename: async (/** @type {string} */ name) => {
@@ -187,6 +193,7 @@ export function openTemplateEditor(shell, groups, trigger) {
       },
       ...(library.canRemove ? { remove: async () => {
         if (!await library.remove(id)) return false;
+        conditions.forget(id);
         forget(id);
         units.find((unit) => !unit.hidden)?.querySelector('button')?.focus();
         return true;
@@ -224,12 +231,16 @@ export function openTemplateEditor(shell, groups, trigger) {
     ]),
     { title: COMPONENTS, names: [component], place: groupTitles.length, total: groupTitles.length },
   ];
-  const drawn = sections.map(({ title, names, place, total }) => templateSection(document, title, place, total, () => cardsOf(names)));
+  const drawn = sections.map(({ title, names, under, place, total }) => {
+    const rows = Boolean(under) && conditions.has(templateId(title));
+    return templateSection(document, title, place, total, () => cardsOf(names, rows), rows);
+  });
   const units = drawn.map(({ unit }) => unit);
-  library.onChange(() => drawn.forEach(({ draw }) => draw()));
+  for (const { onChange } of [library, conditions]) onChange(() => drawn.forEach(({ draw }) => draw()));
   const editors = kinds.map((name) => templateEditor(document, name));
   main.append(...units, ...editors);
   void library.load();
+  void conditions.load();
   // The pictures are in the business's own colours once those are read.
   void colours.load().then(() => drawn.forEach(({ draw }) => draw()));
   // Stored templates are read at once, so one is there when it is opened.
@@ -274,6 +285,9 @@ export function openTemplateEditor(shell, groups, trigger) {
       openTemplate(id);
     },
     onChange: library.onChange,
+    conditions,
+    isStored: library.isStored,
+    others: (id) => library.templates(library.find(id)?.kind).filter((template) => template.id !== id).map((template) => ({ id: template.id, name: nameOf(template) })),
   });
   /** @type {(path: string, name: string, title: string) => void} */
   let create = () => {};
@@ -338,9 +352,9 @@ export function openTemplateEditor(shell, groups, trigger) {
   surface.querySelector('.wex-admin-shell__drawer-header-actions')?.append(closeEditor);
 
   /** A card opens its kind's editor straight in the Editor (no content editor): its first field, the shell the
-   * part is built in, is selected and the Editor controls it. `sent`: with what WEX sent in place of its own.
-   * @param {string} id @param {boolean} [sent] */
-  const open = (id, sent = false) => {
+   * part is built in, is selected and the Editor controls it. `sent`: with what WEX sent in place of its own;
+   * `conditions`: with where it is shown. @param {string} id @param {'sent' | 'conditions'} [into] */
+  const open = (id, into) => {
     const saved = library.find(id);
     const editor = [...editors, ...created].find((candidate) => candidate.dataset.templateId === id) ?? (saved && addEditor(saved.kind, id, nameOf(saved)));
     if (!editor) return;
@@ -348,8 +362,9 @@ export function openTemplateEditor(shell, groups, trigger) {
     opening = editor;
     void (templateStoreFor(editor)?.load() ?? Promise.resolve()).then(() => {
       if (opening !== editor) return;
-      if (sent) templateStoreFor(editor)?.takeSent();
+      if (into === 'sent') templateStoreFor(editor)?.takeSent();
       show(editor);
+      if (into === 'conditions') formEditor.openConditions();
     });
   };
   openTemplate = open;

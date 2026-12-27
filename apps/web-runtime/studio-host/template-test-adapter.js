@@ -16,10 +16,39 @@ export function createTestTemplateAdapter(storage, { fail = false, website = fal
     if (fail) throw new Error('Fixture storage rejected the save.');
     for (const [key, text] of Object.entries(texts)) storage.setItem(key, text);
     storage.setItem(LIST, JSON.stringify([...new Set([...listed(), id])]));
+    storage.setItem(`${KEY}-times`, JSON.stringify({ ...read(`${KEY}-times`), [id]: new Date().toISOString() }));
     revision += 1;
     return { persisted: /** @type {const} */ (true), revision };
   };
+  const CONDITIONS = `${KEY}-conditions`;
+  const TIMES = `${KEY}-times`;
+  /** @type {Array<{ code: string, name: string, items: boolean }>} */
+  const types = [{ code: 'page', name: 'Pages', items: true }, { code: 'page-child', name: 'Direct child of', items: true }];
+  const pages = ['Home', 'About us', 'Contact', 'Dive courses', 'Dive sites'].map((name, at) => ({ id: String(at + 1), name }));
   return {
+    async overview() {
+      return listed().filter((id) => read(`${KEY}-${id}`) ?? read(`${KEY}-${id}-published`))
+        .map((id) => ({ id, published: read(`${KEY}-${id}-published`) !== null, updated: (read(TIMES) ?? {})[id] ?? '2026-12-27T00:00:00Z', author: 'Fixture' }));
+    },
+    conditions: {
+      async list() { return Object.values(read(CONDITIONS) ?? {}); },
+      /** @param {{ template: string }} record */
+      async save(record) {
+        if (fail) throw new Error('Fixture storage rejected the save.');
+        storage.setItem(CONDITIONS, JSON.stringify({ ...read(CONDITIONS), [record.template]: record }));
+        revision += 1;
+        return { persisted: /** @type {const} */ (true), revision };
+      },
+      async places() {
+        return {
+          archive: [{ title: null, types: [{ code: 'all', name: 'All archives', items: false }, { code: 'search', name: 'Search results', items: false }] }],
+          singular: [{ title: null, types: [{ code: 'all', name: 'All singular', items: false }, { code: 'front-page', name: 'Front page', items: false }] },
+            { title: 'Page', types }, { title: 'Services', types: [{ code: 'service', name: 'Services', items: true }] }],
+        };
+      },
+      /** @param {string} type @param {string} words */
+      async search(type, words) { return type === 'service' ? [] : pages.filter(({ name }) => name.toLowerCase().includes(words.toLowerCase())); },
+    },
     /** @param {string} id */
     async load(id) { return { template: read(`${KEY}-${id}`), published: read(`${KEY}-${id}-published`) }; },
     /** @param {{ id: string }} template */
@@ -29,6 +58,8 @@ export function createTestTemplateAdapter(storage, { fail = false, website = fal
     async remove(id) {
       if (fail) throw new Error('Fixture storage rejected the delete.');
       for (const key of [`${KEY}-${id}`, `${KEY}-${id}-published`, `${KEY}-${id}-website`]) storage.setItem(key, 'null');
+      const { [id]: _gone, ...kept } = read(CONDITIONS) ?? {};
+      storage.setItem(CONDITIONS, JSON.stringify(kept));
       storage.setItem(LIST, JSON.stringify(listed().filter((stored) => stored !== id)));
       revision += 1;
       return { persisted: /** @type {const} */ (true), revision };

@@ -165,6 +165,22 @@ export {
   type WexTemplateSettingScope,
 } from './composition/template-configuration.schema.js';
 export {
+  templateConditionPlace,
+  WEX_TEMPLATE_CONDITIONS_MAX,
+  WEX_TEMPLATE_CONDITIONS_SCHEMA,
+  WexTemplateConditionSchema,
+  WexTemplateConditionsSchema,
+  WexTemplateOverviewSchema,
+  WexTemplatePlaceItemSchema,
+  WexTemplatePlacesSchema,
+  type WexTemplateCondition,
+  type WexTemplateConditions,
+  type WexTemplateConditionsAdapter,
+  type WexTemplateOverview,
+  type WexTemplatePlaceItem,
+  type WexTemplatePlaces,
+} from './composition/template-conditions.schema.js';
+export {
   WEX_WEBSITE_BOX_TAGS,
   WEX_WEBSITE_DEPTH_MAX,
   WEX_WEBSITE_FOUNDATION_SCHEMA,
