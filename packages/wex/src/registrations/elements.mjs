@@ -38,7 +38,7 @@ const types = [
 /** The Studio's own outline icons (Heroicons, `admin-station-system-icons.js`), each named after its code. */
 const icons = [
   'adjustments-horizontal', 'alignment-center', 'alignment-justify', 'alignment-left', 'alignment-right', 'arrow-left',
-  'arrow-right', 'calendar', 'cart', 'check', 'chevron-down', 'chevron-left', 'chevron-right', 'clock', 'columns',
+  'arrow-right', 'bars-3', 'calendar', 'cart', 'check', 'chevron-down', 'chevron-left', 'chevron-right', 'clock', 'columns',
   'computer-desktop', 'device-phone-mobile', 'device-tablet', 'eye-dropper', 'filter', 'layers', 'link', 'list',
   'pencil-square', 'photo', 'plus', 'position-center', 'position-end', 'position-start', 'position-stretch',
   'presentation-chart-bar', 'row-down', 'row-reverse', 'row-up', 'square-2-stack', 'star', 'table', 'tag', 'tool', 'trash',
@@ -118,6 +118,10 @@ const properties = [
   ] },
   { id: 'icon-color', family: 'colour', name: 'Colour', label: 'Icon colour', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
   { id: 'icon-hover-color', family: 'colour', name: 'Colour', label: 'Icon colour on hover', control: 'dropdown', devices: 'follow', addedColours: true, hoverOf: 'icon-color', choices: colours },
+  // How a Menu is shown on a device (ADR 0055): its entries beside one another, or behind the menu button. With nothing chosen, a row.
+  { id: 'menu-as', family: 'layout', name: 'Shown as', label: 'Menu shown as', control: 'buttons', devices: 'follow', choices: [
+    choice('row', 'Row'), choice('button', 'Button'),
+  ] },
   // How the element sits among the others in the one around it (Owner-directed, 26 December 2026): the browser's own flexbox, so
   // no tokens. None takes away what a wider device has.
   { id: 'align-self', family: 'layout', name: 'Align self', control: 'buttons', devices: 'follow', choices: [
@@ -138,13 +142,19 @@ const shared = [
   { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
 ];
 
-/** Div is what a template's Main wrapper is too. */
+/** What an element that holds others has for them and for itself: a Div's own, less its page tag and widths. */
+const holder = [
+  { tab: 'settings', title: 'Items', properties: ['direction', 'justify', 'align', 'wrap', 'column-gap', 'row-gap'] },
+  { tab: 'settings', title: 'Appearance', properties: ['background', 'radius', 'shadow'] },
+  { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
+];
+
+/** Div is what a template's Main wrapper is too. A Menu holds the entries once, for every device; a Dropdown is one entry and the panel it
+ * opens, one level only (ADR 0055). */
 const elements = [
-  { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon'], link: true, sections: [
+  { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon', 'menu'], link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
-    { tab: 'settings', title: 'Items', properties: ['direction', 'justify', 'align', 'wrap', 'column-gap', 'row-gap'] },
-    { tab: 'settings', title: 'Appearance', properties: ['background', 'radius', 'shadow'] },
-    { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
+    ...holder,
     ...shared,
   ] },
   { type: 'text', name: 'Text', children: [], content: 'text', link: true, sections: [
@@ -164,6 +174,27 @@ const elements = [
     { tab: 'settings', title: 'Appearance', properties: ['icon-color', 'icon-hover-color', 'background', 'padding', 'radius'] },
     ...shared,
   ] },
+  { type: 'menu', name: 'Menu', children: ['div', 'text', 'image', 'icon', 'dropdown'], nests: false,
+    starts: { settings: {
+      desktop: { direction: 'row', align: 'center', 'column-gap': '24', 'row-gap': '8' },
+      tablet: { 'menu-as': 'button', direction: 'column', align: 'stretch', padding: '16', background: 'white' },
+    } },
+    sections: [
+      { tab: 'settings', title: 'Content', properties: ['menu-as', 'padding'] },
+      { tab: 'settings', title: 'Menu button', properties: ['icon-color'] },
+      ...holder,
+      ...shared,
+    ] },
+  { type: 'dropdown', name: 'Dropdown', children: [], parts: ['dropdown-entry', 'dropdown-panel'], sections: shared },
+  { type: 'dropdown-entry', name: 'Entry', children: ['text', 'image', 'icon'],
+    starts: { settings: { desktop: { direction: 'row', align: 'center', 'column-gap': '4' } }, children: [
+      { type: 'text', settings: { desktop: { type: 'navigation-small' } } },
+      { type: 'icon', settings: { all: { icon: 'chevron-down' }, desktop: { 'icon-size': '16px' } } },
+    ] },
+    sections: [{ tab: 'settings', title: 'Content', properties: ['padding'] }, ...holder] },
+  { type: 'dropdown-panel', name: 'Panel', children: ['div', 'text', 'image', 'icon'],
+    starts: { settings: { desktop: { background: 'white', padding: '16', 'row-gap': '12' } } },
+    sections: [{ tab: 'settings', title: 'Content', properties: ['padding'] }, ...holder] },
 ];
 
 /** What a business may give defaults of its own on the Foundation page (ADR 0050): each type, the space in a Main wrapper and in a

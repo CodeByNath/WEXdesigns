@@ -50,6 +50,8 @@ const withMarks = <Shape extends z.ZodRawShape>(own: Shape) => {
 export type WexWebsiteNode = string | { tag: string; attributes: Record<string, string | true>; children: WexWebsiteNode[] };
 
 const children = () => z.array(z.lazy(() => WexWebsiteNodeSchema));
+/** The name of a panel on the page: `wex-` and its element's identity. */
+const panel = z.string().regex(/^wex-el-[a-z2-7]{16}$/);
 const none = z.array(z.never());
 const label = z.string().min(1).max(WEX_TEMPLATE_ALT_MAX).optional();
 
@@ -58,6 +60,11 @@ export const WexWebsiteNodeSchema: z.ZodType<WexWebsiteNode> = z.lazy(() => z.un
   z.string().min(1).max(WEX_TEMPLATE_TEXT_MAX),
   z.object({ tag: z.literal('a'), attributes: withMarks({ href: WexTemplateLinkSchema, 'aria-label': label }), children: children() }).strict(),
   z.object({ tag: z.enum(WEX_WEBSITE_BOX_TAGS).exclude(['a']), attributes: withMarks({}), children: children() }).strict(),
+  // Menus (ADR 0055): a panel, the button that opens it, and what opens it in a browser that cannot place it. No script in any of them.
+  z.object({ tag: z.literal('div'), attributes: withMarks({ popover: z.literal(true), id: panel }), children: children() }).strict(),
+  z.object({ tag: z.literal('button'), attributes: withMarks({ type: z.literal('button'), popovertarget: panel, 'aria-label': label }), children: children() }).strict(),
+  z.object({ tag: z.literal('details'), attributes: withMarks({}), children: children() }).strict(),
+  z.object({ tag: z.literal('summary'), attributes: withMarks({ 'aria-label': label }), children: children() }).strict(),
   z.object({ tag: z.literal('img'), attributes: withMarks({ src: WexTemplateImageSchema.shape.src, alt: WexTemplateImageSchema.shape.alt }), children: none }).strict(),
   z.object({ tag: z.literal('svg'), attributes: shapeAttributes, children: z.array(z.object({ tag: z.enum(WEX_WEBSITE_SHAPE_TAGS), attributes: shapeAttributes, children: none }).strict()) }).strict(),
 ])) as z.ZodType<WexWebsiteNode>;
@@ -74,6 +81,8 @@ const PartValuesSchema = z.object({
 function measured(root: WexWebsiteNode) {
   let [count, depth] = [0, 0];
   const ids = new Set<unknown>();
+  const panels: unknown[] = [];
+  const opened: unknown[] = [];
   const next: Array<[WexWebsiteNode, number]> = [[root, 1]];
   for (let each = next.pop(); each; each = next.pop()) {
     const [node, level] = each;
@@ -81,9 +90,11 @@ function measured(root: WexWebsiteNode) {
     depth = Math.max(depth, level);
     if (typeof node === 'string') continue;
     ids.add(node.attributes['data-wex-id']);
+    if ('id' in node.attributes) panels.push(node.attributes.id);
+    if ('popovertarget' in node.attributes) opened.push(node.attributes.popovertarget);
     for (const child of node.children) next.push([child, level + 1]);
   }
-  return { count, depth, ids };
+  return { count, depth, ids, panels, opened };
 }
 
 /** Too deep or too many is refused before anything goes through them one inside another. */
@@ -108,9 +119,11 @@ export const WexWebsitePartSchema = z.unknown().refine(within, { message: 'The p
   root: WexWebsiteNodeSchema.refine((node) => typeof node !== 'string', 'A part is an element.'),
   values: z.array(PartValuesSchema),
 }).strict().superRefine(({ root, values }, context) => {
-  const { count, depth, ids } = measured(root);
+  const { count, depth, ids, panels, opened } = measured(root);
   if (count > WEX_WEBSITE_NODES_MAX || depth > WEX_WEBSITE_DEPTH_MAX) context.addIssue({ code: 'custom', message: 'The part is too large.' });
   if (values.some(({ element }) => !ids.has(element))) context.addIssue({ code: 'custom', message: 'Values are for an element of the part.' });
+  // Each panel is on the page once and has the one button that opens it.
+  if (new Set(panels).size !== panels.length || [...panels].sort().join() !== [...opened].sort().join()) context.addIssue({ code: 'custom', message: 'A panel has its button.' });
 }));
 
 const FoundationValueSchema = z.string().max(200).regex(/^(?:#[0-9a-f]{6}|0px|normal|var\(--wex-[a-z][a-z0-9-]*\))$/);

@@ -74,14 +74,24 @@ export const WexPropertyRegistrationSchema = z.object({
 
 export const WexElementTabSchema = z.enum(['settings', 'advanced']);
 
+const StartSettingsSchema = z.partialRecord(z.enum(['all', 'desktop', 'tablet', 'mobile']), z.record(CodeSchema, CodeSchema));
+
 /**
- * `children` are the elements it may hold directly; with none it holds nothing. `content` is what it holds of its own: `text`,
+ * `children` are the elements it may hold directly; with none it holds nothing. `parts` are the ones it always holds, each once and
+ * in this order; they are never added, moved or removed on their own. One that does not nest is never inside another of its type, at any
+ * depth. `starts` is what a new one has, all of it the user's to change. `content` is what it holds of its own: `text`,
  * words, or `image`, a picture. It is content and never a property. `sections` name properties by id.
  */
 export const WexElementDefinitionSchema = z.object({
   type: CodeSchema,
   name: z.string().trim().min(1),
   children: z.array(CodeSchema),
+  parts: z.array(CodeSchema).min(1).optional(),
+  nests: z.literal(false).optional(),
+  starts: z.object({
+    settings: StartSettingsSchema.optional(),
+    children: z.array(z.object({ type: CodeSchema, settings: StartSettingsSchema }).strict()).optional(),
+  }).strict().optional(),
   content: z.enum(['text', 'image']).optional(),
   /** Whether it may go somewhere when it is pressed. */
   link: z.literal(true).optional(),
@@ -124,6 +134,22 @@ export const WexElementRegistrationSchema = z.object({
     if (new Set(own).size !== own.length) fail(`${id} has a property twice.`);
     for (const each of own) if (!ids.has(each) || each in fixed) fail(`${id} has a property that is unregistered or fixed: ${each}.`);
     for (const [each, code] of Object.entries(fixed)) if (!codes.get(each)?.has(code)) fail(`${id} is fixed to what is not registered: ${each} ${code}.`);
+  }
+  const partTypes = new Set(elements.flatMap(({ parts = [] }) => parts));
+  const own = new Map(elements.map(({ type, sections }) => [type, new Set(sections.flatMap((section) => section.properties))]));
+  for (const { type, children, parts = [], starts } of elements) {
+    if (parts.length && children.length) fail(`${type} has parts and holds others.`);
+    if (new Set(parts).size !== parts.length) fail(`${type} has a part twice.`);
+    for (const part of parts) if (!types.has(part)) fail(`${type} has an unregistered part: ${part}.`);
+    for (const child of children) if (partTypes.has(child)) fail(`${type} holds a part of another element: ${child}.`);
+    for (const child of starts?.children ?? []) if (!children.includes(child.type)) fail(`${type} starts with what it may not hold: ${child.type}.`);
+    for (const started of [{ type, settings: starts?.settings ?? {} }, ...starts?.children ?? []]) {
+      for (const [scope, chosen] of Object.entries(started.settings)) for (const [id, code] of Object.entries(chosen)) {
+        const property = properties.find((each) => each.id === id);
+        const known = property?.control === 'size' ? property.units?.some((unit) => unit === parsePropertySize(code)?.unit) : codes.get(id)?.has(code);
+        if (!own.get(started.type)?.has(id) || !known || (property?.devices === 'all') !== (scope === 'all')) fail(`${type} starts with what is not registered: ${id} ${code}.`);
+      }
+    }
   }
   for (const { type, children, sections } of elements) {
     const used = sections.flatMap((section) => section.properties);

@@ -117,11 +117,18 @@ export function unregisteredInTemplate(configuration: WexTemplateConfiguration, 
   const properties = new Map(registration.properties.map((property) => [property.id, property]));
   const wrappers = new Set(configuration.roots.map(({ id }) => id));
   const wrongWrappers = configuration.roots.filter(({ type }) => type !== 'div').map(({ id, type }) => `${id}: a Main wrapper is ${type}`);
-  return [...wrongWrappers, ...configuration.roots.flatMap(elementsIn).flatMap(({ id, type, content, link, settings, children }) => {
+  /** Those that do not nest, inside another of their type. */
+  const nested = (element: WexTemplateElement, around: readonly string[]): string[] => [
+    ...(around.includes(element.type) ? [`${element.id}: ${element.type} is inside another one`] : []),
+    ...element.children.flatMap((child) => nested(child, single.has(element.type) ? [...around, element.type] : around)),
+  ];
+  const single = new Set(registration.elements.filter(({ nests }) => nests === false).map(({ type }) => type));
+  return [...wrongWrappers, ...configuration.roots.flatMap((root) => nested(root, [])), ...configuration.roots.flatMap(elementsIn).flatMap(({ id, type, content, link, settings, children }) => {
     const definition = registration.elements.find((element) => element.type === type);
     if (!definition) return [`${id}: element ${type}`];
     const own = new Set(definition.sections.flatMap((section) => section.properties));
-    const held = children.filter((child) => !definition.children.includes(child.type)).map((child) => `${id}: ${type} holds ${child.type}`);
+    const parts = definition.parts && definition.parts.join() !== children.map((child) => child.type).join() ? [`${id}: ${type} has other parts`] : [];
+    const held = definition.parts ? parts : children.filter((child) => !definition.children.includes(child.type)).map((child) => `${id}: ${type} holds ${child.type}`);
     const holds = content && ('text' in content ? 'text' : 'image');
     const wrongContent = holds && definition.content !== holds ? [`${id}: ${type} holds ${holds}`] : [];
     const wrongLink = link !== undefined && (!definition.link || wrappers.has(id)) ? [`${id}: ${type} has a link`] : [];
@@ -173,6 +180,8 @@ export interface WexTemplateAdapter {
   publish(template: WexTemplateConfiguration, website?: { record: string; part: WexWebsitePart }): Promise<WexTemplateReceipt>;
   /** Which published templates have a website version, and of which contract. A host without it is sent none. */
   website?(): Promise<Array<{ id: string; contract: string }>>;
+  /** What of a website version it writes besides what the first ones had: `menus` (ADR 0055). It is never sent what is not named here. */
+  websiteDraws?: ReadonlyArray<string>;
   list?(): Promise<WexTemplateConfiguration[]>;
   remove?(id: string): Promise<WexTemplateReceipt>;
   /** Which stored templates are published, and by whom and when they were last changed. A host without it shows none of that. */

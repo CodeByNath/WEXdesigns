@@ -49,7 +49,7 @@ presentation authority and explicit domain ownership.
 - [0052: WEX Template Kits](0052-wex-template-kits.md)
 - [0053: Display Conditions](0053-display-conditions.md)
 - [0054: A Kit Brings Its Colours](0054-kit-colours.md)
-- [0055: Menus That Open (Proposed)](0055-menus.md)
+- [0055: Menus That Open](0055-menus.md)
 
 ## Superseded
 

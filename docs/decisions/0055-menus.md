@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed — 27 December 2026, written for the Owner's approval. Nothing is built. It takes up "a menu that opens on Mobile" from
+Accepted — approved by the Owner on 27 December 2026 with the three proposals under "The Owner's decisions", and built the same day. Not released. It takes up "a menu that opens on Mobile" from
 [ADR 0051](0051-wex-website-delivery.md), and adds the dropdown.
 
 ## In short
@@ -25,7 +25,7 @@ An entry with a dropdown only opens it. If its own page is needed, that is the f
 ## In the Editor
 
 1. **Menu** and **Dropdown** are registered elements (ADR 0046), with the settings a Div has for colours, padding, gaps, border and radius. No settings are invented for them.
-2. **Menu** has one setting of its own: on which devices it is behind the button. Proposed start: Tablet and Mobile.
+2. **Menu** has one setting of its own, Shown as: Row or Button, by device. A new Menu starts as Button from Tablet down. The Menu button's colour is the registered icon colour.
 3. **Dropdown** has two parts in Layers: its entry and its panel. The panel takes Text, Icon, Image and Div, so a picture or a short line can be added later.
 4. **To edit what is hidden,** choosing a Dropdown, or anything in it, in Layers or on the canvas shows it open; choosing something else closes it. That is never saved.
    In Preview it opens and closes as on the website.
@@ -35,9 +35,12 @@ An entry with a dropdown only opens it. If its own page is needed, that is the f
 
 - **No script.** A part cannot hold one (ADR 0051, rule 3), and that stays. The browser's own opening of a panel by a button (`popover`) is used: it closes on Escape and
   outside, and tells screen readers whether it is open. Opening by pointing is an addition in CSS.
-- **The host must add to its closed list** the `button` tag and the few attributes that tie a button to its panel, with their exact shapes. A host that has not is never sent such a part:
+- **The host must add to its closed list** the tags `button`, `details` and `summary`, and the few attributes that tie a button to its panel, with their exact shapes
+  ([contract](../integration/qsd-website-delivery.md), section 2). It then says so with `templateAdapter.websiteDraws: ['menus']`. A host that has not is never sent such a part:
   the Studio says that this website cannot show menus yet, and the template can be saved but not published there.
-- **An older browser** that cannot place the panel at its entry shows it under the bar instead; the links still work.
+- **An older browser** that cannot place a panel at its entry (no CSS anchor positioning) gets the browser's own `details` instead: the same places and looks, but there a
+  dropdown and the phone menu close only by what opened them, not by Escape or a press outside.
+- **An entry holds no link.** It only opens, so a link chosen on what is in it, or around a Menu, is left out on the website; the Editor says so beside the setting.
 
 ## Order
 
@@ -46,11 +49,19 @@ An entry with a dropdown only opens it. If its own page is needed, that is the f
 3. The contract and test cases for QSD; QSD adds them on staging.
 4. Release and proof on staging, at the Owner's word.
 
-## For the Owner to decide
+## The Owner's decisions
+
+Each as proposed.
 
 1. **The dropdown's look.** White with Navy words, or Navy with white words. Proposed: white, as it stands apart from the bar and from dark pictures.
 2. **Phone menu.** The full width under the bar, in Navy. Proposed: yes.
 3. **Tablet.** The menu button there too, instead of today's second row. Proposed: yes.
+
+## What was tried
+
+27 December 2026, on the draft Header as the website renderer writes it, at Desktop, Tablet and phone widths: Chrome and WebKit (Safari's engine), and in both the older
+browser's way. Opening, one at a time, closing by Escape, outside and link, and a dropdown inside the phone menu worked. Opening by pointing was seen in Chrome only, as the
+WebKit trial could not move a pointer. **Firefox was not run**, and no real phone; both are for the staging proof (Order, 4).
 
 ## Not in this
 
