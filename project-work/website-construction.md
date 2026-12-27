@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner's Release now for the full list of places; then QSD builds its part of Display Conditions
+Status: WAITING — QSD builds its part of Display Conditions; the Owner builds the main Header in the WEX Studio
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -221,7 +221,8 @@ desktop and mobile, with a refusing host and with one that has no conditions, wh
 Released on the Owner's word: source `c1193ac1849b967bcf86c6e6c4c1748b2396328c`, publication `14e89f14dc043c3a063c34ab37ca5f9a564ce7d8`, GitHub run
 52102234410 passed, live pointer and manifest verified. Retained releases measure 749 MB of about 1 GB.
 
-After 522, on the Owner's word (built, local commit on `website-delivery`, not released): the full grouped list of the reference: categories, tags, authors,
+Pointer 523, on the Owner's word (source `336a5fa6e6ab7a165b76030b94fa043447a30c8a`, publication `3f3cde803bf4b23a3782065c6272d675f086e340`, GitHub run
+52102970769 passed, live pointer and manifest verified, releases measure 751 MB of about 1 GB): the full grouped list of the reference: categories, tags, authors,
 media, direct and any children; the fourth dropdown is always there. The groups are what scuba's staging site publicly has (Posts, Pages, Media); QSD adds its own
 content, such as services. In the WEX Studio the fourth offers All only, as the kit has no pages. 397/397 runtime tests and the type-check pass.
 
