@@ -149,9 +149,9 @@
   margin-inline-start: auto;
 }
 
-/* A row whose name and actions do not fit on its line keeps its chevron and icon, hides its name, and folds its plus
- * and trash can into the three dots menu at its end (fitLayerRows decides per row; Owner-directed, 10 December 2026).
- * A name never wraps to a second line; a long one the user gave is cut short. */
+/* A row whose name and actions do not fit on its line keeps its chevron, icon and name, and folds its plus and trash
+ * can into the three dots menu at its end (fitLayerRows decides per row; Owner-directed, 10 December 2026). The name
+ * always shows (Owner-directed, 27 December 2026): it never wraps to a second line, and is cut short where it has to be. */
 .wex-admin-template-layer__name {
   min-inline-size: 0;
   overflow: hidden;
@@ -173,7 +173,6 @@
   max-inline-size: calc(var(--wex-space-24) * 4);
 }
 
-.wex-admin-template-layer[data-layer-compact] > .wex-admin-template-layer__name,
 .wex-admin-template-layer[data-layer-compact] > .wex-action-button-icon-only--small:not(.wex-admin-template-layer__edit) {
   display: none;
 }

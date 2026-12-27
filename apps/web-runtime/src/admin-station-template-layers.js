@@ -194,8 +194,8 @@ function holdStill(row, field, placing) {
 
 /**
  * Each layer row on its own (Owner-directed, 10 December 2026): it shows its name, plus and trash can while they fit
- * on its line, and only a row that does not fit becomes compact (chevron and icon, the actions in its three dots
- * menu). Nothing in a row overlaps or wraps. Run whenever the Editor's width or its layers change.
+ * on its line, and only a row that does not fit becomes compact (chevron, icon and name, the actions in its three
+ * dots menu). Nothing in a row overlaps or wraps. Run whenever the Editor's width or its layers change.
  * @param {ParentNode} scope
  */
 export function fitLayerRows(scope) {

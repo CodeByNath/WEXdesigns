@@ -218,13 +218,15 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   assert.match(formEditorSource, /const EDITOR_ROWS = '\.wex-admin-quick-actions__header, \.wex-admin-form-tabs, \.wex-admin-form-tabs > button, \.wex-admin-template-layer, \.wex-admin-template-section__head, \.wex-admin-template-property, \.wex-admin-template-property > \*';/);
   assert.match(formEditorSource, /return rows\.every\(\(row\) => row\.scrollWidth <= row\.clientWidth \+ 1\);/);
   assert.doesNotMatch(editorCss, /overflow-x: clip/);
-  // Two columns narrowed, a layer row keeps chevron and icon; plus and trash fold into the three dots menu.
+  // Two columns narrowed, a layer row keeps chevron, icon and name; plus and trash fold into the three dots menu.
   assert.match(layerSource, /more\.className = 'wex-button wex-button--small wex-button--subtle wex-option-button--small';/);
   assert.match(layerSource, /list\.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-header-menu-list';/);
   assert.deepEqual([...layerSource.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Add New', 'Move', 'Swap', 'Rename', 'Duplicate', 'Save as Template', 'Delete']);
   // Each row on its own: compact only when its full content does not fit its room; names never wrap.
   assert.match(layerSource, /export function fitLayerRows\(scope\) \{[\s\S]*row\.setAttribute\('data-layer-measure', ''\);[\s\S]*if \(full > room \+ 1\) row\.setAttribute\('data-layer-compact', ''\);/);
   assert.match(layers, /\.wex-admin-template-layer__name \{[^}]*text-overflow: ellipsis;\s*white-space: nowrap;/);
+  // The name always shows, in a compact row too; only the body shell has no names (Owner-directed, 27 December 2026).
+  assert.doesNotMatch(layers, /\.wex-admin-template-layer__name[^{}]*\{[^}]*display: none/);
   assert.match(layers, /\.wex-admin-template-layer\[data-layer-measure\] \{\s*inline-size: max-content;/);
   assert.match(layers, /\.wex-admin-template-layer\[data-layer-compact\] > \.wex-admin-template-layer__more \{\s*display: inline-flex;\s*margin-inline-start: auto;/);
   assert.doesNotMatch(layers, /\[data-editor-sized\]/);

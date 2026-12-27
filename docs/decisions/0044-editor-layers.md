@@ -145,7 +145,9 @@ Dropdown Menu (the Modal header's Edit options list) offers Add New and Delete; 
 wrapper offers Add New only. Each item presses the action it stands for. Amended
 10 December 2026 (Owner-directed): every added layer shows the three dots menu by default,
 not its plus and trash can; the Main wrapper keeps its plus, and shows the three dots only
-when it does not fit. A name never wraps;
+when it does not fit. Amended 27 December 2026 (Owner-directed): a row that does not fit
+keeps its name too, cut short only where it has to be; only the body shell has no names.
+A name never wraps;
 rows are fitted again whenever the Editor's width or its layers change.
 The three dots menus open where the room is (Owner-directed, 10 December 2026): below
 their button, or above it when they do not fit before the Editor footer or the window's
