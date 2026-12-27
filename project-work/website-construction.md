@@ -1,8 +1,8 @@
 # Website construction
 
-Status: BLOCKED — DECISION REQUIRED (Owner: put the WEX side of ADR 0051 on `main`)
-Phase: 2 — public website delivery, WEX side built
-Branch: `website-delivery`, local only, from `main` `19d512e23b5f4e6c2d6c0cfe77037bc3039607f2`
+Status: WAITING — QSD builds from the pinned contract; a Studio release only on the Owner's "Release now"
+Phase: 2 — public website delivery, WEX side on `main`, not released
+Branch: `main` at `a95bad394ea45fd39295036996e662721f711784`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -154,3 +154,7 @@ Foundation. A throwaway PHP 8.5 host gave all 80 results, and its page showed un
 Not proven: anything on QSD's server, its loader with more files in a release, its page cache, a real Publish by the Owner.
 
 Next: the Owner says whether it goes on `main`; then QSD builds from the pinned commit. A release only on "Release now".
+
+**On `main`, 27 December 2026**, by the Owner's word: `a95bad394ea45fd39295036996e662721f711784`, fast-forward from `19d512e2`. GitHub's run
+52073025678 passed (type-check, web-runtime tests, releases, pointer, deployment). No Studio release was made; pointer 517 is still live.
+QSD pins this commit: `docs/integration/qsd-website-delivery.md` and `docs/integration/website-version-fixtures.json`.
