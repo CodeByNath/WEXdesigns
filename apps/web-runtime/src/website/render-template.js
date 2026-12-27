@@ -99,7 +99,7 @@ const perDevice = (rulesFor) => WEBSITE_DEVICES.map(([device, when]) => {
 /**
  * The business's own colours for its website: those it changed and those it added on the Foundation page, given once for the
  * whole site. Templates name them, so a changed colour needs no template published again. Empty when it has none.
- * @param {unknown} profile a `wex-foundation-profile@1` record, or null
+ * @param {unknown} profile a `wex-foundation-profile` record of either version, or null; its settings are not drawn yet (ADR 0050)
  */
 export function renderBusinessColours(profile) {
   if (profile === null) return '';

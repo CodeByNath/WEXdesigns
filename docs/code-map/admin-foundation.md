@@ -2,12 +2,15 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-04.
+- Last visited / updated: 2026-12-27.
 - Verified source: `main` after `aa2d15657d4bd723f0926e9e69d75bda25345b8a`.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
+- 2026-12-27: Profile version 2 with `settings`, the contract only (ADR 0050, proposed): `foundation-profile.schema.ts`, the targets in
+  `packages/wex/src/registrations/elements.mjs` (`foundation`), kept as read by `admin-station-foundation-profile.js`. For the host:
+  `docs/integration/qsd-foundation-profile-v2.md` and its fixtures. The page has no editor for them yet.
 - 2026-12-06: The name and edit rows and the row of three modules moved to a shared
   module (`admin-station-module-rows`) for Templates; the page looks the same
   (ADR 0043).

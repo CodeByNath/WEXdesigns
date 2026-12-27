@@ -167,3 +167,47 @@ test('the picker uses no inline CSS, and the profile never writes a token', asyn
   const css = await readFile(new URL('../src/admin-station-colour-picker.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(|--wex-[a-z-]+:/i);
 });
+
+const settings = { 'heading-large': { desktop: { size: '48' } }, 'later-target': { all: { 'later-property': 'later' } } };
+
+test('a version 2 record keeps its settings and its version when a colour is saved or published', async () => {
+  const storage = memory();
+  const [savedKey, publishedKey] = ['wex-fixture-foundation-profile', 'wex-fixture-foundation-profile-published'];
+  storage.setItem(savedKey, JSON.stringify({ schema: 'wex-foundation-profile@2', colours: {}, settings }));
+  storage.setItem(publishedKey, JSON.stringify({ schema: 'wex-foundation-profile@1', colours: {} }));
+  const store = createFoundationProfileStore(createTestFoundationProfileAdapter(storage));
+  await store.load();
+  change(store, 'accent', '#754bf0');
+  assert.equal(await store.publish('accent'), 'published');
+  assert.deepEqual(JSON.parse(storage.getItem(savedKey)), { schema: 'wex-foundation-profile@2', colours: { accent: '#754bf0' }, settings });
+  // What was only saved is never published with a colour.
+  assert.deepEqual(JSON.parse(storage.getItem(publishedKey)), { schema: 'wex-foundation-profile@1', colours: { accent: '#754bf0' } });
+  assert.deepEqual(store.profile().settings, settings);
+});
+
+test('a version 2 record without settings stays version 2, and one never read is not written over', async () => {
+  const storage = memory();
+  const key = 'wex-fixture-foundation-profile';
+  storage.setItem(key, JSON.stringify({ schema: 'wex-foundation-profile@2', colours: {} }));
+  const store = createFoundationProfileStore(createTestFoundationProfileAdapter(storage));
+  change(store, 'accent', '#754bf0');
+  assert.equal(await store.save('accent'), 'saved');
+  assert.deepEqual(JSON.parse(storage.getItem(key)), { schema: 'wex-foundation-profile@2', colours: { accent: '#754bf0' } });
+  const later = JSON.stringify({ schema: 'wex-foundation-profile@3', colours: {} });
+  storage.setItem(key, later);
+  const older = createFoundationProfileStore(createTestFoundationProfileAdapter(storage));
+  change(older, 'accent', '#111111');
+  assert.equal(await older.save('accent'), 'failed');
+  assert.equal(storage.getItem(key), later);
+});
+
+test('the Foundation page and the registration name the same types, and the fixtures\' settings are registered as they say', async () => {
+  const { elementRegistration } = await import('../src/admin-station-element-registration.js');
+  const { unregisteredInFoundation } = await import('@weerax/schemas');
+  const source = await readFile(new URL('../src/admin-station-foundation.js', import.meta.url), 'utf8');
+  const targets = elementRegistration.foundation;
+  assert.equal(targets.length, 15);
+  for (const { name, fixed } of targets) if (fixed) assert.ok(source.includes(`'${name}'`), name);
+  const { records } = JSON.parse(await readFile(new URL('../../../docs/integration/foundation-profile-fixtures.json', import.meta.url), 'utf8'));
+  for (const { name, accepted, registered = true, record } of records) if (accepted) assert.equal(unregisteredInFoundation(record, elementRegistration).length === 0, registered, name);
+});
