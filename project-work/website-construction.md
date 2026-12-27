@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner approves the plan for the dropdown and phone menus (ADR 0055); a release waits for the Owner's word; QSD builds its part of Display Conditions
+Status: WAITING — the menus (ADR 0055) are built locally and wait for the Owner's look and release word; QSD builds its part of Display Conditions, then of menus
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -224,6 +224,16 @@ menu that opens on mobile; until then the entries wrap under the logo. A Div has
 ADR 0055, Proposed, in local commit `93fb51367c8597fb10c9d1d41f33c23a46d9b5ed`: a Dropdown and a Menu element, without script on the website. The Owner decides: the dropdown White or Navy
 (proposed White), the phone menu full width under the bar in Navy, and the menu button on Tablet too. First a throwaway browser trial. QSD must add the
 `button` tag and a few attributes to its closed list before a Header with menus can be published there. Nothing is built.
+
+### Approved and built, 27 December 2026 (local, not released)
+
+The Owner approved ADR 0055 with the three proposals: a white panel with Navy words, a Navy phone menu under the bar at full width, the menu button on Tablet too.
+
+- Local commits on `website-delivery`: `6a0462b8fe2c463963e54e037fe8e70097fea3fe` (registration, contract), `f3f11e517c7ce6f998ed310dffaf59f6aa63059e` (Editor, website), `2b9220b87f3985ac30f409ad562b341097df610d` (the kit's draft Header; the published one is still Test 1).
+- Checks: runtime 411 pass, schemas and wex 75 pass, type-check and website CSS check pass, Studio release build made and removed again, as nothing is released.
+- Seen: Editor and Preview at Desktop, Tablet and Mobile in the built-in browser; the website output in Chrome and WebKit, and in both the way for older browsers.
+- Not run: Firefox (it does not start in the command sandbox), any real phone, and pointing at an entry in WebKit. For the staging proof.
+- QSD's part: `docs/integration/qsd-website-delivery.md`, sections 1 and 2 (menu rows), then `websiteDraws: ['menus']`. Until then its Studio saves a template with a menu but does not publish it.
 
 ## Brand colours, 27 December 2026 (local, not released)
 
