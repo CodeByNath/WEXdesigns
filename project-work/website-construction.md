@@ -164,3 +164,10 @@ QSD pins this commit: `docs/integration/qsd-website-delivery.md` and `docs/integ
 passed; live pointer and manifest verified. QSD staging Studio loads it, so its loader accepts a release with more files, and the Header
 editor opens. Nothing was saved or published there. QSD had not reported its side when this was released; until it adds `website()`, the
 Studio publishes to it as before.
+
+## Queued successor — managed WordPress Pages
+
+After the isolated Header/Foundation proof, follow [Managed WordPress Pages](managed-wordpress-pages.md).
+When assigned, WEX template preparation can proceed alongside QSD lifecycle work. Managed Page
+creation, adoption and template assignment wait for the agreed interface and QSD lifecycle and
+visibility evidence. The existing Header proof and release gates continue under their current instructions.
