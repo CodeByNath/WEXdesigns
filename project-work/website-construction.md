@@ -1,7 +1,8 @@
 # Website construction
 
-Status: AWAITING REVIEWER REVIEW (package proposal; no source candidate exists)
-Phase: 1 (proposed) — Foundation settings from the registration, and the generated CSS kit
+Status: AWAITING REVIEWER REVIEW
+Phase: 1A — Foundation profile version 2, the contract
+Candidate: `foundation-profile-v2` at `d5b0b04a10e44b4ad9a4a3f5d1a9818a3415633b` (3 commits on `main` `05aa7939`)
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -24,7 +25,7 @@ for a linked Icon, font delivery.
 
 Checks on the base: web-runtime 349/349, schemas 30/30, wex 42/42, type-check and website CSS check pass.
 
-## Proposed package
+## Package (verdict: Proceed with safeguards)
 
 **Outcome:** a business changes its type and layout defaults on the Foundation page with the Editor's own controls; the Editor
 and the website CSS both follow; Reset returns the WEX value.
@@ -49,10 +50,22 @@ files, and Break Points (they are media queries in the generated file, so they s
    Border stay unconnected until the Owner says what they do.
 3. **Look:** the colour editor's Modal, with the Editor's setting rows.
 
-## Open before code
+## Reviewer verdict and Owner direction, 27 December 2026
 
-**Reviewer, storage:** does QSD accept a `wex-foundation-profile` record with new fields or a new version? A strict check there
-would refuse Save. Answer from QSD before the profile contract is fixed.
+Recorded from the Chat Handover (Current direction): **Proceed with safeguards** on this package at `0785734`. QSD's validator accepts only
+`wex-foundation-profile@1` with `schema`, `colours` and optional `custom`, so WEX first defines a versioned contract and QSD
+adapts to it. Order: 1A contract; QSD follow-up; 1B editors and CSS kit; delivery ADR; Header staging proof. Ordinary UI work
+needs no Builder/Reviewer round-trips. The handover's completion gate holds.
+
+## Phase 1A handoff
+
+- `docs/decisions/0050-wex-foundation-settings-contract.md` (Proposed): shape, bounds, versions, upgrade and rollback.
+- Schema for both versions; 15 targets in the one registration, naming existing properties; no new token, value or CSS.
+- The Studio's store writes back the settings it read, so a colour saved by it never deletes them. Nothing writes version 2 yet.
+- For QSD: `docs/integration/qsd-foundation-profile-v2.md` and `foundation-profile-fixtures.json` (run by the WEX tests too).
+- Checks: 45/45 tasks; schemas 33, wex 42, web-runtime 352 tests; website CSS unchanged. In the browser, a version 2 record kept its
+  settings when a colour was saved. `pnpm check` itself stops at the known Button radius audit, as on `main`.
+- No screen changed. No Studio release, no pointer change, QSD not opened.
 
 ## Stop gates
 
@@ -67,4 +80,5 @@ A missing token or value; a profile QSD would refuse; an Editor and website diff
 
 ## Next action
 
-REVIEWER: verdict on this package and the storage answer. Builder starts no source work until both are recorded here.
+REVIEWER: review the candidate. If accepted, authorise its fast-forward to `main` and give the QSD Builder the contract.
+Phase 1B can be built meanwhile on the Reviewer's word; its release waits for QSD's report.
