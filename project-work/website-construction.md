@@ -202,6 +202,13 @@ Open:
 - The page answers with `img-src 'none'`. QSD to confirm that this changes when a Header has a picture.
 - Not tried: a picture, a Foundation change, going back, and a draft on top of a published Header.
 
+## Newer versions of a sent template, 27 December 2026 (built, not released)
+
+Owner-directed. Closes the first open point above. A copy QSD stored exactly as WEX sent it gives way to WEX's newer version, shown as a draft; the website
+changes only when that is published in QSD's Studio. A copy QSD changed stays, and its card offers "Use WEX version", not saved until Save or Publish.
+388/388 runtime tests and the type-check pass; both cases seen in a local stand-in for QSD. The Header stored on staging is recognised as untouched.
+Not proven on staging: that needs a release. Local commit only, not on `main`. QSD needs no change.
+
 ## Queued successor — managed WordPress Pages
 
 After the isolated Header/Foundation proof, follow [Managed WordPress Pages](managed-wordpress-pages.md).
