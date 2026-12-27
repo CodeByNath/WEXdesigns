@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — Owner publishes the sent Header on QSD staging, or builds the real one in the WEX Studio
+Status: READY — the way from WEX to QSD's website is proven; next is the Owner's scuba kit
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -188,6 +188,19 @@ Released on "Release now": source `89641f4587ee15522a7c1f73a982c437bca47bd6`, pu
 Owner's Header ("Test 1", id `header`) is among the templates, not stored there yet. Not proven: publishing it there, and the test page.
 
 Not sent: the kit's Foundation. Next from the Owner: where a template is shown (every page or chosen ones), which needs a design and a contract with QSD.
+
+## Proven on staging, 27 December 2026
+
+The Owner published the sent Header in QSD's Studio. `/website-test/`, signed out, shows it: IBM Plex Sans 300, 36px on 44px, `rgb(120, 169, 255)`,
+the same as in the Studio, at 1280, 768 and 375 wide with nothing wider than the page and no blocked files. QSD serves the website CSS and fonts of
+release 520 by itself after the release. The home page has no WEX part. In QSD's Studio Publish is off again.
+
+Open:
+- QSD now has its own copy of `header`, so a later one from WEX is not shown there (ADR 0052, rule 6). Building one Header over several releases
+  needs a way to take WEX's newer version.
+- The test page shows only the template with the id `header`: the published audit Header was not shown.
+- The page answers with `img-src 'none'`. QSD to confirm that this changes when a Header has a picture.
+- Not tried: a picture, a Foundation change, going back, and a draft on top of a published Header.
 
 ## Queued successor — managed WordPress Pages
 
