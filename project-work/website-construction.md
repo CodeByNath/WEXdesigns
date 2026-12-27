@@ -1,8 +1,8 @@
 # Website construction
 
-Status: WAITING — the menus are released as pointer 524; the Owner looks at the draft Header and publishes it in the WEX Studio when right; QSD builds its part of Display Conditions, then of menus
+Status: WAITING — the new scuba Header is sent to QSD as a draft, pointer 525; QSD builds its part of Display Conditions, then of menus, before it can be published there
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
-Branch: `main` at `65a27e953cd582e7b71f3fa93d0d24e9bdf09bcf`
+Branch: `main` at `2c34f75a65bcffcd5b268443a19bb5bc16b638ed`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -237,6 +237,13 @@ The Owner approved ADR 0055 with the three proposals: a white panel with Navy wo
 - Seen on the staging Studio: release `2b9220b8`, Menu in the add list, the four colours there, no console errors; nothing saved there.
 - The new Header is not in it: a release sends what is published in the kit, and that is still Test 1.
 - QSD's part: `docs/integration/qsd-website-delivery.md`, sections 1 and 2 (menu rows), then `websiteDraws: ['menus']`. Until then its Studio saves a template with a menu but does not publish it.
+
+### The new Header sent, 27 December 2026 (pointer 525)
+
+- On the Owner's "published the new Header, release now". The kit still had Test 1 published: Display Conditions had been opened and not finished. BUILDER finished it in the local
+  WEX Studio (Include, Entire site, as it stood on screen) and pressed Publish, and told the Owner.
+- Release `wex-studio-v1-4490d404d0707f33db70afb2fd8f391cfcb0658a`, Deploy run 775 passed, pointer verified live. All release checks and tests passed before the push.
+- Seen on the staging Studio: the Header on its card, in Preview at Desktop and with the phone menu open, no console errors; nothing saved or published there.
 
 ## Brand colours, 27 December 2026 (released, pointer 524)
 
