@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — QSD builds its part of Display Conditions; the Owner builds the main Header in the WEX Studio
+Status: WAITING — the Owner gives the design of the new Header, then WEX builds it in the WEX Studio (the site is rebuilt, not cloned from the current one: Owner, 27 December 2026); QSD builds its part of Display Conditions
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
