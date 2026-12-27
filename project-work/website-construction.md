@@ -42,14 +42,17 @@ and the website CSS both follow; Reset returns the WEX value.
 **Excluded:** style sets, linked instances, new elements, public delivery, QSD, production, the locked service Drawer, root token
 files, and Break Points (they are media queries in the generated file, so they stay read only).
 
-## Decisions needed before code
+## Owner decisions, 27 December 2026
 
-1. **Owner, values:** choose from WEX's registered values only (recommended), or type free values?
-2. **Owner, Layout rows:** proposed: Paddings are the defaults of the Main wrapper and Div; Gaps the default between elements.
-   Content Width and Border have no defined effect today, so they stay unconnected unless the Owner defines one.
-3. **Owner, look:** use the colour editor's Modal with the Editor's setting rows (recommended)?
-4. **Reviewer, storage:** does QSD accept a `wex-foundation-profile` record with new fields or a new version? A strict check there
-   would refuse Save. Answer from QSD before the profile contract is fixed.
+1. **Values:** choose from WEX's registered values only; nothing is typed freely.
+2. **Layout rows:** Paddings are the defaults of the Main wrapper and Div; Gaps the default between elements. Content Width and
+   Border stay unconnected until the Owner says what they do.
+3. **Look:** the colour editor's Modal, with the Editor's setting rows.
+
+## Open before code
+
+**Reviewer, storage:** does QSD accept a `wex-foundation-profile` record with new fields or a new version? A strict check there
+would refuse Save. Answer from QSD before the profile contract is fixed.
 
 ## Stop gates
 
@@ -64,4 +67,4 @@ A missing token or value; a profile QSD would refuse; an Editor and website diff
 
 ## Next action
 
-REVIEWER: verdict on this package and question 4. OWNER: decisions 1 to 3. Builder starts no source work until both are recorded here.
+REVIEWER: verdict on this package and the storage answer. Builder starts no source work until both are recorded here.
