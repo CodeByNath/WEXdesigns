@@ -20,37 +20,51 @@
           "row-gap": "16",
           "padding": "16"
         },
-        "tablet": {
-          "wrap": "wrap"
+        "mobile": {
+          "column-gap": "12"
         }
       },
       "children": [
         {
-          "id": "el-vwhapak25w6rbqx2",
-          "type": "image",
+          "id": "el-q4m4ooprwdob6scq",
+          "type": "div",
           "label": "Logo",
           "settings": {
             "desktop": {
-              "image-width": "272px",
-              "image-height": "56px",
-              "fit": "contain",
+              "padding": "0",
+              "background": "added-brand-navy",
               "flex-size": "none"
             },
-            "mobile": {
-              "image-width": "160px",
-              "image-height": "48px"
+            "tablet": {
+              "flex-size": "grow"
             }
           },
-          "children": []
+          "children": [
+            {
+              "id": "el-vwhapak25w6rbqx2",
+              "type": "image",
+              "label": "Logo",
+              "settings": {
+                "desktop": {
+                  "image-width": "272px",
+                  "image-height": "56px",
+                  "fit": "contain",
+                  "flex-size": "none"
+                },
+                "mobile": {
+                  "image-width": "160px",
+                  "image-height": "48px"
+                }
+              },
+              "children": []
+            }
+          ]
         },
         {
           "id": "el-t7jpua6zqmkvrl46",
-          "type": "div",
+          "type": "menu",
           "label": "Menu",
           "settings": {
-            "all": {
-              "tag": "nav"
-            },
             "desktop": {
               "direction": "row",
               "wrap": "wrap",
@@ -59,59 +73,143 @@
               "column-gap": "32",
               "row-gap": "12",
               "padding": "0",
-              "background": "added-brand-navy"
+              "icon-color": "white"
             },
             "tablet": {
+              "menu-as": "button",
               "order": "last",
-              "width": "full"
-            },
-            "mobile": {
-              "column-gap": "24"
+              "direction": "column",
+              "wrap": "no-wrap",
+              "justify": "start",
+              "align": "stretch",
+              "row-gap": "24",
+              "padding": "16",
+              "background": "added-brand-navy"
             }
           },
           "children": [
             {
-              "id": "el-kvt7xbpefqzqrkz5",
-              "type": "div",
+              "id": "el-ftqm5a3me4c7xoei",
+              "type": "dropdown",
               "label": "Try Scuba",
-              "settings": {
-                "desktop": {
-                  "direction": "row",
-                  "align": "center",
-                  "column-gap": "4",
-                  "padding": "0",
-                  "background": "added-brand-navy"
-                }
-              },
+              "settings": {},
               "children": [
                 {
-                  "id": "el-ubip6i5qbsj6v6u5",
-                  "type": "text",
-                  "content": {
-                    "kind": "static",
-                    "text": "Try Scuba"
-                  },
+                  "id": "el-kvt7xbpefqzqrkz5",
+                  "type": "dropdown-entry",
                   "settings": {
                     "desktop": {
-                      "type": "navigation-small",
-                      "text-color": "white"
+                      "direction": "row",
+                      "align": "center",
+                      "column-gap": "4",
+                      "padding": "0"
+                    },
+                    "tablet": {
+                      "justify": "space-between"
                     }
                   },
-                  "children": []
+                  "children": [
+                    {
+                      "id": "el-ubip6i5qbsj6v6u5",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Try Scuba"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-odwdzirhrexfo3lr",
+                      "type": "icon",
+                      "settings": {
+                        "all": {
+                          "icon": "chevron-down"
+                        },
+                        "desktop": {
+                          "icon-size": "16px",
+                          "icon-color": "white"
+                        }
+                      },
+                      "children": []
+                    }
+                  ]
                 },
                 {
-                  "id": "el-odwdzirhrexfo3lr",
-                  "type": "icon",
+                  "id": "el-tizz6dunoebrrkw3",
+                  "type": "dropdown-panel",
                   "settings": {
-                    "all": {
-                      "icon": "chevron-down"
-                    },
                     "desktop": {
-                      "icon-size": "16px",
-                      "icon-color": "white"
+                      "background": "white",
+                      "padding": "16",
+                      "row-gap": "16"
+                    },
+                    "tablet": {
+                      "background": "added-brand-navy",
+                      "row-gap": "24"
                     }
                   },
-                  "children": []
+                  "children": [
+                    {
+                      "id": "el-ma6u7ay2nrbnbcog",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 1"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-24j6bq57phhysl6v",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 2"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-u7tghk3x7dvyysfl",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 3"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    }
+                  ]
                 }
               ]
             },
@@ -131,92 +229,252 @@
               "children": []
             },
             {
-              "id": "el-zk2z3aif5aq5gpgf",
-              "type": "div",
+              "id": "el-nzjp3qk2eacptw7u",
+              "type": "dropdown",
               "label": "Certified Dive",
-              "settings": {
-                "desktop": {
-                  "direction": "row",
-                  "align": "center",
-                  "column-gap": "4",
-                  "padding": "0",
-                  "background": "added-brand-navy"
-                }
-              },
+              "settings": {},
               "children": [
                 {
-                  "id": "el-gfxiwzmwadeylz25",
-                  "type": "text",
-                  "content": {
-                    "kind": "static",
-                    "text": "Certified Dive"
-                  },
+                  "id": "el-zk2z3aif5aq5gpgf",
+                  "type": "dropdown-entry",
                   "settings": {
                     "desktop": {
-                      "type": "navigation-small",
-                      "text-color": "white"
+                      "direction": "row",
+                      "align": "center",
+                      "column-gap": "4",
+                      "padding": "0"
+                    },
+                    "tablet": {
+                      "justify": "space-between"
                     }
                   },
-                  "children": []
+                  "children": [
+                    {
+                      "id": "el-gfxiwzmwadeylz25",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Certified Dive"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-bdqem3g3eyzkpu2t",
+                      "type": "icon",
+                      "settings": {
+                        "all": {
+                          "icon": "chevron-down"
+                        },
+                        "desktop": {
+                          "icon-size": "16px",
+                          "icon-color": "white"
+                        }
+                      },
+                      "children": []
+                    }
+                  ]
                 },
                 {
-                  "id": "el-bdqem3g3eyzkpu2t",
-                  "type": "icon",
+                  "id": "el-arxhbcsos3tdnfis",
+                  "type": "dropdown-panel",
                   "settings": {
-                    "all": {
-                      "icon": "chevron-down"
-                    },
                     "desktop": {
-                      "icon-size": "16px",
-                      "icon-color": "white"
+                      "background": "white",
+                      "padding": "16",
+                      "row-gap": "16"
+                    },
+                    "tablet": {
+                      "background": "added-brand-navy",
+                      "row-gap": "24"
                     }
                   },
-                  "children": []
+                  "children": [
+                    {
+                      "id": "el-7nkm5omq4xxom25w",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 1"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-amilaxb6mdqe2zrc",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 2"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-f5bxfx4hjuw5celd",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 3"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    }
+                  ]
                 }
               ]
             },
             {
-              "id": "el-qtoocehudrczdmv2",
-              "type": "div",
+              "id": "el-sr3ytz3mijb43kad",
+              "type": "dropdown",
               "label": "PADI Courses",
-              "settings": {
-                "desktop": {
-                  "direction": "row",
-                  "align": "center",
-                  "column-gap": "4",
-                  "padding": "0",
-                  "background": "added-brand-navy"
-                }
-              },
+              "settings": {},
               "children": [
                 {
-                  "id": "el-prdr4sfgvdqhltb6",
-                  "type": "text",
-                  "content": {
-                    "kind": "static",
-                    "text": "PADI Courses"
-                  },
+                  "id": "el-qtoocehudrczdmv2",
+                  "type": "dropdown-entry",
                   "settings": {
                     "desktop": {
-                      "type": "navigation-small",
-                      "text-color": "white"
+                      "direction": "row",
+                      "align": "center",
+                      "column-gap": "4",
+                      "padding": "0"
+                    },
+                    "tablet": {
+                      "justify": "space-between"
                     }
                   },
-                  "children": []
+                  "children": [
+                    {
+                      "id": "el-prdr4sfgvdqhltb6",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "PADI Courses"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-fmkvanno6amnc6kv",
+                      "type": "icon",
+                      "settings": {
+                        "all": {
+                          "icon": "chevron-down"
+                        },
+                        "desktop": {
+                          "icon-size": "16px",
+                          "icon-color": "white"
+                        }
+                      },
+                      "children": []
+                    }
+                  ]
                 },
                 {
-                  "id": "el-fmkvanno6amnc6kv",
-                  "type": "icon",
+                  "id": "el-ev7wxccobpq5yljf",
+                  "type": "dropdown-panel",
                   "settings": {
-                    "all": {
-                      "icon": "chevron-down"
-                    },
                     "desktop": {
-                      "icon-size": "16px",
-                      "icon-color": "white"
+                      "background": "white",
+                      "padding": "16",
+                      "row-gap": "16"
+                    },
+                    "tablet": {
+                      "background": "added-brand-navy",
+                      "row-gap": "24"
                     }
                   },
-                  "children": []
+                  "children": [
+                    {
+                      "id": "el-ugwfabnsqycwxubs",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 1"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-c2u7ejixlbcfnypx",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 2"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
+                      "id": "el-rimuutslne6iuvyf",
+                      "type": "text",
+                      "content": {
+                        "kind": "static",
+                        "text": "Page 3"
+                      },
+                      "settings": {
+                        "desktop": {
+                          "type": "navigation-small",
+                          "text-color": "added-brand-navy"
+                        },
+                        "tablet": {
+                          "text-color": "white"
+                        }
+                      },
+                      "children": []
+                    }
+                  ]
                 }
               ]
             },
