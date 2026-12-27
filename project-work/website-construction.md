@@ -1,6 +1,6 @@
 # Website construction
 
-Status: BUILDER ACTION REQUIRED — waiting for the Owner's Release now
+Status: BUILDER ACTION REQUIRED — reader release live, QSD Studio adoption to be seen
 Phase: 1B — Foundation editors, and the settings in the Editor and website CSS
 Branch: `foundation-settings`, from `main` `68032936cade81e41219c0b2b37bffdb9c024836`
 Builder: BUILDER
@@ -101,9 +101,15 @@ Checked again by the Builder on 27 December 2026:
 - `pnpm audit:foundation` still fails, as before. Live pointer 515 verified. Retained releases 734 MB of about 1 GB.
 - No locked service file and no root token file changed since pointer 515.
 
+## Reader release: live, 27 December 2026
+
+Owner said Release now for pointer 516 only. Source `68032936cade81e41219c0b2b37bffdb9c024836`, publish and `main`
+`55bdcb433ac3d199d3a9d8e179067748bc480581`. web-runtime 352/352, types, release and pointer checks pass; verify-live passed for the
+pointer and manifest. QSD adoption unverified: its Studio asks for sign-in. This release is the fallback for Phase 1B.
+
 ## Next action
 
-BUILDER, each release only on the Owner's "Release now" (ADR 0050, reader first):
-1. Release `main` `68032936` as it is: reads version 2, cannot write it. Verify it live and in QSD Studio; keep it as the fallback.
-2. Then merge `foundation-settings` into `main` and release it.
+1. OWNER: sign in to QSD Studio so that pointer 516 can be seen there.
+2. BUILDER, on the Owner's next "Release now": bring `foundation-settings` up to date with `main` (it no longer fast-forwards, because of the publish
+   commit), run the checks again, merge and release it.
 3. Then the public website delivery ADR.
