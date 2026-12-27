@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the four brand colours are confirmed and ready to send; the main Header is a draft; a release waits for the Owner's word; QSD builds its part of Display Conditions
+Status: WAITING — the Owner approves the plan for the dropdown and phone menus (ADR 0055); a release waits for the Owner's word; QSD builds its part of Display Conditions
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -218,6 +218,12 @@ the same header: logo, six entries, Book Now. Saved in the kit as `kits/scuba/te
 The logo is a placeholder; nothing has a link yet, as the new pages have no addresses. Colours are the Foundation's (Dark, Accent 1), as the designs' navy and pink are not in
 it, and a kit cannot use added colours until its Foundation is sent (ADR 0052). Missing in WEX: dropdowns under Try Scuba, Certified Dive and PADI Courses, and a
 menu that opens on mobile; until then the entries wrap under the logo. A Div has a white background unless one is chosen, so each Div in the bar names its own.
+
+## Menus that open, 27 December 2026 (plan only)
+
+ADR 0055, Proposed, in local commit `93fb51367c8597fb10c9d1d41f33c23a46d9b5ed`: a Dropdown and a Menu element, without script on the website. The Owner decides: the dropdown White or Navy
+(proposed White), the phone menu full width under the bar in Navy, and the menu button on Tablet too. First a throwaway browser trial. QSD must add the
+`button` tag and a few attributes to its closed list before a Header with menus can be published there. Nothing is built.
 
 ## Brand colours, 27 December 2026 (local, not released)
 
