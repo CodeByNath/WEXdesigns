@@ -11,6 +11,16 @@ Proposed — 27 December 2026, at the Owner's request. Nothing here is built or 
 A whole website is built once in WEX, with placeholders, and kept there as a **kit**. A business's site takes a copy of the kit,
 fills the placeholders with its own words, pictures and data, and publishes. The next business starts from the same kit.
 
+## Three sources of templates
+
+The Owner's picture, 27 December 2026: WEX runs in the background as the library that every business's website draws on.
+
+| | Made by | Kept in | For QSD, the first business |
+| --- | --- | --- | --- |
+| Default kit | WEX, for that business | WEX; the business has its copy | The scuba kit, there from the start |
+| WEX library | WEX, more over time | WEX, until a business adds one | A new Header kit it may use if it likes |
+| Its own templates | The business, in the same Studio | The business's own storage | Whatever QSD makes; WEX never sees or takes it |
+
 ## Context
 
 - The Owner's aim: build many websites quickly from one system, first for scuba diving, then for example for a dancing teacher.
@@ -53,7 +63,10 @@ This is the most important choice in the plan, as it decides where a business's 
 9. **An example is never public.** What was not filled in is left out of the published website. Publish says how many are left and where.
 10. **Nothing private in a kit.** Publishing one is refused if it has a business's own web, email or telephone address, a picture from a business's
     media, or a colour its Foundation does not have. Example pictures are a neutral shape drawn by WEX, so there are no photo rights to clear.
-11. **Services stay as they are.** A service's content is still edited in its locked Drawer. A template only shows it.
+11. **New kits are offered, never put in.** A kit WEX publishes later, a whole website or only a few Headers, appears in the library in every
+    business's Studio by itself, without a new Studio release. The business sees it, looks at it and adds it, or leaves it. What it uses stays as it is.
+12. **A default kit.** The host names the kit its business starts with. A new site is offered it first; it is added by rule 5 and 6, as drafts.
+13. **Services stay as they are.** A service's content is still edited in its locked Drawer. A template only shows it.
 
 ## Options
 
@@ -72,8 +85,8 @@ This is the most important choice in the plan, as it decides where a business's 
 
 | WEX | Host |
 | --- | --- |
-| The kit contract, its checks and test cases | The first kits need nothing new: they come through `save` and `list` |
-| The workspace, and the list of kits in the Studio | A place for the note of which kit a template came from |
+| The kit contract, its checks and test cases | The first kits need no new storage: they come through `save` and `list` |
+| The workspace, and the library in the Studio: a list of kits read when it is opened | The name of its default kit, and a place for the note of which kit a template came from |
 | Marks for examples: a new template version, `@3` | Reads `@3` before any Studio writes it |
 | Data fields, and an element that repeats for a list | Connects names to its pages and posts, and gives their values |
 | A new website version that can hold a field | Checks, fills in, escapes and caches it |
@@ -88,7 +101,7 @@ Each step is useful by itself and is a release of its own, at the Owner's word.
 | Step | What | Finished when |
 | --- | --- | --- |
 | 0 | Close the Header proof of ADR 0051 | A real Header saved and published on staging is seen by a visitor |
-| 1 | Kits: contract, workspace, publishing, adding to a site | A small kit, a Header, a Footer and one page, is built in WEX and arrives on staging as drafts |
+| 1 | Kits: contract, workspace, publishing, adding to a site | A small kit, a Header, a Footer and one page, is built in WEX and arrives on staging as drafts; a second one published later shows in the library by itself |
 | 2 | Examples to fill in | They are found, filled from the business's own media, and never public |
 | 3 | Data fields for pages | One page template shows two different pages |
 | 4 | Lists and custom posts | One template shows every service, and a grid shows them all |
@@ -116,7 +129,7 @@ page on the website. Step 6 is the real test of the idea: if it needs new code, 
 
 ## Not decided
 
-- How a business is offered a newer version of a kit, and compares it with what it changed.
+- How a business that uses a kit compares a newer version of that same kit with what it changed. A new kit is no such case: it is only added.
 - Selling, licences, and accounts for others who make kits.
 - Names and types of the first fields; they are agreed with the host before step 3.
 - How all of it looks. Each screen comes from the Owner's design or from existing WEX components.
