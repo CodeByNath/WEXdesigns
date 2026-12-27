@@ -105,10 +105,10 @@ test('Visibility is the Editor\'s own On / Off switch for each device, its words
   assert.match(visibility, /> \.wex-admin-field-status \{[^}]*font-size: var\(--wex-type-size-12\);/);
 });
 
-test('Default is the Foundation\'s own spacing: page padding on the Main wrapper alone, 8 in a Div, the grid gap between', () => {
+test('Default is the Foundation\'s own spacing: page padding on the Main wrapper alone, 8 in a Div, the grid gap between, unless the business set its own', () => {
   const rule = (start) => css.split('\n').filter((line) => line.startsWith(start) && line.includes(':not([data-template-padding])'));
-  assert.match(rule('.wex-admin-template-canvas')[0], /padding: var\(--wex-space-8\); --wex-admin-template-padding-inline: var\(--wex-layout-page-padding\);/);
-  assert.match(rule('.wex-admin-modal:has([data-template-device="mobile"])')[0], /padding-inline: var\(--wex-layout-page-padding-compact\);/);
-  assert.match(rule('.wex-admin-template-body-element')[0], /\[data-template-element="div"\] \{ --wex-admin-template-padding: var\(--wex-space-8\);/);
-  assert.match(css, /flex-direction: column;\s*gap: var\(--wex-layout-grid-gap\);/);
+  assert.match(rule('.wex-admin-template-canvas')[0], /padding: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-space-8\)\); --wex-admin-template-padding-inline: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-layout-page-padding\)\);/);
+  assert.match(rule('.wex-admin-modal:has([data-template-device="mobile"])')[0], /padding-inline: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-layout-page-padding-compact\)\);/);
+  assert.match(rule('.wex-admin-template-body-element')[0], /\[data-template-element="div"\] \{ --wex-admin-template-padding: var\(--wex-admin-template-foundation-div-padding, var\(--wex-space-8\)\);/);
+  assert.match(css, /flex-direction: column;\s*gap: var\(--wex-admin-template-foundation-items-row-gap, var\(--wex-layout-grid-gap\)\) var\(--wex-admin-template-foundation-items-column-gap, var\(--wex-layout-grid-gap\)\);/);
 });

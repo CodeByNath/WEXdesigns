@@ -34,7 +34,7 @@ export function createTemplatePicture(document, template, colours) {
   showTemplateDevice(page, DEVICE_PROPERTIES, 'desktop');
   showTemplateText(page, 'desktop');
   showTemplateMedia(page);
-  colours.show(page, page);
+  colours.show(page, 'desktop', page);
   picture.append(page);
   return picture;
 }

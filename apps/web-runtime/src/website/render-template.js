@@ -1,6 +1,7 @@
 import { allowedPropertyChoices, parsePropertySize, unregisteredInTemplate, WEX_ADDED_COLOUR_PREFIX, WexFoundationProfileSchema, WexTemplateConfigurationSchema } from '@weerax/schemas';
 import { inkFor } from '../admin-station-colour-math.js';
 import { elementRegistration, registeredProperties } from '../admin-station-element-registration.js';
+import { foundationValues } from '../admin-station-foundation-values.js';
 import { systemIconMarkup } from '../admin-station-system-icons.js';
 import { TEMPLATE_ADDED_COLOURS } from '../admin-station-template-colours.js';
 import { WEBSITE_DEVICES, websiteAttribute } from './website-devices.js';
@@ -97,19 +98,25 @@ const perDevice = (rulesFor) => WEBSITE_DEVICES.map(([device, when]) => {
 }).join('');
 
 /**
- * The business's own colours for its website: those it changed and those it added on the Foundation page, given once for the
- * whole site. Templates name them, so a changed colour needs no template published again. Empty when it has none.
- * @param {unknown} profile a `wex-foundation-profile` record of either version, or null; its settings are not drawn yet (ADR 0050)
+ * The business's Foundation for its website: the colours it changed and added, and its type, padding and gap settings by device,
+ * given once for the whole site. Templates name them, so a changed one needs no template published again. Empty when it has none.
+ * @param {unknown} profile a `wex-foundation-profile` record of either version, or null
  */
-export function renderBusinessColours(profile) {
+export function renderBusinessFoundation(profile) {
   if (profile === null) return '';
-  const { colours, custom = [] } = WexFoundationProfileSchema.parse(profile);
+  const parsed = WexFoundationProfileSchema.parse(profile);
+  const { colours, custom = [] } = parsed;
   const changed = Object.entries(colours).flatMap(([name, value]) => (value ? [{ code: name, token: `--wex-business-colour-${name}`, value }] : []));
   const added = custom.map(({ id, value }) => ({ code: `${WEX_ADDED_COLOUR_PREFIX}${id}`, token: `--wex-business-${WEX_ADDED_COLOUR_PREFIX}${id}`, value }));
   const all = [...changed, ...added];
-  if (!all.length) return '';
-  // An Icon with no colour of its own stays readable on a colour of the business's own.
-  const inks = perDevice((device) => all.map(({ code, value }) =>
-    `[data-wex-element][${websiteAttribute(device, 'background')}="${code}"] { --wex-template-ink: var(--wex-color-${inkFor(value)}); }`));
-  return `:root {\n${all.map(({ token, value }) => `  ${token}: ${value};`).join('\n')}\n}\n${inks}`;
+  const own = all.length ? `:root {\n${all.map(({ token, value }) => `  ${token}: ${value};`).join('\n')}\n}\n` : '';
+  return own + perDevice((device) => {
+    const settings = foundationValues('settings' in parsed ? parsed.settings : undefined, device)
+      .flatMap(([name, value]) => (value ? [`--wex-business-foundation-${name}: ${value}`] : []));
+    return [
+      ...(settings.length ? [`:root { ${settings.join('; ')}; }`] : []),
+      // An Icon with no colour of its own stays readable on a colour of the business's own.
+      ...all.map(({ code, value }) => `[data-wex-element][${websiteAttribute(device, 'background')}="${code}"] { --wex-template-ink: var(--wex-color-${inkFor(value)}); }`),
+    ];
+  });
 }
