@@ -8,6 +8,10 @@ export function createTemplateElementIcon(document, type) {
   if (type === 'div') return createSystemIcon(document, 'columns');
   if (type === 'text') return createSystemIcon(document, 'alignment-left');
   if (type === 'image') return createSystemIcon(document, 'photo');
+  if (type === 'menu') return createSystemIcon(document, 'bars-3');
+  if (type === 'dropdown') return createSystemIcon(document, 'chevron-down');
+  if (type === 'dropdown-entry') return createSystemIcon(document, 'tag');
+  if (type === 'dropdown-panel') return createSystemIcon(document, 'square-2-stack');
   return createSystemIcon(document, 'star');
 }
 

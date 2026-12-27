@@ -34,8 +34,15 @@ export async function lacksPart(adapter, id) {
   }
 }
 
+/** Why a template with a menu is not published where the host cannot write one out yet (ADR 0055). */
+export const WEBSITE_LACKS_MENUS = 'website-lacks-menus';
+
+/** @param {Pick<import('@weerax/schemas').WexTemplateElement, 'type' | 'children'>} element @returns {boolean} */
+const hasMenu = ({ type, children }) => type === 'menu' || children.some(hasMenu);
+
 /** Publishes the template, with its website version where the host takes one. @param {TemplateAdapter} adapter @param {Template} template */
 export async function publishTemplate(adapter, template) {
   if (!takesParts(adapter)) return adapter.publish(template);
+  if (template.roots.some(hasMenu) && !adapter.websiteDraws?.includes('menus')) throw new Error(WEBSITE_LACKS_MENUS);
   return adapter.publish(template, await templateForWebsite(template));
 }

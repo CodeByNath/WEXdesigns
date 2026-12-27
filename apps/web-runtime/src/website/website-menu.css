@@ -1,0 +1,43 @@
+/* How menus open on a website (ADR 0055), in the page's own names. The generator (`scripts/generate-website-css.mjs`) puts the first part
+ * before the rules made from the editor's, the second after them, and the third in each device's media query, with that device for
+ * DEVICE. No script: the browser opens a panel by its button (`popover`) and closes it on Escape, outside and when another opens.
+ * One that cannot place a panel at its entry has `details` instead, which its own button closes. */
+
+/* first: nothing the browser gives a button or a panel of its own */
+:where([data-wex-part] [popover]) { position: static; inset: auto; inline-size: auto; block-size: auto; margin: 0; overflow: visible; color: inherit; }
+:where([data-wex-part]) :where(button, summary) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; list-style: none; }
+:where([data-wex-part]) summary::-webkit-details-marker { display: none; }
+
+/* after */
+[data-wex-element][data-wex-menu] { background: transparent; }
+[data-wex-menu] > :is(button, details), [data-wex-type="dropdown"] > details { display: none; }
+[data-wex-template] { anchor-name: --wex-bar; anchor-scope: --wex-bar; }
+[data-wex-type="dropdown"] { anchor-scope: --wex-entry; }
+[data-wex-type="dropdown"] > button { anchor-name: --wex-entry; }
+[data-wex-element][data-wex-type="dropdown-panel"]:popover-open { display: flex; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-element][data-wex-type="dropdown-panel"]:popover-open { inset-block-start: anchor(--wex-entry bottom); inset-inline-start: anchor(--wex-entry start); position-try-fallbacks: flip-inline; }
+}
+@supports not (anchor-name: --wex-bar) {
+  [data-wex-element][data-wex-type="dropdown"] > button { display: none; }
+  [data-wex-type="dropdown"] > details { display: block; }
+  [data-wex-type="dropdown"]:has(> details[open]) > [data-wex-element][data-wex-type="dropdown-panel"] { display: flex; }
+}
+
+/* by device */
+@media (hover: hover) {
+  [data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) [data-wex-type="dropdown"]:hover > [data-wex-element][data-wex-type="dropdown-panel"] { display: flex; }
+}
+[data-wex-menu][data-wex-DEVICE-menu-as="button"] > button { display: block; }
+[data-wex-menu][data-wex-DEVICE-menu-as="button"] [data-wex-type="dropdown"] > button { display: none; }
+[data-wex-menu][data-wex-DEVICE-menu-as="button"] [data-wex-type="dropdown"] > details { display: block; }
+[data-wex-menu][data-wex-DEVICE-menu-as="button"] [data-wex-type="dropdown"]:has(> details[open]) > [data-wex-element][data-wex-type="dropdown-panel"] { display: flex; }
+[data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"]:popover-open { display: flex; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"]:popover-open { inset-block-start: anchor(--wex-bar bottom); inset-inline: anchor(--wex-bar start) anchor(--wex-bar end); }
+}
+@supports not (anchor-name: --wex-bar) {
+  [data-wex-menu][data-wex-DEVICE-menu-as="button"] > button { display: none; }
+  [data-wex-menu][data-wex-DEVICE-menu-as="button"] > details { display: block; }
+  [data-wex-menu]:has(> details[open]) > [data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"] { display: flex; }
+}

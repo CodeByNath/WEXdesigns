@@ -14,7 +14,7 @@ const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const OUTPUT = at('../src/website/wex-website.generated.css');
 const FOUNDATIONS = at('../../../packages/wex/src/foundations/');
 /** What draws an element, in the order the editor loads them. `-preview.css` only takes the editor's own marks away. */
-const DRAWING = ['editor', 'properties', 'text', 'media', 'visibility'];
+const DRAWING = ['editor', 'properties', 'text', 'media', 'menu', 'visibility'];
 
 /** The top-level rules of a stylesheet; `nested` has the text of its at-rules' blocks. @param {string} css */
 function rulesOf(css) {
@@ -143,8 +143,17 @@ function tokensFor(css) {
     `${selector} {\n${[...block].filter(([name]) => used.has(name)).map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`);
 }
 
+/** `website-menu.css` in its three parts: how menus open, which only a website has rules for. */
+function menuRules() {
+  const parts = readFileSync(at('../src/website/website-menu.css'), 'utf8').split(/\/\*[\s\S]*?\*\//).map((part) => part.trim()).filter(Boolean);
+  if (parts.length !== 3) throw new Error('website-menu.css has three parts.');
+  const [before, after, byDevice] = parts;
+  return { before, after: [after, ...WEBSITE_DEVICES.map(([device, when]) => `@media ${when} {\n${byDevice.replaceAll('DEVICE', device)}\n}`)] };
+}
+
 export function websiteCss() {
   const rules = drawing();
+  const menus = menuRules();
   return [
     '/* Generated from the template editor\'s own rules by scripts/generate-website-css.mjs (ADR 0048). Do not edit. */',
     ...tokensFor(rules.join('\n')),
@@ -154,7 +163,7 @@ export function websiteCss() {
     // The editor holds the Main wrapper in a grid, which gives it a height its elements can wrap in.
     ':where([data-wex-part]) { display: grid; grid-template-columns: minmax(0, 1fr); }',
     ':where([data-wex-template]) { font-family: var(--wex-type-family-sans); }',
-    ...rules, '',
+    menus.before, ...rules, ...menus.after, '',
   ].join('\n');
 }
 

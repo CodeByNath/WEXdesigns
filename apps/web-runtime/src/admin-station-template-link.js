@@ -15,6 +15,11 @@ export const TEMPLATE_LINK = 'data-template-link';
 export const holdsLink = (field) => registeredElement(templateElementType(field))?.link === true
   && !field.classList?.contains('wex-admin-template-canvas');
 
+/** Whether its link has no use: what is in a Dropdown's entry opens the Dropdown, and what holds a Menu cannot be one link (ADR 0055).
+ * @param {Element} field */
+const linkMeetsMenu = (field) => field.hasAttribute(TEMPLATE_LINK)
+  && Boolean(field.parentElement?.closest('[data-template-element="dropdown-entry"]') || field.querySelector('[data-template-element="menu"]'));
+
 /** Whether an element around it or in it has a link too: a page cannot have one link in another. @param {Element} field */
 export const linkMeetsAnother = (field) => field.hasAttribute(TEMPLATE_LINK)
   && Boolean(field.parentElement?.closest(`[${TEMPLATE_LINK}]`) || field.querySelector(`[${TEMPLATE_LINK}]`));
@@ -33,6 +38,7 @@ export function createLinkField(document, field) {
   const check = () => {
     note.textContent = field.getAttribute(TEMPLATE_LINK) && !storableLink(field)
       ? 'This link is not saved yet. Start with https://, mailto:, tel:, / or #.'
+      : linkMeetsMenu(field) ? 'This link is not used: an entry only opens its panel, and a menu cannot be inside a link.'
       : linkMeetsAnother(field) ? 'An element around this one or inside it has a link too. Only one can work, so remove one.' : '';
   };
   const box = createTextBox(document, {

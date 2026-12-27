@@ -1,4 +1,4 @@
-import { canLeaveTemplate, holdsTemplateElements, isMainWrapper, isOwnPlace, templateElementsIn, templateSiblings } from './admin-station-template-elements.js';
+import { allowedPlace, canLeaveTemplate, holdsTemplateElements, isMainWrapper, isOwnPlace, templateElementsIn, templateSiblings } from './admin-station-template-elements.js';
 
 /**
  * Dragging a layer in the Layers tree (Owner-directed, 26 December 2026), by the same move rules and with the same marks as in the
@@ -41,7 +41,7 @@ export function layerLanding(field, over, at, open) {
     }
     return { parent: over, before: null };
   };
-  const found = place();
+  const found = allowedPlace(field, place());
   return found && !isOwnPlace(field, found) ? found : null;
 }
 

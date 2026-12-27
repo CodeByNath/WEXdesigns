@@ -3,7 +3,7 @@ import { createTemplateActions } from './admin-station-template-actions.js';
 import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
 import { dragTemplateLayers } from './admin-station-template-layer-drag.js';
 import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
-import { canLeaveTemplate, canSwapTemplateElements, holdsTemplateElements, isMainWrapper, removeTemplateElement, templateElementsIn, templateLayerName, templatePlaceOf, templateWrappersIn } from './admin-station-template-elements.js';
+import { canLeaveTemplate, canSwapTemplateElements, holdsTemplateElements, isMainWrapper, isTemplatePart, removeTemplateElement, templateElementsIn, templateLayerName, templatePlaceOf, templateWrappersIn } from './admin-station-template-elements.js';
 
 /** Local Header editor state only; no host records or persistence. */
 const expanded = new WeakMap();
@@ -27,7 +27,7 @@ export function createTemplateLayers(document, selected, onSelect, onEdit, work)
   const { placing } = work;
   const editor = selected.closest('[data-admin-template-editor]');
   const wrappers = templateWrappersIn(editor);
-  const every = wrappers.flatMap((wrapper) => [wrapper, ...wrapper.querySelectorAll('[data-template-element]')]);
+  const every = wrappers.flatMap((wrapper) => [wrapper, ...wrapper.querySelectorAll('[data-template-element][data-field-name]')]);
   // Reveal the selected layer whenever its controls are loaded.
   for (let ancestor = selected.parentElement; ancestor && ancestor !== editor; ancestor = ancestor.parentElement) expanded.set(ancestor, true);
   const tree = document.createElement('ul');
@@ -122,8 +122,8 @@ export function createTemplateLayers(document, selected, onSelect, onEdit, work)
       { text: 'Move', run: () => work.start(field, 'move'), disabled: !others.some((other) => answersPlacing('move', field, other)) },
       { text: 'Swap', run: () => work.start(field, 'swap'), disabled: !others.some((other) => answersPlacing('swap', field, other)) },
       { text: 'Rename', form: () => work.renameForm(field) },
-      { text: 'Duplicate', run: () => work.duplicate(field) },
-      ...(add ? [{ text: 'Save as Template', form: () => work.saveForm(field) }] : []),
+      { text: 'Duplicate', run: () => work.duplicate(field), disabled: isTemplatePart(field) },
+      ...(add && !isTemplatePart(field) ? [{ text: 'Save as Template', form: () => work.saveForm(field) }] : []),
       ...(remove ? [{ text: 'Delete', run: () => remove?.click() }] : []),
     ];
     row.append(createTemplateActions(document, label, actions).element);

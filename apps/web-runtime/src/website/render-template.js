@@ -47,6 +47,12 @@ function handedOver(property, value) {
 /** An empty Text or Image has only the editor's stand-in, which is never content. @param {TemplateElement} element */
 const isEmpty = ({ type, content }) => (type === 'text' || type === 'image') && !content;
 
+/** What a Menu's place in the bar is; the rest of its settings are how its entries stand, in a row or behind the button. */
+const MENU_PLACE = new Set(['align-self', 'flex-size', 'order', 'visibility']);
+
+/** Whether it is a Menu or holds one: it cannot be a link then, as a link has no button in it. @param {TemplateElement} element @returns {boolean} */
+const hasMenu = ({ type, children }) => type === 'menu' || children.some(hasMenu);
+
 /** @param {string} tag @param {Record<string, string | true>} attributes @param {Node[]} [children] @returns {Exclude<Node, string>} */
 const node = (tag, attributes, children = []) => ({ tag, attributes, children });
 
@@ -61,14 +67,22 @@ export function drawTemplate(configuration) {
   /** @type {Map<TemplateDevice, Part['values']>} */
   const values = new Map(DEVICES.map((device) => [device, []]));
 
-  /** @param {TemplateElement} element @param {boolean} linked whether an element around it has a link @returns {Node[]} */
-  const draw = (element, linked) => {
+  /** What opens something, twice: the button of a panel, and `details` for a browser that cannot place one (ADR 0055).
+   * @param {string} panel @param {Record<string, string | true>} attributes @param {Node[]} inside @param {Record<string, string>} [named] */
+  const opener = (panel, attributes, inside, named = {}) => [
+    node('button', { type: 'button', popovertarget: panel, ...named, ...attributes }, inside),
+    node('details', { 'data-wex-opener': true }, [node('summary', { ...named, ...attributes }, inside)]),
+  ];
+
+  /** @param {TemplateElement} element @param {boolean} linked whether an element around it has a link, or opens a panel
+   * @param {boolean} [phrase] whether it is in a button, which holds no boxes @returns {Node[]} */
+  const draw = (element, linked, phrase = false) => {
     if (isEmpty(element)) return [];
     const { id, type, content, link, settings, children } = element;
     // A page cannot have one link in another, so the outer one counts.
-    const href = linked ? undefined : link;
+    const href = linked || hasMenu(element) ? undefined : link;
     const tag = settings.all?.tag;
-    const name = href !== undefined ? 'a' : !tag || tag === 'a' ? 'div' : tag;
+    const name = href !== undefined ? 'a' : phrase ? 'span' : !tag || tag === 'a' ? 'div' : tag;
     /** @type {Record<string, string | true>} */
     const attributes = template.roots.includes(element) ? { 'data-wex-template': template.id } : { 'data-wex-element': true, 'data-wex-type': type };
     attributes['data-wex-id'] = id;
@@ -90,7 +104,27 @@ export function drawTemplate(configuration) {
     const inside = content && 'text' in content ? [node('span', { 'data-wex-words': true }, [content.text])]
       : content ? [node('img', { 'data-wex-picture': true, src: content.image.src, alt: content.image.alt })]
         : type === 'icon' ? [node('span', { 'data-wex-icon': true }, [systemIconNode(settings.all?.icon ?? 'star')])]
-          : children.flatMap((child) => draw(child, linked || href !== undefined));
+          : children.flatMap((child) => draw(child, linked || href !== undefined || type === 'dropdown-entry', type === 'dropdown-entry'));
+    if (type === 'dropdown') {
+      // Its entry opens its panel.
+      const panel = `wex-${children[1]?.id}`;
+      const [entry, held] = /** @type {Array<Exclude<Node, string>>} */ (inside);
+      if (!entry || !held) return [];
+      return [node(name, attributes, [...opener(panel, entry.attributes, entry.children), node('div', { popover: true, id: panel, ...held.attributes }, held.children)])];
+    }
+    if (type === 'menu') {
+      const all = Object.entries(attributes);
+      const placed = (/** @type {string} */ attribute) => DEVICES.some((device) => [...MENU_PLACE].some((property) => attribute === websiteAttribute(device, property)));
+      const shownAs = (/** @type {string} */ attribute) => DEVICES.some((device) => attribute === websiteAttribute(device, 'menu-as'));
+      const button = (/** @type {string} */ attribute) => DEVICES.some((device) => attribute === websiteAttribute(device, 'icon-color'));
+      const icon = node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': id, ...Object.fromEntries(all.filter(([each]) => button(each))) },
+        [node('span', { 'data-wex-icon': true }, [systemIconNode('bars-3')])]);
+      const panel = `wex-${id}`;
+      return [node('nav', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-id': id, ...Object.fromEntries(all.filter(([each]) => placed(each) || shownAs(each))) }, [
+        ...opener(panel, { 'data-wex-menu-button': true }, [icon], { 'aria-label': 'Menu' }),
+        node('div', { popover: true, id: panel, ...Object.fromEntries(all.filter(([each]) => !placed(each) && !button(each))) }, inside),
+      ])];
+    }
     return [node(name, attributes, inside)];
   };
 

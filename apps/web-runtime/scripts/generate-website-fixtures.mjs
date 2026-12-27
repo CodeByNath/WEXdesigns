@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { WEX_WEBSITE_DEPTH_MAX, WEX_WEBSITE_NODES_MAX, WEX_WEBSITE_VERSION_BYTES_MAX } from '@weerax/schemas';
 import { foundationForWebsite, recordDigest, templateForWebsite } from '../src/website/website-version.js';
 import { writeWebsiteFoundation, writeWebsitePart } from '../src/website/write-website.js';
-import { businessFoundationTestSnapshot, headerTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
+import { businessFoundationTestSnapshot, headerTemplateTestSnapshot, menuTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
 import { randomTemplate } from '../studio-host/website-compare.js';
 
 /**
@@ -39,6 +39,10 @@ export async function websiteFixtures() {
   const later = changed((part) => { box(part).children[0].tag = 'h2'; box(part).children.push({ tag: 'a', attributes: { 'data-wex-element': true, href: '/contact', 'aria-label': 'Contact "us"' }, children: [] }); });
   parts.push({ name: 'a heading and a named link, not made yet', record, version: later, ...writeWebsitePart(JSON.parse(later)) });
 
+  // Only for a host that says it draws menus (ADR 0055).
+  const menu = await templateForWebsite(menuTemplateTestSnapshot());
+  parts.push({ name: 'menus: a Menu behind its button and a Dropdown', record: menu.record, version: JSON.stringify(menu.part), ...writeWebsitePart(menu.part) });
+
   const foundations = [];
   for (const [name, profile] of /** @type {Array<[string, any]>} */ ([
     ['colours and settings', businessFoundationTestSnapshot()],
@@ -55,6 +59,9 @@ export async function websiteFixtures() {
   const put = (/** @type {unknown} */ child) => changed((part) => { box(part).children.push(child); });
   const shape = (/** @type {object} */ attributes, tag = 'path') => put({ tag: 'svg', attributes: { viewBox: '0 0 24 24' }, children: [{ tag, attributes, children: [] }] });
   const value = (/** @type {string} */ name, /** @type {string} */ held) => changed((part) => { part.values[0].set = { [name]: held }; });
+  const name = `wex-${id('panel')}`;
+  const opener = (attributes = {}) => node('button', { type: 'button', popovertarget: name, ...attributes });
+  const panel = (attributes = {}) => node('div', { popover: true, id: name, ...attributes });
   /** @type {Array<[string, string]>} */
   const refusedParts = [
     ['not JSON', '{"schema":"wex-website-part@1"'],
@@ -116,6 +123,19 @@ export async function websiteFixtures() {
     ['values as an object', changed((part) => { part.values = {}; })],
     ['values for an unknown device', changed((part) => { part.values[0].device = 'print'; })],
     ['values for an element that is not there', changed((part) => { part.values[0].element = id('other'); })],
+    ['a button with no panel', put(opener())],
+    ['a panel with no button', put(panel())],
+    ['two buttons for one panel', changed((part) => { box(part).children.push(opener(), opener(), panel()); })],
+    ['a panel twice', changed((part) => { box(part).children.push(opener(), panel(), panel()); })],
+    ['a panel named as something else on the page', changed((part) => { box(part).children.push(opener({ popovertarget: 'main' }), panel({ id: 'main' })); })],
+    ['a panel that is no div', changed((part) => { box(part).children.push(opener(), { ...panel(), tag: 'section' }); })],
+    ['a panel that closes by hand only', changed((part) => { box(part).children.push(opener(), panel({ popover: 'manual' })); })],
+    ['a name on a box that is no panel', put(node('div', { id: name }))],
+    ['a button that sends a form', changed((part) => { box(part).children.push(opener({ type: 'submit' }), panel()); })],
+    ['a button that runs a command', changed((part) => { box(part).children.push(opener({ commandfor: name }), panel()); })],
+    ['a button with a click event', changed((part) => { box(part).children.push(opener({ onclick: 'x' }), panel()); })],
+    ['details with a toggle event', put(node('details', { ontoggle: 'x' }))],
+    ['details that start open', put(node('details', { open: true }))],
     ['values for more than an identity', changed((part) => { part.values[0].element = `${id('words')}"], body, [x="`; })],
   ];
   const own = (/** @type {string} */ name, /** @type {string} */ held) => changedFoundation((foundation) => { foundation.values[0].set = { [name]: held }; });

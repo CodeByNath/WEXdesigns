@@ -26,8 +26,8 @@ test('every choice an element offers has its rule on every device', () => {
       for (const [device] of WEBSITE_DEVICES) {
         const attribute = websiteAttribute(device, id);
         if (control === 'size') { assert.match(css, new RegExp(`${attribute}\\]|--wex-template-${id}\\)`)); continue; }
-        // On is how an element is anyway.
-        for (const { code } of choices.filter((choice) => choice.code !== 'show')) assert.ok(css.includes(`[${attribute}="${code}"]`), `${attribute} ${code}`);
+        // On, and a Menu in a row, are how an element is anyway.
+        for (const { code } of choices.filter((choice) => choice.code !== 'show' && !(id === 'menu-as' && choice.code === 'row'))) assert.ok(css.includes(`[${attribute}="${code}"]`), `${attribute} ${code}`);
       }
     }
   }

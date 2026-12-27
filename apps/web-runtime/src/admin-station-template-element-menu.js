@@ -1,7 +1,7 @@
 import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
-import { TEMPLATE_ELEMENTS, addTemplateElement } from './admin-station-template-elements.js';
+import { TEMPLATE_ELEMENTS, addTemplateElement, mayHoldType } from './admin-station-template-elements.js';
 
-/** The element dropdown a plus control opens, the elements (Div, Text, Image, Icon) as icon-over-label tiles. It
+/** The element dropdown a plus control opens, the elements `targetOf` may hold as icon-over-label tiles. It
  * has no search and no Browse all while every element is in view (Owner-directed). A chosen tile adds that element from the one
  * `targetOf` gives (last inside it), then `added` runs with it. `opened` runs once the menu shows. @param {Document} document
  * @param {() => Element | null} targetOf @param {HTMLElement} toggle @param {HTMLElement} host
@@ -20,7 +20,9 @@ export function createTemplateElementMenu(document, targetOf, toggle, host, on) 
   grid.setAttribute('role', 'group');
   grid.setAttribute('aria-label', 'Elements');
   /** @type {HTMLButtonElement[]} */
-  const tiles = [];
+  const every = [];
+  /** Those in view. */
+  let tiles = every;
   for (const [type, label] of TEMPLATE_ELEMENTS) {
     const tile = document.createElement('button');
     tile.type = 'button';
@@ -35,12 +37,15 @@ export function createTemplateElementMenu(document, targetOf, toggle, host, on) 
       close();
       if (element) on.added(element);
     });
-    tiles.push(tile);
+    every.push(tile);
     grid.append(tile);
   }
   menu.append(grid);
   toggle.addEventListener('click', () => {
     if (!menu.hidden) { close(); return; }
+    const target = targetOf();
+    TEMPLATE_ELEMENTS.forEach(([type], index) => { const tile = every[index]; if (tile) tile.hidden = !target || !mayHoldType(target, type); });
+    tiles = every.filter((tile) => !tile.hidden);
     menu.hidden = false;
     on.opened(menu);
     toggle.setAttribute('aria-expanded', 'true');

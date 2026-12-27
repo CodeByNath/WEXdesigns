@@ -7,6 +7,12 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: Menu and Dropdown (ADR 0055). Registered in `packages/wex/src/registrations/elements.mjs` with `parts` (a Dropdown's entry and panel,
+  which stay), `nests` and `starts`. `mayHoldType` and `allowedPlace` in `-elements.js` say what goes where. `src/admin-station-template-menus.js` is the
+  menu button and opening in Preview; `-menu.css` is drawn in both places, `-menu-open.css` in the Editor only, `src/website/website-menu.css` on the
+  website only (button and `popover`, or `details` where a browser cannot place a panel). `WEBSITE_LACKS_MENUS` in `admin-station-website-parts.js`
+  keeps a menu from a host without `websiteDraws: ['menus']`. Test: `test/admin-station-template-menus.test.mjs`.
+
 - 2026-12-27: The kit's added colours are sent too (ADR 0054): `kitColours` in `studio-workspace/kit-plugin.mjs` fills `KIT_COLOURS` and
   `KIT_COLOUR_VERSIONS`; `createFoundationProfileStore` shows them as drafts, and `takeIn` stores them. `src/admin-station-template-sent-colours.js`
   does that before a template is saved or published. Test: `test/admin-station-kit-colours.test.mjs`.
@@ -31,7 +37,7 @@
   and CSS, and `website-version.js` binds it to the record's exact text. `admin-station-website-parts.js` sends it with Publish, only to a
   host with `website()`. Contracts: `packages/schemas/src/website/`. After a change to the contract, the registration or a test snapshot run
   `node apps/web-runtime/scripts/generate-website-fixtures.mjs`; `test/website-version.test.mjs` fails until then. A tag, attribute or value
-  shape the contract lacks is a new contract version.
+  shape the contract lacks is a new contract version. Menus are the one exception, kept from hosts that do not name them (ADR 0055).
 - 2026-12-27: The Foundation's type, padding and gap settings are drawn in place of the WEX values, on the canvas, the cards and the website
   (ADR 0050): `admin-station-foundation-values.js`, `admin-station-template-colours.js`. Rows and sections of the Settings are now in
   `admin-station-property-sections.js`, shared with the Foundation page.

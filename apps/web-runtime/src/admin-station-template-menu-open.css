@@ -1,0 +1,42 @@
+/* Menus open in the Studio only (ADR 0055; `admin-station-template-menus.js`). While editing, the Menu or Dropdown that is selected, or holds
+ * what is selected, is open, so that what is hidden can be worked on. That is never saved. */
+.wex-admin-modal:not(:has([data-template-previewing])) .wex-admin-template-body-element[data-template-element="dropdown"]:is([data-form-builder-selected], :has([data-form-builder-selected])) > .wex-admin-template-body-element[data-template-element="dropdown-panel"],
+.wex-admin-modal:not(:has([data-template-previewing])) .wex-admin-template-body-element[data-template-element="menu"][data-template-menu-as="button"]:is([data-form-builder-selected], :has([data-form-builder-selected])) {
+  display: flex;
+}
+
+/* In Preview they answer as on the website: the pointer opens a Dropdown in a row, a press opens either. */
+.wex-admin-modal:has([data-template-previewing]) .wex-admin-template-body-element[data-template-element="dropdown"][data-template-open] > .wex-admin-template-body-element[data-template-element="dropdown-panel"],
+.wex-admin-modal:has([data-template-previewing]) .wex-admin-template-body-element[data-template-element="menu"]:not([data-template-menu-as="button"]) .wex-admin-template-body-element[data-template-element="dropdown"]:hover > .wex-admin-template-body-element[data-template-element="dropdown-panel"],
+.wex-admin-modal:has([data-template-previewing]) .wex-admin-template-body-element[data-template-element="menu"][data-template-menu-as="button"][data-template-open] {
+  display: flex;
+}
+
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-main :is(.wex-admin-template-menu-button, [data-template-element="dropdown"]) {
+  pointer-events: auto;
+}
+
+/* The button that stands for a Menu in the bar's row. */
+.wex-admin-template-body-element.wex-admin-template-menu-button {
+  background: transparent;
+  cursor: pointer;
+}
+
+.wex-admin-template-menu-button[data-template-visibility="hide"] {
+  opacity: var(--wex-opacity-disabled);
+}
+
+.wex-admin-modal:has([data-template-previewing]) .wex-admin-template-menu-button[data-template-visibility="hide"] {
+  display: none;
+}
+
+.wex-admin-template-element-tile[hidden] {
+  display: none;
+}
+
+/* An element that has nothing to set in a tab says so, on the settings' own line. */
+.wex-admin-template-properties__none {
+  margin: 0;
+  padding: var(--wex-space-16) var(--wex-space-24);
+  color: var(--wex-color-text-secondary);
+}

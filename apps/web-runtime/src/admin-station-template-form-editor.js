@@ -14,9 +14,11 @@ import { attributeDevice, showTemplateDevice } from './admin-station-template-re
 import { createTemplateDevices } from './admin-station-template-devices.js';
 import { createTemplateWrapper, duplicateTemplateElement, insertTemplateElements, isMainWrapper, moveTemplateElement, renameTemplateElement, swapTemplateElements, templateLayerKind, templateLayerName, templatePlaceOf, templateWrappersIn } from './admin-station-template-elements.js';
 import { elementsFrom, sectionsFrom } from './admin-station-template-library.js';
+import { createTemplateNotice } from './admin-station-template-notice.js';
 import { createTemplateOutside } from './admin-station-template-outside.js';
 import { createTemplatePagePicker } from './admin-station-template-page-picker.js';
 import { createTemplateForm, createTemplateShelf } from './admin-station-template-shelf.js';
+import { WEBSITE_LACKS_MENUS } from './admin-station-website-parts.js';
 import { endTyping, latestPropertyChange, noteLayoutChange, undoTemplateChange } from './admin-station-template-history.js';
 
 /**
@@ -251,6 +253,8 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
   let selected = null;
   /** The place being chosen, for Layers. @type {import('./admin-station-template-layers.js').LayerPlacing & { name: string } | null} */
   let placing = null;
+  /** Why the last Publish was not done, until it is read. */
+  let notice = '';
   /** The next template chosen becomes a section, under the last one. */
   let forSection = false;
   /** The form the selected field belongs to: its change history drives the bar's actions. */
@@ -326,7 +330,8 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     layers.replaceChildren();
     drawSettings();
     if (selected) {
-      if (placing) layers.append(placingHint(placing.action, placing.name));
+      if (placing) layers.append(createTemplateNotice(document, PLACING_HINT[placing.action](placing.name), 'Cancel', () => { endPlacing(); draw(); }));
+      else if (notice) layers.append(createTemplateNotice(document, notice, 'Close', () => { notice = ''; draw(); }));
       layers.append(createTemplateLayers(document, selected, choose, () => {
         showTab('general');
         editingTabs.focus();
@@ -377,7 +382,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     const fields = elementsFrom(document, template);
     const [first] = fields;
     if (!first) return;
-    startPlacing('add', first, site.nameOf(template), ({ parent, before }) => { insertTemplateElements(parent, before, fields); added(fields); });
+    startPlacing('add', first, site.nameOf(template), ({ parent, before }) => { if (insertTemplateElements(parent, before, fields)) added(fields); });
   };
   const outside = createTemplateOutside(document, {
     section: () => addSections([createTemplateWrapper(document, form()?.getAttribute('data-admin-template-name') ?? '')]),
@@ -385,22 +390,6 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
   });
   main.append(outside.element);
 
-  /** What the user is asked for, with a way out of it. @param {keyof typeof PLACING_HINT} action @param {string} name */
-  const placingHint = (action, name) => {
-    const box = document.createElement('div');
-    box.className = 'wex-admin-template-placing';
-    const text = document.createElement('p');
-    text.className = 'wex-type-body-small-regular';
-    text.setAttribute('role', 'status');
-    text.textContent = PLACING_HINT[action](name);
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'wex-button wex-button--small wex-button--neutral';
-    cancel.textContent = 'Cancel';
-    cancel.addEventListener('click', () => { endPlacing(); draw(); });
-    box.append(text, cancel);
-    return box;
-  };
   const endPlacing = () => {
     placing = null;
     canvas.stopPlacing();
@@ -536,6 +525,11 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
       ? [action === 'save' ? ADMIN_TEMPLATE_SAVE_EVENT : ADMIN_TEMPLATE_PUBLISH_EVENT, { template: result.template, receipt: result.receipt }]
       : [ADMIN_TEMPLATE_PERSIST_FAILED_EVENT, { action, error: result.error }];
     bar.element.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+    if (!result.ok && result.error === WEBSITE_LACKS_MENUS) {
+      notice = 'Saved, but not published. This website cannot show menus yet. It has to be updated first.';
+      showTab('layers');
+      draw();
+    }
     return result.ok;
   };
   bar.onPersist(async (action) => {
@@ -549,6 +543,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
   return {
     host, unit, bar: bar.element, openConditions: () => openConditions(),
     select: (field) => {
+      notice = '';
       endPlacing();
       selected?.removeAttribute('data-form-builder-selected');
       selected = field;

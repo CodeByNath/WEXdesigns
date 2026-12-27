@@ -27,6 +27,28 @@ export const headerTemplateTestSnapshot = () => ({
   }],
 });
 
+/** A Header with a Menu that is behind its button from Tablet down, a Dropdown in it and a link beside that (ADR 0055). */
+export const menuTemplateTestSnapshot = () => ({
+  schema: 'wex-template-configuration@2', id: 'header', kind: 'header',
+  roots: [{
+    id: id('wrapper'), type: 'div', settings: { all: { tag: 'header' }, desktop: { direction: 'row', background: 'dark' } },
+    children: [{
+      id: id('menu'), type: 'menu',
+      settings: { desktop: { direction: 'row', 'column-gap': '24', 'flex-size': 'grow', 'icon-color': 'added-brand' }, tablet: { 'menu-as': 'button', direction: 'column', background: 'added-brand', padding: '16', order: 'last' } },
+      children: [
+        { id: id('dropdown'), type: 'dropdown', settings: { mobile: { visibility: 'hide' } }, children: [
+          { id: id('entry'), type: 'dropdown-entry', settings: { desktop: { direction: 'row', align: 'center' } }, children: [
+            { ...menuLink('opener', 'Courses', '/not-used') },
+            { id: id('arrow'), type: 'icon', settings: { all: { icon: 'chevron-down' }, desktop: { 'icon-size': '16px' } }, children: [] },
+          ] },
+          { id: id('panel'), type: 'dropdown-panel', settings: { desktop: { background: 'white', padding: '16' } }, children: [menuLink('first', 'All courses', '/courses')] },
+        ] },
+        menuLink('beside', 'Contact', '#contact'),
+      ],
+    }],
+  }],
+});
+
 /** A business's Foundation with settings as well: a type, both paddings and both gaps, differing by device. */
 export const businessFoundationTestSnapshot = () => ({
   ...businessColoursTestSnapshot(), schema: 'wex-foundation-profile@2',

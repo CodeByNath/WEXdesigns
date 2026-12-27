@@ -1,4 +1,5 @@
 import { createSystemIcon } from './admin-station-system-icons.js';
+import { previewTemplateMenus } from './admin-station-template-menus.js';
 
 export const ADMIN_TEMPLATE_SAVE_EVENT = 'wex:admin-template-save';
 export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
@@ -87,6 +88,7 @@ export function createTemplateBar(document, devices, leave) {
     element.toggleAttribute('data-template-previewing', on);
     edit.hidden = !on;
     preview.hidden = on;
+    previewTemplateMenus(document, on);
   };
   const leavePreview = () => { setPreview(false); toggle.focus(); };
   preview.addEventListener('click', () => { closeMenu(); setPreview(true); edit.focus(); });

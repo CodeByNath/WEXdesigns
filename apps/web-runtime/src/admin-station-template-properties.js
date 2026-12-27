@@ -134,7 +134,14 @@ export function createTemplateProperties(document, field, devices, tab, added) {
   const link = tab === 'settings' && holdsLink(field) ? [createLinkField(document, field)] : [];
   /** @param {Property} property */
   const rows = (property) => propertyRows(document, field, devices.current(), property, added, drawn);
-  return registeredSections(templateElementType(field), tab).map(({ title, properties }, index) => {
+  const sections = registeredSections(templateElementType(field), tab);
+  if (!sections.length) {
+    const note = document.createElement('p');
+    note.className = 'wex-admin-template-properties__none wex-type-body-small-regular';
+    note.textContent = tab === 'advanced' ? 'This part has no advanced settings.' : 'Choose its Entry or its Panel in Layers to change how it looks.';
+    return [note];
+  }
+  return sections.map(({ title, properties }, index) => {
     const settings = properties.filter(({ hoverOf }) => !hoverOf).flatMap((property) => {
       const hover = properties.find(({ hoverOf }) => hoverOf === property.id);
       return hover ? hoverRows(document, property.label ?? property.name, rows(property), rows(hover)) : rows(property);

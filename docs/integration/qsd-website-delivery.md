@@ -10,6 +10,9 @@ and the [version 2 profile](qsd-foundation-profile-v2.md), whose rules all still
 2. Write it out as HTML and CSS on **one separate staging test page**. The staging site's present header is not touched.
 3. Serve the website's CSS and fonts from QSD's own checked copy of a Studio release.
 
+**Menus** ([ADR 0055](../decisions/0055-menus.md)): once section 2's four menu rows are checked and written, add `websiteDraws: ['menus']` to `templateAdapter`. Without it the
+Studio saves a template that has a menu but does not publish it. Nothing else changes, and the contract stays `wex-website-part@1`.
+
 QSD does not read a template's choices to decide a look, and takes no HTML or CSS text from a browser.
 
 ## 1. The adapters
@@ -60,9 +63,13 @@ Every field shown is required, and any other is refused. Lengths of text are in 
 | `root` | An element, not a text |
 | Text | 1 to 5000 long |
 | Element | `tag`, `attributes` (an object), `children` (a list) |
-| Tags | `div header footer main article section aside nav a span h1 h2 h3 h4 h5 h6 p`, `img`, `svg`; inside `svg` only `path circle rect` |
+| Tags | `div header footer main article section aside nav a span h1 h2 h3 h4 h5 h6 p`, `button details summary`, `img`, `svg`; inside `svg` only `path circle rect` |
 | Marks | On every tag but `svg` and its shapes, at least one. Name `^data-wex-[a-z][a-z0-9-]*$`; value `true`, or `^[a-z0-9][a-z0-9-]*$`; each up to 120 |
 | `a` | `href`, required, by the template record's link rule. `aria-label`, optional, 1 to 500 long |
+| `div` as a panel (menus) | `popover`, value `true`, and `id`, `^wex-el-[a-z2-7]{16}$`. Both or neither; on no other tag |
+| `button` (menus) | `type`, always `button`, and `popovertarget`, shaped as a panel's `id`; both required. `aria-label` as on `a`. No other |
+| `details`, `summary` (menus) | Marks only; `summary` may have `aria-label` as on `a`. `open` is not accepted |
+| Panels in `root` (menus) | No `id` twice, and each `id` is the `popovertarget` of exactly one `button`, with none left over |
 | `img` | `src`, required, by the record's picture rule (`https` only). `alt`, required, 0 to 500 long. No children |
 | `svg` and shapes | At least one of `viewBox fill stroke stroke-width stroke-linecap stroke-linejoin fill-rule clip-rule aria-hidden focusable d cx cy r x y width height rx ry`, and no other; value `^[A-Za-z0-9 .,-]+$`, up to 8000. Shapes have no children |
 | `values` | `device` is `desktop`, `tablet` or `mobile`; `element` is `^el-[a-z2-7]{16}$` and is some element's `data-wex-id` in `root` |

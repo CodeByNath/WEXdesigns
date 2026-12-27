@@ -35,7 +35,7 @@ export function randomTemplate(seed) {
     }
     const content = type === 'text' ? { kind: 'static', text: pick(['Dive courses', 'Two\nlines', 'A longer line of words that has to wrap somewhere on a small screen']) }
       : type === 'image' ? { kind: 'static', image: { src: 'https://example.test/picture.jpg', alt: 'A reef' } } : undefined;
-    const children = depth && type === 'div' ? Array.from({ length: 1 + Math.floor(random() * 3) }, () => element(pick(registeredElement(type).children.filter((each) => depth > 1 || each !== 'div')), depth - 1)) : [];
+    const children = depth && type === 'div' ? Array.from({ length: 1 + Math.floor(random() * 3) }, () => element(pick(registeredElement(type).children.filter((each) => each !== 'menu' && (depth > 1 || each !== 'div'))), depth - 1)) : [];
     return { id: `el-${String.fromCharCode(97 + number % 26, 97 + Math.floor(number / 26))}${'a'.repeat(14)}`, type, ...(content ? { content } : {}),
       ...(random() > 0.7 ? { link: '/page' } : {}), settings, children };
   };

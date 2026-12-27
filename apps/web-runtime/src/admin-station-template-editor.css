@@ -6,6 +6,8 @@
 @import "./admin-station-template-properties.css";
 @import "./admin-station-template-text.css";
 @import "./admin-station-template-media.css";
+@import "./admin-station-template-menu.css";
+@import "./admin-station-template-menu-open.css";
 @import "./admin-station-template-visibility.css";
 @import "./admin-station-template-devices.css";
 @import "./admin-station-template-bar.css";

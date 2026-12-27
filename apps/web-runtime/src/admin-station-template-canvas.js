@@ -1,6 +1,7 @@
 import { createTemplateElementIcon } from './admin-station-template-element-icons.js';
 import { createTemplateElementMenu } from './admin-station-template-element-menu.js';
-import { canLeaveTemplate, canSwapTemplateElements, holdsTemplateElements, isMainWrapper, isOwnPlace, moveTemplateElement, placeBeside, removeTemplateElement, templateElementsIn, templateLayerName, templateSiblings, templateWrappersIn } from './admin-station-template-elements.js';
+import { allowedPlace, canLeaveTemplate, canSwapTemplateElements, holdsTemplateElements, isMainWrapper, isOwnPlace, moveTemplateElement, placeBeside, removeTemplateElement, templateElementsIn, templateLayerName, templateSiblings, templateWrappersIn } from './admin-station-template-elements.js';
+import { createTemplateMenuPreview, menuOfButton, showTemplateMenuButtons } from './admin-station-template-menus.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
 /**
@@ -74,11 +75,12 @@ export const tabPlace = (element, tab, inRow) => {
 export function createTemplateCanvas(document, main, editor) {
   /** @param {Element | null} target the element of the open template at `target` */
   const fieldAt = (target) => {
-    const field = target?.closest('[data-template-element], .wex-admin-template-canvas') ?? null;
+    const field = menuOfButton(target) ?? target?.closest('[data-template-element], .wex-admin-template-canvas') ?? null;
     const form = editor.selected()?.closest('[data-admin-template-editor]');
     return field && form?.contains(field) ? field : null;
   };
   const isRoot = isMainWrapper;
+  const menus = createTemplateMenuPreview(document, main);
 
   /** Focuses the first action the tab shows. @param {Control} control */
   const focusTab = ({ add, move }) => (add.hidden ? move : add).focus({ preventScroll: true });
@@ -160,6 +162,9 @@ export function createTemplateCanvas(document, main, editor) {
     control.move.hidden = !canLeaveTemplate(field);
     control.remove.hidden = !canLeaveTemplate(field);
     const at = field.getBoundingClientRect();
+    // One in a closed menu is not in view.
+    frame.hidden = !at.width && !at.height;
+    if (frame.hidden) return;
     const shell = main.getBoundingClientRect();
     setPlace(frame, at);
     const openWidth = Math.max(at.width, menu.offsetWidth);
@@ -207,7 +212,8 @@ export function createTemplateCanvas(document, main, editor) {
   /** The selected element or its place changed. */
   const refresh = () => {
     const field = editor.selected();
-    const form = field?.closest('[data-admin-template-editor]');
+    const form = field?.closest('[data-admin-template-editor]') ?? null;
+    showTemplateMenuButtons(form);
     const wrappers = templateWrappersIn(form);
     chosen.field = field && wrappers.length ? field : null;
     wrappers.forEach((wrapper) => setLevels(wrapper, 1));
@@ -226,7 +232,7 @@ export function createTemplateCanvas(document, main, editor) {
   });
   main.addEventListener('pointerleave', () => { if (placing) { showPlacing(null, null); carried.hidden = true; } else if (!drag) hover(null); });
   main.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element) || event.target.closest(OVERLAY)) return;
+    if (!(event.target instanceof Element) || event.target.closest(OVERLAY) || menus.isPreviewing()) return;
     if (placing) { pointPlacing(event); answerPlacing(); return; }
     const field = fieldAt(event.target);
     if (field) editor.choose(field, true);
@@ -234,7 +240,9 @@ export function createTemplateCanvas(document, main, editor) {
 
   /** Where `field` lands at a point: a parent and the element it goes before, or none for its end.
    * @param {Element} field @param {number} x @param {number} y @returns {{ parent: Element, before: Element | null } | null} */
-  const landing = (field, x, y) => {
+  const landing = (field, x, y) => allowedPlace(field, pointedPlace(field, x, y));
+  /** @param {Element} field @param {number} x @param {number} y @returns {{ parent: Element, before: Element | null } | null} */
+  const pointedPlace = (field, x, y) => {
     const under = document.elementsFromPoint(x, y).find((node) => !node.closest(OVERLAY)) ?? null;
     const form = editor.selected()?.closest('[data-admin-template-editor]');
     const wrappers = templateWrappersIn(form);

@@ -77,7 +77,7 @@
 .wex-admin-template-property[data-template-states] { grid-template-columns: minmax(0, 1fr); }
 
 /* They are for the colour alone, so a line under it parts it from the settings below (the Owner's reference). */
-.wex-admin-template-property:is([data-template-property="icon-color"], [data-template-property="icon-hover-color"]) {
+.wex-admin-template-property:is([data-template-property="icon-color"], [data-template-property="icon-hover-color"]):not(:last-child) {
   padding-block-end: var(--wex-space-12);
   border-block-end: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
 }

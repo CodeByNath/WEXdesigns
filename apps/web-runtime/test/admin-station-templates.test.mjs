@@ -153,7 +153,7 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // Every layer that holds elements has an icon only plus opening the element dropdown under its own row; there is no Add New row.
   const layerSource = (await Promise.all(['layers', 'actions', 'element-menu', 'elements'].map((part) => readFile(new URL(`../src/admin-station-template-${part}.js`, import.meta.url), 'utf8')))).join('\n');
   // The first element is named Div, with no "section".
-  assert.deepEqual((await import('../src/admin-station-template-elements.js')).TEMPLATE_ELEMENTS, [['div', 'Div'], ['text', 'Text'], ['image', 'Image'], ['icon', 'Icon']]);
+  assert.deepEqual((await import('../src/admin-station-template-elements.js')).TEMPLATE_ELEMENTS, [['div', 'Div'], ['text', 'Text'], ['image', 'Image'], ['icon', 'Icon'], ['menu', 'Menu'], ['dropdown', 'Dropdown']]);
   assert.doesNotMatch(layerSource, /Div\/section/);
   assert.match(layerSource, /add\.setAttribute\('aria-label', `Add New to \$\{label\}`\);[\s\S]*createSystemIcon\(document, 'plus'\)/);
   assert.doesNotMatch(layerSource, /function addNew|wex-admin-template-layer-add/);

@@ -1,0 +1,43 @@
+/* A Menu, a Dropdown, its entry and its panel (ADR 0055), closed. A website is drawn by these rules too; how they open is
+ * `admin-station-template-menu-open.css` in the Studio and `website/website-menu.css` on a website. */
+.wex-admin-template-body-element:is([data-template-element="menu"], [data-template-element="dropdown"], [data-template-element="dropdown-entry"], [data-template-element="dropdown-panel"]):not([data-template-background]) {
+  background: transparent;
+}
+
+.wex-admin-template-body-element[data-template-element="dropdown"] {
+  position: relative;
+  gap: 0;
+}
+
+.wex-admin-template-body-element[data-template-element="dropdown-entry"] {
+  cursor: pointer;
+}
+
+/* Under its entry, over the page, as wide as what it holds. */
+.wex-admin-template-body-element[data-template-element="dropdown-panel"] {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  display: none;
+  inline-size: max-content;
+}
+
+/* Behind its button: under the Main wrapper, over its full width, whatever stands around the Menu in it. */
+.wex-admin-template-body-element:has([data-template-element="menu"]) {
+  position: static;
+}
+
+.wex-admin-template-body-element[data-template-element="menu"][data-template-menu-as="button"] {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  display: none;
+}
+
+/* In it a Dropdown opens in its place and moves the entries under it down. */
+.wex-admin-template-body-element[data-template-element="menu"][data-template-menu-as="button"] .wex-admin-template-body-element[data-template-element="dropdown-panel"] {
+  position: static;
+  inline-size: auto;
+}
