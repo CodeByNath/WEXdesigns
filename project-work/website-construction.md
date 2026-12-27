@@ -1,8 +1,8 @@
 # Website construction
 
-Status: WAITING — the menus (ADR 0055) are built locally and wait for the Owner's look and release word; QSD builds its part of Display Conditions, then of menus
+Status: WAITING — the menus are released as pointer 524; the Owner looks at the draft Header and publishes it in the WEX Studio when right; QSD builds its part of Display Conditions, then of menus
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
-Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
+Branch: `main` at `65a27e953cd582e7b71f3fa93d0d24e9bdf09bcf`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -225,7 +225,7 @@ ADR 0055, Proposed, in local commit `93fb51367c8597fb10c9d1d41f33c23a46d9b5ed`: 
 (proposed White), the phone menu full width under the bar in Navy, and the menu button on Tablet too. First a throwaway browser trial. QSD must add the
 `button` tag and a few attributes to its closed list before a Header with menus can be published there. Nothing is built.
 
-### Approved and built, 27 December 2026 (local, not released)
+### Approved, built and released, 27 December 2026 (pointer 524)
 
 The Owner approved ADR 0055 with the three proposals: a white panel with Navy words, a Navy phone menu under the bar at full width, the menu button on Tablet too.
 
@@ -233,9 +233,12 @@ The Owner approved ADR 0055 with the three proposals: a white panel with Navy wo
 - Checks: runtime 411 pass, schemas and wex 75 pass, type-check and website CSS check pass, Studio release build made and removed again, as nothing is released.
 - Seen: Editor and Preview at Desktop, Tablet and Mobile in the built-in browser; the website output in Chrome and WebKit, and in both the way for older browsers.
 - Not run: Firefox (it does not start in the command sandbox), any real phone, and pointing at an entry in WebKit. For the staging proof.
+- Released on the Owner's "Release now": `main` `65a27e953cd582e7b71f3fa93d0d24e9bdf09bcf`, release `wex-studio-v1-2b9220b87f3985ac30f409ad562b341097df610d`, Deploy run 774 passed, pointer verified live. Release, pointer, type-check and all tests passed before the push.
+- Seen on the staging Studio: release `2b9220b8`, Menu in the add list, the four colours there, no console errors; nothing saved there.
+- The new Header is not in it: a release sends what is published in the kit, and that is still Test 1.
 - QSD's part: `docs/integration/qsd-website-delivery.md`, sections 1 and 2 (menu rows), then `websiteDraws: ['menus']`. Until then its Studio saves a template with a menu but does not publish it.
 
-## Brand colours, 27 December 2026 (local, not released)
+## Brand colours, 27 December 2026 (released, pointer 524)
 
 Owner-directed: Navy `#03154b`, Pink `#ff2781`, Yellow `#ffc30f`, Teal `#038793`, estimated from the two designs, are added colours of the kit's Foundation; no root colour
 changed. The Owner confirmed them; they are published in the kit (local commit `109df754c7ba80da43fede37e9ec6c11a9f14c43`), so the next Studio release sends them. The draft Header uses Navy and Pink. White on this pink has a contrast
