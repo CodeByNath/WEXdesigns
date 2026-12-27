@@ -54,3 +54,14 @@ test('a size is typed in registered units and has no choices, and only a size do
   assert.deepEqual(parsePropertySize('100pct'), { amount: 100, unit: 'pct' });
   for (const wrong of [null, '', '0px', '10000px', '101pct', '361deg', '1.5px', '-1px', '10', '10em', '50%']) assert.equal(parsePropertySize(wrong), null, String(wrong));
 });
+
+test('a Foundation target names registered properties, and its fixed choices are registered', () => {
+  const target = { id: 'div', name: 'Div', properties: ['padding'] };
+  const other = { ...padding, id: 'other' };
+  const having = (...foundation) => WexElementRegistrationSchema.safeParse({ schema: WEX_ELEMENT_REGISTRATION_SCHEMA, properties: [padding, other], elements: [div], foundation }).success;
+  assert.equal(having(target), true);
+  assert.equal(having({ ...target, fixed: { other: '8' } }), true);
+  for (const wrong of [{ ...target, id: '8-div' }, { ...target, properties: [] }, { ...target, properties: ['margin'] }, { ...target, properties: ['padding', 'padding'] },
+    { ...target, fixed: { padding: '8' } }, { ...target, fixed: { other: '9' } }, { ...target, value: '8px' }]) assert.equal(having(wrong), false, JSON.stringify(wrong));
+  assert.equal(having(target, target), false);
+});

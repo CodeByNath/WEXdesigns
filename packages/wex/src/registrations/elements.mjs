@@ -166,4 +166,13 @@ const elements = [
   ] },
 ];
 
-export const elementRegistration = Object.freeze({ schema: 'wex-element-registration@1', properties, elements });
+/** What a business may give defaults of its own on the Foundation page (ADR 0050): each type, the space in a Main wrapper and in a
+ * Div, and the space between the elements they hold. An id is kept in the business's profile, so it is never renamed. */
+const foundation = [
+  ...types.map(({ code, name }) => ({ id: code, name, fixed: { type: code }, properties: ['size', 'weight', 'style', 'line-height'] })),
+  { id: 'main-wrapper', name: 'Main wrapper', properties: ['padding'] },
+  { id: 'div', name: 'Div', properties: ['padding'] },
+  { id: 'items', name: 'Items', properties: ['column-gap', 'row-gap'] },
+];
+
+export const elementRegistration = Object.freeze({ schema: 'wex-element-registration@1', properties, elements, foundation });

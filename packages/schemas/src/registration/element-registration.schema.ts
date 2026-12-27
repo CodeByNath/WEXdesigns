@@ -92,11 +92,24 @@ export const WexElementDefinitionSchema = z.object({
   }).strict()),
 }).strict();
 
+/**
+ * What a business may give defaults of its own on the Foundation page (ADR 0050). It names registered properties by id and has
+ * none of its own. `fixed` are choices it always has, by property, whose limits hold: a type's own weights. Its id is kept in the
+ * business's profile, so it is never renamed or given to something else.
+ */
+export const WexFoundationTargetSchema = z.object({
+  id: CodeSchema.regex(/^[a-z]/),
+  name: z.string().trim().min(1),
+  fixed: z.record(CodeSchema, CodeSchema).optional(),
+  properties: z.array(CodeSchema.regex(/^[a-z]/)).min(1),
+}).strict();
+
 export const WexElementRegistrationSchema = z.object({
   schema: z.literal(WEX_ELEMENT_REGISTRATION_SCHEMA),
   properties: z.array(WexPropertyRegistrationSchema),
   elements: z.array(WexElementDefinitionSchema).min(1),
-}).strict().superRefine(({ properties, elements }, context) => {
+  foundation: z.array(WexFoundationTargetSchema).optional(),
+}).strict().superRefine(({ properties, elements, foundation = [] }, context) => {
   const ids = new Set(properties.map(({ id }) => id));
   const types = new Set(elements.map(({ type }) => type));
   const codes = new Map(properties.map(({ id, choices }) => [id, new Set(choices.map(({ code }) => code))]));
@@ -105,6 +118,12 @@ export const WexElementRegistrationSchema = z.object({
   if (types.size !== elements.length) fail('An element is registered once.');
   for (const { id, choices } of properties) for (const { limits = {} } of choices) for (const [other, allowed] of Object.entries(limits)) {
     if (other === id || !allowed.every((code) => codes.get(other)?.has(code))) fail(`${id} limits ${other} to what is not registered.`);
+  }
+  if (new Set(foundation.map(({ id }) => id)).size !== foundation.length) fail('A Foundation target is registered once.');
+  for (const { id, fixed = {}, properties: own } of foundation) {
+    if (new Set(own).size !== own.length) fail(`${id} has a property twice.`);
+    for (const each of own) if (!ids.has(each) || each in fixed) fail(`${id} has a property that is unregistered or fixed: ${each}.`);
+    for (const [each, code] of Object.entries(fixed)) if (!codes.get(each)?.has(code)) fail(`${id} is fixed to what is not registered: ${each} ${code}.`);
   }
   for (const { type, children, sections } of elements) {
     const used = sections.flatMap((section) => section.properties);
@@ -120,6 +139,7 @@ export type WexPropertyChoice = z.infer<typeof WexPropertyChoiceSchema>;
 export type WexPropertyRegistration = z.infer<typeof WexPropertyRegistrationSchema>;
 export type WexElementTab = z.infer<typeof WexElementTabSchema>;
 export type WexElementDefinition = z.infer<typeof WexElementDefinitionSchema>;
+export type WexFoundationTarget = z.infer<typeof WexFoundationTargetSchema>;
 export type WexElementRegistration = z.infer<typeof WexElementRegistrationSchema>;
 
 /** A typed size as it is kept, `320px`, `50pct` or `45deg`, or null when it is no whole number from 1 to its unit's largest. */

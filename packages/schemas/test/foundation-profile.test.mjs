@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import {
+  unregisteredInFoundation,
   WEX_FOUNDATION_PROFILE_SCHEMA,
   WexFoundationProfileLoadResultSchema,
   WexFoundationProfileReceiptSchema,
@@ -35,4 +37,29 @@ test('a save needs a valid receipt; load returns the saved and published profile
   assert.equal(WexFoundationProfileLoadResultSchema.safeParse({ profile: null, published: null }).success, true);
   assert.equal(WexFoundationProfileLoadResultSchema.safeParse({ profile: null }).success, false);
   assert.equal(WexFoundationProfileLoadResultSchema.safeParse({}).success, false);
+});
+
+const fixtures = JSON.parse(await readFile(new URL('../../../docs/integration/foundation-profile-fixtures.json', import.meta.url), 'utf8'));
+
+test('both versions are read as the fixtures given to a host say, and come back as they were', () => {
+  for (const { name, accepted, record } of fixtures.records) {
+    const result = WexFoundationProfileSchema.safeParse(record);
+    assert.equal(result.success, accepted, name);
+    if (accepted) assert.deepEqual(result.data, record, name);
+  }
+});
+
+test('settings the registration does not have are named, not refused', () => {
+  const property = (id, codes, more = {}) => ({ id, devices: 'follow', choices: codes.map((code) => ({ code, name: code })), ...more });
+  const registration = {
+    properties: [property('weight', ['light', 'bold']), property('tag', ['nav'], { devices: 'all' }),
+      { ...property('type', []), choices: [{ code: 'title', name: 'Title', limits: { weight: ['light'] } }] }],
+    foundation: [{ id: 'title', name: 'Title', fixed: { type: 'title' }, properties: ['weight', 'tag'] }],
+  };
+  const unregistered = (settings) => unregisteredInFoundation({ schema: 'wex-foundation-profile@2', colours: {}, settings }, registration);
+  assert.deepEqual(unregistered({ title: { desktop: { weight: 'light' }, all: { tag: 'nav' } } }), []);
+  assert.deepEqual(unregistered({ title: { mobile: { weight: 'bold' } } }), ['title: mobile weight bold']);
+  assert.deepEqual(unregistered({ title: { desktop: { tag: 'nav', type: 'title' } } }), ['title: desktop tag nav', 'title: desktop type title']);
+  assert.deepEqual(unregistered({ other: { desktop: { weight: 'light' } } }), ['target other']);
+  assert.deepEqual(unregisteredInFoundation(profile({}), registration), []);
 });
