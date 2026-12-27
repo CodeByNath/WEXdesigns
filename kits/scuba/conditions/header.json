@@ -1,0 +1,10 @@
+{
+  "schema": "wex-template-conditions@1",
+  "template": "header",
+  "conditions": [
+    {
+      "use": "include",
+      "where": "site"
+    }
+  ]
+}
