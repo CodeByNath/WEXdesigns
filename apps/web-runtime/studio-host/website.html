@@ -13,7 +13,7 @@
       import { createTestFoundationProfileAdapter } from './foundation-profile-test-adapter.js';
       import { businessColoursTestSnapshot, headerTemplateTestSnapshot } from './header-template-test-snapshot.js';
       import { createTestTemplateAdapter } from './template-test-adapter.js';
-      import { renderBusinessColours, renderTemplate } from '../src/website/render-template.js';
+      import { renderBusinessFoundation, renderTemplate } from '../src/website/render-template.js';
       const asked = new URLSearchParams(location.search);
       const example = asked.has('example');
       const template = example ? headerTemplateTestSnapshot() : (await createTestTemplateAdapter(sessionStorage).load(asked.get('template') ?? 'header')).published;
@@ -21,7 +21,7 @@
       if (template) {
         const { html, css } = renderTemplate(template);
         const style = document.createElement('style');
-        style.textContent = renderBusinessColours(profile) + css;
+        style.textContent = renderBusinessFoundation(profile) + css;
         document.head.append(style);
         document.body.insertAdjacentHTML('afterbegin', html);
       } else document.body.textContent = 'Nothing is published yet.';

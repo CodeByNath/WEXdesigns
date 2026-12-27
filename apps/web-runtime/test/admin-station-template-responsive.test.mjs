@@ -51,7 +51,7 @@ test('every setting is per device but Element, Icon and Visibility', () => {
 });
 
 test('every section title has the devices, one switch with the top bar', () => {
-  const source = read('admin-station-template-properties.js');
+  const source = read('admin-station-template-properties.js') + read('admin-station-property-sections.js');
   const editor = read('admin-station-template-form-editor.js');
   assert.match(source, /devices === 'follow'\) \? sectionDevices\(document, title, devices\) : undefined/);
   assert.match(source, /devices\.choose\(/);

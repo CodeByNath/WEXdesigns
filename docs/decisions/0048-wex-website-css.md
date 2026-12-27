@@ -22,8 +22,8 @@ A published template is a record of choices. Nothing turned it into a page, so i
    added colour an element has. It checks the record first and refuses one that is not valid or registered. It needs no browser.
    A linked element is an `a`; a link inside another is left out.
 5. **Every value stays a WEX token**, by name. The tokens the rules use come with them, as the foundations give them.
-6. **The business's colours stand apart.** `renderBusinessColours` gives the Foundation profile once for the whole site, as
-   `--wex-business-*`. Templates only name them, so a changed colour needs no template published again.
+6. **The business's colours stand apart.** `renderBusinessFoundation` gives the Foundation profile once for the whole site, as
+   `--wex-business-*`: its colours, and by device its type, padding and gap settings ([ADR 0050](0050-wex-foundation-settings-contract.md)). Templates only name them, so a changed colour needs no template published again.
 
 A Business Style Set can later give other values to the same tokens and `--wex-business-*` names. None is defined here.
 

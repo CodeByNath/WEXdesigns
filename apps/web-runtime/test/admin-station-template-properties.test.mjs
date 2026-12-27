@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { propertiesByDevice, registeredSections } from '../src/admin-station-element-registration.js';
-import { breakPoints, colourPresets } from '../src/admin-station-foundation.js';
+import { breakPoints } from '../src/admin-station-break-points.js';
+import { colourPresets } from '../src/admin-station-foundation.js';
 import { systemIconNames } from '../src/admin-station-system-icons.js';
 
 const read = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
 const css = read('admin-station-template-properties.css');
 const visibility = read('admin-station-template-visibility.css');
-const source = read('admin-station-template-properties.js');
+const source = read('admin-station-template-properties.js') + read('admin-station-property-sections.js');
 const controls = read('admin-station-property-controls.js');
 const sections = [...registeredSections('div', 'settings'), ...registeredSections('div', 'advanced')];
 const properties = sections.flatMap((section) => section.properties);
@@ -68,7 +69,7 @@ test('a row is a name and a small WEX control, and every div has the same set, t
   // Each section is the Editor's accordion, open at first, and stays as it was left; no line under the last.
   assert.match(source, /'wex-admin-accordion__header wex-type-navigation-small-semibold'/);
   assert.match(source, /const closed = new Set\(\);/);
-  assert.match(source, /if \(!closed\.delete\(title\)\) closed\.add\(title\);/);
+  assert.match(source, /if \(!closed\.delete\(key\)\) closed\.add\(key\);/);
   assert.match(css, /\.wex-admin-template-section:last-child \{\s*border-block-end: 0;/);
   // Its chevron starts on the content line, level with the rows below it.
   assert.match(css, /\.wex-admin-accordion__header > svg \{\s*margin-inline-start: calc\(-1 \* var\(--wex-space-4\)\);/);
@@ -104,10 +105,10 @@ test('Visibility is the Editor\'s own On / Off switch for each device, its words
   assert.match(visibility, /> \.wex-admin-field-status \{[^}]*font-size: var\(--wex-type-size-12\);/);
 });
 
-test('Default is the Foundation\'s own spacing: page padding on the Main wrapper alone, 8 in a Div, the grid gap between', () => {
+test('Default is the Foundation\'s own spacing: page padding on the Main wrapper alone, 8 in a Div, the grid gap between, unless the business set its own', () => {
   const rule = (start) => css.split('\n').filter((line) => line.startsWith(start) && line.includes(':not([data-template-padding])'));
-  assert.match(rule('.wex-admin-template-canvas')[0], /padding: var\(--wex-space-8\); --wex-admin-template-padding-inline: var\(--wex-layout-page-padding\);/);
-  assert.match(rule('.wex-admin-modal:has([data-template-device="mobile"])')[0], /padding-inline: var\(--wex-layout-page-padding-compact\);/);
-  assert.match(rule('.wex-admin-template-body-element')[0], /\[data-template-element="div"\] \{ --wex-admin-template-padding: var\(--wex-space-8\);/);
-  assert.match(css, /flex-direction: column;\s*gap: var\(--wex-layout-grid-gap\);/);
+  assert.match(rule('.wex-admin-template-canvas')[0], /padding: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-space-8\)\); --wex-admin-template-padding-inline: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-layout-page-padding\)\);/);
+  assert.match(rule('.wex-admin-modal:has([data-template-device="mobile"])')[0], /padding-inline: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-layout-page-padding-compact\)\);/);
+  assert.match(rule('.wex-admin-template-body-element')[0], /\[data-template-element="div"\] \{ --wex-admin-template-padding: var\(--wex-admin-template-foundation-div-padding, var\(--wex-space-8\)\);/);
+  assert.match(css, /flex-direction: column;\s*gap: var\(--wex-admin-template-foundation-items-row-gap, var\(--wex-layout-grid-gap\)\) var\(--wex-admin-template-foundation-items-column-gap, var\(--wex-layout-grid-gap\)\);/);
 });

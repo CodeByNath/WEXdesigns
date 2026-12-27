@@ -27,6 +27,18 @@ export const headerTemplateTestSnapshot = () => ({
   }],
 });
 
+/** A business's Foundation with settings as well: a type, both paddings and both gaps, differing by device. */
+export const businessFoundationTestSnapshot = () => ({
+  ...businessColoursTestSnapshot(), schema: 'wex-foundation-profile@2',
+  settings: {
+    'heading-large': { desktop: { size: '48', weight: 'light' }, mobile: { size: '32', 'line-height': '40' } },
+    'navigation-default': { desktop: { style: 'italic' }, tablet: { size: '20' } },
+    'main-wrapper': { desktop: { padding: '40' }, mobile: { padding: '0' } },
+    div: { tablet: { padding: '12' } },
+    items: { desktop: { 'column-gap': '32' }, mobile: { 'row-gap': '4', 'column-gap': '2' } },
+  },
+});
+
 /** Its business colours: one WEX colour changed and one added. */
 export const businessColoursTestSnapshot = () => ({
   schema: 'wex-foundation-profile@1', colours: { 'accent-dark': '#ffd200' },

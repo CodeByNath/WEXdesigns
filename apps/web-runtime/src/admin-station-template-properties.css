@@ -120,10 +120,10 @@
 
 /* Default is the Foundation's own value (Owner-directed, 26 December 2026; `layout.css`): the Main wrapper is the page frame, so it
  * alone has the page padding, left and right, the compact one on Mobile. Above and below it has 8, as a Div in it has on every
- * side. */
-.wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding: var(--wex-space-8); --wex-admin-template-padding-inline: var(--wex-layout-page-padding); }
-.wex-admin-modal:has([data-template-device="mobile"]) .wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding-inline: var(--wex-layout-page-padding-compact); }
-.wex-admin-template-body-element:not([data-template-padding])[data-template-element="div"] { --wex-admin-template-padding: var(--wex-space-8); }
+ * side. What the business set on the Foundation page is there in its place, on every side (ADR 0050). */
+.wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding: var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-space-8)); --wex-admin-template-padding-inline: var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-layout-page-padding)); }
+.wex-admin-modal:has([data-template-device="mobile"]) .wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding-inline: var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-layout-page-padding-compact)); }
+.wex-admin-template-body-element:not([data-template-padding])[data-template-element="div"] { --wex-admin-template-padding: var(--wex-admin-template-foundation-div-padding, var(--wex-space-8)); }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-width] {
   inline-size: 100%;
@@ -166,7 +166,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--wex-layout-grid-gap);
+  gap: var(--wex-admin-template-foundation-items-row-gap, var(--wex-layout-grid-gap)) var(--wex-admin-template-foundation-items-column-gap, var(--wex-layout-grid-gap));
 }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element):has(> .wex-admin-template-body-element) > .wex-admin-template-body-element__placeholder {

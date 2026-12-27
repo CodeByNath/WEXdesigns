@@ -8,9 +8,13 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: The twelve sizes, Paddings and Gaps open their settings in the Modal Editor (ADR 0050):
+  `admin-station-foundation-settings.js` / `.css`. What they come to on a device: `admin-station-foundation-values.js`, read by the
+  template editor (`admin-station-template-colours.js`) and the website (`renderBusinessFoundation`). Break Points moved to
+  `admin-station-break-points.js`. Content Width, Border and the typeface are still unconnected.
 - 2026-12-27: Profile version 2 with `settings`, the contract only (ADR 0050): `foundation-profile.schema.ts`, the targets in
   `packages/wex/src/registrations/elements.mjs` (`foundation`), kept as read by `admin-station-foundation-profile.js`. For the host:
-  `docs/integration/qsd-foundation-profile-v2.md` and its fixtures. The page has no editor for them yet.
+  `docs/integration/qsd-foundation-profile-v2.md` and its fixtures.
 - 2026-12-06: The name and edit rows and the row of three modules moved to a shared
   module (`admin-station-module-rows`) for Templates; the page looks the same
   (ADR 0043).
@@ -83,13 +87,15 @@ Navigates the Admin Station page under Site → Foundation.
   shared with the Drawer.
 - `apps/web-runtime/src/admin-station-colour-editor.js` / `.css`: the colour block and
   the one-column editor and its presets.
-- `apps/web-runtime/src/admin-station-foundation-profile.js`: changed colours, undo
-  steps and the host `foundationProfileAdapter` (load, save, publish).
+- `apps/web-runtime/src/admin-station-foundation-profile.js`: changed colours, added
+  swatches and settings by target, undo steps and the host `foundationProfileAdapter` (load, save, publish).
+- `apps/web-runtime/src/admin-station-foundation-settings.js` / `.css` and
+  `admin-station-foundation-values.js`: the settings' editor and what they come to.
 - `packages/schemas/src/forms/foundation-profile.schema.ts`: the record contract.
 - `apps/web-runtime/studio-host/foundation-profile-test-adapter.js`: fixture storage;
   `?foundationStorage=fail` or `=off`.
 - `apps/web-runtime/test/admin-station-foundation.test.mjs`,
-  `admin-station-foundation-profile.test.mjs`, `admin-station-modal-editor.test.mjs`,
+  `admin-station-foundation-profile.test.mjs`, `admin-station-foundation-settings.test.mjs`, `admin-station-modal-editor.test.mjs`,
   `admin-station-overview.test.mjs` and
   `packages/schemas/test/foundation-profile.test.mjs`.
 - Colour values: `packages/wex/src/foundations/colour.css` and its generated chromatic tokens (read only).

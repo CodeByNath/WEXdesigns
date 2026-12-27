@@ -78,18 +78,17 @@ test('on small screens the eyedropper is hidden and its button covers the card',
   assert.match(foundationCss, /__meta > button:focus-visible \{[^}]*opacity: 1;/);
 });
 
-test('Typography and Navigations are their own modules in the row, rows unconnected', () => {
+test('Typography and Navigations are their own modules in the row, the edit button of each size opening its settings', () => {
   assert.match(foundation, /const typefaces = Object\.freeze\(\['IBM Plex Sans'\]\);/);
   assert.match(foundation, /\['Headings', \['Heading Large', 'Heading Default', 'Heading Small', 'Title Large', 'Title Default', 'Title Small'\]\]/);
   assert.match(foundation, /lead: \['Navigation Large', 'Navigation Default', 'Navigation Small'\], groups: \[\['Body', \['Body Large', 'Body Default', 'Body Small'\]\]\]/);
   assert.doesNotMatch(foundation, /Typeface'|Type scale/);
-  assert.match(foundation, /mountTypeRows\(document, \/\*\* @type \{HTMLElement\} \*\/ \(typography\), typographyRows\);/);
+  assert.match(foundation, /mountTypeRows\(shell, \/\*\* @type \{HTMLElement\} \*\/ \(typography\), typographyRows\);/);
   assert.match(foundation, /row\.append\(\/\*\* @type \{HTMLElement\} \*\/ \(typography\), \/\*\* @type \{HTMLElement\} \*\/ \(navigations\), \/\*\* @type \{HTMLElement\} \*\/ \(layout\)\);/);
   assert.doesNotMatch(foundation, /wrapper/);
   assert.match(rows, /createSystemIcon\(document, 'pencil-square'\)/);
-  // The edit buttons open nothing yet.
   assert.match(foundation, /import \{ createRowEdit, createRowList \} from '\.\/admin-station-module-rows\.js';/);
-  assert.doesNotMatch(foundation.slice(foundation.indexOf('function mountTypeRows'), foundation.indexOf('const newSwatchId')), /addEventListener|openAdminModalEditor/);
+  assert.match(foundation, /const connect = \(shell\) => \(name, edit\) => connectFoundationSettings\(shell, name, edit\);/);
   assert.doesNotMatch(rows, /addEventListener|openAdminModalEditor/);
   assert.match(foundationCss, /__custom,\s*\.wex-admin-foundation__scale \{\s*display: grid;[^}]*border-block-start: var\(--wex-border-width-default\) solid var\(--wex-color-border-subtle\);/);
   assert.match(rowsCss, /\.wex-admin-module-row \{\s*display: flex;\s*align-items: center;\s*justify-content: space-between;/);
@@ -101,14 +100,14 @@ test('Layout prints the Content Width value to read; Paddings, Gaps, Border and 
   const width = `${parseFloat(layoutCss.match(/--wex-layout-max-wide:\s*([^;]+);/)[1]) * 16}px`;
   assert.ok(foundation.includes(`const contentWidth = Object.freeze({ name: 'Content Width', value: '${width}' });`));
   assert.match(foundation, /const layoutRowGroups = Object\.freeze\(\[\['Paddings', 'Gaps', 'Border'\], \['Break Points'\]\]\);/);
-  assert.match(foundation, /mountLayoutRules\(document, \/\*\* @type \{HTMLElement\} \*\/ \(layout\)\);/);
+  assert.match(foundation, /mountLayoutRules\(shell, \/\*\* @type \{HTMLElement\} \*\/ \(layout\)\);/);
   const view = foundation.slice(foundation.indexOf('function createBreakPointCards'), foundation.indexOf('const newSwatchId'));
   assert.doesNotMatch(view, /createElement\('(input|select|textarea)'\)|addEventListener/);
 });
 
 test('Break Points shows four cards, two by two, each one px value then its device icon', async () => {
   const { systemIconNames } = await import('../src/admin-station-system-icons.js');
-  const data = foundation.slice(foundation.indexOf('const breakPoints'), foundation.indexOf("/** @typedef {import('./admin-station-foundation-profile.js').ColourName}"));
+  const data = await readFile(new URL('../src/admin-station-break-points.js', import.meta.url), 'utf8');
   const cards = [...data.matchAll(/\['([a-z-]+)', '([A-Za-z ]+)', '([^']+)'\]/g)].map((match) => match.slice(1));
   assert.deepEqual(cards, [
     ['tv', 'Wide Desktop', '1440px'], ['computer-desktop', 'Laptop', '1200px'],

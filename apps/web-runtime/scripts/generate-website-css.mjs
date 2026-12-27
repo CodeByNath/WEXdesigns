@@ -73,7 +73,8 @@ const renamed = (text, device) => text
   .replaceAll(PICTURE, '[data-wex-picture]').replaceAll('.wex-admin-template-text', '[data-wex-words]')
   .replaceAll('data-template-element', 'data-wex-type').replaceAll('data-field-name', 'data-wex-id')
   .replace(/data-template-(text|image)(?=\])/g, 'data-wex-$1')
-  .replaceAll('--wex-admin-template-colour-', '--wex-business-colour-').replaceAll('--wex-admin-template-', '--wex-template-');
+  .replaceAll('--wex-admin-template-colour-', '--wex-business-colour-').replaceAll('--wex-admin-template-foundation-', '--wex-business-foundation-')
+  .replaceAll('--wex-admin-template-', '--wex-template-');
 
 /** What draws the elements, in the editor's order. */
 function drawing() {

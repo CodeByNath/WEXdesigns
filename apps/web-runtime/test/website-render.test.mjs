@@ -4,9 +4,10 @@ import test from 'node:test';
 
 import { websiteCss } from '../scripts/generate-website-css.mjs';
 import { elementRegistration, registeredProperties } from '../src/admin-station-element-registration.js';
-import { renderBusinessColours, renderTemplate } from '../src/website/render-template.js';
+import { foundationValues } from '../src/admin-station-foundation-values.js';
+import { renderBusinessFoundation, renderTemplate } from '../src/website/render-template.js';
 import { WEBSITE_DEVICES, websiteAttribute } from '../src/website/website-devices.js';
-import { businessColoursTestSnapshot, headerTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
+import { businessColoursTestSnapshot, businessFoundationTestSnapshot, headerTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
 
 const css = readFileSync(new URL('../src/website/wex-website.generated.css', import.meta.url), 'utf8');
 const { html, css: own } = renderTemplate(headerTemplateTestSnapshot());
@@ -77,12 +78,29 @@ test('a type\'s own weights hold on a device that only follows the weight', () =
 test('the business\'s colours are given once and named by the templates, never copied into them', () => {
   assert.match(own, /--wex-template-added-background: var\(--wex-business-added-brand\)/);
   assert.doesNotMatch(own, /#[0-9a-f]{6}/);
-  const colours = renderBusinessColours(businessColoursTestSnapshot());
+  const colours = renderBusinessFoundation(businessColoursTestSnapshot());
   assert.match(colours, /--wex-business-colour-accent-dark: #ffd200;/);
   assert.match(colours, /--wex-business-added-brand: #7a1f5c;/);
   // Black reads on the changed yellow, where white did on the WEX colour.
   assert.match(colours, /background="accent-dark"\] \{ --wex-template-ink: var\(--wex-color-black\)/);
-  assert.equal(renderBusinessColours(null), '');
+  assert.equal(renderBusinessFoundation(null), '');
+});
+
+test('the business\'s settings are given by device, each in place of the WEX value and under what an element has itself', () => {
+  const given = renderBusinessFoundation(businessFoundationTestSnapshot());
+  const [desktop, tablet, mobile] = given.split('@media').slice(1);
+  assert.match(desktop, /--wex-business-foundation-heading-large-size: var\(--wex-type-size-48\); --wex-business-foundation-heading-large-weight: var\(--wex-type-weight-light\); --wex-business-foundation-heading-large-line-height: normal;/);
+  assert.doesNotMatch(desktop, /foundation-div-padding/);
+  assert.match(tablet, /foundation-heading-large-size: var\(--wex-type-size-48\).*foundation-div-padding: var\(--wex-space-12\)/);
+  assert.match(mobile, /foundation-heading-large-size: var\(--wex-type-size-32\).*foundation-heading-large-line-height: var\(--wex-type-line-height-40\).*foundation-main-wrapper-padding: 0px/);
+  assert.doesNotMatch(renderBusinessFoundation(businessColoursTestSnapshot()), /foundation-/);
+  // Every name given is one the rules ask for, and they ask for no other.
+  const asked = new Set([...css.matchAll(/var\(--wex-business-foundation-([\w-]+)/g)].map(([, name]) => name));
+  assert.deepEqual([...asked].sort(), foundationValues(undefined, 'desktop').map(([name]) => name).sort());
+  // An element's own choice has a later rule of its own.
+  assert.ok(css.indexOf('data-wex-desktop-type="heading-large"') < css.indexOf('data-wex-desktop-size="12"'));
+  // The tokens given are ones this CSS brings.
+  for (const [, token] of given.matchAll(/foundation-[\w-]+: var\((--wex-[\w-]+)\)/g)) assert.ok(css.includes(`  ${token}: `), token);
 });
 
 test('a template that is not valid or not registered is refused', () => {

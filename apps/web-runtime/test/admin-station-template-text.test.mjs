@@ -63,7 +63,7 @@ test('a type offers only the weights it has, on each device, and one it does not
   // It is Heading Large until a type is chosen, in the rules as in the registration.
   assert.deepEqual(choicesOnDevice(text().field, property('weight'), 'desktop').map(({ code }) => code), ['light', 'regular', 'semibold']);
   assert.equal(property('type').base, 'heading-large');
-  assert.match(css, /\[data-template-element="text"\] \{[^}]*font-size: var\(--wex-type-heading-large-font-size\);/);
+  assert.match(css, /\[data-template-element="text"\] \{[^}]*font-size: var\(--wex-admin-template-foundation-heading-large-size, var\(--wex-type-heading-large-font-size\)\);/);
 });
 
 test('the words are drawn as text, and what is typed in one go is one step', () => {

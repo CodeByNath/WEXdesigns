@@ -303,7 +303,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     showTemplateDevice(editor, DEVICE_PROPERTIES, devices.current());
     showTemplateText(editor, devices.current());
     showTemplateMedia(editor);
-    colours.show(editor);
+    colours.show(editor, devices.current());
   };
   devices.onChange(() => {
     showDevice();

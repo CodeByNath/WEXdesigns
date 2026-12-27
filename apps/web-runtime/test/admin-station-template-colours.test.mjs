@@ -26,13 +26,13 @@ test('a changed colour and an added one reach the divs, and go when they are tak
   const changed = new HTMLElement({ 'data-template-background': 'accent' });
   const added = new HTMLElement({ 'data-template-background': 'added-b1', 'data-template-border-color': 'added-s1' });
   const editor = { querySelectorAll: () => [changed, added] };
-  colours.show(editor);
+  colours.show(editor, 'desktop');
   assert.deepEqual([main.properties.size, changed.getAttribute('data-template-ink'), colours.choices()], [0, null, []]);
 
   store.preview('accent', '#ffee00');
   store.preview(swatchKey('s1'), { id: 's1', group: 'system', name: 'Note', value: '#00ff00' });
   store.preview(swatchKey('b1'), { id: 'b1', group: 'base', name: 'Brand', value: '#220044' });
-  colours.show(editor);
+  colours.show(editor, 'desktop');
   assert.deepEqual([...main.properties], [['--wex-admin-template-colour-accent', '#ffee00']]);
   assert.equal(changed.getAttribute('data-template-ink'), inkFor('#ffee00'));
   // Base colours first, as on the Foundation page.
@@ -42,7 +42,7 @@ test('a changed colour and an added one reach the divs, and go when they are tak
 
   store.preview('accent', null);
   store.preview(swatchKey('b1'), null);
-  colours.show(editor);
+  colours.show(editor, 'desktop');
   assert.equal(main.properties.size, 0);
   assert.deepEqual([...added.properties.keys()], ['--wex-admin-template-added-border']);
   assert.deepEqual([changed, added].map((field) => field.getAttribute('data-template-ink')), [null, null]);

@@ -1,4 +1,4 @@
-import { breakPoints } from '../admin-station-foundation.js';
+import { breakPoints } from '../admin-station-break-points.js';
 
 /** @typedef {import('../admin-station-template-responsive.js').TemplateDevice} TemplateDevice */
 
