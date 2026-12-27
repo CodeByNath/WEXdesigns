@@ -1,0 +1,105 @@
+// The files of one kit, and the small local server part that reads and writes them for the WEX Studio workspace (ADR 0052).
+import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { WexFoundationProfileSchema, WexTemplateConfigurationSchema, WexTemplateIdSchema } from '@weerax/schemas';
+
+export const KIT_PATH = '/__wex-kit';
+/** The most one record may be, as the website version of a template (ADR 0051). */
+const MAX_BYTES = 1024 * 1024;
+const STATES = ['saved', 'published'];
+
+/** A refused request. */
+class Refused extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+/** The records of one kit, each a file: `templates/<id>.<state>.json` and `foundation.<state>.json`. @param {string} folder */
+export function createKitFiles(folder) {
+  const templates = join(folder, 'templates');
+  let revision = 0;
+  const idOf = (id) => {
+    if (!WexTemplateIdSchema.safeParse(id).success) throw new Refused(400, 'Not a template id.');
+    return id;
+  };
+  const stateOf = (state) => {
+    if (!STATES.includes(state)) throw new Refused(404, 'Saved or published only.');
+    return state;
+  };
+  const file = (id, state) => join(templates, `${idOf(id)}.${stateOf(state)}.json`);
+  const foundation = (state) => join(folder, `foundation.${stateOf(state)}.json`);
+  const missing = (error) => { if (error.code !== 'ENOENT') throw error; return null; };
+  const read = (path) => readFile(path, 'utf8').then(JSON.parse, missing);
+  /** Whole or not at all: written beside the file, then put in its place. */
+  const write = async (path, record) => {
+    await mkdir(join(path, '..'), { recursive: true });
+    revision += 1;
+    const beside = `${path}.${process.pid}-${revision}.tmp`;
+    await writeFile(beside, `${JSON.stringify(record, null, 2)}\n`);
+    await rename(beside, path);
+    return { persisted: true, revision };
+  };
+  const checked = (schema, record) => {
+    const { success, data } = schema.safeParse(record);
+    if (!success) throw new Refused(422, 'Not a valid record.');
+    return data;
+  };
+  return {
+    load: async (id) => ({ saved: await read(file(id, 'saved')), published: await read(file(id, 'published')) }),
+    list: async () => {
+      const names = await readdir(templates).catch(missing) ?? [];
+      const ids = [...new Set(names.flatMap((name) => /^(.+)\.(?:saved|published)\.json$/.exec(name)?.[1] ?? []))].sort();
+      return Promise.all(ids.map(async (id) => await read(file(id, 'saved')) ?? read(file(id, 'published'))));
+    },
+    write: async (id, state, record) => {
+      const template = checked(WexTemplateConfigurationSchema, record);
+      if (template.id !== id) throw new Refused(422, 'The record is another template.');
+      return write(file(id, state), template);
+    },
+    remove: async (id) => {
+      await Promise.all(STATES.map((state) => rm(file(id, state), { force: true })));
+      revision += 1;
+      return { persisted: true, revision };
+    },
+    loadFoundation: async () => ({ saved: await read(foundation('saved')), published: await read(foundation('published')) }),
+    writeFoundation: (state, record) => write(foundation(state), checked(WexFoundationProfileSchema, record)),
+  };
+}
+
+async function bodyOf(request) {
+  const parts = [];
+  let size = 0;
+  for await (const part of request) {
+    size += part.length;
+    if (size > MAX_BYTES) throw new Refused(413, 'Too large.');
+    parts.push(part);
+  }
+  try { return JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { throw new Refused(400, 'Not JSON.'); }
+}
+
+/** Answers one request. Another website open in the browser may not write: a write is JSON, from this very address.
+ * @param {ReturnType<typeof createKitFiles>} files */
+export const createKitHandler = (files) => async (request, response) => {
+  const send = (status, value) => {
+    response.statusCode = status;
+    response.setHeader('content-type', 'application/json');
+    response.setHeader('cache-control', 'no-store');
+    response.end(JSON.stringify(value));
+  };
+  try {
+    const { method, headers } = request;
+    if (!/^(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(headers.host ?? '')) throw new Refused(403, 'Local only.');
+    if (method !== 'GET' && (headers.origin !== `http://${headers.host}` || !headers['content-type']?.startsWith('application/json'))) throw new Refused(403, 'Not from the Studio.');
+    const [, kind, ...rest] = new URL(request.url, 'http://local').pathname.split('/');
+    const route = `${method} ${kind} ${rest.length}`;
+    if (route === 'GET templates 0') return send(200, await files.list());
+    if (route === 'GET templates 1') return send(200, await files.load(rest[0]));
+    if (route === 'PUT templates 2') return send(200, await files.write(rest[0], rest[1], await bodyOf(request)));
+    if (route === 'DELETE templates 1') return send(200, await files.remove(rest[0]));
+    if (route === 'GET foundation 0') return send(200, await files.loadFoundation());
+    if (route === 'PUT foundation 1') return send(200, await files.writeFoundation(rest[0], await bodyOf(request)));
+    throw new Refused(404, 'Nothing here.');
+  } catch (error) {
+    return send(error instanceof Refused ? error.status : 500, { error: error instanceof Refused ? error.message : 'The kit files could not be read or written.' });
+  }
+};

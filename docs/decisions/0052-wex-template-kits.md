@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed — 27 December 2026, at the Owner's request. Nothing here is built or authorised to be built. It would extend
+Proposed — 27 December 2026. One part is Owner-directed and built: templates are made in the WEX Studio first and kept in WEX, as the
+first kit for scuba, and QSD receives them (rule 3). The rest is not built and waits for the Owner. It would extend
 [ADR 0047](0047-wex-template-configuration.md), [ADR 0049](0049-wex-reusable-compositions.md) and
 [ADR 0051](0051-wex-website-delivery.md); all three stay as they are until the Owner accepts it.
 
@@ -47,8 +48,9 @@ This is the most important choice in the plan, as it decides where a business's 
    the fields it uses. Header, Footer, page and component stay the templates of ADR 0047, made in the same Editor. There is no kit builder.
 2. **WEX keeps the masters as files.** A kit is a file in this repository, with its history. It is published like a Studio release: a version
    never changes, and its digest is checked by who takes it.
-3. **Built in a WEX workspace.** The Studio, run on the Owner's computer, saves into the kit's files instead of a business's storage. No server is
-   needed. A kit is published only at the Owner's word.
+3. **Built in the WEX Studio.** WEX is where the scuba website is made; the business's Studio is where it arrives (Owner-directed, 27 December
+   2026). The Studio, run on the Owner's computer, saves into the kit's files, `kits/scuba`, instead of a business's storage. No server is
+   needed. A kit is sent only at the Owner's word.
 4. **A business gets a copy.** Every template and element gets a new identity (ADR 0049). A later change to the master never reaches a
    business by itself. The site keeps a note of the kit and version each template came from.
 5. **It arrives as drafts.** The Studio on the business's site lists the kits, shows one and adds it through the host's own `save`. Nothing is
@@ -100,8 +102,9 @@ Each step is useful by itself and is a release of its own, at the Owner's word.
 
 | Step | What | Finished when |
 | --- | --- | --- |
-| 0 | Close the Header proof of ADR 0051 | A real Header saved and published on staging is seen by a visitor |
-| 1 | Kits: contract, workspace, publishing, adding to a site | A small kit, a Header, a Footer and one page, is built in WEX and arrives on staging as drafts; a second one published later shows in the library by itself |
+| 0 | The WEX Studio keeps what is built (done) | A named Header is saved in `kits/scuba` and is there after a reload |
+| 1 | Main header for scuba, and sending it | Built in the WEX Studio, it arrives on staging as a draft; published there, it closes the Header proof of ADR 0051 |
+| 1b | Kits: contract, publishing, the library | A small kit, a Header, a Footer and one page, is built in WEX and arrives on staging as drafts; a second one published later shows in the library by itself |
 | 2 | Examples to fill in | They are found, filled from the business's own media, and never public |
 | 3 | Data fields for pages | One page template shows two different pages |
 | 4 | Lists and custom posts | One template shows every service, and a grid shows them all |
@@ -133,4 +136,6 @@ page on the website. Step 6 is the real test of the idea: if it needs new code, 
 - Selling, licences, and accounts for others who make kits.
 - Names and types of the first fields; they are agreed with the host before step 3.
 - How all of it looks. Each screen comes from the Owner's design or from existing WEX components.
-- Display conditions, menus made from the site's pages, forms, and production.
+- Where a template is shown: on every page or on chosen ones. The Owner wants it as a setting of a Header; WEX would keep the choice
+  and the host apply it. It needs the Owner's design and a contract with the host (ADR 0049 leaves it open).
+- Menus made from the site's pages, forms, and production.

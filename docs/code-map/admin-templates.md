@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: The WEX Studio on this computer saves into `kits/scuba` (ADR 0052): `pnpm --filter @weerax/web-runtime studio`, then
+  `http://localhost:5180/studio-workspace/`. `apps/web-runtime/studio-workspace/`: `kit-adapters.js` in the page, `kit-files.mjs` behind
+  `vite.workspace.config.ts`. `WEX_KIT_FOLDER` is another folder, for trying things. Test: `test/studio-workspace.test.mjs`.
 - 2026-12-27: Save makes no template: `relatedTemplates` in `-library.js` leaves a website part's own record (its id is its kind) out of the
   Templates tab (ADR 0049).
 - 2026-12-27: Website versions (ADR 0051): `src/website/render-template.js` draws a record as data, `write-website.js` writes that as HTML

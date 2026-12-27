@@ -15,7 +15,8 @@
     "test:studio-host": "pnpm build:studio-host && node --test test/studio-host.test.mjs",
     "test:studio-release": "node --test test/studio-release.test.mjs",
     "check": "pnpm type-check && pnpm test",
-    "dev": "vite --host 0.0.0.0"
+    "dev": "vite --host 0.0.0.0",
+    "studio": "vite --config vite.workspace.config.ts"
   },
   "dependencies": {
     "@weerax/catalogue": "workspace:*",
