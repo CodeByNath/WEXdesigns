@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner gives the design of the new Header, then WEX builds it in the WEX Studio (the site is rebuilt, not cloned from the current one: Owner, 27 December 2026); QSD builds its part of Display Conditions
+Status: WAITING — the Owner looks at the draft main Header and says which colours and menu behaviour come next; QSD builds its part of Display Conditions
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -210,6 +210,14 @@ changes only when that is published in QSD's Studio. A copy QSD changed stays, a
 Released on the Owner's word: source `61a79d0ee2101d92d9366db3c1d92811b81f6d5f`, publication `ca698b9969caea65168e0dfbecb26e7567c84259`, GitHub run
 52099620120 passed, live pointer and manifest verified. Staging's Studio and test page both use it. Not proven there yet: a newer version arriving,
 as the kit still holds the version QSD has. QSD needs no change.
+
+## Main Header, 27 December 2026 (draft, not published)
+
+The site is rebuilt, not cloned from the current one (Owner). Built from the Owner's two homepage designs, `QSDC HOMEPAGE IDEA (1).pdf` and `MOCK UP2.pdf`, which have
+the same header: logo, six entries, Book Now. Saved in the kit as `kits/scuba/templates/header.saved.json`; the published one is still "Test 1". Local commit only.
+The logo is a placeholder; nothing has a link yet, as the new pages have no addresses. Colours are the Foundation's (Dark, Accent 1), as the designs' navy and pink are not in
+it, and a kit cannot use added colours until its Foundation is sent (ADR 0052). Missing in WEX: dropdowns under Try Scuba, Certified Dive and PADI Courses, and a
+menu that opens on mobile; until then the entries wrap under the logo. A Div has a white background unless one is chosen, so each Div in the bar names its own.
 
 ## Display conditions, 27 December 2026 (released, pointer 522)
 
