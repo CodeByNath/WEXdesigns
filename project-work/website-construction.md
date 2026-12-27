@@ -1,8 +1,8 @@
 # Website construction
 
-Status: AWAITING REVIEWER REVIEW
-Phase: 1A — Foundation profile version 2, the contract
-Candidate: `foundation-profile-v2` at `d5b0b04a10e44b4ad9a4a3f5d1a9818a3415633b` (3 commits on `main` `05aa7939`)
+Status: BUILDER ACTION REQUIRED
+Phase: 1B — Foundation editors, and the settings in the Editor and website CSS
+Branch: `foundation-settings`, from `main` `68032936cade81e41219c0b2b37bffdb9c024836`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -57,9 +57,12 @@ Recorded from the Chat Handover (Current direction): **Proceed with safeguards**
 adapts to it. Order: 1A contract; QSD follow-up; 1B editors and CSS kit; delivery ADR; Header staging proof. Ordinary UI work
 needs no Builder/Reviewer round-trips. The handover's completion gate holds.
 
-## Phase 1A handoff
+## Phase 1A: ACCEPTED, merged to `main` at `efed38b233b921d55fe2aa3bdbc3a316678b282e`
 
-- `docs/decisions/0050-wex-foundation-settings-contract.md` (Proposed): shape, bounds, versions, upgrade and rollback.
+Reviewer verdict given by the Owner, 27 December 2026: Proceed with safeguards; ADR 0050 accepted; Phase 1B continues without another
+routine review; release only when QSD confirms compatibility. The topic branch is deleted.
+
+- `docs/decisions/0050-wex-foundation-settings-contract.md` (Accepted): shape, bounds, versions, upgrade and rollback.
 - Schema for both versions; 15 targets in the one registration, naming existing properties; no new token, value or CSS.
 - The Studio's store writes back the settings it read, so a colour saved by it never deletes them. Nothing writes version 2 yet.
 - For QSD: `docs/integration/qsd-foundation-profile-v2.md` and `foundation-profile-fixtures.json` (run by the WEX tests too).
@@ -80,5 +83,5 @@ A missing token or value; a profile QSD would refuse; an Editor and website diff
 
 ## Next action
 
-REVIEWER: review the candidate. If accepted, authorise its fast-forward to `main` and give the QSD Builder the contract.
-Phase 1B can be built meanwhile on the Reviewer's word; its release waits for QSD's report.
+BUILDER: Phase 1B on `foundation-settings`. It stays off `main`, so no other Studio release carries it, until QSD confirms.
+QSD follow-up: the contract and fixtures are in the Chat Handover, fixed at the 1A commit.
