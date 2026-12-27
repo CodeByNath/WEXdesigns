@@ -1,8 +1,8 @@
 # Website construction
 
-Status: BLOCKED — DECISION REQUIRED (Owner: ADR 0051)
-Phase: 2 — public website delivery contract, proposed
-Branch: `foundation-settings`, from `main` `68032936cade81e41219c0b2b37bffdb9c024836`
+Status: BLOCKED — DECISION REQUIRED (Owner: put the WEX side of ADR 0051 on `main`)
+Phase: 2 — public website delivery, WEX side built
+Branch: `website-delivery`, local only, from `main` `19d512e23b5f4e6c2d6c0cfe77037bc3039607f2`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -133,3 +133,24 @@ pointer and manifest. QSD adoption verified: the signed-in Studio on staging run
 
 OWNER: decide the three points in ADR 0051: the method, where the first Header appears, and what it has.
 BUILDER, after that: accept the ADR on `main`, then the contracts, test cases and release files.
+
+## Phase 2: ADR 0051 accepted by the Owner, WEX side built, 27 December 2026
+
+The Owner approved all three choices with five safeguards (Chat Handover). Candidate `a95bad394ea45fd39295036996e662721f711784`, three commits after the ADR's own, **local
+only**: `origin` already has three branches, so it cannot be pushed as a fourth. QSD needs a commit on GitHub to pin.
+
+- Contracts `wex-website-part@1`, `wex-website-foundation@1`, `wex-website@1` in `packages/schemas/src/website/`. The renderer now makes this
+  data, and one writer makes the HTML and CSS from it: the same bytes as before for the test Header and 300 random templates.
+- Publish sends the record's exact text and its version, bound by SHA-256, only to a host with the new optional `website()`. Today's QSD is
+  called as before. What was published without a version can be published again as it is.
+- A Studio build has the website CSS, IBM Plex Sans CSS and `website.json`, all in the release's digests. The Studio does not load them.
+- For QSD: `docs/integration/qsd-website-delivery.md` and `website-version-fixtures.json` (9 to accept with exact output, 71 to refuse, limits, writes).
+- No token, value, UI design, locked Drawer file or QSD file changed.
+
+Checks: 45/45 tasks; web-runtime 373, schemas 33, wex 42. `pnpm lint` and `pnpm check` stop at the known Button radius audit, as on `main`.
+Editor and `website.html`, through stored versions: 0 differences for the Header and 8 random templates on three devices, with and without a
+Foundation. A throwaway PHP 8.5 host gave all 80 results, and its page showed under a policy without inline CSS.
+
+Not proven: anything on QSD's server, its loader with more files in a release, its page cache, a real Publish by the Owner.
+
+Next: the Owner says whether it goes on `main`; then QSD builds from the pinned commit. A release only on "Release now".
