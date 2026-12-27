@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: A Studio release sends the kit (ADR 0052): `studio-workspace/kit-plugin.mjs` puts what is published in `kits/scuba` into
+  `src/admin-station-template-kit.js`, empty in the source. `createTemplateLibrary` lists it and `createTemplateStore` opens it (`sent`)
+  where the host has none under that identity. Test: `test/admin-station-template-kit.test.mjs`.
 - 2026-12-27: The WEX Studio on this computer saves into `kits/scuba` (ADR 0052): `pnpm --filter @weerax/web-runtime studio`, then
   `http://localhost:5180/studio-workspace/`. `apps/web-runtime/studio-workspace/`: `kit-adapters.js` in the page, `kit-files.mjs` behind
   `vite.workspace.config.ts`. `WEX_KIT_FOLDER` is another folder, for trying things. Test: `test/studio-workspace.test.mjs`.

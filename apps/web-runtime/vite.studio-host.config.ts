@@ -4,6 +4,8 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 
 import { websiteRelease } from './src/website/website-release.js';
+// @ts-expect-error -- plain JavaScript, outside the type-checked source
+import { kitPlugin } from './studio-workspace/kit-plugin.mjs';
 
 const version = process.env.WEX_STUDIO_ASSET_VERSION ?? '0.0.0';
 
@@ -40,7 +42,7 @@ function studioHostManifest(): Plugin {
 export default defineConfig({
   base: './',
   publicDir: false,
-  plugins: [studioHostManifest()],
+  plugins: [studioHostManifest(), kitPlugin(fileURLToPath(new URL('../../kits/scuba', import.meta.url)))],
   build: {
     outDir: 'studio-host-dist',
     emptyOutDir: true,

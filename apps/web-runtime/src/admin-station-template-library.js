@@ -2,6 +2,7 @@ import { unregisteredInTemplate, WEX_TEMPLATE_CONFIGURATION_SCHEMA, WexTemplateC
 import { elementRegistration } from './admin-station-element-registration.js';
 import { buildElement, createElementFrom, readElement, templateAdapterFor } from './admin-station-template-configuration.js';
 import { createTemplateElementId, createTemplateWrapper, isMainWrapper } from './admin-station-template-elements.js';
+import { KIT_TEMPLATES } from './admin-station-template-kit.js';
 
 /**
  * Reusing what was built (ADR 0049): a Div or a Main wrapper saved as a template of its own, the list of saved templates, and
@@ -57,11 +58,13 @@ export const relatedTemplates = (templates, open, kinds) => [...kinds.filter(([k
   .filter((group) => group.templates.length);
 
 /** The saved templates of one business, as its host has them. What is saved while the page is open is added to them.
- * @param {Element} shell */
-export function createTemplateLibrary(shell) {
+ * A template WEX sent is among them until the business has its own under that identity (ADR 0052).
+ * @param {Element} shell @param {readonly Template[]} [kit] */
+export function createTemplateLibrary(shell, kit = KIT_TEMPLATES) {
   const adapter = templateAdapterFor(shell);
   /** @type {Map<string, Template>} */
   const held = new Map();
+  const sent = new Map((adapter ? kit : []).map((template) => [template.id, template]));
   /** @type {Set<() => void>} */
   const listeners = new Set();
   const changed = () => listeners.forEach((listener) => listener());
@@ -77,9 +80,11 @@ export function createTemplateLibrary(shell) {
       changed();
     },
     /** @param {string} [kind] */
-    templates: (kind) => [...held.values()].filter((template) => !kind || template.kind === kind),
+    templates: (kind) => [...held.values(), ...[...sent.values()].filter(({ id }) => !held.has(id))].filter((template) => !kind || template.kind === kind),
     /** @param {string} id */
-    find: (id) => held.get(id) ?? null,
+    find: (id) => held.get(id) ?? sent.get(id) ?? null,
+    /** Whether the business has it, not only WEX. @param {string} id */
+    isStored: (id) => held.has(id),
     /** Takes in what an open template was saved as. @param {Template} template */
     keep(template) {
       held.set(template.id, template);

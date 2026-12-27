@@ -1,0 +1,9 @@
+/** @typedef {import('@weerax/schemas').WexTemplateConfiguration} Template */
+
+/**
+ * The templates WEX sends with a Studio release (ADR 0052), as they were published in the WEX Studio. Empty here: a build puts in those of
+ * the kit (`studio-workspace/kit-plugin.mjs`), checked. They are drafts to a business: shown where it has saved nothing under
+ * that identity, and stored only when it saves or publishes one.
+ * @type {readonly Template[]}
+ */
+export const KIT_TEMPLATES = [];

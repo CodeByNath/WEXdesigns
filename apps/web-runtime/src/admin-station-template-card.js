@@ -5,8 +5,9 @@ import { createTemplateForm, createTemplateQuestion } from './admin-station-temp
 
 /**
  * What a card can do with its template (ADR 0049). Each answers false when the host did not confirm it. `rename` is left out for a website part's
- * own card, which is called what it is; without `stored` there is nothing to copy or delete yet; without `remove` the host cannot delete.
- * @typedef {{ edit: () => void, stored: boolean, rename?: (name: string) => Promise<boolean>, duplicate: (name: string) => Promise<boolean>,
+ * own card, which is called what it is; without `filled` there is nothing to copy yet, and without `stored`, as for one WEX only sent, nothing to
+ * delete; without `remove` the host cannot delete.
+ * @typedef {{ edit: () => void, filled: boolean, stored: boolean, rename?: (name: string) => Promise<boolean>, duplicate: (name: string) => Promise<boolean>,
  *   remove?: () => Promise<boolean> }} TemplateCardWork
  */
 
@@ -15,7 +16,7 @@ import { createTemplateForm, createTemplateQuestion } from './admin-station-temp
  * what was saved. The picture is the shortcut that opens its editor. Delete opens the menu at its question, so nothing goes at one click.
  * @param {Document} document @param {string} id @param {string} name @param {Element} picture @param {TemplateCardWork} work
  */
-export function createTemplateCard(document, id, name, picture, { edit, stored, rename, duplicate, remove: deleteStored }) {
+export function createTemplateCard(document, id, name, picture, { edit, filled, stored, rename, duplicate, remove: deleteStored }) {
   const item = document.createElement('li');
   item.className = 'wex-admin-template-card';
   const head = document.createElement('div');
@@ -31,7 +32,7 @@ export function createTemplateCard(document, id, name, picture, { edit, stored, 
   const menu = createTemplateActions(document, name, [
     { text: 'Edit', run: edit },
     ...(rename ? [{ text: 'Rename', form: () => createTemplateForm(document, { button: 'Save', value: name, submit: saving(rename) }) }] : []),
-    { text: 'Duplicate', disabled: !stored, form: () => createTemplateForm(document, {
+    { text: 'Duplicate', disabled: !filled, form: () => createTemplateForm(document, {
       button: 'Duplicate', value: `${name.slice(0, WEX_TEMPLATE_NAME_MAX - 5)} copy`, submit: saving(duplicate),
     }) },
     { text: 'Delete', disabled: !canDelete, form: () => createTemplateQuestion(document, {

@@ -167,7 +167,8 @@ export function openTemplateEditor(shell, groups, trigger) {
     const template = library.find(id);
     return {
       edit: () => openTemplate(id),
-      stored: Boolean(template),
+      filled: Boolean(template),
+      stored: library.isStored(id),
       ...(kinds.some((name) => templateId(name) === id) ? {} : { rename: async (/** @type {string} */ name) => {
         if (!template || !await library.save({ ...template, name })) return false;
         const editor = editors.find(({ dataset }) => dataset.templateId === id);

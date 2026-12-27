@@ -3,7 +3,7 @@
 ## Status
 
 Proposed — 27 December 2026. One part is Owner-directed and built: templates are made in the WEX Studio first and kept in WEX, as the
-first kit for scuba, and QSD receives them (rule 3). The rest is not built and waits for the Owner. It would extend
+first kit for scuba, and QSD receives them with a Studio release (rules 3 to 6, and How it is sent). The rest is not built and waits for the Owner. It would extend
 [ADR 0047](0047-wex-template-configuration.md), [ADR 0049](0049-wex-reusable-compositions.md) and
 [ADR 0051](0051-wex-website-delivery.md); all three stay as they are until the Owner accepts it.
 
@@ -51,13 +51,12 @@ This is the most important choice in the plan, as it decides where a business's 
 3. **Built in the WEX Studio.** WEX is where the scuba website is made; the business's Studio is where it arrives (Owner-directed, 27 December
    2026). The Studio, run on the Owner's computer, saves into the kit's files, `kits/scuba`, instead of a business's storage. No server is
    needed. A kit is sent only at the Owner's word.
-4. **A business gets a copy.** Every template and element gets a new identity (ADR 0049). A later change to the master never reaches a
-   business by itself. The site keeps a note of the kit and version each template came from.
-5. **It arrives as drafts.** The Studio on the business's site lists the kits, shows one and adds it through the host's own `save`. Nothing is
-   published by it, so visitors see no change.
-6. **It never writes over work.** Where the business has saved something already, such as its Header, the kit's one is added beside it under the
-   kit's name. The kit's Foundation is used only where the business has saved none. If adding stops half way, what was added stays as drafts,
-   and trying again adds only what is missing.
+4. **A business gets a copy.** It is the business's own once saved there, and a later change to the master then never reaches it. A sent template
+   keeps its identity, unlike a copy within one site (ADR 0049), so that WEX's and the business's are known to be the same one.
+5. **It arrives as drafts.** The business's Studio shows what was sent among its templates. Nothing is written to its storage until it saves or
+   publishes one there, so visitors see no change.
+6. **It never writes over work.** What the business saved under that identity is shown and WEX's is not. Deleting it there brings WEX's back, as it
+   does a website part's sketch. When the business's storage cannot be read, WEX's is not shown in the editor in its place.
 7. **Names, not storage.** A data field names what it wants and its type: words, picture, link, number, date or list. The host connects each name
    to its own storage. WEX never knows a table, a post type or an address, so the same kit works for scuba and for dance.
 8. **The host reads and checks.** On the website the host finds the value, checks who may see it, escapes it and writes it, as safeguard 4 of ADR
@@ -69,6 +68,16 @@ This is the most important choice in the plan, as it decides where a business's 
     business's Studio by itself, without a new Studio release. The business sees it, looks at it and adds it, or leaves it. What it uses stays as it is.
 12. **A default kit.** The host names the kit its business starts with. A new site is offered it first; it is added by rule 5 and 6, as drafts.
 13. **Services stay as they are.** A service's content is still edited in its locked Drawer. A template only shows it.
+
+## How it is sent
+
+Built 27 December 2026. In the WEX Studio, **Save** keeps work in WEX and **Publish** marks it ready to send. A Studio release puts what is published
+in `kits/scuba` inside the Studio itself, so it has the release's digest and needs nothing new from the host. The build stops if a
+template is not valid, not registered, or uses a colour added in the WEX Studio's Foundation, as the Foundation is not sent yet. A picture
+has to be a placeholder: WEX stores no files.
+
+Every business on the Studio's release would be sent this one kit. That is right while there is one business; the library and the default kit (rules
+11 and 12) come before the second.
 
 ## Options
 
@@ -87,7 +96,7 @@ This is the most important choice in the plan, as it decides where a business's 
 
 | WEX | Host |
 | --- | --- |
-| The kit contract, its checks and test cases | The first kits need no new storage: they come through `save` and `list` |
+| The kit contract, its checks and test cases | The first kit needs nothing new: it comes with the release, and through `save` and `publish` |
 | The workspace, and the library in the Studio: a list of kits read when it is opened | The name of its default kit, and a place for the note of which kit a template came from |
 | Marks for examples: a new template version, `@3` | Reads `@3` before any Studio writes it |
 | Data fields, and an element that repeats for a list | Connects names to its pages and posts, and gives their values |
@@ -103,7 +112,7 @@ Each step is useful by itself and is a release of its own, at the Owner's word.
 | Step | What | Finished when |
 | --- | --- | --- |
 | 0 | The WEX Studio keeps what is built (done) | A named Header is saved in `kits/scuba` and is there after a reload |
-| 1 | Main header for scuba, and sending it | Built in the WEX Studio, it arrives on staging as a draft; published there, it closes the Header proof of ADR 0051 |
+| 1 | Main header for scuba, and sending it (sending is built) | Built in the WEX Studio, it arrives on staging as a draft; published there, it closes the Header proof of ADR 0051 |
 | 1b | Kits: contract, publishing, the library | A small kit, a Header, a Footer and one page, is built in WEX and arrives on staging as drafts; a second one published later shows in the library by itself |
 | 2 | Examples to fill in | They are found, filled from the business's own media, and never public |
 | 3 | Data fields for pages | One page template shows two different pages |

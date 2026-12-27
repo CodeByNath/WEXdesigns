@@ -51,6 +51,15 @@ export function createKitFiles(folder) {
       const ids = [...new Set(names.flatMap((name) => /^(.+)\.(?:saved|published)\.json$/.exec(name)?.[1] ?? []))].sort();
       return Promise.all(ids.map(async (id) => await read(file(id, 'saved')) ?? read(file(id, 'published'))));
     },
+    /** What is published, each checked again, as a file may have been changed by hand. */
+    published: async () => {
+      const names = (await readdir(templates).catch(missing) ?? []).filter((name) => name.endsWith('.published.json')).sort();
+      return Promise.all(names.map(async (name) => {
+        const template = checked(WexTemplateConfigurationSchema, await read(join(templates, name)));
+        if (`${template.id}.published.json` !== name) throw new Refused(422, `${name} holds another template.`);
+        return template;
+      }));
+    },
     write: async (id, state, record) => {
       const template = checked(WexTemplateConfigurationSchema, record);
       if (template.id !== id) throw new Refused(422, 'The record is another template.');

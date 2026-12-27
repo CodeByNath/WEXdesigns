@@ -13,6 +13,7 @@ import { settingAttribute } from './admin-station-template-responsive.js';
 import { holdsImage, imageValue, storableImage, TEMPLATE_IMAGE } from './admin-station-template-media.js';
 import { holdsLink, storableLink, TEMPLATE_LINK } from './admin-station-template-link.js';
 import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
+import { KIT_TEMPLATES } from './admin-station-template-kit.js';
 import { lacksPart, publishTemplate } from './admin-station-website-parts.js';
 
 /**
@@ -120,14 +121,17 @@ export function isTemplateAdapter(value) {
   return ['load', 'save', 'publish'].every((name) => typeof Reflect.get(value, name) === 'function');
 }
 
-/** One open template and what the host last confirmed of it. @param {Element} editor @param {TemplateAdapter | null} adapter */
-export function createTemplateStore(editor, adapter) {
+/** One open template and what the host last confirmed of it. `sent` is the one WEX sent under this identity, a draft shown where the host has
+ * none and stored only by Save or Publish (ADR 0052). @param {Element} editor @param {TemplateAdapter | null} adapter @param {Template | null} [sent] */
+export function createTemplateStore(editor, adapter, sent = null) {
   /** As it opens with nothing stored. */
   const blank = readTemplate(editor);
   /** @type {Template | null} */
   let saved = null;
   /** @type {Template | null} */
   let published = null;
+  /** What WEX sent, once it is what is shown. @type {Template | null} */
+  let draft = null;
   let loaded = !adapter;
   let busy = false;
   /** What is published is not on the website as this Studio makes it, so it may be published again unchanged (ADR 0051). */
@@ -135,7 +139,7 @@ export function createTemplateStore(editor, adapter) {
   /** @type {Promise<boolean> | null} */
   let loading = null;
   /** What Discard goes back to. */
-  const kept = () => saved ?? published ?? blank;
+  const kept = () => saved ?? published ?? draft ?? blank;
 
   /**
    * Reads the stored template once and shows it; false when it could not be read, and the next call tries again. A template
@@ -156,7 +160,9 @@ export function createTemplateStore(editor, adapter) {
       saved = stored.template;
       published = stored.published;
       republish = lacks && published !== null;
-      if (shown) applyTemplate(editor, shown);
+      // Changed here already, it stays as it is: there is nothing stored to protect.
+      if (!shown && sent && templateChangeCount(editor) === 0) draft = sent;
+      if (shown ?? draft) applyTemplate(editor, /** @type {Template} */ (shown ?? draft));
       loaded = true;
       return true;
     }).catch(() => false).finally(() => { loading = null; });
@@ -205,7 +211,7 @@ export function createTemplateStore(editor, adapter) {
     /** Takes in a name the template was given and stored with elsewhere, its card; what else is changed here stays unsaved. @param {string} name */
     rename(name) {
       editor.setAttribute('data-template-title', name);
-      if (saved) saved = { ...saved, name };
+      if (saved ?? draft) saved = { .../** @type {Template} */ (saved ?? draft), name };
     },
     /** Back to what was last saved; with nothing saved, to how it opened. */
     discard() {
@@ -230,7 +236,7 @@ export function setTemplateAdapter(shell, adapter) {
 /** Starts a template's store, once its canvas is built. @param {Element} shell @param {Element} editor */
 export function openTemplateStore(shell, editor) {
   if (!templateWrappersIn(editor).length) return null;
-  const store = createTemplateStore(editor, adapters.get(shell) ?? null);
+  const store = createTemplateStore(editor, adapters.get(shell) ?? null, KIT_TEMPLATES.find(({ id }) => id === editor.getAttribute('data-template-id')) ?? null);
   stores.set(editor, store);
   return store;
 }
