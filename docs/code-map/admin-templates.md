@@ -7,6 +7,7 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: QSD's work order for Display Conditions and menus: `docs/integration/qsd-brief-conditions-and-menus.md`, over the two contracts beside it.
 - 2026-12-27: Menu and Dropdown (ADR 0055). Registered in `packages/wex/src/registrations/elements.mjs` with `parts` (a Dropdown's entry and panel,
   which stay), `nests` and `starts`. `mayHoldType` and `allowedPlace` in `-elements.js` say what goes where. `src/admin-station-template-menus.js` is the
   menu button and opening in Preview; `-menu.css` is drawn in both places, `-menu-open.css` in the Editor only, `src/website/website-menu.css` on the
