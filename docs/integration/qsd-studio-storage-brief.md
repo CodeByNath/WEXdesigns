@@ -143,7 +143,7 @@ document.addEventListener('wex:admin-media-files', async (event) => {
 
 ## 3. Foundation colours
 
-Version 2, with type and spacing settings, is in [its own contract](qsd-foundation-profile-v2.md) (proposed 27 December 2026).
+Version 2, with type and spacing settings, is in [its own contract](qsd-foundation-profile-v2.md) (accepted 27 December 2026).
 
 One profile per business, again with a saved and a published version.
 

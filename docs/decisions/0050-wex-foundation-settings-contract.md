@@ -2,8 +2,9 @@
 
 ## Status
 
-Proposed — Owner-directed, 27 December 2026; waiting for the Reviewer. It extends
-[ADR 0040](0040-wex-foundation-profile-contract.md). It changes no screen and no website CSS.
+Accepted — Owner-directed; Reviewer verdict 27 December 2026: Proceed with safeguards. It extends
+[ADR 0040](0040-wex-foundation-profile-contract.md). A Studio that writes version 2 is released only
+once QSD confirms it accepts it.
 
 ## Context
 

@@ -8,7 +8,7 @@
 
 ### Recent work (newest first)
 
-- 2026-12-27: Profile version 2 with `settings`, the contract only (ADR 0050, proposed): `foundation-profile.schema.ts`, the targets in
+- 2026-12-27: Profile version 2 with `settings`, the contract only (ADR 0050): `foundation-profile.schema.ts`, the targets in
   `packages/wex/src/registrations/elements.mjs` (`foundation`), kept as read by `admin-station-foundation-profile.js`. For the host:
   `docs/integration/qsd-foundation-profile-v2.md` and its fixtures. The page has no editor for them yet.
 - 2026-12-06: The name and edit rows and the row of three modules moved to a shared

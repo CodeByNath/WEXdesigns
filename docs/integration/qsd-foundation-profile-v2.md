@@ -1,7 +1,7 @@
 # Contract for QSD: Foundation profile version 2
 
-Prepared 27 December 2026. Decision: [ADR 0050](../decisions/0050-wex-foundation-settings-contract.md) (proposed; do not deploy before
-it is accepted). It extends section 3 of the [storage brief](qsd-studio-storage-brief.md), whose other rules all still hold.
+Prepared 27 December 2026. Decision: [ADR 0050](../decisions/0050-wex-foundation-settings-contract.md) (accepted
+27 December 2026). It extends section 3 of the [storage brief](qsd-studio-storage-brief.md), whose other rules all still hold.
 
 ## The job
 
