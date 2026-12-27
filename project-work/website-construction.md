@@ -1,0 +1,67 @@
+# Website construction
+
+Status: AWAITING REVIEWER REVIEW (package proposal; no source candidate exists)
+Phase: 1 (proposed) — Foundation settings from the registration, and the generated CSS kit
+Builder: BUILDER
+Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
+Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
+
+QSD storage is reported accepted by that handover. WEX did not verify it: QSD is not opened from here.
+
+## Audit: what exists
+
+| Handover phase | Exists in WEX | Missing |
+| --- | --- | --- |
+| 1 Styling registration, CSS kits | One registration and shared controls for Div, Text, Image, Icon (ADR 0046). Website CSS generated from the editor's own rules, with a stale check (ADR 0048). Foundation colours, changed and added, reach the Editor and website CSS (ADR 0040). | Foundation does not read the registration: its Typography, Navigations and Layout edit buttons open nothing, and the profile stores colours only. |
+| 2 Business style library | Nothing. ADR 0048 leaves room for it. | Record, storage, controls, updating of consumers. ADR 0049 leaves Style Set undefined. |
+| 3 Reusable compositions | One model; independent copies as Component, Template or page, with new identities (ADR 0049). | Linked instances, Widgets, a separate Section kind. |
+| 4 Public rendering, Header | `renderTemplate` and `renderBusinessColours`; a local proof page compared with the Editor. | Any delivery to a website: no Studio release carries the renderer or CSS. |
+| 5 Pages | Page templates can be made and stored. | Follows 4. |
+
+Header gaps, confirmed in source: content is `static` only, so no account-bound logo; no menu that opens and closes on Mobile;
+website CSS has no focus rule, no hover except on Icon, and no sticky position. Also open in ADR 0048: heading tags, a name
+for a linked Icon, font delivery.
+
+Checks on the base: web-runtime 349/349, schemas 30/30, wex 42/42, type-check and website CSS check pass.
+
+## Proposed package
+
+**Outcome:** a business changes its type and layout defaults on the Foundation page with the Editor's own controls; the Editor
+and the website CSS both follow; Reset returns the WEX value.
+
+1. Registration: Foundation rows name existing properties by id. No second list and no new values. The 12 type rows use Size,
+   Weight, Style and Line height, within each type's registered limits.
+2. Profile: store the chosen codes per row and device, only where changed. Existing `@1` records stay readable.
+3. Foundation page: connect the existing edit buttons to the existing Admin Modal Editor, with Undo, Discard, Reset, Save and Publish.
+4. CSS kit: Foundation choices become `--wex-business-*` values that the shared rules use before the WEX token, as colours do now.
+   The Editor's body shell reads the same values. Regenerate; never hand-write website CSS.
+5. Cascade test: WEX token, then Foundation, then (reserved, not built) style set, then the element's own choice.
+6. Proof: the test Header, compared between Editor Preview and `website.html` on Desktop, Tablet and Mobile, with and without a profile.
+7. ADRs 0040, 0042, 0046 and 0048, Code Maps, tests, then a Studio release when the Owner says so.
+
+**Excluded:** style sets, linked instances, new elements, public delivery, QSD, production, the locked service Drawer, root token
+files, and Break Points (they are media queries in the generated file, so they stay read only).
+
+## Decisions needed before code
+
+1. **Owner, values:** choose from WEX's registered values only (recommended), or type free values?
+2. **Owner, Layout rows:** proposed: Paddings are the defaults of the Main wrapper and Div; Gaps the default between elements.
+   Content Width and Border have no defined effect today, so they stay unconnected unless the Owner defines one.
+3. **Owner, look:** use the colour editor's Modal with the Editor's setting rows (recommended)?
+4. **Reviewer, storage:** does QSD accept a `wex-foundation-profile` record with new fields or a new version? A strict check there
+   would refuse Save. Answer from QSD before the profile contract is fixed.
+
+## Stop gates
+
+A missing token or value; a profile QSD would refuse; an Editor and website difference; any change to a locked file.
+
+## After this package
+
+- Delivery contract (ADR first): how a website receives HTML, CSS and fonts. The renderer is JavaScript, so the host cannot be assumed to run it.
+- Header gaps above, then the real Header on a staging page.
+- Style sets, then linked instances. Each needs its own storage contract; neither may be assumed to be stored by QSD today.
+- Retained Studio releases are 734 MB of about 1 GB on GitHub Pages; a retention decision is needed before many more releases.
+
+## Next action
+
+REVIEWER: verdict on this package and question 4. OWNER: decisions 1 to 3. Builder starts no source work until both are recorded here.
