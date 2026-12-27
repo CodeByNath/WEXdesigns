@@ -95,5 +95,10 @@ export function createTemplateActions(document, label, actions) {
       const entry = entries.get(text);
       if (entry?.getAttribute('aria-expanded') !== 'true') entry?.click();
     },
+    /** Folds the open forms and closes the menu. */
+    close() {
+      entries.forEach((entry) => { if (entry.getAttribute('aria-expanded') === 'true') entry.click(); });
+      close();
+    },
   };
 }

@@ -57,9 +57,10 @@ The template Editor composes elements in the Main wrapper and in Divs, and a tem
   layer dropdown has its layers at once, and the user stays in Editor (Owner-directed, 26 December 2026, replacing the Pages tab). Every
   website part is listed. Unsaved changes in what was open are kept until the editor is left.
 - **Cards.** A card's three dots hold Edit, Rename, Duplicate and Delete, in the menu a layer has. Its trash can opens that menu at Delete, which asks
-  first: there is no Undo. Deleting takes what was saved and what was published; copies already used elsewhere are their own and stay. A website
-  part's own card has no Rename and never goes: deleting what was saved in it brings its sketch back. Duplicate and Delete wait until something is
-  saved, and Delete until the host can do it (Owner-directed, 26 December 2026).
+  first: there is no Undo. Deleting takes what was saved and what was published; copies already used elsewhere are their own and stay.
+  Delete waits until the host can do it (Owner-directed, 26 December 2026).
+- **The card that makes a new one.** Each kind's first card is always its sketch: its Add New, or a click on the sketch, asks for a name and opens a
+  blank one. What is built never fills that card but gets one of its own beside it, with Rename (Owner-directed, 27 December 2026).
 - **The Templates tab.** It shows the one list the Templates modal has, under each kind's heading: the kind that is open first, then Components,
   then the rest in the modal's order. A kind with nothing saved is left out. Searching comes later (Owner-directed, 26 December 2026).
   Save keeps everything built in the open template, a heading included, in that template and makes no other one. So a website part's own

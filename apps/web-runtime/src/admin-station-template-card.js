@@ -4,19 +4,19 @@ import { createTemplateActions } from './admin-station-template-actions.js';
 import { createTemplateForm, createTemplateQuestion } from './admin-station-template-shelf.js';
 
 /**
- * What a card can do with its template (ADR 0049). Each answers false when the host did not confirm it. `rename` is left out for a website part's
- * own card, which is called what it is; without `filled` there is nothing to copy yet, and without `stored`, as for one WEX only sent, nothing to
+ * What a card can do with its template (ADR 0049). Each answers false when the host did not confirm it. A kind's own card has `create` and nothing
+ * else: it always stays its sketch and starts a new one, and what is built has a card of its own; without `filled` there is nothing to copy yet, and without `stored`, as for one WEX only sent, nothing to
  * delete; without `remove` the host cannot delete.
- * @typedef {{ edit: () => void, filled: boolean, stored: boolean, rename?: (name: string) => Promise<boolean>, duplicate: (name: string) => Promise<boolean>,
+ * @typedef {{ create?: (name: string) => void, edit?: () => void, filled?: boolean, stored?: boolean, rename?: (name: string) => Promise<boolean>, duplicate?: (name: string) => Promise<boolean>,
  *   remove?: () => Promise<boolean> }} TemplateCardWork
  */
 
 /**
  * One card per template: its title with the three dots menu and Delete at the top end, then its picture: its kind's wireframe, or
- * what was saved. The picture is the shortcut that opens its editor. Delete opens the menu at its question, so nothing goes at one click.
+ * what was saved. The picture is the shortcut that opens its editor, or Add New on a kind's own card. Delete opens the menu at its question, so nothing goes at one click.
  * @param {Document} document @param {string} id @param {string} name @param {Element} picture @param {TemplateCardWork} work
  */
-export function createTemplateCard(document, id, name, picture, { edit, filled, stored, rename, duplicate, remove: deleteStored }) {
+export function createTemplateCard(document, id, name, picture, { create, edit, filled = false, stored = false, rename, duplicate, remove: deleteStored }) {
   const item = document.createElement('li');
   item.className = 'wex-admin-template-card';
   const head = document.createElement('div');
@@ -29,11 +29,15 @@ export function createTemplateCard(document, id, name, picture, { edit, filled, 
   /** @param {(name: string) => Promise<boolean>} save */
   const saving = (save) => async (/** @type {string} */ given) => { if (!await save(given)) return 'Not saved. Please try again.'; };
   const canDelete = stored && Boolean(deleteStored);
+  /** @type {ReturnType<typeof createTemplateActions>} */
   const menu = createTemplateActions(document, name, [
-    { text: 'Edit', run: edit },
+    ...(create ? [{ text: 'Add New', form: () => createTemplateForm(document, {
+      button: 'Create', required: false, submit: (given) => { menu.close(); create(given); },
+    }) }] : []),
+    { text: 'Edit', run: edit, disabled: !edit },
     ...(rename ? [{ text: 'Rename', form: () => createTemplateForm(document, { button: 'Save', value: name, submit: saving(rename) }) }] : []),
     { text: 'Duplicate', disabled: !filled, form: () => createTemplateForm(document, {
-      button: 'Duplicate', value: `${name.slice(0, WEX_TEMPLATE_NAME_MAX - 5)} copy`, submit: saving(duplicate),
+      button: 'Duplicate', value: `${name.slice(0, WEX_TEMPLATE_NAME_MAX - 5)} copy`, submit: saving(async (given) => await duplicate?.(given) ?? false),
     }) },
     { text: 'Delete', disabled: !canDelete, form: () => createTemplateQuestion(document, {
       text: `Delete ${name}? This cannot be undone.`, button: 'Delete',
@@ -54,8 +58,9 @@ export function createTemplateCard(document, id, name, picture, { edit, filled, 
   const open = document.createElement('button');
   open.type = 'button';
   open.className = 'wex-admin-template-card__open';
-  open.dataset.adminTemplateOpen = id;
-  open.setAttribute('aria-label', `Edit ${name} template`);
+  if (create) open.addEventListener('click', () => menu.openAt('Add New'));
+  else open.dataset.adminTemplateOpen = id;
+  open.setAttribute('aria-label', create ? `Add New ${name}` : `Edit ${name} template`);
   open.append(picture);
   item.append(head, open);
   return item;

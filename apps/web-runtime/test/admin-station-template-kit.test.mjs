@@ -123,3 +123,15 @@ test('a build sends what is published in the WEX Studio, checked, and nothing th
   await writeFile(join(folder, `templates/${ID}.published.json`), JSON.stringify(template('header')));
   await assert.rejects(kitTemplates(folder), /another template/);
 });
+
+test('a name given to a website part\'s own record is there when it is opened again', async () => {
+  const adapter = createTestTemplateAdapter(storage());
+  const named = { ...template('header'), name: 'Main header' };
+  await adapter.save(named);
+  const editor = opened('header');
+  const store = createTemplateStore(editor, adapter);
+  await store.load();
+  assert.deepEqual(readTemplate(editor), named);
+  assert.equal(editor.children[0].getAttribute('data-field-label'), 'Main header');
+  assert.equal(store.state().changed, false);
+});

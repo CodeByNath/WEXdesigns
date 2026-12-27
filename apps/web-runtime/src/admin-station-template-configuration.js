@@ -108,6 +108,16 @@ export function applyTemplate(editor, template) {
   wrappers.slice(template.roots.length).forEach((wrapper) => wrapper.remove());
 }
 
+/** The template's name wherever its editor has it: its record, the Header, and the heading of its Main wrappers. @param {Element} editor @param {string} name */
+function nameEditor(editor, name) {
+  editor.setAttribute('data-template-title', name);
+  editor.setAttribute('data-admin-template-name', name);
+  for (const wrapper of templateWrappersIn(editor)) {
+    wrapper.setAttribute('data-field-label', name);
+    wrapper.setAttribute('aria-label', `${name} shell`);
+  }
+}
+
 /** The same whatever order a host's storage gives the keys back in. @param {unknown} value @returns {string} */
 const canonical = (value) => JSON.stringify(value, (_key, held) => (typeof held === 'object' && held !== null && !Array.isArray(held)
   ? Object.fromEntries(Object.entries(held).sort(([a], [b]) => (a < b ? -1 : 1)))
@@ -162,7 +172,12 @@ export function createTemplateStore(editor, adapter, sent = null) {
       republish = lacks && published !== null;
       // Changed here already, it stays as it is: there is nothing stored to protect.
       if (!shown && sent && templateChangeCount(editor) === 0) draft = sent;
-      if (shown ?? draft) applyTemplate(editor, /** @type {Template} */ (shown ?? draft));
+      const opened = shown ?? draft;
+      if (opened) {
+        applyTemplate(editor, opened);
+        // A website part's own record may have been given a name too.
+        if (opened.name) nameEditor(editor, opened.name);
+      }
       loaded = true;
       return true;
     }).catch(() => false).finally(() => { loading = null; });
@@ -210,7 +225,7 @@ export function createTemplateStore(editor, adapter, sent = null) {
     },
     /** Takes in a name the template was given and stored with elsewhere, its card; what else is changed here stays unsaved. @param {string} name */
     rename(name) {
-      editor.setAttribute('data-template-title', name);
+      nameEditor(editor, name);
       if (saved ?? draft) saved = { .../** @type {Template} */ (saved ?? draft), name };
     },
     /** Back to what was last saved; with nothing saved, to how it opened. */

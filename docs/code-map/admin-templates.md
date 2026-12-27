@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: Each kind's first card is always its sketch and makes a new one: `create` in `createTemplateCard`; every record, a website part's
+  own too, has a card beside it (ADR 0049). `nameEditor` in `-configuration.js` sets a template's name wherever its editor has it.
 - 2026-12-27: A Studio release sends the kit (ADR 0052): `studio-workspace/kit-plugin.mjs` puts what is published in `kits/scuba` into
   `src/admin-station-template-kit.js`, empty in the source. `createTemplateLibrary` lists it and `createTemplateStore` opens it (`sent`)
   where the host has none under that identity. Test: `test/admin-station-template-kit.test.mjs`.

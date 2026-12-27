@@ -151,13 +151,15 @@ export function openTemplateEditor(shell, groups, trigger) {
   const colours = createTemplateColours(shell, main);
   /** @param {string} kind */
   const kindName = (kind) => kinds.find((name) => templateId(name) === kind) ?? (kind === PAGE_KIND ? 'Page' : 'Component');
+  /** The section and the kind, as Add New has them. @param {string} name */
+  const pathOf = (name) => `${templateId(groups.find(([, names]) => names.includes(name))?.[0] ?? '')}/${templateId(name)}`;
   /** @param {import('./admin-station-template-library.js').Template} template */
   const nameOf = ({ kind, name }) => name ?? kindName(kind);
-  /** The cards of these kinds: each kind's own template, then every other one saved of that kind. @param {readonly string[]} names */
+  /** The cards of these kinds: each kind's own, always its sketch, which makes a new one, then every one there is of that kind. @param {readonly string[]} names */
   const cardsOf = (names) => names.flatMap((name) => {
     const id = templateId(name);
-    const own = kinds.includes(name) ? [createTemplateCard(document, id, name, cardPicture(id, name), cardWork(id))] : [];
-    return [...own, ...library.templates(id).filter((template) => template.id !== id)
+    const own = kinds.includes(name) ? [createTemplateCard(document, id, name, createTemplateWireframe(document, name), { create: (title) => create(pathOf(name), name, title) })] : [];
+    return [...own, ...library.templates(id)
       .map((template) => createTemplateCard(document, template.id, nameOf(template), cardPicture(template.id, name), cardWork(template.id)))];
   });
   /** @type {(id: string) => void} */
@@ -169,16 +171,13 @@ export function openTemplateEditor(shell, groups, trigger) {
       edit: () => openTemplate(id),
       filled: Boolean(template),
       stored: library.isStored(id),
-      ...(kinds.some((name) => templateId(name) === id) ? {} : { rename: async (/** @type {string} */ name) => {
+      rename: async (/** @type {string} */ name) => {
         if (!template || !await library.save({ ...template, name })) return false;
         const editor = editors.find(({ dataset }) => dataset.templateId === id);
-        if (editor) {
-          templateStoreFor(editor)?.rename(name);
-          editor.dataset.adminTemplateName = name;
-        }
+        if (editor) templateStoreFor(editor)?.rename(name);
         toCard(id);
         return true;
-      } }),
+      },
       duplicate: async (name) => {
         const copy = template && copyOfTemplate(template, name);
         if (!copy || !await library.save(copy)) return false;
