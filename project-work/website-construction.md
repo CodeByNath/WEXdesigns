@@ -1,7 +1,7 @@
 # Website construction
 
-Status: BUILDER ACTION REQUIRED — public website delivery ADR
-Phase: 1B released; next, the public website delivery contract
+Status: BLOCKED — DECISION REQUIRED (Owner: ADR 0051)
+Phase: 2 — public website delivery contract, proposed
 Branch: `foundation-settings`, from `main` `68032936cade81e41219c0b2b37bffdb9c024836`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
@@ -119,6 +119,17 @@ pointer and manifest. QSD adoption verified: the signed-in Studio on staging run
 - Not proven: a real setting or template saved and published in QSD; it waits for the Owner's first real use.
 - Remote branch `foundation-settings` is merged and still there. Retained releases 739 MB of about 1 GB.
 
+## Phase 2: website delivery, proposed 27 December 2026
+
+- `docs/decisions/0051-wex-website-delivery.md` (Proposed), local commit `36e7457c` on `website-delivery`. Not pushed: `origin` has its three
+  branches, one of them the merged `foundation-settings`.
+- Proposal: the Studio makes the website version at Publish, as data; the host checks it against a closed list, stores it with the record and
+  writes it out as HTML. No renderer in PHP, no JavaScript service, no draft in public.
+- Trial outside the repository: a small PHP writer gave the same bytes as WEX for the test Header and 300 random templates; 11 of 11 harmful
+  cases refused. Not tried on QSD.
+- Nothing built. No QSD work assigned.
+
 ## Next action
 
-BUILDER: the public website delivery ADR (see "After this package" and the Chat Handover), before any renderer or QSD work.
+OWNER: decide the three points in ADR 0051: the method, where the first Header appears, and what it has.
+BUILDER, after that: accept the ADR on `main`, then the contracts, test cases and release files.
