@@ -57,6 +57,14 @@ export async function verifyReleaseDirectory(directory, expected = {}) {
   assert.ok(Object.hasOwn(manifest.files, manifest.entry));
   for (const style of manifest.styles) assert.ok(Object.hasOwn(manifest.files, style));
 
+  // What a release has for websites (ADR 0051); releases before it have none.
+  if (Object.hasOwn(manifest.files, 'website.json')) {
+    const website = JSON.parse(await readFile(join(directory, 'website.json'), 'utf8'));
+    assert.equal(website.contract, 'wex-website@1');
+    assert.ok(Array.isArray(website.styles) && website.styles.length > 0);
+    for (const style of website.styles) assert.ok(safeRelativePath(style) && Object.hasOwn(manifest.files, style) && !manifest.styles.includes(style));
+  }
+
   for (const path of delivered) {
     assert.ok(safeRelativePath(path));
     assert.equal(manifest.files[path], sha384(await readFile(join(directory, path))));
