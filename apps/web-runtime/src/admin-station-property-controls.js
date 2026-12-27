@@ -253,6 +253,7 @@ export function createSmallSelect(document, label, choices, chosen, onChoose, fo
     item.className = 'wex-dropdown-menu__item--small';
     item.setAttribute('role', 'menuitemradio');
     item.dataset.choice = code;
+    if (choice.group) item.dataset.grouped = '';
     item.append(...(icon ? [createSystemIcon(document, /** @type {SystemIconName} */ (icon))] : []), name);
     const checked = String(code === (follows ? DEFAULT.code : chosen));
     item.setAttribute('aria-pressed', checked);

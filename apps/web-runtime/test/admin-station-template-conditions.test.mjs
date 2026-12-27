@@ -9,6 +9,7 @@ import { setTemplateAdapter } from '../src/admin-station-template-configuration.
 import { createTemplateConditions } from '../src/admin-station-template-conditions.js';
 import { createTemplateLibrary } from '../src/admin-station-template-library.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
+import { createKitTemplateAdapter } from '../studio-workspace/kit-adapters.js';
 import { createKitFiles } from '../studio-workspace/kit-files.mjs';
 import { kitPlugin } from '../studio-workspace/kit-plugin.mjs';
 
@@ -58,14 +59,14 @@ test('nothing stored is not set and starts with the entire site; what is saved i
   assert.equal(conditions.isSet('header'), false);
   assert.equal(conditions.text('header'), 'Not set');
   assert.deepEqual(conditions.of('header'), [site]);
-  const chosen = [page('5', 'Dive sites'), { use: 'include', where: 'singular', type: 'service' }, { use: 'exclude', where: 'archive', type: 'search' }];
+  const chosen = [page('5', 'Dive sites'), { use: 'include', where: 'singular', type: 'post-in-category', item: { id: '2', name: 'Trips' } }, { use: 'exclude', where: 'archive', type: 'search' }];
   assert.equal(await conditions.save('header', chosen), true);
   assert.equal(told, 2);
   const again = createTemplateConditions(shellWith(adapter));
   await again.load();
   assert.equal(again.isSet('header'), true);
   assert.deepEqual(again.of('header'), chosen);
-  assert.equal(again.text('header'), 'Dive sites, Services, except Search results');
+  assert.equal(again.text('header'), 'Pages: Dive sites, In Category: Trips, except Search results');
   await again.save('header', []);
   assert.equal(again.text('header'), 'None');
   assert.equal(again.isSet('header'), true);
@@ -120,6 +121,15 @@ test('the list tells what is published only where the host does', async () => {
   assert.deepEqual(library.facts(OTHER), { id: OTHER, published: false });
   assert.equal(WexTemplateOverviewSchema.safeParse(await adapter.overview()).success, true);
   assert.equal(WexTemplatePlacesSchema.safeParse(await adapter.conditions.places()).success, true);
+});
+
+test('the kit offers categories, tags, authors and children, and each code once', async () => {
+  const places = WexTemplatePlacesSchema.parse(await createKitTemplateAdapter(async () => new Response('[]')).conditions.places());
+  const codes = (where) => places[where].flatMap(({ types }) => types.map(({ code }) => code));
+  assert.deepEqual(codes('archive'), ['all', 'author', 'date', 'search', 'post', 'category', 'category-child', 'category-any-child', 'tag']);
+  assert.deepEqual(codes('singular'), ['all', 'front-page', 'post', 'post-in-category', 'post-in-category-child', 'post-in-tag', 'post-by-author',
+    'page', 'page-by-author', 'media', 'media-by-author', 'child', 'any-child', 'by-author', 'not-found']);
+  assert.equal(createTemplateConditions(shellWith(createKitTemplateAdapter(async () => new Response('[]')))).canSearch, false);
 });
 
 test('the kit keeps where a template is shown, sends it with a published one, and drops it with the template', async (t) => {

@@ -46,6 +46,9 @@
   color: var(--wex-color-text-secondary);
 }
 
+/* Under its heading, as in the reference; one after the groups stands at the edge again. */
+.wex-admin-property-select__menu > .wex-dropdown-menu__item--small[data-grouped] { padding-inline-start: var(--wex-space-24); }
+
 /* A template's card: its state before its name; in the list of one kind each card is a row, with its places under it. */
 .wex-admin-template-cards.wex-admin-template-cards--rows { grid-template-columns: minmax(0, 1fr); }
 

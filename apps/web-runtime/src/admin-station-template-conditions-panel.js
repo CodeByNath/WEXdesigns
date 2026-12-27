@@ -71,6 +71,10 @@ export function createTemplateConditionsPanel(document, conditions, { others, on
     const box = createSmallSelect(document, label, [{ code: ALL, name: 'All' }, ...(item ? [{ code: item.id, name: item.name }] : [])], item?.id ?? ALL,
       (code) => choose(code === ALL ? null : item ?? null));
     const menu = box.querySelector('[role="menu"]');
+    if (!conditions.canSearch) {
+      menu?.append(createShelfNote(document, 'A single one is chosen in the website’s own Studio.'));
+      return box;
+    }
     const field = document.createElement('label');
     field.className = 'wex-search-input wex-search-input--small';
     const input = document.createElement('input');
@@ -148,7 +152,7 @@ export function createTemplateConditionsPanel(document, conditions, { others, on
       const types = places[where].flatMap(({ title: group, types: each }) => each.map(({ code, name }) => ({ code, name, ...(group ? { group } : {}) })));
       const known = conditions.typeOf(condition);
       row.append(createSmallSelect(document, `${label}, what`, known ? types : [{ code: type, name: type }, ...types], type, (code) => change(at, { use, where, type: code }, 2)));
-      if (known?.items && conditions.canSearch) row.append(itemSelect(condition, at, `${label}, which one`));
+      if (known?.items) row.append(itemSelect(condition, at, `${label}, which one`));
     }
     const names = others(template);
     const shared = conditions.sharedWith(condition, names.map(({ id }) => id));

@@ -38,8 +38,25 @@ Two new, optional members of `templateAdapter`. Add each only once all of it wor
 ```
 
 - `title` is the heading a group stands under. `items: true` offers the search for one of them.
-- These codes mean the same everywhere, as WEX may send them: archive `all`, `search`; singular `all`, `front-page`, `page`, `not-found`. Any other code is
-  QSD's own, such as its services. A code never changes its meaning.
+- **List every place the website has** (Owner-directed), in this order, each only if the website has it. Several groups may have `title: null`.
+- These codes mean the same everywhere, as WEX may send them, and are listed ready in `apps/web-runtime/studio-host/website-places.js`:
+
+| Where | Heading | Codes |
+| --- | --- | --- |
+| archive | none | `all`, `author` *, `date`, `search` |
+| archive | Posts archive | `post` (the list of posts), `category` *, `category-child` *, `category-any-child` *, `tag` * |
+| singular | none | `all`, `front-page` |
+| singular | Post | `post` *, `post-in-category` *, `post-in-category-child` *, `post-in-tag` *, `post-by-author` * |
+| singular | Page | `page` *, `page-by-author` * |
+| singular | Media | `media` *, `media-by-author` * |
+| singular | none | `child` *, `any-child` *, `by-author` *, `not-found` |
+
+- `*` is `items: true`. `search` then finds what the name says: posts or pages, but **categories** for the category codes, tags for the tag ones, authors for the
+  author ones and parent pages for `child` and `any-child`.
+- `-child` fits what is directly under the chosen one, `-any-child` at any depth; `post-in-category` fits posts in that very category, and
+  `post-in-category-child` those in any category under it. Without an `item` each fits all of its sort: any category, any child.
+- **QSD's own content**, such as its services, is one group each, in both lists where it has archives, with the same set: itself, in each of its categories, in
+  child categories, by author. Its codes are QSD's own, such as `service` and `service-in-category`. A code never changes its meaning.
 
 ## 2. The server
 
@@ -56,8 +73,13 @@ For the slot `header`, and in the same way for `footer`:
 
 1. Take the templates of that kind that are **published**, have a website version and have conditions.
 2. Leave out each with an `exclude` that fits the page.
-3. Of the rest, take each one's most exact `include` that fits. One page beats a type, a type beats `all`, and `all` beats `site`. `front-page`, `search` and
-   `not-found` are types.
+3. Of the rest, take each one's most exact `include` that fits. From the most exact:
+   1. one page or post (`item`), `front-page`, `not-found`, `search`
+   2. one category, tag, author or parent (`item`); a direct one before `-child` and `-any-child`
+   3. the same without an `item`, and `date`
+   4. a whole type: `page`, `post`, `media`
+   5. `all`
+   6. `site`
 4. The most exact wins. Of two alike, the one whose conditions were saved last.
 5. None: what that place shows today.
 
@@ -67,6 +89,7 @@ For the slot `header`, and in the same way for `footer`:
 | A: include `site`; B: include `page` | B | B | A |
 | A: include `site`; B: include `page` 42 | B | A | A |
 | A: include `site`, exclude `page` 42 | today's | A | A |
+| A: include `page`; B: include `child` of 7, the parent of 42 | B | A | today's |
 | A: include `site`, exclude `page`; B: include `page` 42 | B | today's | A |
 | A and B: include `site`, B saved last | B | B | B |
 

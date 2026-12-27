@@ -1,5 +1,6 @@
 // The WEX Studio's own storage (ADR 0052): the adapters of ADR 0047 and 0040 over the kit files the workspace server keeps.
 // Local only, never part of a Studio build.
+import { websitePlaces } from '../studio-host/website-places.js';
 
 /** Where the workspace server answers. */
 export const KIT_PATH = '/__wex-kit';
@@ -16,15 +17,6 @@ async function ask(request, method, path, body) {
   if (!answer.ok) throw new Error(`The kit files answered ${answer.status}.`);
   return answer.json();
 }
-
-/** The places every website has. The kit is for no website yet, so there are no pages to choose from; the business does that in its own Studio. */
-const PLACES = {
-  archive: [{ title: null, types: [{ code: 'all', name: 'All archives', items: false }, { code: 'search', name: 'Search results', items: false }] }],
-  singular: [{ title: null, types: [
-    { code: 'all', name: 'All singular', items: false }, { code: 'front-page', name: 'Front page', items: false },
-    { code: 'page', name: 'Pages', items: false }, { code: 'not-found', name: '404 page', items: false },
-  ] }],
-};
 
 /** @param {Fetch} request */
 export const createKitTemplateAdapter = (request) => ({
@@ -45,7 +37,8 @@ export const createKitTemplateAdapter = (request) => ({
     list: () => ask(request, 'GET', 'conditions'),
     /** @param {{ template: string }} record */
     save: (record) => ask(request, 'PUT', `conditions/${record.template}`, record),
-    places: async () => PLACES,
+    // No `search`: the kit is for no website yet, so there is no single page to choose; the business does that in its own Studio.
+    places: async () => websitePlaces(),
   },
 });
 

@@ -39,7 +39,12 @@ export function createTemplateConditions(shell, sent = KIT_CONDITIONS) {
   const typeOf = (condition) => (condition.where === 'site' ? undefined
     : places[condition.where].flatMap(({ types }) => types).find(({ code }) => code === condition.type));
   /** @param {Condition} condition */
-  const nameOf = (condition) => (condition.where === 'site' ? WHERE_NAMES.site : condition.item?.name ?? typeOf(condition)?.name ?? condition.type);
+  const nameOf = (condition) => {
+    if (condition.where === 'site') return WHERE_NAMES.site;
+    const type = typeOf(condition)?.name ?? condition.type;
+    // With its type: a page, and the pages under that page, have the same name.
+    return condition.item ? `${type}: ${condition.item.name}` : type;
+  };
 
   return {
     /** @param {string} kind */
