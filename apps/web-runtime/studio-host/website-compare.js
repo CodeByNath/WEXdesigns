@@ -2,7 +2,10 @@
 // console of `fixture.html`: `(await import('./website-compare.js')).compareTemplates(4, 1)`, how many random templates and which first.
 import { allowedPropertyChoices } from '@weerax/schemas';
 import { elementRegistration, registeredElement, registeredProperties } from '../src/admin-station-element-registration.js';
+import { foundationForWebsite, templateForWebsite } from '../src/website/website-version.js';
+import { createTestFoundationProfileAdapter } from './foundation-profile-test-adapter.js';
 import { businessFoundationTestSnapshot, headerTemplateTestSnapshot } from './header-template-test-snapshot.js';
+import { createTestTemplateAdapter } from './template-test-adapter.js';
 
 const STYLES = ['display', 'position', 'flex-direction', 'flex-wrap', 'justify-content', 'align-items', 'align-self', 'flex', 'order', 'column-gap', 'row-gap', 'padding', 'margin', 'background-color', 'color', 'border', 'border-radius', 'box-shadow', 'overflow', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-align', 'white-space', 'object-fit', 'aspect-ratio', 'rotate', 'opacity', 'text-decoration-line', 'box-sizing', 'max-width'];
 const INNER = [['.wex-admin-template-text', '[data-wex-words]'], ['.wex-admin-template-picture', '[data-wex-picture]'], ['.wex-admin-template-body-element__placeholder', '[data-wex-icon]'], ['.wex-admin-template-body-element__placeholder > svg', '[data-wex-icon] > svg']];
@@ -56,8 +59,15 @@ async function open(src, width, ready) {
 
 /** @param {unknown} template @param {boolean} [stay] leaves the editor open @param {unknown} [profile] the business's Foundation, null for none */
 export async function compare(template, stay = false, profile = businessFoundationTestSnapshot()) {
-  for (const key of ['wex-fixture-template-header', 'wex-fixture-template-header-published']) sessionStorage.setItem(key, JSON.stringify(template));
-  for (const key of ['wex-fixture-foundation-profile', 'wex-fixture-foundation-profile-published']) sessionStorage.setItem(key, JSON.stringify(profile));
+  const templates = createTestTemplateAdapter(sessionStorage, { website: true });
+  await templates.save(template);
+  await templates.publish(template, await templateForWebsite(template));
+  for (const key of ['', '-published', '-website']) sessionStorage.setItem(`wex-fixture-foundation-profile${key}`, 'null');
+  if (profile) {
+    const foundation = createTestFoundationProfileAdapter(sessionStorage, { website: true });
+    await foundation.save(profile);
+    await foundation.publish(profile, await foundationForWebsite(profile));
+  }
   const button = (page, name) => [...page.querySelectorAll('button')].find((each) => each.textContent.trim() === name || each.getAttribute('aria-label') === name);
   const { frame, page } = await open('fixture.html', 1500, (each) => button(each, 'Templates'));
   button(page, 'Templates').click(); await wait(250);

@@ -1,0 +1,41 @@
+import { WEX_WEBSITE_PART_SCHEMA, WexWebsitePartListSchema } from '@weerax/schemas';
+import { templateForWebsite } from './website/website-version.js';
+
+/**
+ * The website versions a host has of its published templates (ADR 0051). A host that has `website` is sent one with every Publish;
+ * any other is asked for nothing and published to as before.
+ * @typedef {import('@weerax/schemas').WexTemplateAdapter} TemplateAdapter
+ * @typedef {import('@weerax/schemas').WexTemplateConfiguration} Template
+ */
+
+/** The contract of each part, by template, as the host last said or confirmed. @type {WeakMap<TemplateAdapter, Promise<Map<string, string>>>} */
+const known = new WeakMap();
+
+/** Read once for all templates; one that could not be read is asked for again. @param {TemplateAdapter} adapter */
+function partsOf(adapter) {
+  const held = known.get(adapter);
+  if (held) return held;
+  const asked = Promise.resolve().then(() => adapter.website?.()).then((list) => new Map(WexWebsitePartListSchema.parse(list).map(({ id, contract }) => [id, contract])));
+  known.set(adapter, asked);
+  asked.catch(() => known.delete(adapter));
+  return asked;
+}
+
+const takesParts = (/** @type {TemplateAdapter} */ adapter) => typeof adapter.website === 'function';
+
+/** Whether a published template has to be published again to be on the website as this Studio makes it. Not known is no.
+ * @param {TemplateAdapter} adapter @param {string} id */
+export async function lacksPart(adapter, id) {
+  if (!takesParts(adapter)) return false;
+  try {
+    return (await partsOf(adapter)).get(id) !== WEX_WEBSITE_PART_SCHEMA;
+  } catch {
+    return false;
+  }
+}
+
+/** Publishes the template, with its website version where the host takes one. @param {TemplateAdapter} adapter @param {Template} template */
+export async function publishTemplate(adapter, template) {
+  if (!takesParts(adapter)) return adapter.publish(template);
+  return adapter.publish(template, await templateForWebsite(template));
+}

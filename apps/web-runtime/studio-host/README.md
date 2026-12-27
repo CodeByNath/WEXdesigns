@@ -177,7 +177,16 @@ template both have `detail.choose({ src, alt })`, called with the stored picture
 https. Until then the picture is shown but left out of what is saved.
 
 Fixture proof: `fixture.html` stores templates for the browser session through `template-test-adapter.js`;
-`?templateStorage=fail` rejects the writes and `=off` supplies no adapter.
+`?templateStorage=fail` rejects the writes, `=off` supplies no adapter and `=old` takes no website versions.
+
+## Website versions
+
+An adapter for templates or the Foundation profile with the optional `website()` is sent, with every Publish, the record's exact text and its
+website version, to store together (ADR 0051). `docs/integration/qsd-website-delivery.md` is the contract, and
+`docs/integration/website-version-fixtures.json` its cases. An adapter without `website()` is called as before. A build also has
+`website.json`, which names the website's CSS and fonts; the Studio does not load them.
+
+Fixture proof: `website.html` shows what `fixture.html` published in the same tab, from the stored versions only.
 
 <!-- 2026-12-07: fresh Pages deployment retry for pointer 471 after run 47765100705 failed at deployment. -->
 <!-- 2026-12-08: fresh Pages deployment retry for pointer 473 after run 47842433238 failed at deployment. -->

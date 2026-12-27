@@ -10,7 +10,7 @@
 
 - 2026-12-27: The twelve sizes, Paddings and Gaps open their settings in the Modal Editor (ADR 0050):
   `admin-station-foundation-settings.js` / `.css`. What they come to on a device: `admin-station-foundation-values.js`, read by the
-  template editor (`admin-station-template-colours.js`) and the website (`renderBusinessFoundation`). Break Points moved to
+  template editor (`admin-station-template-colours.js`) and the website (`renderBusinessFoundation`; sent with Publish to a host with `website()`, ADR 0051). Break Points moved to
   `admin-station-break-points.js`. Content Width, Border and the typeface are still unconnected.
 - 2026-12-27: Profile version 2 with `settings`, the contract only (ADR 0050): `foundation-profile.schema.ts`, the targets in
   `packages/wex/src/registrations/elements.mjs` (`foundation`), kept as read by `admin-station-foundation-profile.js`. For the host:

@@ -7,6 +7,11 @@
 
 ### Recent work (newest first)
 
+- 2026-12-27: Website versions (ADR 0051): `src/website/render-template.js` draws a record as data, `write-website.js` writes that as HTML
+  and CSS, and `website-version.js` binds it to the record's exact text. `admin-station-website-parts.js` sends it with Publish, only to a
+  host with `website()`. Contracts: `packages/schemas/src/website/`. After a change to the contract, the registration or a test snapshot run
+  `node apps/web-runtime/scripts/generate-website-fixtures.mjs`; `test/website-version.test.mjs` fails until then. A tag, attribute or value
+  shape the contract lacks is a new contract version.
 - 2026-12-27: The Foundation's type, padding and gap settings are drawn in place of the WEX values, on the canvas, the cards and the website
   (ADR 0050): `admin-station-foundation-values.js`, `admin-station-template-colours.js`. Rows and sections of the Settings are now in
   `admin-station-property-sections.js`, shared with the Foundation page.

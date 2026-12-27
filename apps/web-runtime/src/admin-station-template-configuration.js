@@ -13,6 +13,7 @@ import { settingAttribute } from './admin-station-template-responsive.js';
 import { holdsImage, imageValue, storableImage, TEMPLATE_IMAGE } from './admin-station-template-media.js';
 import { holdsLink, storableLink, TEMPLATE_LINK } from './admin-station-template-link.js';
 import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
+import { lacksPart, publishTemplate } from './admin-station-website-parts.js';
 
 /**
  * Saving a template (`wex-template-configuration@2`, `@weerax/schemas`, ADR 0047). The canvas holds the one state that
@@ -129,6 +130,8 @@ export function createTemplateStore(editor, adapter) {
   let published = null;
   let loaded = !adapter;
   let busy = false;
+  /** What is published is not on the website as this Studio makes it, so it may be published again unchanged (ADR 0051). */
+  let republish = false;
   /** @type {Promise<boolean> | null} */
   let loading = null;
   /** What Discard goes back to. */
@@ -140,7 +143,7 @@ export function createTemplateStore(editor, adapter) {
    */
   function load() {
     if (loaded || !adapter) return Promise.resolve(true);
-    loading ??= Promise.resolve().then(() => adapter.load(blank.id)).then((result) => {
+    loading ??= Promise.resolve().then(() => Promise.all([adapter.load(blank.id), lacksPart(adapter, blank.id)])).then(([result, lacks]) => {
       const stored = WexTemplateLoadResultSchema.parse(result);
       for (const template of [stored.template, stored.published]) {
         if (!template) continue;
@@ -152,6 +155,7 @@ export function createTemplateStore(editor, adapter) {
       if (shown && templateChangeCount(editor) > 0) return false;
       saved = stored.template;
       published = stored.published;
+      republish = lacks && published !== null;
       if (shown) applyTemplate(editor, shown);
       loaded = true;
       return true;
@@ -162,9 +166,9 @@ export function createTemplateStore(editor, adapter) {
   /** @param {'save' | 'publish'} action @param {Template} template @returns {Promise<Receipt | null>} */
   async function write(action, template) {
     const before = action === 'save' ? saved : published;
-    if (!adapter || (before && same(before, template))) return null;
-    const receipt = WexTemplateReceiptSchema.parse(await adapter[action](template));
-    if (action === 'save') saved = template; else published = template;
+    if (!adapter || (before && same(before, template) && !(action === 'publish' && republish))) return null;
+    const receipt = WexTemplateReceiptSchema.parse(await (action === 'save' ? adapter.save(template) : publishTemplate(adapter, template)));
+    if (action === 'save') saved = template; else { published = template; republish = false; }
     return receipt;
   }
 
@@ -174,7 +178,7 @@ export function createTemplateStore(editor, adapter) {
     state() {
       const now = readTemplate(editor);
       return {
-        saveable: !same(now, kept()), publishable: !same(now, published ?? blank),
+        saveable: !same(now, kept()), publishable: republish || !same(now, published ?? blank),
         canUndo: templateChangeCount(editor) > 0, changed: !same(now, kept()), busy,
       };
     },

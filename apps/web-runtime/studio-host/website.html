@@ -6,23 +6,25 @@
   </head>
   <body>
     <script type="module">
-      // Fixture only: a page of a website, with none of the Studio. It shows the template published in `fixture.html` in this
-      // tab (?template=footer for another), or the test Header with ?example.
+      // Fixture only: a page of a website, with none of the Studio. It reads only what a website may, the website versions published in
+      // `fixture.html` in this tab (?template=footer for another), or draws the test Header with ?example. Published values go in as a
+      // stylesheet of their own, as on a host.
       import '../../../packages/wex/src/foundations/font-family.css';
       import '../src/website/wex-website.generated.css';
-      import { createTestFoundationProfileAdapter } from './foundation-profile-test-adapter.js';
+      import { publishedTestFoundation } from './foundation-profile-test-adapter.js';
       import { businessColoursTestSnapshot, headerTemplateTestSnapshot } from './header-template-test-snapshot.js';
-      import { createTestTemplateAdapter } from './template-test-adapter.js';
-      import { renderBusinessFoundation, renderTemplate } from '../src/website/render-template.js';
+      import { publishedTestPart } from './template-test-adapter.js';
+      import { drawBusinessFoundation, drawTemplate } from '../src/website/render-template.js';
+      import { writeWebsiteFoundation, writeWebsitePart } from '../src/website/write-website.js';
       const asked = new URLSearchParams(location.search);
       const example = asked.has('example');
-      const template = example ? headerTemplateTestSnapshot() : (await createTestTemplateAdapter(sessionStorage).load(asked.get('template') ?? 'header')).published;
-      const profile = example ? businessColoursTestSnapshot() : (await createTestFoundationProfileAdapter(sessionStorage).load()).published;
-      if (template) {
-        const { html, css } = renderTemplate(template);
-        const style = document.createElement('style');
-        style.textContent = renderBusinessFoundation(profile) + css;
-        document.head.append(style);
+      const part = example ? drawTemplate(headerTemplateTestSnapshot()) : publishedTestPart(sessionStorage, asked.get('template') ?? 'header');
+      const foundation = example ? drawBusinessFoundation(businessColoursTestSnapshot()) : publishedTestFoundation(sessionStorage);
+      if (part) {
+        const { html, css } = writeWebsitePart(part);
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync((foundation ? writeWebsiteFoundation(foundation) : '') + css);
+        document.adoptedStyleSheets = [sheet];
         document.body.insertAdjacentHTML('afterbegin', html);
       } else document.body.textContent = 'Nothing is published yet.';
     </script>

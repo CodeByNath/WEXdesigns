@@ -13,7 +13,10 @@ import {
   WexFoundationProfileLoadResultSchema,
   WexFoundationProfileReceiptSchema,
   WexFoundationProfileSchema,
+  WEX_WEBSITE_FOUNDATION_SCHEMA,
+  WexWebsiteFoundationStateSchema,
 } from '@weerax/schemas';
+import { foundationForWebsite } from './website/website-version.js';
 
 /** @typedef {import('@weerax/schemas').WexFoundationColourName} ColourName */
 /** @typedef {import('@weerax/schemas').WexFoundationProfileAdapter} FoundationProfileAdapter */
@@ -65,6 +68,9 @@ export function createFoundationProfileStore(adapter) {
   /** Those that are version 2 where they are kept: the host refuses an older version over one. @type {Set<Map<RecordKey, RecordValue>>} */
   const second = new Set();
 
+  /** What is published is not on the website as this Studio makes it, so it may be published again unchanged (ADR 0051). */
+  let republish = false;
+
   /** @param {Map<RecordKey, RecordValue>} map @param {Map<RecordKey, RecordValue>} baseline what the host confirmed that it is written over */
   const record = (map, baseline) => {
     const colours = /** @type {Record<string, RecordValue>} */ ({});
@@ -105,11 +111,25 @@ export function createFoundationProfileStore(adapter) {
    * @param {number} [at] */
   const commit = (name, before, at = (changes += 1)) => { if (!same(held(name), before)) steps.set(name, [...(steps.get(name) ?? []), { before, at }]); };
 
+  /** Whether the host takes a website version and has none, or an older one. Not known is no. @param {FoundationProfileAdapter} from */
+  const lacksWebsite = async (from) => {
+    if (typeof from.website !== 'function') return false;
+    try {
+      return WexWebsiteFoundationStateSchema.parse(await from.website())?.contract !== WEX_WEBSITE_FOUNDATION_SCHEMA;
+    } catch {
+      return false;
+    }
+  };
+
+  /** Publishes the profile, with its website version where the host takes one. @param {FoundationProfileAdapter} to @param {Profile} written */
+  const publishProfile = async (to, written) => (typeof to.website === 'function' ? to.publish(written, await foundationForWebsite(written)) : to.publish(written));
+
   /** Reads the business profile once; false when it could not be read. A failed read is retried. */
   function load() {
     if (!adapter) return Promise.resolve(true);
-    loading ??= Promise.resolve().then(() => adapter.load()).then((result) => {
+    loading ??= Promise.resolve().then(() => Promise.all([adapter.load(), lacksWebsite(adapter)])).then(([result, lacks]) => {
       const loaded = WexFoundationProfileLoadResultSchema.parse(result);
+      republish = lacks && loaded.published !== null;
       for (const [map, source] of /** @type {const} */ ([[saved, loaded.profile], [published, loaded.published]])) {
         for (const [name, hex] of /** @type {Array<[ColourName, string]>} */ (Object.entries(source?.colours ?? {}))) map.set(name, hex);
         for (const added of source?.custom ?? []) map.set(swatchKey(added.id), added);
@@ -137,17 +157,19 @@ export function createFoundationProfileStore(adapter) {
     // Never write over a profile that could not be read.
     if (!await load()) return 'failed';
     const changed = differing();
-    if (!changed.length) return 'unchanged';
+    const again = action === 'publish' && republish;
+    if (!changed.length && !again) return 'unchanged';
     const draft = new Map(baseline);
     for (const [name, next] of changed) put(draft, name, next);
     const written = record(draft, baseline);
     try {
-      if (!WexFoundationProfileReceiptSchema.safeParse(await adapter[action](written)).success) return 'failed';
+      if (!WexFoundationProfileReceiptSchema.safeParse(await (action === 'save' ? adapter.save(written) : publishProfile(adapter, written))).success) return 'failed';
     } catch {
       return 'failed';
     }
     for (const [name, next] of changed) put(baseline, name, next);
     if (written.schema === WEX_FOUNDATION_PROFILE_SETTINGS_SCHEMA) second.add(baseline);
+    if (action === 'publish') republish = false;
     return done;
   }
 
@@ -180,7 +202,7 @@ export function createFoundationProfileStore(adapter) {
     /** Differs from what was last saved. @param {RecordKey} name */
     isDirty: (name) => !same(held(name), saved.get(name) ?? null),
     /** Differs from what was last published, and a host can publish it. @param {RecordKey} name */
-    isPublishable: (name) => adapter !== null && !same(held(name), published.get(name) ?? null),
+    isPublishable: (name) => adapter !== null && (republish || !same(held(name), published.get(name) ?? null)),
     /** @param {RecordKey} name */
     undo(name) {
       const history = steps.get(name);
