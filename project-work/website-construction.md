@@ -1,6 +1,6 @@
 # Website construction
 
-Status: BUILDER ACTION REQUIRED
+Status: WAITING FOR QSD
 Phase: 1B — Foundation editors, and the settings in the Editor and website CSS
 Branch: `foundation-settings`, from `main` `68032936cade81e41219c0b2b37bffdb9c024836`
 Builder: BUILDER
@@ -81,7 +81,17 @@ A missing token or value; a profile QSD would refuse; an Editor and website diff
 - Style sets, then linked instances. Each needs its own storage contract; neither may be assumed to be stored by QSD today.
 - Retained Studio releases are 734 MB of about 1 GB on GitHub Pages; a retention decision is needed before many more releases.
 
+## Phase 1B: built, on `foundation-settings` at `7cad8bf417e082cb06279ecb2a3e24ccc46decdc`
+
+- Store: a target's settings are one record; the targets of an open editor are written in one write (`78629235`).
+- Shared rows, sections and Break Points in modules of their own (`24b17715`).
+- One reading of the settings for the Editor and the website CSS (`65facf7d`).
+- The twelve sizes, Paddings and Gaps open their settings in the Modal Editor (`7cad8bf4`).
+- Checks: web-runtime 360/360, types, website CSS current, 45 of 45 check tasks. In the fixture: Save, Publish, Reset, Undo, reload;
+  Editor Preview and website page the same for the test Header and 4 random templates on 3 devices, with and without a profile.
+- Not proven: anything on QSD staging. Content Width, Border and the typeface stay unconnected.
+
 ## Next action
 
-BUILDER: Phase 1B on `foundation-settings`. It stays off `main`, so no other Studio release carries it, until QSD confirms.
-QSD follow-up: the contract and fixtures are in the Chat Handover, fixed at the 1A commit.
+QSD BUILDER: accept version 2 by the contract in the Chat Handover and report the result.
+BUILDER, after QSD confirms: merge `foundation-settings` into `main` and make the Studio release. No routine review.
