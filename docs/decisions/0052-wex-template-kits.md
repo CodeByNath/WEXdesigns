@@ -1,0 +1,123 @@
+# 0052: WEX Template Kits
+
+## Status
+
+Proposed — 27 December 2026, at the Owner's request. Nothing here is built or authorised to be built. It would extend
+[ADR 0047](0047-wex-template-configuration.md), [ADR 0049](0049-wex-reusable-compositions.md) and
+[ADR 0051](0051-wex-website-delivery.md); all three stay as they are until the Owner accepts it.
+
+## In short
+
+A whole website is built once in WEX, with placeholders, and kept there as a **kit**. A business's site takes a copy of the kit,
+fills the placeholders with its own words, pictures and data, and publishes. The next business starts from the same kit.
+
+## Context
+
+- The Owner's aim: build many websites quickly from one system, first for scuba diving, then for example for a dancing teacher.
+- WEX makes templates but keeps none. The host stores them, for one business (ADR 0047). A copy can be made only within that business.
+- WEX has no server and no database. It publishes files on GitHub Pages, and anyone who has their address can read them.
+- A Text or an Image holds only what was typed or chosen in the template. Nothing in a template can come from a page or a service yet,
+  and there is no element that repeats and none for video.
+
+## Two kinds of placeholder
+
+This is the most important choice in the plan, as it decides where a business's work is stored.
+
+| | Fill in once | Data field |
+| --- | --- | --- |
+| For | What is on the site once: the Header, the Footer, the home page's heading | What each page or service has: its title, main photo, price |
+| In the kit | An example, marked as one | A plain name, such as `title` or `main-photo`, with an example |
+| Filled by | Clicking it in the Editor and typing, or choosing from the business's media | The page or service that is shown |
+| Stored in | The business's own template | The host's own storage: a page's in its page, a custom post's in its post |
+| One template serves | One place | Every page or service of that kind |
+
+## Decision proposed
+
+1. **A kit is a set of existing records.** `wex-template-kit@1` holds a name, a version, its templates, optionally a Foundation, and a list of
+   the fields it uses. Header, Footer, page and component stay the templates of ADR 0047, made in the same Editor. There is no kit builder.
+2. **WEX keeps the masters as files.** A kit is a file in this repository, with its history. It is published like a Studio release: a version
+   never changes, and its digest is checked by who takes it.
+3. **Built in a WEX workspace.** The Studio, run on the Owner's computer, saves into the kit's files instead of a business's storage. No server is
+   needed. A kit is published only at the Owner's word.
+4. **A business gets a copy.** Every template and element gets a new identity (ADR 0049). A later change to the master never reaches a
+   business by itself. The site keeps a note of the kit and version each template came from.
+5. **It arrives as drafts.** The Studio on the business's site lists the kits, shows one and adds it through the host's own `save`. Nothing is
+   published by it, so visitors see no change.
+6. **It never writes over work.** Where the business has saved something already, such as its Header, the kit's one is added beside it under the
+   kit's name. The kit's Foundation is used only where the business has saved none. If adding stops half way, what was added stays as drafts,
+   and trying again adds only what is missing.
+7. **Names, not storage.** A data field names what it wants and its type: words, picture, link, number, date or list. The host connects each name
+   to its own storage. WEX never knows a table, a post type or an address, so the same kit works for scuba and for dance.
+8. **The host reads and checks.** On the website the host finds the value, checks who may see it, escapes it and writes it, as safeguard 4 of ADR
+   0051 has it. WEX decides how it looks. In the Editor the host gives values to show; with none, the example is shown.
+9. **An example is never public.** What was not filled in is left out of the published website. Publish says how many are left and where.
+10. **Nothing private in a kit.** Publishing one is refused if it has a business's own web, email or telephone address, a picture from a business's
+    media, or a colour its Foundation does not have. Example pictures are a neutral shape drawn by WEX, so there are no photo rights to clear.
+11. **Services stay as they are.** A service's content is still edited in its locked Drawer. A template only shows it.
+
+## Options
+
+| | Where kits are kept | Verdict |
+| --- | --- | --- |
+| A | Files in WEX, published with a version | **Proposed**: no server, history and going back are there already |
+| B | A WEX server with accounts and a database | Later, if kits must be private or sold: something new to run, secure and pay for |
+| C | One business's site is the master, exported to others | No: mixes a business's private content with the product, and ties all to one site |
+
+| | How a business uses a kit | Verdict |
+| --- | --- | --- |
+| A | Its own copy | **Proposed** |
+| B | Linked to the master | No: one change in WEX could alter many live websites |
+
+## What changes
+
+| WEX | Host |
+| --- | --- |
+| The kit contract, its checks and test cases | The first kits need nothing new: they come through `save` and `list` |
+| The workspace, and the list of kits in the Studio | A place for the note of which kit a template came from |
+| Marks for examples: a new template version, `@3` | Reads `@3` before any Studio writes it |
+| Data fields, and an element that repeats for a list | Connects names to its pages and posts, and gives their values |
+| A new website version that can hold a field | Checks, fills in, escapes and caches it |
+| A Video element, from an approved design | Media storage, as now for pictures |
+
+The order for a new version is always the same: the host learns to read it, then the Studio writes it.
+
+## Order
+
+Each step is useful by itself and is a release of its own, at the Owner's word.
+
+| Step | What | Finished when |
+| --- | --- | --- |
+| 0 | Close the Header proof of ADR 0051 | A real Header saved and published on staging is seen by a visitor |
+| 1 | Kits: contract, workspace, publishing, adding to a site | A small kit, a Header, a Footer and one page, is built in WEX and arrives on staging as drafts |
+| 2 | Examples to fill in | They are found, filled from the business's own media, and never public |
+| 3 | Data fields for pages | One page template shows two different pages |
+| 4 | Lists and custom posts | One template shows every service, and a grid shows them all |
+| 5 | Video, then the full scuba kit | The scuba website is built from the kit |
+| 6 | The second business | A dance kit made from a copy of the scuba one, without new code |
+
+Step 3 needs the host's page work, queued as Managed WordPress Pages. In step 1 the pages are templates only: the kit creates no
+page on the website. Step 6 is the real test of the idea: if it needs new code, the names or the kit were too much about scuba.
+
+## Risks
+
+- **Too much at once.** Fields, lists and pages touch both systems. Hence the small steps; steps 1 and 2 have value without them.
+- **Names that do not fit the next business.** Names say what a thing is (`title`, `main-photo`), never what it is about (`dive-site`).
+- **Fields and private data.** A hidden page's values must not show through a list, a search or an old cached page. That is the host's check,
+  and it needs test cases before step 3 is released.
+- **Space.** Retained Studio releases are 742 MB of about 1 GB on GitHub Pages. Kits are text and small, but what to do about the
+  limit must be decided before many more releases.
+
+## For the Owner to decide
+
+1. **Copies.** Each business gets its own copy, and a changed master never changes a live website. Proposed: yes.
+2. **What was not filled in.** Left out of the website, with Publish saying so; or Publish refused until all is filled. Proposed: left out.
+3. **Who can read kits.** The repository and GitHub Pages are both public: anyone with the address could take the design, though no business content is
+   in it. Proposed: accept that for the first kits, and choose a server when kits are to be sold or kept private.
+
+## Not decided
+
+- How a business is offered a newer version of a kit, and compares it with what it changed.
+- Selling, licences, and accounts for others who make kits.
+- Names and types of the first fields; they are agreed with the host before step 3.
+- How all of it looks. Each screen comes from the Owner's design or from existing WEX components.
+- Display conditions, menus made from the site's pages, forms, and production.
