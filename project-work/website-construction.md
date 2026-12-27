@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner tries Display Conditions in the WEX Studio and says Release now; then QSD builds its part
+Status: WAITING — QSD builds its part of Display Conditions; the Owner builds the main Header in the WEX Studio
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -211,14 +211,15 @@ Released on the Owner's word: source `61a79d0ee2101d92d9366db3c1d92811b81f6d5f`,
 52099620120 passed, live pointer and manifest verified. Staging's Studio and test page both use it. Not proven there yet: a newer version arriving,
 as the kit still holds the version QSD has. QSD needs no change.
 
-## Display conditions, 27 December 2026 (built, not released)
+## Display conditions, 27 December 2026 (released, pointer 522)
 
 Owner-directed after the Owner's page editor reference, for Header and Footer: ADR 0053. The first Publish asks where it is shown; later it is changed from the
 menu beside Publish and from the card. It is in the Editor's sidebar, not in a window (the Owner's correction). Under Header and Footer each template is a
 row with its state, author, date and Instances, as the reference; the first card still makes a new one.
 Kept beside the template, so newer versions from WEX still arrive. 396/396 runtime tests, the schema tests and the type-check pass; seen in the local fixture on
 desktop and mobile, with a refusing host and with one that has no conditions, which stays exactly as it is today.
-Local commit on `website-delivery`, not on `main`.
+Released on the Owner's word: source `c1193ac1849b967bcf86c6e6c4c1748b2396328c`, publication `14e89f14dc043c3a063c34ab37ca5f9a564ce7d8`, GitHub run
+52102234410 passed, live pointer and manifest verified. Retained releases measure 749 MB of about 1 GB.
 
 QSD's part: `docs/integration/qsd-display-conditions.md`. Until QSD adds it, QSD's Studio shows none of this. The website's present header and footer stay until the
 Owner says otherwise. Not built: Single Post and Loop Item of the reference, which need data fields (ADR 0052).
