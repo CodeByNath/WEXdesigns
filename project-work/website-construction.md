@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner looks at the draft main Header in its brand colours and says whether the four colours are right; QSD builds its part of Display Conditions
+Status: WAITING — the four brand colours are confirmed and ready to send; the main Header is a draft; a release waits for the Owner's word; QSD builds its part of Display Conditions
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
@@ -222,7 +222,7 @@ menu that opens on mobile; until then the entries wrap under the logo. A Div has
 ## Brand colours, 27 December 2026 (local, not released)
 
 Owner-directed: Navy `#03154b`, Pink `#ff2781`, Yellow `#ffc30f`, Teal `#038793`, estimated from the two designs, are added colours of the kit's Foundation; no root colour
-changed. They are saved, not published, until the Owner confirms them or gives the exact codes. The draft Header uses Navy and Pink. White on this pink has a contrast
+changed. The Owner confirmed them; they are published in the kit (local commit `109df754c7ba80da43fede37e9ec6c11a9f14c43`), so the next Studio release sends them. The draft Header uses Navy and Pink. White on this pink has a contrast
 of 3.58, below the 4.5 for small text.
 ADR 0054: a Studio release now sends the kit's published added colours, as drafts in QSD's Foundation; saving or publishing a template there stores the ones it uses
 first. What QSD changed wins. QSD needs no change. Not sent yet: changed base and system colours, type and spacing settings. WEX has one font only.
