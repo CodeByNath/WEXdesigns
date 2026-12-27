@@ -13,3 +13,9 @@ export const KIT_VERSIONS = {};
 
 /** Where WEX suggests to show them, by template (ADR 0053). @type {Readonly<Record<string, readonly import('@weerax/schemas').WexTemplateCondition[]>>} */
 export const KIT_CONDITIONS = {};
+
+/** The colours the kit adds to the Foundation, and every version of each WEX has published, by its id (ADR 0054). They change no root colour.
+ * @type {readonly import('@weerax/schemas').WexFoundationCustomSwatch[]} */
+export const KIT_COLOURS = [];
+/** @type {Readonly<Record<string, readonly import('@weerax/schemas').WexFoundationCustomSwatch[]>>} */
+export const KIT_COLOUR_VERSIONS = {};

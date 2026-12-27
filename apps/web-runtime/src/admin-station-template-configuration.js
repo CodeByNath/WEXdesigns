@@ -14,6 +14,7 @@ import { holdsImage, imageValue, storableImage, TEMPLATE_IMAGE } from './admin-s
 import { holdsLink, storableLink, TEMPLATE_LINK } from './admin-station-template-link.js';
 import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
 import { KIT_TEMPLATES, KIT_VERSIONS } from './admin-station-template-kit.js';
+import { keepSentColours } from './admin-station-template-sent-colours.js';
 import { isEarlierVersion, sameTemplate } from './admin-station-template-versions.js';
 import { lacksPart, publishTemplate } from './admin-station-website-parts.js';
 
@@ -129,8 +130,10 @@ export function isTemplateAdapter(value) {
 
 /** One open template and what the host last confirmed of it. `sent` is the one WEX sent under this identity, a draft shown where the host has
  * none, or has one of WEX's `versions` before it and nothing of the business's own, and stored only by Save or Publish (ADR 0052).
- * @param {Element} editor @param {TemplateAdapter | null} adapter @param {Template | null} [sent] @param {readonly string[]} [versions] */
-export function createTemplateStore(editor, adapter, sent = null, versions = []) {
+ * `keepColours` stores what the template needs before it, false when it could not (ADR 0054).
+ * @param {Element} editor @param {TemplateAdapter | null} adapter @param {Template | null} [sent] @param {readonly string[]} [versions]
+ * @param {(action: 'save' | 'publish', template: Template) => Promise<boolean>} [keepColours] */
+export function createTemplateStore(editor, adapter, sent = null, versions = [], keepColours = async () => true) {
   /** As it opens with nothing stored. */
   const blank = readTemplate(editor);
   const called = editor.getAttribute('data-admin-template-name') ?? '';
@@ -215,6 +218,7 @@ export function createTemplateStore(editor, adapter, sent = null, versions = [])
         // Never write over a template that could not be read, or that is not the one shown.
         if (!await load()) return { ok: false, error: 'not-loaded' };
         const template = readTemplate(editor);
+        if (!await keepColours(action, template)) return { ok: false, error: 'persistence-failed' };
         const receipt = await write('save', template);
         return { ok: true, template, receipt: action === 'publish' ? await write('publish', template) : receipt };
       } catch {
@@ -258,7 +262,8 @@ export function setTemplateAdapter(shell, adapter) {
 export function openTemplateStore(shell, editor) {
   if (!templateWrappersIn(editor).length) return null;
   const id = editor.getAttribute('data-template-id') ?? '';
-  const store = createTemplateStore(editor, adapters.get(shell) ?? null, KIT_TEMPLATES.find((template) => template.id === id) ?? null, KIT_VERSIONS[id]);
+  const store = createTemplateStore(editor, adapters.get(shell) ?? null, KIT_TEMPLATES.find((template) => template.id === id) ?? null, KIT_VERSIONS[id],
+    (action, template) => keepSentColours(shell, action, template));
   stores.set(editor, store);
   return store;
 }

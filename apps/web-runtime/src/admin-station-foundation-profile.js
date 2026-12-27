@@ -5,7 +5,8 @@
  * reload. Each colour, each added swatch and each target's settings is its own record: it has its own undo steps, and Save and
  * Publish write only the records asked for over what was last confirmed. A step is what the record held before; null
  * is the WEX value, or no swatch. A profile is written as version 1 until it has settings, and one that was version 2 stays it. Settings
- * this Studio does not know are written back as they were read.
+ * this Studio does not know are written back as they were read. A swatch WEX sent (ADR 0054) is a draft: shown where the business has none of that id,
+ * or an earlier one of WEX's untouched, and stored only when it, or a template that uses it, is saved or published.
  */
 import {
   WEX_FOUNDATION_PROFILE_SCHEMA,
@@ -16,6 +17,7 @@ import {
   WEX_WEBSITE_FOUNDATION_SCHEMA,
   WexWebsiteFoundationStateSchema,
 } from '@weerax/schemas';
+import { KIT_COLOUR_VERSIONS, KIT_COLOURS } from './admin-station-template-kit.js';
 import { foundationForWebsite } from './website/website-version.js';
 
 /** @typedef {import('@weerax/schemas').WexFoundationColourName} ColourName */
@@ -52,8 +54,18 @@ const textOf = (value) => (typeof value === 'object' && value !== null
 /** @param {RecordValue | null} a @param {RecordValue | null} b */
 const same = (a, b) => textOf(a) === textOf(b);
 
-/** @param {FoundationProfileAdapter | null} adapter */
-export function createFoundationProfileStore(adapter) {
+/** @param {FoundationProfileAdapter | null} adapter @param {readonly CustomSwatch[]} [kit] the swatches WEX sent
+ * @param {Readonly<Record<string, readonly CustomSwatch[]>>} [versions] every version of them */
+export function createFoundationProfileStore(adapter, kit = KIT_COLOURS, versions = KIT_COLOUR_VERSIONS) {
+  /** @type {Map<RecordKey, CustomSwatch>} */
+  const sent = new Map((adapter ? kit : []).map((added) => [swatchKey(added.id), added]));
+  /** Those of them that are shown and not stored yet. @type {Map<RecordKey, CustomSwatch>} */
+  const drafts = new Map();
+  /** Whether it is one WEX sent before, and nothing of the business's own. @param {RecordKey} name @param {RecordValue} own */
+  const isEarlier = (name, own) => {
+    const newest = sent.get(name);
+    return Boolean(newest && !same(own, newest) && versions[newest.id]?.some((version) => same(own, version)));
+  };
   /** @type {Map<RecordKey, RecordValue>} */
   const records = new Map();
   /** What each record held before its changes, and which change of the page it was. @type {Map<RecordKey, Array<{ before: RecordValue | null, at: number }>>} */
@@ -139,6 +151,12 @@ export function createFoundationProfileStore(adapter) {
       }
       // A record already changed here keeps the newer value.
       for (const [name, stored] of saved) { if (!steps.has(name)) records.set(name, stored); }
+      for (const [name, added] of sent) {
+        const own = saved.get(name) ?? published.get(name);
+        if (own && !isEarlier(name, own)) continue;
+        drafts.set(name, added);
+        if (!steps.has(name)) records.set(name, added);
+      }
       return true;
     }).catch(() => { loading = null; return false; });
     return loading;
@@ -167,7 +185,7 @@ export function createFoundationProfileStore(adapter) {
     } catch {
       return 'failed';
     }
-    for (const [name, next] of changed) put(baseline, name, next);
+    for (const [name, next] of changed) { put(baseline, name, next); if (action === 'save') drafts.delete(name); }
     if (written.schema === WEX_FOUNDATION_PROFILE_SETTINGS_SCHEMA) second.add(baseline);
     if (action === 'publish') republish = false;
     return done;
@@ -198,7 +216,7 @@ export function createFoundationProfileStore(adapter) {
      * @param {RecordKey} name */
     lastStep: (name) => steps.get(name)?.at(-1)?.at ?? 0,
     /** Is still there after a reload; without a host every record lasts as long as the page. @param {RecordKey} name */
-    isKept: (name) => adapter === null || saved.has(name),
+    isKept: (name) => adapter === null || saved.has(name) || drafts.has(name),
     /** Differs from what was last saved. @param {RecordKey} name */
     isDirty: (name) => !same(held(name), saved.get(name) ?? null),
     /** Differs from what was last published, and a host can publish it. @param {RecordKey} name */
@@ -208,9 +226,9 @@ export function createFoundationProfileStore(adapter) {
       const history = steps.get(name);
       if (history?.length) preview(name, history.pop()?.before ?? null);
     },
-    /** Back to what was last saved; with nothing saved, the WEX value, or no swatch. @param {RecordKey} name */
+    /** Back to what was last saved, or sent; with neither, the WEX value, or no swatch. @param {RecordKey} name */
     discard(name) {
-      preview(name, saved.get(name) ?? null);
+      preview(name, drafts.get(name) ?? saved.get(name) ?? null);
       steps.delete(name);
     },
     /**
@@ -232,6 +250,23 @@ export function createFoundationProfileStore(adapter) {
     reset(...names) {
       changes += 1;
       for (const name of names) { const before = held(name); preview(name, null); commit(name, before, changes); }
+    },
+    /** Stores those of the records that WEX sent and the business does not have yet; `publish` publishes them too. What the business changed in
+     * one stays unsaved, and what is its own is left alone. False when the host did not confirm it.
+     * @param {'save' | 'publish'} action @param {RecordKey[]} names @returns {Promise<boolean>} */
+    async takeIn(action, names) {
+      const given = names.filter((name) => sent.has(name));
+      if (!given.length) return true;
+      return queued(async () => {
+        if (!await load()) return false;
+        /** @param {'save' | 'publish'} step @param {Map<RecordKey, RecordValue>} from @param {RecordKey[]} which */
+        const write = async (step, from, which) => !which.length || await persist(step, which.map((name) => [name, from.get(name) ?? null])) !== 'failed';
+        if (!await write('save', drafts, given.filter((name) => drafts.has(name)))) return false;
+        return action === 'save' || write('publish', saved, given.filter((name) => {
+          const [own, live] = [saved.get(name), published.get(name)];
+          return own && (!live || (isEarlier(name, live) && same(own, sent.get(name) ?? null)));
+        }));
+      });
     },
     /** @param {RecordKey[]} names */
     save(...names) { const asked = current(names); return queued(() => persist('save', asked)); },

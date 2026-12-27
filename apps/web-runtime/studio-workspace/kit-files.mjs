@@ -10,6 +10,9 @@ export const KIT_PATH = '/__wex-kit';
 const MAX_BYTES = 1024 * 1024;
 const STATES = ['saved', 'published'];
 
+/** Whether these versions of an added colour have this one. @param {ReadonlyArray<Record<string, string>> | undefined} versions @param {Record<string, string>} added */
+export const hasColour = (versions, added) => Boolean(versions?.some((version) => ['id', 'group', 'name', 'value'].every((key) => version[key] === added[key])));
+
 /** A refused request. */
 class Refused extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -17,7 +20,8 @@ class Refused extends Error {
 
 /** The records of one kit, each a file: `templates/<id>.<state>.json` and `foundation.<state>.json`. `versions/<id>.json` has the digest of every
  * version ever published, so that a website still on one of them is known to have changed nothing. It is kept when the template is deleted.
- * `conditions/<id>.json` is where it is shown (ADR 0053). @param {string} folder */
+ * `conditions/<id>.json` is where it is shown (ADR 0053). `versions/foundation.colours.json` has every published version of each added colour (ADR 0054);
+ * no template's id has a dot. @param {string} folder */
 export function createKitFiles(folder) {
   const templates = join(folder, 'templates');
   let revision = 0;
@@ -32,6 +36,7 @@ export function createKitFiles(folder) {
   const file = (id, state) => join(templates, `${idOf(id)}.${stateOf(state)}.json`);
   const foundation = (state) => join(folder, `foundation.${stateOf(state)}.json`);
   const history = (id) => join(folder, 'versions', `${idOf(id)}.json`);
+  const colourHistory = join(folder, 'versions', 'foundation.colours.json');
   const shownIn = join(folder, 'conditions');
   const place = (id) => join(shownIn, `${idOf(id)}.json`);
   const missing = (error) => { if (error.code !== 'ENOENT') throw error; return null; };
@@ -107,7 +112,20 @@ export function createKitFiles(folder) {
       return { persisted: true, revision };
     },
     loadFoundation: async () => ({ saved: await read(foundation('saved')), published: await read(foundation('published')) }),
-    writeFoundation: (state, record) => write(foundation(state), checked(WexFoundationProfileSchema, record)),
+    publishedFoundation: async () => {
+      const record = await read(foundation('published'));
+      return record && checked(WexFoundationProfileSchema, record);
+    },
+    colourVersions: async () => await read(colourHistory) ?? {},
+    writeFoundation: async (state, record) => {
+      const profile = checked(WexFoundationProfileSchema, record);
+      if (state === 'published' && profile.custom?.length) {
+        const versions = await read(colourHistory) ?? {};
+        for (const added of profile.custom) if (!hasColour(versions[added.id], added)) versions[added.id] = [...versions[added.id] ?? [], added];
+        await write(colourHistory, versions);
+      }
+      return write(foundation(state), profile);
+    },
   };
 }
 

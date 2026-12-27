@@ -113,12 +113,12 @@ test('a build sends what is published in the WEX Studio, checked, and nothing th
   assert.deepEqual(await kitTemplates(folder), [template()]);
   const plugin = kitPlugin(folder);
   assert.equal(await plugin.load('/x/src/other.js'), null);
-  assert.equal(await plugin.load('/x/src/admin-station-template-kit.js'), `export const KIT_TEMPLATES = ${JSON.stringify([template()])};\nexport const KIT_VERSIONS = ${JSON.stringify({ [ID]: [await templateDigest(template())] })};\nexport const KIT_CONDITIONS = {};\n`);
+  assert.equal(await plugin.load('/x/src/admin-station-template-kit.js'), `export const KIT_TEMPLATES = ${JSON.stringify([template()])};\nexport const KIT_VERSIONS = ${JSON.stringify({ [ID]: [await templateDigest(template())] })};\nexport const KIT_CONDITIONS = {};\nexport const KIT_COLOURS = [];\nexport const KIT_COLOUR_VERSIONS = {};\n`);
   // The source itself has none.
   assert.deepEqual(KIT_TEMPLATES, []);
 
   await files.write(ID, 'published', template(ID, 'x', { desktop: { 'text-color': 'added-reef' } }));
-  await assert.rejects(kitTemplates(folder), /added in the WEX Studio/);
+  await assert.rejects(kitTemplates(folder), /not published in the WEX Studio's Foundation/);
   await files.write(ID, 'published', template(ID, 'x', { desktop: { 'text-color': 'no-such' } }));
   await assert.rejects(kitTemplates(folder), /not registered/);
   await writeFile(join(folder, `templates/${ID}.published.json`), JSON.stringify(template('header')));

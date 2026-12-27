@@ -3,6 +3,7 @@ import { elementRegistration } from './admin-station-element-registration.js';
 import { buildElement, createElementFrom, readElement, templateAdapterFor } from './admin-station-template-configuration.js';
 import { createTemplateElementId, createTemplateWrapper, isMainWrapper } from './admin-station-template-elements.js';
 import { KIT_TEMPLATES, KIT_VERSIONS } from './admin-station-template-kit.js';
+import { keepSentColours } from './admin-station-template-sent-colours.js';
 import { isEarlierVersion, sameTemplate } from './admin-station-template-versions.js';
 
 /**
@@ -129,7 +130,7 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
     },
     /** Saves a template that is new, or has a new name; false when the host did not confirm it, and then it is not in the list. @param {Template} template */
     async save(template) {
-      if (!adapter) return false;
+      if (!adapter || !await keepSentColours(shell, 'save', template)) return false;
       try {
         WexTemplateReceiptSchema.parse(await adapter.save(template));
       } catch {
