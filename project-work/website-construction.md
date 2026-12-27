@@ -1,6 +1,6 @@
 # Website construction
 
-Status: BUILDER ACTION REQUIRED — reader release live, QSD Studio adoption to be seen
+Status: BUILDER ACTION REQUIRED — reader release seen in QSD Studio; Phase 1B waits for the Owner's Release now
 Phase: 1B — Foundation editors, and the settings in the Editor and website CSS
 Branch: `foundation-settings`, from `main` `68032936cade81e41219c0b2b37bffdb9c024836`
 Builder: BUILDER
@@ -105,11 +105,12 @@ Checked again by the Builder on 27 December 2026:
 
 Owner said Release now for pointer 516 only. Source `68032936cade81e41219c0b2b37bffdb9c024836`, publish and `main`
 `55bdcb433ac3d199d3a9d8e179067748bc480581`. web-runtime 352/352, types, release and pointer checks pass; verify-live passed for the
-pointer and manifest. QSD adoption unverified: its Studio asks for sign-in. This release is the fallback for Phase 1B.
+pointer and manifest. QSD adoption verified: the signed-in Studio on staging runs release
+`68032936` (read from its page on 27 December 2026). This release is the fallback for Phase 1B.
 
 ## Next action
 
-1. OWNER: sign in to QSD Studio so that pointer 516 can be seen there.
+1. Done: pointer 516 seen in QSD Studio.
 2. BUILDER, on the Owner's next "Release now": bring `foundation-settings` up to date with `main` (it no longer fast-forwards, because of the publish
    commit), run the checks again, merge and release it.
 3. Then the public website delivery ADR.
