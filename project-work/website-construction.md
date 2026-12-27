@@ -1,8 +1,8 @@
 # Website construction
 
-Status: WAITING — Owner saves the plain Header on QSD staging, QSD checks, then Publish
-Phase: 2 — public website delivery, WEX side released as pointer 519
-Branch: `main` at `0c834436b9cd3cce23fcec363c70b8611d8950f9`
+Status: WAITING — Owner publishes the sent Header on QSD staging, or builds the real one in the WEX Studio
+Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
+Branch: `main` at `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`
 Builder: BUILDER
 Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
 Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
@@ -175,6 +175,19 @@ GitHub run 52087781910 passed, live pointer and manifest verified, web-runtime 3
 Seen on QSD staging: Studio loads 519; the Header editor opens; `website()` answers. The Owner's first Publish went into the card
 "QSD Audit Header 2026-12-27" (`header-el-244ag2iciu4ufga7`) and its website version is stored (`wex-website-part@1`). `/website-test/` said
 "Header: none shown" then; that it shows only the plain Header is assumed, for QSD to confirm. The plain Header and the Foundation are not saved yet.
+
+## Built in WEX, sent to QSD: pointer 520, 27 December 2026
+
+Owner's correction: the scuba website is built in the WEX Studio and sent to QSD; the Owner does not build in QSD's Studio. ADR 0052 (template
+kits) records it. Built: the WEX Studio workspace saves into `kits/scuba` (`pnpm --filter @weerax/web-runtime studio`,
+`http://localhost:5180/studio-workspace/`); a release carries what is **published** there, and QSD's Studio shows it as a draft, stored only when
+saved or published there. Each kind's first card always makes a new one. The rest of ADR 0052 is proposed.
+
+Released on "Release now": source `89641f4587ee15522a7c1f73a982c437bca47bd6`, publication `3f7b358caf9aedb82ba8caf393b6dabf85ac8ec9`, previous 519.
+383/383 runtime tests, types, releases and pointer checks pass; live pointer and manifest verified. Seen on QSD staging: Studio loads 520, and the
+Owner's Header ("Test 1", id `header`) is among the templates, not stored there yet. Not proven: publishing it there, and the test page.
+
+Not sent: the kit's Foundation. Next from the Owner: where a template is shown (every page or chosen ones), which needs a design and a contract with QSD.
 
 ## Queued successor — managed WordPress Pages
 
