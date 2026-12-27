@@ -26,7 +26,7 @@ test('the device switcher is flat, a line under the chosen device, from existing
 });
 
 test('the build shell takes the chosen device width from the Foundation Break Points, Desktop the Content Width', async () => {
-  const { breakPoints } = await import('../src/admin-station-foundation.js');
+  const { breakPoints } = await import('../src/admin-station-break-points.js');
   const width = (/** @type {string} */ name) => breakPoints.find(([, device]) => device === name)?.[2];
   assert.deepEqual([width('Tablet'), width('Mobile')], ['1024px', '767px']);
   assert.match(source, /show\(device === 'desktop' \? null : breakPoints\.find\(\(\[, name\]\) => name\.toLowerCase\(\) === device\)\?\.\[2\] \?\? null\);/);

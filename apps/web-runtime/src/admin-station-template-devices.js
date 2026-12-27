@@ -1,4 +1,4 @@
-import { breakPoints } from './admin-station-foundation.js';
+import { breakPoints } from './admin-station-break-points.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 
 /** The devices a template is edited for, widest first; Desktop is where every editor opens. */

@@ -1,6 +1,6 @@
 import { registeredSections } from './admin-station-element-registration.js';
 import { createChoiceButtons, createPropertyControl, createSizeField } from './admin-station-property-controls.js';
-import { createSystemIcon } from './admin-station-system-icons.js';
+import { createSection, namedRow, sectionDevices } from './admin-station-property-sections.js';
 import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
 import { templateElementType } from './admin-station-template-elements.js';
 import { endTyping, trackPropertyChange, trackTyping } from './admin-station-template-history.js';
@@ -28,18 +28,6 @@ function withAdded(property, added, value) {
   const choices = [...property.choices, ...added];
   if (value !== null && !choices.some(({ code }) => code === value)) choices.push({ code: value, name: 'Colour not found' });
   return { ...property, choices };
-}
-
-/** @param {Document} document @param {Property} property @param {string} name */
-function namedRow(document, property, name) {
-  const row = document.createElement('div');
-  row.className = 'wex-admin-template-property';
-  row.dataset.templateProperty = property.id;
-  const text = document.createElement('span');
-  text.className = 'wex-type-body-small-regular';
-  text.textContent = name;
-  row.append(text);
-  return { row, text };
 }
 
 /** A size's row. What is typed in one go is one step back, as a Text's words.
@@ -132,19 +120,6 @@ function hoverRows(document, label, normal, hover) {
   return [row, ...normal, ...hover];
 }
 
-/** The devices in a section's title, one switch with the top bar's (Owner-directed): the Editor track's icon buttons.
- * @param {Document} document @param {string} title @param {Devices} devices */
-function sectionDevices(document, title, devices) {
-  const choices = TEMPLATE_DEVICES.map(([code, icon, name]) => ({ code, icon, name }));
-  const track = createChoiceButtons(document, `${title} on device`, choices, devices.current(),
-    (device) => devices.choose(/** @type {TemplateDevice} */ (device)));
-  track.dataset.templateSectionDevices = title;
-  return track;
-}
-
-/** The sections left closed; they stay so when the Editor is drawn again. All start open. @type {Set<string>} */
-const closed = new Set();
-
 /** The sections the element has in one of its tabs. The devices stand in the title of those that follow them.
  * @param {Document} document @param {Element} field @param {Devices} devices
  * @param {import('./admin-station-element-registration.js').ElementTab} tab @param {ReadonlyArray<Choice>} added the
@@ -167,39 +142,4 @@ export function createTemplateProperties(document, field, devices, tab, added) {
     const all = index > 0 ? settings : content.length ? [...content, ...link, ...settings] : [...settings.slice(0, 1), ...link, ...settings.slice(1)];
     return createSection(document, title, all, properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined);
   });
-}
-
-/** A section opened and closed by its header, the Editor's accordion (Owner-directed). `end` stands at the end of its title.
- * @param {Document} document @param {string} title @param {HTMLElement[]} rows @param {HTMLElement} [end] */
-function createSection(document, title, rows, end) {
-  const section = document.createElement('div');
-  section.className = 'wex-admin-accordion wex-admin-template-section';
-  const header = document.createElement('button');
-  header.type = 'button';
-  header.className = 'wex-admin-accordion__header wex-type-navigation-small-semibold';
-  const head = document.createElement('div');
-  head.className = 'wex-admin-template-section__head';
-  head.append(header, ...(end ? [end] : []));
-  const name = document.createElement('span');
-  name.textContent = title;
-  const panel = document.createElement('div');
-  panel.className = 'wex-admin-accordion__panel wex-admin-template-properties';
-  panel.setAttribute('role', 'group');
-  panel.setAttribute('aria-label', title);
-  panel.append(...rows);
-  const draw = () => {
-    const open = !closed.has(title);
-    panel.hidden = !open;
-    header.setAttribute('aria-expanded', String(open));
-    header.replaceChildren(createSystemIcon(document, open ? 'chevron-down' : 'chevron-right'), name);
-  };
-  header.addEventListener('click', () => {
-    if (!closed.delete(title)) closed.add(title);
-    draw();
-  });
-  // The room around the header opens and closes it too, as in the accordion's other use.
-  section.addEventListener('click', (event) => { if (event.target === section || event.target === head) header.click(); });
-  draw();
-  section.append(head, panel);
-  return section;
 }
