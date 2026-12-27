@@ -6,22 +6,298 @@
     {
       "id": "el-q7nhg35zfy3ftwlg",
       "type": "div",
-      "settings": {},
+      "settings": {
+        "all": {
+          "tag": "header"
+        },
+        "desktop": {
+          "background": "dark",
+          "direction": "row",
+          "justify": "space-between",
+          "align": "center",
+          "wrap": "no-wrap",
+          "column-gap": "24",
+          "row-gap": "16",
+          "padding": "16"
+        },
+        "tablet": {
+          "wrap": "wrap"
+        }
+      },
       "children": [
         {
-          "id": "el-j3kbl5d4ghdjrq24",
-          "type": "text",
-          "content": {
-            "kind": "static",
-            "text": "Test 1"
-          },
+          "id": "el-vwhapak25w6rbqx2",
+          "type": "image",
+          "label": "Logo",
           "settings": {
             "desktop": {
-              "type": "title-large",
-              "text-color": "accent-light"
+              "image-width": "272px",
+              "image-height": "56px",
+              "fit": "contain",
+              "flex-size": "none"
+            },
+            "mobile": {
+              "image-width": "160px",
+              "image-height": "48px"
             }
           },
           "children": []
+        },
+        {
+          "id": "el-t7jpua6zqmkvrl46",
+          "type": "div",
+          "label": "Menu",
+          "settings": {
+            "all": {
+              "tag": "nav"
+            },
+            "desktop": {
+              "direction": "row",
+              "wrap": "wrap",
+              "justify": "center",
+              "align": "center",
+              "column-gap": "32",
+              "row-gap": "12",
+              "padding": "0",
+              "background": "dark"
+            },
+            "tablet": {
+              "order": "last",
+              "width": "full"
+            },
+            "mobile": {
+              "column-gap": "24"
+            }
+          },
+          "children": [
+            {
+              "id": "el-kvt7xbpefqzqrkz5",
+              "type": "div",
+              "label": "Try Scuba",
+              "settings": {
+                "desktop": {
+                  "direction": "row",
+                  "align": "center",
+                  "column-gap": "4",
+                  "padding": "0",
+                  "background": "dark"
+                }
+              },
+              "children": [
+                {
+                  "id": "el-ubip6i5qbsj6v6u5",
+                  "type": "text",
+                  "content": {
+                    "kind": "static",
+                    "text": "Try Scuba"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "navigation-small",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-odwdzirhrexfo3lr",
+                  "type": "icon",
+                  "settings": {
+                    "all": {
+                      "icon": "chevron-down"
+                    },
+                    "desktop": {
+                      "icon-size": "16px",
+                      "icon-color": "white"
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "el-ufpz5h3ooednpdbq",
+              "type": "text",
+              "content": {
+                "kind": "static",
+                "text": "Snorkel"
+              },
+              "settings": {
+                "desktop": {
+                  "type": "navigation-small",
+                  "text-color": "white"
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "el-zk2z3aif5aq5gpgf",
+              "type": "div",
+              "label": "Certified Dive",
+              "settings": {
+                "desktop": {
+                  "direction": "row",
+                  "align": "center",
+                  "column-gap": "4",
+                  "padding": "0",
+                  "background": "dark"
+                }
+              },
+              "children": [
+                {
+                  "id": "el-gfxiwzmwadeylz25",
+                  "type": "text",
+                  "content": {
+                    "kind": "static",
+                    "text": "Certified Dive"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "navigation-small",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-bdqem3g3eyzkpu2t",
+                  "type": "icon",
+                  "settings": {
+                    "all": {
+                      "icon": "chevron-down"
+                    },
+                    "desktop": {
+                      "icon-size": "16px",
+                      "icon-color": "white"
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "el-qtoocehudrczdmv2",
+              "type": "div",
+              "label": "PADI Courses",
+              "settings": {
+                "desktop": {
+                  "direction": "row",
+                  "align": "center",
+                  "column-gap": "4",
+                  "padding": "0",
+                  "background": "dark"
+                }
+              },
+              "children": [
+                {
+                  "id": "el-prdr4sfgvdqhltb6",
+                  "type": "text",
+                  "content": {
+                    "kind": "static",
+                    "text": "PADI Courses"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "navigation-small",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-fmkvanno6amnc6kv",
+                  "type": "icon",
+                  "settings": {
+                    "all": {
+                      "icon": "chevron-down"
+                    },
+                    "desktop": {
+                      "icon-size": "16px",
+                      "icon-color": "white"
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "el-ag6qd6ahrbrcsrzw",
+              "type": "text",
+              "content": {
+                "kind": "static",
+                "text": "Private Charters"
+              },
+              "settings": {
+                "desktop": {
+                  "type": "navigation-small",
+                  "text-color": "white"
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "el-tmxmdxlcav2axp4e",
+              "type": "text",
+              "content": {
+                "kind": "static",
+                "text": "Contact"
+              },
+              "settings": {
+                "desktop": {
+                  "type": "navigation-small",
+                  "text-color": "white"
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "el-xaidjfgdez3doi67",
+          "type": "div",
+          "label": "Book now",
+          "settings": {
+            "desktop": {
+              "background": "accent",
+              "radius": "default-8",
+              "direction": "row",
+              "align": "center",
+              "column-gap": "8",
+              "padding": "12",
+              "flex-size": "none"
+            }
+          },
+          "children": [
+            {
+              "id": "el-opwfg3gmcfczpaoq",
+              "type": "icon",
+              "settings": {
+                "all": {
+                  "icon": "calendar"
+                },
+                "desktop": {
+                  "icon-size": "20px",
+                  "icon-color": "white"
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "el-rxykktadamgxkziv",
+              "type": "text",
+              "content": {
+                "kind": "static",
+                "text": "BOOK NOW"
+              },
+              "settings": {
+                "desktop": {
+                  "type": "navigation-small",
+                  "text-color": "white"
+                }
+              },
+              "children": []
+            }
+          ]
         }
       ]
     }
