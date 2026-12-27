@@ -2,11 +2,12 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-26.
+- Last visited / updated: 2026-12-27.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
+- 2026-12-27: The cards view is flush, as the editor: no gap, border, radius or Modal handle (`admin-station-template-bar.css`, ADR 0043).
 - 2026-12-26: The cards' three dots and trash can work: `createTemplateCard` (`admin-station-template-card.js`), what they do is `cardWork` in
   `-editor.js`. Layers and cards share `createTemplateActions` (`-actions.js`). `remove` joins the host adapter (ADR 0047, 0049).
 - 2026-12-26: Every kind opens with one empty Main wrapper (no `BUILT_KINDS` any more), and the Templates tab lists by kind, the open one

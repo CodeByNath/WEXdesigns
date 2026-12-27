@@ -395,3 +395,9 @@ makes both fields rows of their own. Preview has none of this. No new token; `mo
 
 The Editor's tabs are Layers, Editor and Templates, with the pages in a dropdown inside Editor, above the layer dropdown; each section of the Templates modal lists its kinds under it, and a template may have
 several Main wrappers (Owner-directed, 26 December 2026): [ADR 0049](0049-wex-reusable-compositions.md).
+
+## Amendment, 27 December 2026: the cards view is flush
+
+Owner-directed. The cards view fills the Admin Body as a page, as the editor does: no gap, border or radius, and no
+Modal handle. This replaces "The cards view keeps its frame, radius and handle" of 24 December. Its header, sections and
+cards are unchanged, and so is every other Modal.

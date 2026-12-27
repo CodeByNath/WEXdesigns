@@ -1,19 +1,20 @@
 /* The template editor's flush frame, canvas and top bar (Owner-directed, 24 December 2026). */
 
-/* While a template is edited the Modal has no gap, border or radius, in every mode: the Sidebar, the canvas and the
- * Editor meet edge to edge. Its own handle has nothing to resize then, so it is hidden; the cards view keeps both. */
-.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] {
+/* Templates has no gap, border or radius, in every mode: the cards view fills the Admin Body as a page (Owner-directed, 27
+ * December 2026), and while a template is edited the Sidebar, the canvas and the Editor meet edge to edge. The Modal's own
+ * handle has nothing to resize then, so it is hidden. */
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface {
   inline-size: 100%;
   block-size: 100%;
   padding: 0;
 }
 
-.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] > .wex-admin-modal__frame {
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface > .wex-admin-modal__frame {
   border: 0;
   border-radius: 0;
 }
 
-.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface[data-admin-drawer-editing] > .wex-admin-shell__drawer-mode-control {
+.wex-admin-modal[data-admin-modal-owner="templates"] > .wex-admin-modal__surface > .wex-admin-shell__drawer-mode-control {
   display: none;
 }
 

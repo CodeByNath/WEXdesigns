@@ -43,11 +43,11 @@ test('the bar is the frame\'s first row, outside what scrolls, and the Editor ha
   assert.doesNotMatch(editorCss, /editor-footer/);
 });
 
-test('while a template is edited the frame is flush, its handle hidden and the canvas white on Desktop, grey on a device', () => {
+test('Templates is flush, its handle hidden, and while a template is edited the canvas is white on Desktop, grey on a device', () => {
   assert.match(editorCss, /@import "\.\/admin-station-template-bar\.css";/);
-  assert.match(css, /__surface\[data-admin-drawer-editing\] \{\s*inline-size: 100%;\s*block-size: 100%;\s*padding: 0;/);
-  assert.match(css, /> \.wex-admin-modal__frame \{\s*border: 0;\s*border-radius: 0;/);
-  assert.match(css, /> \.wex-admin-shell__drawer-mode-control \{\s*display: none;/);
+  assert.match(css, /> \.wex-admin-modal__surface \{\s*inline-size: 100%;\s*block-size: 100%;\s*padding: 0;/);
+  assert.match(css, /__surface > \.wex-admin-modal__frame \{\s*border: 0;\s*border-radius: 0;/);
+  assert.match(css, /__surface > \.wex-admin-shell__drawer-mode-control \{\s*display: none;/);
   assert.match(css, /\.wex-admin-template-main \{\s*background: var\(--wex-color-layer-01\);/);
   assert.match(css, /:has\(\[data-template-device="desktop"\]\) \.wex-admin-drawer-main\.wex-admin-template-main \{\s*background: var\(--wex-color-layer-02\);/);
   // The bar is the logo square's blue and shorter than the main Header, the logo square with it.
@@ -57,8 +57,8 @@ test('while a template is edited the frame is flush, its handle hidden and the c
   // The logo square is the bar's dark blue too, only while a template is edited.
   assert.match(css, /\[data-editor-active\]\) \.wex-admin-shell__brand \{\s*background: var\(--wex-color-background-accent-hover\);/);
   assert.match(css, /\[data-editor-active\]\) \{\s*--wex-admin-shell-header-size: var\(--wex-space-48\);/);
-  // Every flush rule is the editing view's only: the cards view keeps its frame.
-  assert.equal((css.match(/data-admin-modal-owner="templates"/g) ?? []).length, (css.match(/\[data-admin-drawer-editing\]/g) ?? []).length);
+  // The three flush rules are for the cards view too; every other rule is the editing view's only, and none is another Modal's.
+  assert.equal((css.match(/data-admin-modal-owner="templates"/g) ?? []).length, (css.match(/\[data-admin-drawer-editing\]/g) ?? []).length + 3);
   assert.doesNotMatch(css.replace(/@media \(max-width: 767px\)/g, ''), /\d(?:px|rem)\b|#[0-9a-f]{3,8}\b/i);
 });
 
