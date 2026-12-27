@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the new scuba Header is sent to QSD as a draft, pointer 525; QSD builds its part of Display Conditions, then of menus, before it can be published there
+Status: WAITING — the brief for QSD (Display Conditions, then menus) is written locally; the Owner's word puts it on `main`, then QSD builds from it
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `2c34f75a65bcffcd5b268443a19bb5bc16b638ed`
 Builder: BUILDER
@@ -244,6 +244,11 @@ The Owner approved ADR 0055 with the three proposals: a white panel with Navy wo
   WEX Studio (Include, Entire site, as it stood on screen) and pressed Publish, and told the Owner.
 - Release `wex-studio-v1-4490d404d0707f33db70afb2fd8f391cfcb0658a`, Deploy run 775 passed, pointer verified live. All release checks and tests passed before the push.
 - Seen on the staging Studio: the Header on its card, in Preview at Desktop and with the phone menu open, no console errors; nothing saved or published there.
+
+### Brief for QSD, 27 December 2026
+
+`docs/integration/qsd-brief-conditions-and-menus.md`, local commit `181a3d7a8f1be1158f26c7f325f4e2fcb4b3ef2f`, not pushed. One work order over the two contracts, pinned at `2c34f75a65bcffcd5b268443a19bb5bc16b638ed`: order,
+what the Studio refuses in an answer (tried against the schemas), what can break a menu on a WordPress page, tests, going back and the report. Documentation only; needs no Studio release.
 
 ## Brand colours, 27 December 2026 (released, pointer 524)
 
