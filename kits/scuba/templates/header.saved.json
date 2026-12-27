@@ -11,7 +11,7 @@
           "tag": "header"
         },
         "desktop": {
-          "background": "dark",
+          "background": "added-brand-navy",
           "direction": "row",
           "justify": "space-between",
           "align": "center",
@@ -59,7 +59,7 @@
               "column-gap": "32",
               "row-gap": "12",
               "padding": "0",
-              "background": "dark"
+              "background": "added-brand-navy"
             },
             "tablet": {
               "order": "last",
@@ -80,7 +80,7 @@
                   "align": "center",
                   "column-gap": "4",
                   "padding": "0",
-                  "background": "dark"
+                  "background": "added-brand-navy"
                 }
               },
               "children": [
@@ -140,7 +140,7 @@
                   "align": "center",
                   "column-gap": "4",
                   "padding": "0",
-                  "background": "dark"
+                  "background": "added-brand-navy"
                 }
               },
               "children": [
@@ -185,7 +185,7 @@
                   "align": "center",
                   "column-gap": "4",
                   "padding": "0",
-                  "background": "dark"
+                  "background": "added-brand-navy"
                 }
               },
               "children": [
@@ -258,7 +258,7 @@
           "label": "Book now",
           "settings": {
             "desktop": {
-              "background": "accent",
+              "background": "added-brand-pink",
               "radius": "default-8",
               "direction": "row",
               "align": "center",
