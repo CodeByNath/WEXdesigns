@@ -8,7 +8,11 @@
       "type": "div",
       "settings": {
         "all": {
-          "tag": "header"
+          "tag": "header",
+          "scroll-stay": "on",
+          "scroll-shrink": "on",
+          "scroll-bottom": "on",
+          "scroll-hide": "on"
         },
         "desktop": {
           "background": "added-brand-navy",
@@ -18,7 +22,10 @@
           "wrap": "no-wrap",
           "column-gap": "24",
           "row-gap": "16",
-          "padding": "16"
+          "padding": "16",
+          "small-background": "added-brand-navy",
+          "small-radius": "round",
+          "small-shadow": "medium"
         },
         "mobile": {
           "column-gap": "12"
@@ -76,8 +83,7 @@
               "icon-color": "white"
             },
             "tablet": {
-              "menu-as": "button",
-              "order": "last",
+              "menu-as": "both",
               "direction": "column",
               "wrap": "no-wrap",
               "justify": "start",
@@ -85,6 +91,13 @@
               "row-gap": "24",
               "padding": "16",
               "background": "added-brand-navy"
+            },
+            "all": {
+              "menu-icon": "plus"
+            },
+            "mobile": {
+              "menu-as": "button",
+              "order": "first"
             }
           },
           "children": [
@@ -232,7 +245,11 @@
               "id": "el-nzjp3qk2eacptw7u",
               "type": "dropdown",
               "label": "Certified Dive",
-              "settings": {},
+              "settings": {
+                "tablet": {
+                  "menu-place": "button"
+                }
+              },
               "children": [
                 {
                   "id": "el-zk2z3aif5aq5gpgf",
@@ -357,7 +374,11 @@
               "id": "el-sr3ytz3mijb43kad",
               "type": "dropdown",
               "label": "PADI Courses",
-              "settings": {},
+              "settings": {
+                "tablet": {
+                  "menu-place": "button"
+                }
+              },
               "children": [
                 {
                   "id": "el-qtoocehudrczdmv2",
@@ -488,7 +509,8 @@
               "settings": {
                 "desktop": {
                   "type": "navigation-small",
-                  "text-color": "white"
+                  "text-color": "white",
+                  "menu-place": "button"
                 }
               },
               "children": []
@@ -503,7 +525,8 @@
               "settings": {
                 "desktop": {
                   "type": "navigation-small",
-                  "text-color": "white"
+                  "text-color": "white",
+                  "menu-place": "button"
                 }
               },
               "children": []
