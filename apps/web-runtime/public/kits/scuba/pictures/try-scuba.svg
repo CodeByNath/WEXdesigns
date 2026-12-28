@@ -9,6 +9,6 @@
 <path d="M83 72 92 86 104 84" fill="none" stroke="#03154b" stroke-width="7"/><circle cx="106" cy="84" r="4" fill="#b97a50"/>
 <circle cx="101" cy="60" r="12" fill="#b97a50"/><path d="M103 48A12 12 0 1 0 98 72Q93 62 103 48Z" fill="#03154b" stroke="#03154b" stroke-width="2"/>
 <rect x="101" y="53" width="13" height="10" rx="3" fill="#d5f3f7" stroke="#ffc30f" stroke-width="2.5"/><path d="M82 60Q96 80 109 69" fill="none" stroke="#161616" stroke-width="2.5"/><circle cx="110" cy="68" r="3.5" fill="#161616"/></g>
-<g id="bub" fill="none" stroke="#fff" stroke-width="2"><circle class="up" cx="114" cy="54" r="4"/><circle class="up u2" cx="120" cy="50" r="2.5"/></g></defs>
+<g id="bub" fill="none" stroke="#5cb8f0" stroke-width="2"><circle class="up" cx="114" cy="54" r="4"/><circle class="up u2" cx="120" cy="50" r="2.5"/></g></defs>
 <g class="turn"><use href="#ring" stroke="#19b3bf"/></g><circle cx="70" cy="70" r="52" fill="#038793"/><path d="M30 103Q50 92 70 101T110 103A52 52 0 0 1 30 103Z" fill="#ffc30f"/><g class="bob"><use href="#diver"/></g><use href="#bub"/>
 </svg>
