@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; the Foundation sending is reconciled, checked and held for the release with the Footer
+Status: WAITING — the Owner's Footer design; the Templates changes and the Foundation sending are released, pointer 526
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
@@ -10,10 +10,7 @@ Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://gi
 ## Immediate package
 
 1. Owner supplies Footer design. Build it using existing registered WEX elements, tokens and Foundation, with placeholders and stable identity; save/publish the master in the WEX workspace when Owner authorises. Prove responsive preview and website artifact, draft delivery and no overwrite of business-owned copies. Do not wait for QSD conditions/menu work.
-2. Full Foundation sending is built and held: the Owner directed on 28 December 2026 that it is released **together with the Footer**, at "Release now". Candidate, local
-   on `website-delivery`, over `main` `9aed30d8`: `91741e1e` (the former `1978511b`, same patch) and `354e9ec3` (one stale sentence in ADR 0052). The Builder's older
-   order-of-work commit `4c6abe20` was dropped in favour of the approved ADR 0052. Evidence: 413 runtime, 75 schema and wex tests, type-check, release and pointer checks, and a
-   trial release build, removed again. Nothing new is written to a host: profile version 2, which pointer 525 already reads and writes, so the Studio can go back to 525.
+2. Full Foundation sending is released with pointer 526 (below). The kit's Foundation still has only the four added brand colours, so nothing new reaches a business yet.
 3. During steps 2–4, prepare the typed field/collection contract with QSD for step 5; do not implement data features prematurely. Follow ADR 0052 safeguards, including revision-aware writes before selling and no published rendering regressions.
 4. QSD's separate active package is Display Conditions then menus on staging only; do not change QSD from WEX. Actual Header/Footer cutover requires separate approval.
 
@@ -276,16 +273,32 @@ first. What QSD changed wins. QSD needs no change. Not sent yet: changed base an
 Local commits `70358f12f386a753dc05656b97553fb786c558a1` and `44345b83afa64f9709178a79a2a39fa52b4b2378` on `website-delivery`. 403/403 runtime tests, type-check and a trial Studio build pass; the Header was
 seen in the WEX Studio on desktop, tablet and mobile. Not proven yet: the colours arriving on staging.
 
-## The kit's whole Foundation, 28 December 2026 (built, not released)
+## The kit's whole Foundation, 28 December 2026 (released, pointer 526)
 
 The Owner directed that base and system colours, type, padding and gap settings are sent with the kit too (ADR 0054, extended). WEX commit
-`1978511b`, local only. Each colour and each target arrives as a draft of its own. The business's own wins; an untouched one follows WEX's newer
+`91741e1e`. Each colour and each target arrives as a draft of its own. The business's own wins; an untouched one follows WEX's newer
 version, and goes back when WEX puts it back. A template takes along only the added colours it uses: what changes the whole website is stored only
 by its own Save or Publish on the Foundation page. Nothing new from QSD.
 
 Evidence: 413 runtime, 75 schema and wex tests, type-check. In a browser, with a throwaway kit: arrival, publishing one setting alone, a newer
 version, one put back, and the business's own kept. The scuba kit has only its four added colours now, so a release today sends no other values.
 Open: nothing on the Foundation page says that a draft from WEX waits, and each is published one by one.
+
+## Templates changes and Foundation sending, 28 December 2026 (released, pointer 526)
+
+The Owner gave the word on 28 December 2026 for the recent builder changes, provided nothing else is affected, ahead of the Footer. `main` `2100b585`, release
+`wex-studio-v1-4bcf150a898b434469555b64c1e57faab1950c81`.
+
+- **Templates page:** one Add New / Back button; wireframes apart from what was made; a part with none shows its wireframe; Delete asks in a prompt (ADR 0049).
+- **Editor:** an x beside the heading closes it; an eye before Publish previews and a pencil goes back; Desktop and Tablet keep their true width while edited and
+  the body shell scrolls sideways (ADR 0043).
+- **Foundation sending** (`91741e1e`, ADR 0054) is in it. Checked first: the kit's files, the website CSS and `website.json` are the same as in 525.
+- **Evidence:** 413 runtime, 75 schema and wex tests, type-check, release and pointer checks; browser at 1720, 1280 and 375. Deploy run 776 passed and the live
+  pointer and manifest are verified. Not seen in the staging Studio: the browser could not open it. Not tested: Firefox, Safari, real phones.
+- **Contract clarified** for QSD (ADR 0053, `qsd-display-conditions.md` section 3): without an `item` direct and child are alike; with one a direct comes first and
+  `-child` and `-any-child` are alike; alike means saved last wins. QSD reports conditions and menu delivery complete on staging; not verified from WEX.
+- **Noted for step 7** (ADR 0052): editing on the live page by a signed-in WEX admin. Order unchanged, nothing built.
+- **Space:** retained Studio releases are about 755 MB of about 1 GB.
 
 ## Display conditions, 27 December 2026 (released, pointer 522)
 
