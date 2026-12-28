@@ -37,6 +37,8 @@ The Owner's word: "Release now". `main` `404689a3` to `81b931c7`, release `wex-s
 
 **After it, not released:** `50826ff6`, the bubble bursts like water (Owner: "This little water splash maybe"); then `87ca737f`, the splash is an outward pop instead: drops fly out past the circle and are gone (Owner). Tests 438/438 and 76/76. Seen in the local Studio.
 
+**Also not released:** `431ac0b2`, `dbaf8dd5`, Owner: the shrunk bar has 24px left and right, top and bottom stay 16. New Header setting Side padding, under When shrunk, by device. Tests 438/438 and 76/76; seen at 1280, 768 and 375.
+
 ## Release 527 and the display test on staging, 28 December 2026
 
 The Owner's word: "Release now". `main` `2100b585` to `404689a3`, release `wex-studio-v1-31dc8c1c1510db889d1c1e112bf87ad18a82536b`, pointer 527. Ten commits, the last two new: `53592839` full-screen menu in the
