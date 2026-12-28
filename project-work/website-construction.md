@@ -33,7 +33,9 @@ The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging St
 
 ## Release 529, 29 December 2026
 
-The Owner's word: "Release now". `main` `81b931c7` to `ab0ec69c`, release `wex-studio-v1-dbaf8dd5afb5840050ba260c2c73c87b27502740`, pointer 529: the outward pop and Side padding for a shrunk Header. Deploy run 779 succeeded, verify-live passed. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
+The Owner's word: "Release now". `main` `81b931c7` to `ab0ec69c`, release `wex-studio-v1-dbaf8dd5afb5840050ba260c2c73c87b27502740`, pointer 529: the outward pop and Side padding for a shrunk Header. Deploy run 779 succeeded, verify-live passed. Tests 438/438 and 76/76, type-check, release and pointer checks.
+
+Opened in the staging Studio the same day, looking only: it loads the 529 files, the editor opens, and Side padding is there, hidden while Shrink is off. The Header there is still the older one with the full menu row and Stay on screen off, so the shrunk bar, the artwork menu and the pop were not seen there.
 
 ## Release 528, 29 December 2026
 
