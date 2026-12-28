@@ -37,6 +37,8 @@ test('the bar is the frame\'s first row, outside what scrolls, and the Editor ha
   assert.doesNotMatch(css, /padding-(?:block|inline)|\bgap:/);
   // The chevron alone is the darker action blue, after Publish's light blue and before the nothing-to-publish colours.
   assert.match(css, /\.wex-button--primary \+ \.wex-button--primary \{\s*--wex-button-background-default: var\(--wex-color-background-accent\);[^}]*--wex-button-foreground-default: var\(--wex-color-on-accent\);/);
+  // The devices' own line parts the eye from Publish.
+  assert.match(css, /\.wex-admin-shell__drawer-action-menu \{\s*border-inline-start: var\(--wex-border-width-default\) solid var\(--wex-color-background-accent\);/);
   // Publish never turns white, hovered or pressed.
   assert.doesNotMatch(css, /--wex-button-background-\w+: var\(--wex-color-on-accent\)/);
   assert.doesNotMatch(formEditor, /editor-footer|editorFooter/);

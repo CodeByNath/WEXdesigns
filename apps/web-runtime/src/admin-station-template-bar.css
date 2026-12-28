@@ -122,7 +122,9 @@
   --wex-button-disabled-opacity: 1;
 }
 
+/* The line beside the devices also parts the eye, or Edit, from Publish (Owner-directed, 28 December 2026). */
 .wex-admin-template-bar .wex-admin-shell__drawer-action-menu {
+  border-inline-start: var(--wex-border-width-default) solid var(--wex-color-background-accent);
   background: var(--wex-color-background-accent);
 }
 

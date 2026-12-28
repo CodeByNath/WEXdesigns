@@ -244,7 +244,7 @@ name stay until elements hold content of their own. It is the canvas itself, so 
 Editor as it was; opening or leaving a template ends the preview. A separate preview page waits until templates are
 stored. No new token.
 An eye before Publish opens the same preview in one click, and Edit takes its place meanwhile (Owner-directed, 28 December
-2026). Leaving the preview puts the focus on the eye.
+2026). Leaving the preview puts the focus on the eye. The blue line beside the devices also stands between the eye and Publish.
 
 ## Amendment, 24 December 2026: added and removed elements are changes
 
