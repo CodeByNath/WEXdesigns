@@ -164,9 +164,9 @@ export function openTemplateEditor(shell, groups, trigger) {
         if (!await library.remove(id)) return false;
         conditions.forget(id);
         forget(id);
-        units.find((unit) => !unit.hidden)?.querySelector('button')?.focus();
         return true;
-      } } : {}),
+      },
+      removed: () => (units.find((unit) => !unit.hidden)?.querySelector('button') ?? addNew.button).focus() } : {}),
     };
   };
   /** The cards are drawn again after a change, so the focus goes to the one it is about. @param {string} id */

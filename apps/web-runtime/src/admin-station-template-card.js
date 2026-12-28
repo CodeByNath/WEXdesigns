@@ -1,7 +1,8 @@
 import { WEX_TEMPLATE_NAME_MAX } from '@weerax/schemas';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { createTemplateActions } from './admin-station-template-actions.js';
-import { createTemplateForm, createTemplateQuestion } from './admin-station-template-shelf.js';
+import { askTemplateQuestion } from './admin-station-template-question.js';
+import { createTemplateForm } from './admin-station-template-shelf.js';
 
 /**
  * What a card can do with its template (ADR 0049). Each answers false when the host did not confirm it. A new one is
@@ -9,7 +10,7 @@ import { createTemplateForm, createTemplateQuestion } from './admin-station-temp
  * delete; without `remove` the host cannot delete.
  * `useSent` is there while the business's own is another than what WEX sent: it opens WEX's in its place, not saved.
  * @typedef {{ edit?: () => void, useSent?: () => void, filled?: boolean, stored?: boolean, rename?: (name: string) => Promise<boolean>, duplicate?: (name: string) => Promise<boolean>,
- *   remove?: () => Promise<boolean>, conditions?: () => void }} TemplateCardWork
+ *   remove?: () => Promise<boolean>, removed?: () => void, conditions?: () => void }} TemplateCardWork
  * `facts` is what the host tells of it. `places`, given in the list of one kind, makes the card a row of its own, with who changed it and when, Edit,
  * and where it is shown under its picture.
  * @typedef {{ facts?: import('@weerax/schemas').WexTemplateOverview[number] | null, places?: string }} TemplateCardLook
@@ -17,10 +18,10 @@ import { createTemplateForm, createTemplateQuestion } from './admin-station-temp
 
 /**
  * One card per template: its title with the three dots menu and Delete at the top end, then its picture:
- * what was saved. The picture is the shortcut that opens its editor. Delete opens the menu at its question, so nothing goes at one click.
+ * what was saved. The picture is the shortcut that opens its editor. Delete, there and in the menu, asks the one question first.
  * @param {Document} document @param {string} id @param {string} name @param {Element} picture @param {TemplateCardWork} work @param {TemplateCardLook} [look]
  */
-export function createTemplateCard(document, id, name, picture, { edit, useSent, filled = false, stored = false, rename, duplicate, remove: deleteStored, conditions }, { facts = null, places } = {}) {
+export function createTemplateCard(document, id, name, picture, { edit, useSent, filled = false, stored = false, rename, duplicate, remove: deleteStored, removed, conditions }, { facts = null, places } = {}) {
   const item = document.createElement('li');
   item.className = 'wex-admin-template-card';
   const head = document.createElement('div');
@@ -54,6 +55,12 @@ export function createTemplateCard(document, id, name, picture, { edit, useSent,
   /** @param {(name: string) => Promise<boolean>} save */
   const saving = (save) => async (/** @type {string} */ given) => { if (!await save(given)) return 'Not saved. Please try again.'; };
   const canDelete = stored && Boolean(deleteStored);
+  /** @param {HTMLElement} from */
+  const askDelete = (from) => askTemplateQuestion(from, {
+    title: `Delete ${name}?`, text: 'Are you sure you want to delete this template? This cannot be undone.', button: 'Delete',
+    submit: async () => { if (!await deleteStored?.()) return 'Not deleted. Please try again.'; },
+    done: removed,
+  });
   const menu = createTemplateActions(document, name, [
     { text: 'Edit', run: edit, disabled: !edit },
     ...(conditions ? [{ text: 'Display Conditions', run: conditions }] : []),
@@ -62,10 +69,7 @@ export function createTemplateCard(document, id, name, picture, { edit, useSent,
     { text: 'Duplicate', disabled: !filled, form: () => createTemplateForm(document, {
       button: 'Duplicate', value: `${name.slice(0, WEX_TEMPLATE_NAME_MAX - 5)} copy`, submit: saving(async (given) => await duplicate?.(given) ?? false),
     }) },
-    { text: 'Delete', disabled: !canDelete, form: () => createTemplateQuestion(document, {
-      text: `Delete ${name}? This cannot be undone.`, button: 'Delete',
-      submit: async () => { if (!await deleteStored?.()) return 'Not deleted. Please try again.'; },
-    }) },
+    { text: 'Delete', disabled: !canDelete, run: () => askDelete(menu.button) },
   ]);
   // The Foundation rows' icon only button.
   const remove = document.createElement('button');
@@ -75,7 +79,7 @@ export function createTemplateCard(document, id, name, picture, { edit, useSent,
   remove.title = `Delete ${name}`;
   remove.disabled = !canDelete;
   remove.append(createSystemIcon(document, 'trash'));
-  remove.addEventListener('click', () => menu.openAt('Delete'));
+  remove.addEventListener('click', () => askDelete(remove));
   if (places !== undefined && edit) {
     const button = document.createElement('button');
     button.type = 'button';

@@ -40,8 +40,6 @@ export function createTemplateActions(document, label, actions) {
   list.className = 'wex-dropdown-menu--default wex-admin-shell__drawer-header-menu-list';
   list.setAttribute('role', 'menu');
   list.setAttribute('aria-label', `Actions for ${label}`);
-  /** @type {Map<string, HTMLButtonElement>} */
-  const entries = new Map();
   const close = () => { list.hidden = true; more.setAttribute('aria-expanded', 'false'); };
   /** @param {TemplateAction} action */
   const item = ({ text, run, form, disabled = false, folded = false }) => {
@@ -51,7 +49,6 @@ export function createTemplateActions(document, label, actions) {
     entry.setAttribute('role', 'menuitem');
     entry.textContent = text;
     entry.disabled = disabled;
-    entries.set(text, entry);
     if (folded) entry.dataset.layerFolded = '';
     if (!form) {
       entry.addEventListener('click', () => { close(); run?.(); });
@@ -87,18 +84,5 @@ export function createTemplateActions(document, label, actions) {
   root.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.stopPropagation(); close(); more.focus(); } });
   root.addEventListener('focusout', (event) => { if (!(event.relatedTarget instanceof Node && root.contains(event.relatedTarget))) close(); });
   root.append(more, list);
-  return {
-    element: root,
-    /** Opens the menu at one action, as a click on it would. @param {string} text */
-    openAt(text) {
-      show();
-      const entry = entries.get(text);
-      if (entry?.getAttribute('aria-expanded') !== 'true') entry?.click();
-    },
-    /** Folds the open forms and closes the menu. */
-    close() {
-      entries.forEach((entry) => { if (entry.getAttribute('aria-expanded') === 'true') entry.click(); });
-      close();
-    },
-  };
+  return { element: root, button: more };
 }

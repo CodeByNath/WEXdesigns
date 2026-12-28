@@ -322,10 +322,14 @@ test('a card renames, copies and deletes a stored template, and only what the ho
 
 test('a card has one three dots menu, and its trash can asks before it deletes', () => {
   const card = read('card.js');
-  assert.match(card, /remove\.addEventListener\('click', \(\) => menu\.openAt\('Delete'\)\);/);
+  // The trash can and the menu's Delete ask the one question, on its own over the page.
+  assert.match(card, /remove\.addEventListener\('click', \(\) => askDelete\(remove\)\);/);
+  assert.match(card, /text: 'Delete', disabled: !canDelete, run: \(\) => askDelete\(menu\.button\)/);
   assert.match(card, /This cannot be undone\./);
   assert.match(card, /remove\.disabled = !canDelete;/);
-  assert.match(read('shelf.js'), /wex-button wex-button--small wex-button--danger/);
+  const question = read('question.js');
+  assert.match(question, /action\('danger', button\)/);
+  assert.match(question, /dialog\.showModal\(\);[\s\S]*cancel\.focus\(\);/);
   // The menu may stand outside the card.
   assert.doesNotMatch(read('editor.css'), /\.wex-admin-template-card \{[^}]*overflow/);
 });

@@ -16,6 +16,7 @@
 @import "./admin-station-template-shelf.css";
 @import "./admin-station-template-conditions.css";
 @import "./admin-station-template-add-new.css";
+@import "./admin-station-template-question.css";
 
 /* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
  * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */
@@ -519,10 +520,6 @@
 .wex-admin-template-add__panel {
   display: grid;
   gap: var(--wex-dropdown-menu-default-gap);
-}
-
-.wex-admin-template-add__panel:focus {
-  outline: 0;
 }
 
 .wex-admin-template-add__panel[hidden] {

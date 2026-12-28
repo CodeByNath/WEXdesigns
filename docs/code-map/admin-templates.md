@@ -17,6 +17,7 @@
 - 2026-12-28: The kit's whole Foundation is sent (ADR 0054): `kitFoundation` in `studio-workspace/kit-plugin.mjs` fills `KIT_FOUNDATION` and
   `KIT_FOUNDATION_VERSIONS`; `createFoundationProfileStore` shows each record as a draft. `takeIn` stores the added colours a template uses, and no others. `src/admin-station-template-sent-colours.js`
   does that before a template is saved or published. Test: `test/admin-station-kit-colours.test.mjs`.
+- 2026-12-28: Delete on a card asks in its own prompt, `askTemplateQuestion` (`admin-station-template-question.js`, `.css`), from the trash can and the menu alike (ADR 0049).
 - 2026-12-28: The sections list only templates there are. Add New (`admin-station-template-add-new.js`, `.css`) has the wireframes: its button is the Modal
   header's `action`, in place of the three dots; it is Back while they show. `startAdding` in `-editor.js` switches to them, and Templates opens on it while there is none (ADR 0049).
 - 2026-12-27: `nameEditor` in `-configuration.js` sets a template's name wherever its editor has it.

@@ -1,0 +1,42 @@
+/* A question on its own over the page, before something is lost (Owner-directed, 28 December 2026; ADR 0049): the Modal frame's own
+ * border, radius and background, on the Overlay Glass. */
+.wex-admin-template-question {
+  box-sizing: border-box;
+  inline-size: min(calc(var(--wex-space-64) * 6), calc(100% - var(--wex-space-32)));
+  margin: auto;
+  padding: 0;
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+  background: var(--wex-color-layer-02);
+  box-shadow: var(--wex-shadow-dark);
+  color: var(--wex-color-text-primary);
+}
+
+.wex-admin-template-question::backdrop {
+  background: var(--wex-overlay-glass-background);
+  -webkit-backdrop-filter: blur(var(--wex-overlay-glass-blur));
+  backdrop-filter: blur(var(--wex-overlay-glass-blur));
+}
+
+.wex-admin-template-question__body {
+  display: grid;
+  gap: var(--wex-space-8);
+  padding: var(--wex-space-24);
+}
+
+.wex-admin-template-question__title,
+.wex-admin-template-question__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.wex-admin-template-question__text {
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-template-question__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--wex-space-8);
+  margin-block-start: var(--wex-space-16);
+}
