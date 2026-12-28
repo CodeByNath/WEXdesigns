@@ -35,7 +35,7 @@ The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging St
 
 The Owner's word: "Release now". `main` `404689a3` to `81b931c7`, release `wex-studio-v1-41203b0ece49d7bc1cf4e0cd89f737944f09633d`, pointer 528: the oval shrunk bar, Book Now as one button, pictures behind the plus, More as an arrow and the bubble. Deploy run 778 succeeded, verify-live passed, scuba's four SVG files answer 200. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
 
-**After it, not released:** `50826ff6`, the bubble bursts like water (Owner: "This little water splash maybe"). Seen in the local Studio.
+**After it, not released:** `50826ff6`, the bubble bursts like water (Owner: "This little water splash maybe"); then `87ca737f`, the splash is an outward pop instead: drops fly out past the circle and are gone (Owner). Tests 438/438 and 76/76. Seen in the local Studio.
 
 ## Release 527 and the display test on staging, 28 December 2026
 
