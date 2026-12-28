@@ -18,12 +18,14 @@ const css = readFileSync(new URL('../src/website/wex-website.generated.css', imp
 test('a Header\'s settings on scroll start off, each needs the one before it, and Round is only for the shrunk bar', () => {
   const scroll = registeredSections('div', 'advanced').filter(({ on }) => on === 'header');
   assert.deepEqual(scroll.map(({ title, properties }) => [title, ...properties.map(({ name }) => name)]), [
-    ['On scroll', 'Stay on screen', 'Shrink', 'Move to the bottom', 'Hide at the footer'], ['When shrunk', 'Background', 'Radius', 'Shadow'],
+    ['On scroll', 'Stay on screen', 'Shrink', 'Move to the bottom', 'Hide at the footer'], ['When shrunk', 'Background', 'Radius', 'Shadow', 'Side padding'],
   ]);
   for (const { base, devices } of scroll[0].properties) assert.deepEqual([base, devices], ['off', 'all']);
   assert.deepEqual(scroll[0].properties.map(({ needs }) => needs?.id), [undefined, 'scroll-stay', 'scroll-stay', 'scroll-stay']);
   assert.ok(scroll[1].properties.every(({ needs, devices }) => needs.id === 'scroll-shrink' && devices === 'follow'));
   assert.deepEqual(elementRegistration.properties.filter(({ choices }) => choices.some(({ code }) => code === 'round')).map(({ id }) => id), ['small-radius']);
+  const css = readFileSync(new URL('../src/website/wex-website.generated.css', import.meta.url), 'utf8');
+  assert.equal(css.match(/^\[data-wex-template\]\[data-wex-small\]\[data-wex-\w+-small-padding="24"\] \{ padding-inline: var\(--wex-space-24\); \}$/gm)?.length, 3);
   for (const type of ['div', 'text', 'image', 'icon', 'dropdown']) assert.ok(registeredSections(type, 'advanced').some(({ on, title }) => on === 'menu-entry' && title === 'In the menu'), type);
 });
 

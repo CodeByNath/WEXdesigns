@@ -156,6 +156,8 @@ const properties = [
   { id: 'small-background', family: 'colour', name: 'Background', label: 'Background when shrunk', control: 'dropdown', devices: 'follow', addedColours: true, ...shrunk, choices: colours },
   { id: 'small-radius', family: 'geometry', name: 'Radius', label: 'Radius when shrunk', control: 'buttons', devices: 'follow', ...shrunk, choices: [...radii.slice(1), choice('round', 'Round')] },
   { id: 'small-shadow', family: 'shadow', name: 'Shadow', label: 'Shadow when shrunk', control: 'dropdown', devices: 'follow', ...shrunk, choices: shadows },
+  // Only its left and right (Owner, 29 December 2026): round ends need more there. Its top and bottom stay the Header's Padding.
+  { id: 'small-padding', family: 'spacing', name: 'Side padding', label: 'Side padding when shrunk', control: 'dropdown', devices: 'follow', ...shrunk, choices: spaces },
   // Whether what a Header holds is still there once it has shrunk (ADR 0058): the letters beside a logo are not, say.
   { id: 'small-show', family: 'visibility', name: 'Show', label: 'Show when shrunk', control: 'switch', devices: 'all', base: 'on', choices: [choice('on', 'On'), choice('off', 'Off')] },
   // How the element sits among the others in the one around it (Owner-directed, 26 December 2026): the browser's own flexbox, so
@@ -199,7 +201,7 @@ const elements = [
     { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
     ...holder,
     { tab: 'advanced', title: 'On scroll', on: 'header', properties: ['scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide'] },
-    { tab: 'advanced', title: 'When shrunk', on: 'header', properties: ['small-background', 'small-radius', 'small-shadow'] },
+    { tab: 'advanced', title: 'When shrunk', on: 'header', properties: ['small-background', 'small-radius', 'small-shadow', 'small-padding'] },
     ...entry,
   ] },
   { type: 'text', name: 'Text', children: [], content: 'text', link: true, sections: [

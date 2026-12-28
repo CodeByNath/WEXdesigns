@@ -159,15 +159,15 @@ function partsOf(file, count) {
 /** @param {string} rules */
 const forEachDevice = (rules) => WEBSITE_DEVICES.map(([device, when]) => `@media ${when} {\n${rules.replaceAll('DEVICE', device)}\n}`);
 
-/** How a Header looks once it has shrunk (ADR 0057): the editor's own rules for a background, a radius and a shadow, for the marks of that state,
- * and Round, which only it has. @param {string[]} rules */
+/** How a Header looks once it has shrunk (ADR 0057): the editor's own rules for a background, a radius, a shadow and a padding, for the marks of that state,
+ * where the padding is only that of its sides, and Round, which only it has. @param {string[]} rules */
 function smallRules(rules) {
-  const own = /^:is\(\[data-wex-template\], \[data-wex-element\]\)\[data-wex-(desktop|tablet|mobile)-(background|radius|shadow)(\^?="[\w-]+")\] \{ (.*) \}$/;
+  const own = /^:is\(\[data-wex-template\], \[data-wex-element\]\)\[data-wex-(desktop|tablet|mobile)-(background|radius|shadow|padding)(\^?="[\w-]+")\] \{ (.*) \}$/;
   return WEBSITE_DEVICES.map(([device, when]) => {
     const small = rules.flatMap((rule) => {
       const [, on, property, value, drawn] = own.exec(rule) ?? [];
       if (on !== device || (property === 'radius' && value === '="none"')) return [];
-      return [`[data-wex-template][data-wex-small][data-wex-${device}-small-${property}${value}] { ${drawn.replace('-added-background', '-added-small-background')} }`];
+      return [`[data-wex-template][data-wex-small][data-wex-${device}-small-${property}${value}] { ${drawn.replace('-added-background', '-added-small-background').replace('--wex-template-padding:', 'padding-inline:')} }`];
     });
     return `@media ${when} {\n${[...small, `[data-wex-template][data-wex-small][data-wex-${device}-small-radius="round"] { border-radius: 9999px; }`].join('\n')}\n}`;
   });

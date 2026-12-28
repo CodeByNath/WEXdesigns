@@ -15,7 +15,7 @@ entries stay in the bar and the rest are behind a plus. All of it is chosen in t
 | Where | Setting | Choices |
 | --- | --- | --- |
 | A Header's Main wrapper, Advanced, **On scroll** | Stay on screen, Shrink, Move to the bottom, Hide at the footer | On or Off, for all devices; Off at first. Without the first the others are not shown |
-| The same, **When shrunk**, shown while Shrink is on | Background, Radius, Shadow | By device. Radius is 4, 8, 12 or Round |
+| The same, **When shrunk**, shown while Shrink is on | Background, Radius, Shadow, Side padding | By device. Radius is 4, 8, 12 or Round. Side padding is left and right only (Owner, 29 December 2026); top and bottom stay the Header's Padding |
 | Menu, Settings, Content | Shown as | Row, Button or, new, **Both**. By device |
 | Menu, Settings, Menu button | Icon | Lines or Plus. The plus turns into a cross while its panel is open |
 | What a Menu holds, Advanced, **In the menu** | Place | In the row or Behind plus. By device |
@@ -55,7 +55,7 @@ Set in the kit's saved Header; the published one is as it was.
 | Behind the plus | Private Charters, Contact | The other four | All six |
 | Always there | Logo and Book Now | Logo and Book Now | Logo and Book Now |
 
-At the top of the page Desktop has the whole Header, and Tablet and Mobile have the same as once shrunk, over the full width. Shrunk it is Navy, Round, with a Medium shadow.
+At the top of the page Desktop has the whole Header, and Tablet and Mobile have the same as once shrunk, over the full width. Shrunk it is Navy, Round, with a Medium shadow and 24 pixels at its sides.
 
 ## What was tried
 
