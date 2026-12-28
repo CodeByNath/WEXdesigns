@@ -162,7 +162,8 @@
             "all": {
               "menu-icon": "plus",
               "menu-more": "on",
-              "menu-behind": "pictures"
+              "menu-behind": "pictures",
+              "menu-hover": "bubble"
             }
           },
           "children": [
