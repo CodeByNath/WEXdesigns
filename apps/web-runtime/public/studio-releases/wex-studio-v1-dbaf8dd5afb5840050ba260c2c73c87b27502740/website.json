@@ -1,0 +1,21 @@
+{
+  "contract": "wex-website@1",
+  "parts": [
+    "wex-website-part@1"
+  ],
+  "foundations": [
+    "wex-website-foundation@1"
+  ],
+  "styles": [
+    "assets/wex-website-fonts-BClRq-oU.css",
+    "assets/wex-website-Bff2iAky.css"
+  ],
+  "scripts": [
+    "assets/wex-website-scroll-Cb66PZmI.js"
+  ],
+  "devices": {
+    "desktop": "(width > 1024px)",
+    "tablet": "(767px < width <= 1024px)",
+    "mobile": "(width <= 767px)"
+  }
+}
