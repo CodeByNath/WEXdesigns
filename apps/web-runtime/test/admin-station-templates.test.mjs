@@ -103,6 +103,8 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // The one button is Back while the wireframes show.
   const addNew = await readFile(new URL('../src/admin-station-template-add-new.js', import.meta.url), 'utf8');
   assert.match(addNew, /button\.replaceChildren\(createSystemIcon\(document, shown \? 'chevron-left' : 'plus'\), shown \? 'Back' : 'Add New'\);/);
+  // In one kind's section it starts that kind at once.
+  assert.match(editor, /if \(!kind\) \{ startAdding\(\); return; \}[\s\S]{0,90}create\(kind\.title\);/);
   // Templates opens on it while nothing is made yet.
   assert.match(editor, /void read\.then\(\(\) => \{\s*if \(isEmpty\(\) && !adding && !opening/);
   assert.match(shelf, /className = 'wex-search-input wex-search-input--small';/);
