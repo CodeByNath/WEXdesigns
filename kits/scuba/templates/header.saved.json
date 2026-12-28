@@ -604,150 +604,48 @@
         },
         {
           "id": "el-xaidjfgdez3doi67",
-          "type": "dropdown",
+          "type": "div",
           "label": "Book now",
           "settings": {
-            "all": {
-              "dropdown-opens": "arrow"
-            },
             "desktop": {
+              "padding": "12",
+              "direction": "row",
+              "align": "center",
+              "column-gap": "8",
+              "background": "added-brand-pink",
+              "radius": "large",
               "flex-size": "none"
             }
           },
           "children": [
             {
-              "id": "el-6dsfmj53tngnzju7",
-              "type": "dropdown-entry",
+              "id": "el-opwfg3gmcfczpaoq",
+              "type": "icon",
               "settings": {
+                "all": {
+                  "icon": "calendar"
+                },
                 "desktop": {
-                  "background": "added-brand-pink",
-                  "radius": "large",
-                  "direction": "row",
-                  "align": "center",
-                  "column-gap": "8",
-                  "padding": "12"
+                  "icon-size": "20px",
+                  "icon-color": "white"
                 }
               },
-              "children": [
-                {
-                  "id": "el-opwfg3gmcfczpaoq",
-                  "type": "icon",
-                  "settings": {
-                    "all": {
-                      "icon": "calendar"
-                    },
-                    "desktop": {
-                      "icon-size": "20px",
-                      "icon-color": "white"
-                    }
-                  },
-                  "children": []
-                },
-                {
-                  "id": "el-rxykktadamgxkziv",
-                  "type": "text",
-                  "content": {
-                    "kind": "static",
-                    "text": "BOOK NOW"
-                  },
-                  "settings": {
-                    "desktop": {
-                      "type": "navigation-small",
-                      "text-color": "white"
-                    }
-                  },
-                  "children": []
-                },
-                {
-                  "id": "el-vefrunsgkgy3f4l4",
-                  "type": "icon",
-                  "settings": {
-                    "all": {
-                      "icon": "chevron-down"
-                    },
-                    "desktop": {
-                      "icon-size": "16px",
-                      "icon-color": "white"
-                    }
-                  },
-                  "children": []
-                }
-              ]
+              "children": []
             },
             {
-              "id": "el-i26km6wn3nxwy4rd",
-              "type": "dropdown-panel",
+              "id": "el-rxykktadamgxkziv",
+              "type": "text",
+              "content": {
+                "kind": "static",
+                "text": "BOOK NOW"
+              },
               "settings": {
                 "desktop": {
-                  "background": "white",
-                  "padding": "16",
-                  "row-gap": "16",
-                  "radius": "default-8",
-                  "shadow": "medium"
+                  "type": "navigation-small",
+                  "text-color": "white"
                 }
               },
-              "children": [
-                {
-                  "id": "el-gsz2mopmvhvotnkj",
-                  "type": "text",
-                  "content": {
-                    "kind": "static",
-                    "text": "Try Scuba"
-                  },
-                  "settings": {
-                    "desktop": {
-                      "type": "navigation-small",
-                      "text-color": "added-brand-navy"
-                    }
-                  },
-                  "children": []
-                },
-                {
-                  "id": "el-e6wcgc3x4e7usbme",
-                  "type": "text",
-                  "content": {
-                    "kind": "static",
-                    "text": "Snorkelling"
-                  },
-                  "settings": {
-                    "desktop": {
-                      "type": "navigation-small",
-                      "text-color": "added-brand-navy"
-                    }
-                  },
-                  "children": []
-                },
-                {
-                  "id": "el-6ptlkf452fpneqeu",
-                  "type": "text",
-                  "content": {
-                    "kind": "static",
-                    "text": "Certified Dive"
-                  },
-                  "settings": {
-                    "desktop": {
-                      "type": "navigation-small",
-                      "text-color": "added-brand-navy"
-                    }
-                  },
-                  "children": []
-                },
-                {
-                  "id": "el-r6xlcyfblo5wv4y2",
-                  "type": "text",
-                  "content": {
-                    "kind": "static",
-                    "text": "PADI Courses"
-                  },
-                  "settings": {
-                    "desktop": {
-                      "type": "navigation-small",
-                      "text-color": "added-brand-navy"
-                    }
-                  },
-                  "children": []
-                }
-              ]
+              "children": []
             }
           ]
         }

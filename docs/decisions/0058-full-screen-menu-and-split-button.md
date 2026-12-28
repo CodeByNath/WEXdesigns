@@ -8,7 +8,7 @@ Accepted — the Owner approved the drawn design on 28 December 2026 and it was 
 ## In short
 
 Once scrolled, scuba's Header is the same small bar on every device: the plus, the logo and Book Now. The plus opens a short list. **More**, the last in that list, opens every page on the
-whole screen. **Book Now** has two parts: the button is a link, and the arrow beside it opens its own list.
+whole screen. A button can also have two parts: the button is a link, and the arrow beside it opens its own list. Scuba's **Book Now** had them at first and is one button since (Owner, 28 December 2026).
 
 ## In the Editor
 
@@ -57,7 +57,8 @@ Set in the kit's saved Header; the published one is as it was.
   room for it beside Book Now. The Image is a placeholder, and the words are in WEX's font, not the brush letters of the mock-up.
 - **Behind the plus:** Try Scuba, Snorkel, Certified Dive, PADI Courses and More. The first, third and fourth still open in place.
 - **In More:** Try Scuba, Certified Dive, PADI Courses, and Other with Snorkel, Private Charters and Contact. The highlight is white, as the words behind the button are, so both menus look the same (Owner, 28 December 2026).
-- **Book Now:** its link is empty until the page with all activities is there. The arrow opens Try Scuba, Snorkelling, Certified Dive and PADI Courses, Navy on White; their links are empty too.
+- **Book Now:** its link is empty until the page with all activities is there. One button, with no arrow or list: the Owner took the split off this Header on 28 December 2026. The split button itself stays in the Editor.
+- **Corners:** Book Now and the bar once scrolled are Large, 12 pixels, as the list behind the plus is (Owner, 28 December 2026).
 
 ## What was tried
 
