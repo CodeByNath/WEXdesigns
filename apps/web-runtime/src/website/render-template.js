@@ -5,7 +5,7 @@ import { foundationValues } from '../admin-station-foundation-values.js';
 import { systemIconNode } from '../admin-station-system-icons.js';
 import { TEMPLATE_ADDED_COLOURS } from '../admin-station-template-colours.js';
 import { WEBSITE_DEVICES, websiteAttribute } from './website-devices.js';
-import { drawFullMenu, drawMore, drawSplitButton } from './render-menus.js';
+import { drawCards, drawFullMenu, drawMore, drawSplitButton } from './render-menus.js';
 import { writeWebsiteFoundation, writeWebsitePart } from './write-website.js';
 
 /**
@@ -67,7 +67,8 @@ const isEmpty = ({ type, content }) => (type === 'text' || type === 'image') && 
 const ENTRY_PLACE = 'menu-place';
 
 /** How an element is drawn where its Menu is drawn twice: under which identity, and with which device's choices on each device.
- * @typedef {{ id: (id: string) => string, from: (device: TemplateDevice) => TemplateDevice }} View */
+ * `pictures`: with the pictures that only its entries' cards have (ADR 0059).
+ * @typedef {{ id: (id: string) => string, from: (device: TemplateDevice) => TemplateDevice, pictures?: boolean }} View */
 /** @type {View} */
 const AS_IT_IS = { id: (id) => id, from: (device) => device };
 
@@ -100,6 +101,11 @@ const isSplitButton = ({ type, settings, children }) => type === 'dropdown' && s
 /** Whether a Dropdown of it is such a split button. @param {TemplateElement} element @returns {boolean} */
 export const hasSplitButton = (element) => isSplitButton(element) || element.children.some(hasSplitButton);
 
+/** @param {TemplateElement} element */
+const isImage = ({ type }) => type === 'image';
+/** @param {TemplateElement[]} elements @returns {TemplateElement[]} */
+const picturesIn = (elements) => elements.flatMap((element) => (isImage(element) ? [element] : picturesIn(element.children)));
+
 /** @param {string} tag @param {Record<string, string | true>} attributes @param {Node[]} [children] @returns {Exclude<Node, string>} */
 export const node = (tag, attributes, children = []) => ({ tag, attributes, children });
 
@@ -127,6 +133,8 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
   const shrinks = new Set(template.roots.filter((root) => scrolls(root).includes('scroll-shrink')).flatMap(idsIn));
   /** The entries of a Menu that is drawn twice, each with that Menu. @type {Map<TemplateElement, TemplateElement>} */
   const isEntry = new Map();
+  /** The pictures in the entries of a Menu that has them behind its button: they are nowhere else in it (ADR 0059). @type {Set<TemplateElement>} */
+  const cardPictures = new Set();
   /** The entry and the panel of each Dropdown behind a menu button, for the full screen menu. @type {Map<TemplateElement, [Exclude<Node, string>, Exclude<Node, string>]>} */
   const dropdowns = new Map();
   /** @param {TemplateElement} menu */
@@ -135,7 +143,7 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
   /** @param {TemplateElement} element @param {boolean} linked whether an element around it has a link, or opens a panel
    * @param {boolean} [phrase] whether it is in a button, which holds no boxes @param {View} [view] @returns {Node[]} */
   const draw = (element, linked, phrase = false, view = AS_IT_IS) => {
-    if (isEmpty(element) && !standIns) return [];
+    if ((isEmpty(element) && !standIns) || (cardPictures.has(element) && !view.pictures)) return [];
     if (element.type === 'menu' && view === AS_IT_IS && isSplit(element)) return drawTwice(element);
     const { type, content, link, settings, children } = element;
     const id = view.id(element.id);
@@ -166,7 +174,9 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
         const handed = handedOver(property.id, value);
         if (handed) set[handed[0]] = handed[1];
       }
-      if (Object.keys(set).length) values.get(device)?.push({ device, element: id, set });
+      const given = values.get(device);
+      // What is drawn again under the same identity has the same values.
+      if (Object.keys(set).length && !given?.some((each) => each.element === id)) given?.push({ device, element: id, set });
     }
     const inside = content && 'text' in content ? [node('span', { 'data-wex-words': true }, [content.text])]
       : content ? [node('img', { 'data-wex-picture': true, src: content.image.src, alt: content.image.alt })]
@@ -213,6 +223,19 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
     return value === null ? [] : [[websiteAttribute(device, property.id), value]];
   })));
 
+  /** An entry as its picture over its words: one link, the Dropdown's or its own. @param {TemplateElement} entry @param {View} view */
+  const drawCard = (entry, view) => {
+    const { type, link, children } = entry;
+    const held = type === 'dropdown' ? (children[0]?.children ?? []).filter((each, at, all) => each.type !== 'icon' || at < all.length - 1)
+      : type === 'div' ? children.filter((each) => !hasMenu(each)) : [entry];
+    const inside = [...held.filter(isImage), ...held.filter((each) => !isImage(each))].flatMap((each) => draw(each, type === 'dropdown' || link !== undefined, false, { ...view, pictures: true }));
+    return node(link === undefined ? 'div' : 'a', { 'data-wex-element': true, 'data-wex-card': true, ...(link === undefined ? {} : { href: link }),
+      ...Object.fromEntries(DEVICES.flatMap((device) => registeredProperties(type).filter(({ id }) => id === ENTRY_PLACE || id === 'visibility').flatMap((property) => {
+        const value = valueOn(entry, property, device);
+        return value === null ? [] : [[websiteAttribute(device, property.id), value]];
+      }))) }, inside);
+  };
+
   /**
    * A Menu that has a row and a button at once, on a device or once its Header has shrunk (ADR 0057): drawn twice, as a Menu in a row and as one
    * behind its button, each with all entries. The website CSS shows of each what is there. The row looks as on the nearest wider device where the Menu
@@ -220,7 +243,11 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
    * @param {TemplateElement} menu @returns {Node[]}
    */
   const drawTwice = (menu) => {
-    menu.children.forEach((child) => isEntry.set(child, menu));
+    const asPictures = isOn(menu, { id: 'menu-behind', code: 'pictures' });
+    for (const child of menu.children) {
+      isEntry.set(child, menu);
+      if (asPictures) for (const picture of picturesIn(child.type === 'dropdown' ? child.children.slice(0, 1) : child.children)) cardPictures.add(picture);
+    }
     const shownAs = (/** @type {TemplateDevice} */ device) => shown(menu, device);
     /** @param {TemplateDevice} device */
     const wider = (device) => DEVICES.slice(0, DEVICES.indexOf(device) + 1).reverse().find((each) => shownAs(each) === 'row');
@@ -256,7 +283,8 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
       const fullId = `wex-${second(menu.id)}`;
       const close = node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...marksOf(menu, (each) => each === 'icon-color') }, [node('span', { 'data-wex-icon': true }, [systemIconNode('x')])]);
       full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, close)];
-      panel.children = [...panel.children, drawMore(entries, fullId)];
+      const cards = asPictures ? [drawCards(menu.children.map((child) => drawCard(child, behind)).filter(({ children }) => children.length))] : [];
+      panel.children = [...panel.children, ...cards, drawMore(entries, fullId, asPictures)];
     }
     return [node('nav', { 'data-wex-menus': true, ...marksOf(menu, (each) => each === 'menu-as') }, [
       node('div', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-menu-behind': true, ...button, ...place }, [

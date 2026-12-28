@@ -139,6 +139,10 @@ const properties = [
   // December 2026). Highlight is its headings and its chosen tab.
   { id: 'menu-more', family: 'layout', name: 'Full screen menu', control: 'switch', devices: 'all', base: 'off', choices: [choice('on', 'On'), choice('off', 'Off')] },
   { id: 'full-color', family: 'colour', name: 'Highlight', label: 'Highlight in the full screen menu', control: 'dropdown', devices: 'follow', addedColours: true, needs: { id: 'menu-more', code: 'on' }, choices: colours },
+  // What the button opens (ADR 0059; Owner-approved, 28 December 2026): the entries under one another, or each entry's picture over its words, side
+  // by side, as a link. A Dropdown's panel is then only in the full screen menu, so it needs that.
+  { id: 'menu-behind', family: 'layout', name: 'Behind button', label: 'What is behind the button', control: 'buttons', devices: 'all', needs: { id: 'menu-more', code: 'on' },
+    choices: [choice('list', 'List'), choice('pictures', 'Pictures')] },
   // What of a Dropdown's entry opens its panel: all of it, or only the icon at its end, and the rest is a link: a split button.
   { id: 'dropdown-opens', family: 'layout', name: 'Opens by', label: 'Dropdown opens by', control: 'buttons', devices: 'all',
     choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only')] },
@@ -220,7 +224,7 @@ const elements = [
     sections: [
       { tab: 'settings', title: 'Content', properties: ['menu-as', 'padding'] },
       { tab: 'settings', title: 'Menu button', properties: ['menu-icon', 'icon-color'] },
-      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'full-color'] },
+      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'full-color', 'menu-behind'] },
       ...holder,
       ...shared,
     ] },

@@ -84,3 +84,9 @@
   margin-inline-start: calc(-1 * var(--wex-space-12));
   border-inline-start: var(--wex-border-width-default) solid;
 }
+
+/* A Menu with pictures behind its button (ADR 0059): only Preview has them side by side. While editing, an entry's picture is there only as long as
+ * that entry is worked on, so that the row stays as it is on the website. */
+.wex-admin-template-body-element[data-template-element="menu"][data-template-menu-more="on"][data-template-menu-behind="pictures"] > .wex-admin-template-body-element:not([data-template-element="image"], [data-form-builder-selected], :has([data-form-builder-selected])) .wex-admin-template-body-element[data-template-element="image"] {
+  display: none;
+}

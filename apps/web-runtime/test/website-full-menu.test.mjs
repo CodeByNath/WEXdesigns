@@ -15,7 +15,7 @@ const css = readFileSync(new URL('../src/website/wex-website.generated.css', imp
 
 test('the settings: a full screen menu is off at first and its highlight needs it, and a Dropdown may stand in a Div, never in another', () => {
   const full = registeredSections('menu', 'settings').find(({ title }) => title === 'Full screen');
-  assert.deepEqual(full.properties.map(({ name, base, needs }) => [name, base, needs?.id]), [['Full screen menu', 'off', undefined], ['Highlight', undefined, 'menu-more']]);
+  assert.deepEqual(full.properties.map(({ name, base, needs }) => [name, base, needs?.id]), [['Full screen menu', 'off', undefined], ['Highlight', undefined, 'menu-more'], ['Behind button', undefined, 'menu-more']]);
   assert.deepEqual(registeredSections('dropdown', 'settings').flatMap(({ properties }) => properties).map(({ choices }) => choices.map(({ name }) => name)), [['Whole entry', 'Arrow only']]);
   assert.ok(registeredElement('div').children.includes('dropdown'));
   const template = fullMenuTemplateTestSnapshot();

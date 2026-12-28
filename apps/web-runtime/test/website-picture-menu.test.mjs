@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+
+import { WexWebsitePartSchema } from '@weerax/schemas';
+import { drawTemplate, renderTemplate } from '../src/website/render-template.js';
+import { templateForWebsite } from '../src/website/website-version.js';
+import { fullMenuTemplateTestSnapshot, pictureMenuTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const cardsOf = (html) => html.slice(html.indexOf('<div data-wex-cards'), html.indexOf('<div data-wex-menu-more'));
+
+test('each entry is its picture over its words, as one link, and a picture is nowhere else', async () => {
+  const template = pictureMenuTemplateTestSnapshot();
+  const { part } = await templateForWebsite(template);
+  assert.equal(WexWebsitePartSchema.safeParse(part).success, true);
+  const { html } = renderTemplate(template);
+  const cards = cardsOf(html);
+  assert.deepEqual([...cards.matchAll(/<a data-wex-element data-wex-card href="([^"]+)".*?<img [^>]*src="([^"]+)".*?data-wex-words>([^<]+)</g)].map(([, ...held]) => held),
+    [['/courses', 'https://example.com/picone.svg', 'Courses'], ['/snorkel', 'https://example.com/pictwo.svg', 'Snorkel']]);
+  assert.equal([...html.matchAll(/<img /g)].length, [...cards.matchAll(/<img /g)].length);
+  // No arrow, no panel and no link in a link.
+  assert.doesNotMatch(cards, /<svg|popover|<details|<a [^>]*>(?:(?!<\/a>).)*<a /);
+  // The one only in More is marked so, and More is only its word.
+  assert.match(cards, /data-wex-card[^>]*data-wex-desktop-menu-place="more"/);
+  assert.doesNotMatch(html.slice(html.indexOf('data-wex-menu-more>'), html.indexOf('data-wex-full ')), /<svg/);
+  // The list stays beside them, for a page without the script, with the Dropdown's own panel.
+  assert.match(html.slice(html.indexOf('data-wex-menu-behind'), html.indexOf('data-wex-cards')), /All courses/);
+  const { values } = drawTemplate(template);
+  assert.equal(new Set(values.map(({ device, element }) => `${device} ${element}`)).size, values.length);
+});
+
+test('without its full screen menu, or with List, nothing is drawn as a picture entry', () => {
+  for (const change of [(all) => { delete all['menu-more']; }, (all) => { all['menu-behind'] = 'list'; }]) {
+    const template = pictureMenuTemplateTestSnapshot();
+    change(template.roots[0].children[0].settings.all);
+    assert.doesNotMatch(renderTemplate(template).html, /data-wex-card/);
+  }
+  assert.doesNotMatch(renderTemplate(fullMenuTemplateTestSnapshot()).html, /data-wex-card/);
+});
+
+test('more than four are in rows of four', () => {
+  const template = pictureMenuTemplateTestSnapshot();
+  assert.doesNotMatch(renderTemplate(template).html, /data-wex-cards-rows/);
+  const [menu] = template.roots[0].children;
+  menu.children.push(...['a', 'b'].map((letter) => ({ id: `el-${letter.repeat(16)}`, type: 'text', content: { kind: 'static', text: 'Another' }, settings: {}, children: [] })));
+  assert.match(renderTemplate(template).html, /data-wex-cards-rows/);
+});

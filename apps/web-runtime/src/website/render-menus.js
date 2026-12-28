@@ -60,14 +60,24 @@ export function drawSplitButton(entry, href, opener) {
 }
 
 /** The last of what is behind the button: it opens the full screen menu, and looks as the first Dropdown there, or else as the first entry.
- * @param {Entry[]} entries @param {string} panel */
-export function drawMore(entries, panel) {
+ * @param {Entry[]} entries @param {string} panel @param {boolean} [plain] only the word, under pictures */
+export function drawMore(entries, panel, plain = false) {
   const like = entries.find(({ parts }) => parts)?.parts?.[0];
   const [first] = entries;
   return node('div', { 'data-wex-menu-more': true }, [
-    node('button', { type: 'button', popovertarget: panel, ...(like?.attributes ?? { 'data-wex-more': true }) }, renamed(like?.children ?? (first ? [phrase(first.drawn)] : []), 'More')),
+    node('button', { type: 'button', popovertarget: panel, ...(like?.attributes ?? { 'data-wex-more': true }) }, renamed((like?.children ?? (first ? [phrase(first.drawn)] : [])).filter((each) => !plain || !isIcon(each)), 'More')),
   ]);
 }
+
+/** @param {Node} drawn */
+const isIcon = (drawn) => typeof drawn !== 'string' && drawn.attributes['data-wex-type'] === 'icon';
+
+/** The most pictures beside one another; more are in rows of as many. */
+const BESIDE = 4;
+
+/** The entries as pictures (ADR 0059), beside the list of the same. The website CSS shows the one or the other: without the script there is no More, so
+ * there the list is, with all that is in it. @param {Element[]} cards */
+export const drawCards = (cards) => node('div', { 'data-wex-cards': true, ...(cards.length > BESIDE ? { 'data-wex-cards-rows': true } : {}) }, cards);
 
 /** As it may be in a button or a heading, which hold no boxes. @param {Node} drawn @returns {Node} */
 const phrase = (drawn) => (typeof drawn === 'string' || drawn.tag === 'svg' || drawn.tag === 'img' ? drawn : { ...drawn, tag: 'span', attributes: withoutLink(drawn.attributes), children: drawn.children.map(phrase) });

@@ -55,7 +55,7 @@ Set in the kit's saved Header; the published one is as it was.
 - **Desktop, at the top of the page:** the whole Header with its six entries. **Tablet and Mobile, from the start, and every device once scrolled:** the plus, the logo and Book Now.
 - **Logo:** one group with an Image, for the business's present round logo, and its name as Text: QSDC and Queensland Scuba Dive Company. Once scrolled only the Image is there. On Mobile the name is hidden from the start: there is no
   room for it beside Book Now. The Image is a placeholder, and the words are in WEX's font, not the brush letters of the mock-up.
-- **Behind the plus:** Try Scuba, Snorkel, Certified Dive, PADI Courses and More. The first, third and fourth still open in place.
+- **Behind the plus:** Try Scuba, Snorkel, Certified Dive, PADI Courses and More. They are pictures side by side since [ADR 0059](0059-picture-menu.md), and their pages are in More.
 - **In More:** Try Scuba, Certified Dive, PADI Courses, and Other with Snorkel, Private Charters and Contact. The highlight is white, as the words behind the button are, so both menus look the same (Owner, 28 December 2026).
 - **Book Now:** its link is empty until the page with all activities is there. One button, with no arrow or list: the Owner took the split off this Header on 28 December 2026. The split button itself stays in the Editor.
 - **Corners:** Book Now and the bar once scrolled are Large, 12 pixels, as the list behind the plus is (Owner, 28 December 2026).

@@ -15,8 +15,11 @@ export const TEMPLATE_LINK = 'data-template-link';
 export const holdsLink = (field) => registeredElement(templateElementType(field))?.link === true
   && !field.classList?.contains('wex-admin-template-canvas');
 
+/** Whether it is an entry of a Menu with pictures behind its button, where it is a link (ADR 0059). @param {Element} field */
+const isCard = (field) => Boolean(field.parentElement?.matches?.('[data-template-element="menu"][data-template-menu-more="on"][data-template-menu-behind="pictures"]'));
+
 /** Whether it is a Dropdown that its whole entry opens, so that nothing of it is a link. @param {Element} field */
-const opensWhole = (field) => templateElementType(field) === 'dropdown' && field.getAttribute('data-template-dropdown-opens') !== 'arrow';
+const opensWhole = (field) => templateElementType(field) === 'dropdown' && field.getAttribute('data-template-dropdown-opens') !== 'arrow' && !isCard(field);
 
 /** Whether its link has no use: what is in a Dropdown's entry opens the Dropdown, and what holds a Menu cannot be one link (ADR 0055).
  * @param {Element} field */

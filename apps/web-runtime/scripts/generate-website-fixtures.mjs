@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { WEX_WEBSITE_DEPTH_MAX, WEX_WEBSITE_NODES_MAX, WEX_WEBSITE_VERSION_BYTES_MAX } from '@weerax/schemas';
 import { foundationForWebsite, recordDigest, templateForWebsite } from '../src/website/website-version.js';
 import { writeWebsiteFoundation, writeWebsitePart } from '../src/website/write-website.js';
-import { businessFoundationTestSnapshot, fullMenuTemplateTestSnapshot, headerTemplateTestSnapshot, menuTemplateTestSnapshot, scrollTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
+import { businessFoundationTestSnapshot, fullMenuTemplateTestSnapshot, headerTemplateTestSnapshot, menuTemplateTestSnapshot, pictureMenuTemplateTestSnapshot, scrollTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
 import { randomTemplate } from '../studio-host/website-compare.js';
 
 /**
@@ -49,6 +49,9 @@ export async function websiteFixtures() {
 
   const full = await templateForWebsite(fullMenuTemplateTestSnapshot());
   parts.push({ name: 'the same with a full screen menu and a split button', record: full.record, version: JSON.stringify(full.part), ...writeWebsitePart(full.part) });
+
+  const pictures = await templateForWebsite(pictureMenuTemplateTestSnapshot());
+  parts.push({ name: 'the same with pictures behind the button', record: pictures.record, version: JSON.stringify(pictures.part), ...writeWebsitePart(pictures.part) });
 
   const foundations = [];
   for (const [name, profile] of /** @type {Array<[string, any]>} */ ([

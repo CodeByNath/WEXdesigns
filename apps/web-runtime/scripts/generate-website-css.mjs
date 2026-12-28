@@ -173,6 +173,9 @@ function smallRules(rules) {
   });
 }
 
+/** The words under a picture where four of them stand beside one another on a phone (ADR 0059). */
+const SMALL_WORDS = '[data-wex-template] [data-wex-card] > [data-wex-element][data-wex-type="text"][data-wex-type] { font-size: var(--wex-type-size-12); line-height: var(--wex-type-line-height-16); }';
+
 /** What a full screen menu takes from the editor's own rules (ADR 0058): its background, which is the ink on its highlight, and its highlight, of the
  * colours a Text has; and where its groups move. @param {string[]} rules */
 function fullRules(rules) {
@@ -186,7 +189,7 @@ function fullRules(rules) {
   return ['[data-wex-full] { --wex-template-full-ink: var(--wex-color-background-primary); }', ...WEBSITE_DEVICES.map(([device, when]) => {
     const made = [...taken(device, background, 'background', '--wex-template-full-ink'), ...taken(device, text, 'full-color', '--wex-template-full-color')];
     if (made.length < 4) throw new Error('A full screen menu has no colours.');
-    return `@media ${when} {\n${[...made, ...(device === 'desktop' ? [] : ['[data-wex-full] { --wex-template-full-moves: 1; }'])].join('\n')}\n}`;
+    return `@media ${when} {\n${[...made, ...(device === 'desktop' ? [] : ['[data-wex-full] { --wex-template-full-moves: 1; }']), ...(device === 'mobile' ? [SMALL_WORDS] : [])].join('\n')}\n}`;
   })];
 }
 
@@ -197,7 +200,7 @@ export function websiteCss() {
   const [full, fullByDevice] = partsOf('website-full-menu.css', 2);
   return [
     '/* Generated from the template editor\'s own rules by scripts/generate-website-css.mjs (ADR 0048). Do not edit. */',
-    ...tokensFor([...rules, full].join('\n')),
+    ...tokensFor([...rules, full, SMALL_WORDS].join('\n')),
     // What the Studio's own page gives every element (`layout.css`); a link looks as the element it is.
     ':where([data-wex-part], [data-wex-part] *) { box-sizing: border-box; min-width: 0; }',
     ':where([data-wex-template], [data-wex-element]) { display: block; text-decoration: none; }',

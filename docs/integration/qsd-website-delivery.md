@@ -19,6 +19,9 @@ Studio saves such a Header but does not publish it. The part's shape does not ch
 **A full screen menu and a split button** ([ADR 0058](../decisions/0058-full-screen-menu-and-split-button.md)): nothing more to build. The same script does the menu, and `'scroll'` stands for it too. Both use only what
 section 2 already allows. A split button needs only `'menus'`.
 
+**Pictures behind the menu button** ([ADR 0059](../decisions/0059-picture-menu.md)): nothing more to write out. Scuba's four pictures are SVG files at WEX's address. Before that Header is published QSD keeps its own
+copies: take the four files into its storage, checked, and choose them in the Header's Images. WordPress refuses SVG uploads by default; allow no others for this.
+
 QSD does not read a template's choices to decide a look, and takes no HTML or CSS text from a browser.
 
 ## 1. The adapters

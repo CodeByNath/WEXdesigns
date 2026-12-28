@@ -1,0 +1,42 @@
+# 0059: Pictures behind the menu button
+
+## Status
+
+Accepted — the Owner approved the drawn design on 28 December 2026 and it was built the same day. Not released. It adds to [ADR 0058](0058-full-screen-menu-and-split-button.md), and for four
+drawings to [ADR 0052](0052-wex-template-kits.md).
+
+## In short
+
+The plus of a Header can open pictures instead of a list: each entry is its picture over its words, up to four side by side on every device, with a small **More** in the middle under them. Any
+business may choose it, with its own pictures.
+
+## In the Editor
+
+- Menu, Settings, **Full screen**, shown while Full screen menu is on: **Behind button**, List or Pictures, for all devices. With nothing chosen, a list as before.
+- **The picture is an ordinary Image** in the entry: in a Dropdown's entry, or in a Div with the Text. It is chosen, changed and sized like any other.
+- The canvas shows the entries as a list and an entry's picture while that entry is worked on. Preview shows them side by side.
+- **The link** of a picture is the one chosen on the Dropdown or the Div. Until one is chosen it is no link.
+
+## On the website
+
+- A Dropdown's own pages are only in More, not under its picture. That is why Pictures needs the full screen menu.
+- Pictures are only behind the button: not in the row at the top of the page, and not in More.
+- Five or more are in rows of four. On Mobile the words are 12 pixels, so that four fit.
+- **Without the script** there is no More, so the list is shown with everything in it, and no pictures.
+- The part's shape, the script and `websiteDraws` are the same. Every other template is written byte for byte as before.
+
+## Scuba's four pictures
+
+Try Scuba, Snorkel, Certified Dive and PADI Courses, drawn by WEX from nothing in scuba's colours: [the files](../../apps/web-runtime/public/kits/scuba/pictures). The stock picture the Owner showed was an
+idea only; nothing of it is used.
+
+- Each is one SVG file of under 3 KB that moves by itself. It stands still where less motion is asked for. It has no script and draws nothing from elsewhere.
+- **An exception to "WEX stores no files"** (ADR 0052), for drawings of WEX's own in a kit: they are at WEX's address, `https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/`, from the first release that has
+  them. Until then only the WEX Studio on the Owner's computer shows them, from its own files (`studio-workspace/kit-pictures-worker.js`).
+- **A business keeps its own copies.** Before the Header is published, its Images are changed to files in the business's own storage, so that its website never needs WEX. WordPress refuses SVG files unless
+  the host allows them, so QSD has to take these four in.
+
+## What was tried
+
+28 December 2026, in the app's browser (Chromium), with scuba's saved Header at 1440, 768 and 375 pixels, at the top of the page and scrolled: the pictures, More, and no sideways scrolling. **Not run:** Safari,
+Firefox and a real phone.

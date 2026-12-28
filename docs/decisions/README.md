@@ -53,6 +53,7 @@ presentation authority and explicit domain ownership.
 - [0056: Connect Your Own AI](0056-connect-your-own-ai.md)
 - [0057: A Header That Moves on Scroll](0057-header-on-scroll.md)
 - [0058: A Full Screen Menu and a Split Button](0058-full-screen-menu-and-split-button.md)
+- [0059: Pictures Behind the Menu Button](0059-picture-menu.md)
 
 ## Superseded
 

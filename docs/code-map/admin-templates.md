@@ -7,6 +7,9 @@
 
 ### Recent work (newest first)
 
+- 2026-12-28: Pictures behind the menu button (ADR 0059). Setting `menu-behind`, which needs `menu-more`. `drawCard` in `src/website/render-template.js` draws each entry again as `data-wex-card`, beside the list;
+  `website-full-menu.css` shows the one or the other by `data-wex-full-ready`. Scuba's pictures: `public/kits/scuba/pictures`, shown in the local WEX Studio by `studio-workspace/kit-pictures-worker.js`.
+  Test: `test/website-picture-menu.test.mjs`.
 - 2026-12-28: A full screen menu (More) and a split button (ADR 0058). Settings `menu-more`, `full-color`, `dropdown-opens` and the third `menu-place` in `packages/wex/src/registrations/elements.mjs`; a Div may hold a
   Dropdown. `small-show` leaves what a shrinking Header holds out of its bar (`data-wex-small-hide`).
   `src/website/render-menus.js` writes both from entries already drawn; `website-full-menu.js` is joined to the website's one script and `website-full-menu.css` is its look. More is not drawn on the canvas.

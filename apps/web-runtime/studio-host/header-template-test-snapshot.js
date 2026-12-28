@@ -85,6 +85,20 @@ export const fullMenuTemplateTestSnapshot = () => {
   return template;
 };
 
+/** The same again with pictures behind the button (ADR 0059): a Dropdown and a Div, each with a picture and a link, and one entry only in More. */
+export const pictureMenuTemplateTestSnapshot = () => {
+  const template = fullMenuTemplateTestSnapshot();
+  const [menu] = template.roots[0].children;
+  menu.settings.all['menu-behind'] = 'pictures';
+  const picture = (name) => ({ id: id(name), type: 'image', content: { kind: 'static', image: { src: `https://example.com/${name}.svg`, alt: '' } }, settings: { desktop: { 'image-width': '140px' } }, children: [] });
+  menu.children[0].link = '/courses';
+  menu.children[0].children[0].children.unshift(picture('picone'));
+  menu.children.splice(1, 0, { id: id('snorkel'), type: 'div', link: '/snorkel', settings: { desktop: { 'menu-place': 'button', padding: '0' } }, children: [
+    { id: id('snorkelname'), type: 'text', content: { kind: 'static', text: 'Snorkel' }, settings: { desktop: { 'text-color': 'added-brand' } }, children: [] }, picture('pictwo'),
+  ] });
+  return template;
+};
+
 /** A business's Foundation with settings as well: a type, both paddings and both gaps, differing by device. */
 export const businessFoundationTestSnapshot = () => ({
   ...businessColoursTestSnapshot(), schema: 'wex-foundation-profile@2',
