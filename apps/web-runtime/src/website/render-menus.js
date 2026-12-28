@@ -75,11 +75,20 @@ const BESIDE = 4;
 /** Not one that is only in More, on every device. @param {Element} card */
 const isShown = ({ attributes }) => WEBSITE_DEVICES.some(([device]) => attributes[websiteAttribute(device, 'menu-place')] !== 'more');
 
+/** @param {Node} drawn @returns {drawn is Element} */
+const isText = (drawn) => typeof drawn !== 'string' && drawn.attributes['data-wex-type'] === 'text';
+
+/** The cards with, in each pill, the words of all of them: not seen or read out, they make every pill as wide as the widest. @param {Element[]} cards */
+function asWide(cards) {
+  const rooms = cards.filter(isShown).flatMap((card) => card.children.filter(isText).map((text) => node('span', { 'data-wex-card-room': true, ...marksFor(card, ['menu-place']).held }, [wordsOf(text)])));
+  return cards.map((card) => ({ ...card, children: card.children.map((each) => (isText(each) ? { ...each, children: [...each.children, node('span', { 'data-wex-card-rooms': true }, rooms)] } : each)) }));
+}
+
 /** The entries as pictures (ADR 0059), beside the list of the same. The website CSS shows the one or the other: without the script there is no More, so
  * there the list is, with all that is in it. After them is a round button with an arrow and no word, which opens the full screen menu.
  * @param {Element[]} cards @param {string} panel @param {Element} arrow @param {boolean} bubble whether one rises over a picture that is pointed at */
 export const drawCards = (cards, panel, arrow, bubble) => node('div', { 'data-wex-cards': true, ...(bubble ? { 'data-wex-cards-bubble': true } : {}) }, [
-  node('div', { 'data-wex-cards-held': true, ...(cards.filter(isShown).length > BESIDE ? { 'data-wex-cards-rows': true } : {}) }, cards),
+  node('div', { 'data-wex-cards-held': true, ...(cards.filter(isShown).length > BESIDE ? { 'data-wex-cards-rows': true } : {}) }, asWide(cards)),
   node('div', { 'data-wex-menu-more': true }, [node('button', { type: 'button', popovertarget: panel, 'data-wex-more-arrow': true, 'aria-label': 'More' }, [arrow])]),
 ]);
 

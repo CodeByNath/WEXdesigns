@@ -177,7 +177,7 @@ function smallRules(rules) {
 const FULL = ':is([data-wex-full], [data-wex-menu-behind] > [data-wex-type="menu"])';
 
 /** The words under a picture where four of them and an arrow stand beside one another on a phone (ADR 0059): tiles of one height, as some have two lines. */
-const SMALL_WORDS = '[data-wex-cards], [data-wex-cards-held] { column-gap: var(--wex-space-8); } [data-wex-template] [data-wex-card] > [data-wex-element][data-wex-type="text"][data-wex-type] { display: grid; place-content: center; inline-size: 100%; padding: var(--wex-space-4); border-radius: var(--wex-radius-large); font-size: var(--wex-type-size-12); line-height: var(--wex-type-line-height-16); }';
+const SMALL_WORDS = '[data-wex-cards], [data-wex-cards-held] { column-gap: var(--wex-space-8); } [data-wex-template] [data-wex-card] > [data-wex-element][data-wex-type="text"][data-wex-type] { padding: var(--wex-space-4); border-radius: var(--wex-radius-large); font-size: var(--wex-type-size-12); line-height: var(--wex-type-line-height-16); } [data-wex-card-room] { padding-inline: var(--wex-space-8); }';
 
 /** What a full screen menu takes from the editor's own rules (ADR 0058): its background, which is the ink on its highlight, and its highlight, of the
  * colours a Text has; and where its groups move. @param {string[]} rules */
