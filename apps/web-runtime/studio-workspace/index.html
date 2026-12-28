@@ -5,6 +5,8 @@
     <div id="qsd-studio-host"></div>
     <script type="module">
       import { createKitFoundationAdapter, createKitTemplateAdapter } from './kit-adapters.js';
+      // The kit's own pictures, from this computer; without it they are not shown until a release.
+      navigator.serviceWorker?.register('./kit-pictures-worker.js').catch(() => {});
       globalThis.wexStudioHostOptions = {
         templateAdapter: createKitTemplateAdapter(fetch.bind(globalThis)),
         foundationProfileAdapter: createKitFoundationAdapter(fetch.bind(globalThis)),

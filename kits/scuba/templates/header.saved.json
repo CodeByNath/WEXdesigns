@@ -161,7 +161,8 @@
             },
             "all": {
               "menu-icon": "plus",
-              "menu-more": "on"
+              "menu-more": "on",
+              "menu-behind": "pictures"
             }
           },
           "children": [
@@ -190,6 +191,23 @@
                     }
                   },
                   "children": [
+                    {
+                      "id": "el-of5bitba7y7tkvlh",
+                      "type": "image",
+                      "content": {
+                        "kind": "static",
+                        "image": {
+                          "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/try-scuba.svg",
+                          "alt": ""
+                        }
+                      },
+                      "settings": {
+                        "desktop": {
+                          "image-width": "140px"
+                        }
+                      },
+                      "children": []
+                    },
                     {
                       "id": "el-ubip6i5qbsj6v6u5",
                       "type": "text",
@@ -295,20 +313,51 @@
               ]
             },
             {
-              "id": "el-ufpz5h3ooednpdbq",
-              "type": "text",
-              "content": {
-                "kind": "static",
-                "text": "Snorkel"
-              },
+              "id": "el-jj6np6o3ovdxbuwz",
+              "type": "div",
+              "label": "Snorkel",
               "settings": {
                 "desktop": {
-                  "type": "navigation-small",
-                  "text-color": "white",
+                  "padding": "0",
+                  "background": "added-brand-navy",
+                  "flex-size": "none",
                   "menu-place": "button"
                 }
               },
-              "children": []
+              "children": [
+                {
+                  "id": "el-ha5ep2c26jsuvwgs",
+                  "type": "image",
+                  "content": {
+                    "kind": "static",
+                    "image": {
+                      "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/snorkel.svg",
+                      "alt": ""
+                    }
+                  },
+                  "settings": {
+                    "desktop": {
+                      "image-width": "140px"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-ufpz5h3ooednpdbq",
+                  "type": "text",
+                  "content": {
+                    "kind": "static",
+                    "text": "Snorkel"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "navigation-small",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                }
+              ]
             },
             {
               "id": "el-nzjp3qk2eacptw7u",
@@ -335,6 +384,23 @@
                     }
                   },
                   "children": [
+                    {
+                      "id": "el-gxcutfcmffqtfgvi",
+                      "type": "image",
+                      "content": {
+                        "kind": "static",
+                        "image": {
+                          "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/certified-dive.svg",
+                          "alt": ""
+                        }
+                      },
+                      "settings": {
+                        "desktop": {
+                          "image-width": "140px"
+                        }
+                      },
+                      "children": []
+                    },
                     {
                       "id": "el-gfxiwzmwadeylz25",
                       "type": "text",
@@ -464,6 +530,23 @@
                     }
                   },
                   "children": [
+                    {
+                      "id": "el-zaf4sovztidy4xqw",
+                      "type": "image",
+                      "content": {
+                        "kind": "static",
+                        "image": {
+                          "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-courses.svg",
+                          "alt": ""
+                        }
+                      },
+                      "settings": {
+                        "desktop": {
+                          "image-width": "140px"
+                        }
+                      },
+                      "children": []
+                    },
                     {
                       "id": "el-prdr4sfgvdqhltb6",
                       "type": "text",

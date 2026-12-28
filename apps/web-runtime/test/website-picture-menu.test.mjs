@@ -46,3 +46,16 @@ test('more than four are in rows of four', () => {
   menu.children.push(...['a', 'b'].map((letter) => ({ id: `el-${letter.repeat(16)}`, type: 'text', content: { kind: 'static', text: 'Another' }, settings: {}, children: [] })));
   assert.match(renderTemplate(template).html, /data-wex-cards-rows/);
 });
+
+test("scuba's pictures are in WEX, draw nothing from elsewhere, run nothing, and are still where less motion is asked for", () => {
+  const html = renderTemplate(JSON.parse(read('../../../kits/scuba/templates/header.saved.json'))).html;
+  const pictures = [...cardsOf(html).matchAll(/src="([^"]+)"/g)].map(([, src]) => src);
+  assert.equal(pictures.length, 4);
+  for (const src of pictures) {
+    const file = src.replace('https://codebynath.github.io/WEXdesigns/', '../public/');
+    assert.ok(existsSync(new URL(file, import.meta.url)), src);
+    const svg = read(file);
+    assert.doesNotMatch(svg, /<script|\son\w+=|<foreignObject|href="(?!#)|url\(|@import/i);
+    assert.match(svg, /^<svg [^>]*>\n<style>@media \(prefers-reduced-motion:no-preference\)\{/);
+  }
+});
