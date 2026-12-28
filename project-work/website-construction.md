@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; released: pointer 528
+Status: WAITING — the Owner's Footer design; released: pointer 529
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
@@ -31,13 +31,17 @@ The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging St
 - **Home, the post, search and 404** still have no Header slot. Display Conditions stay Include, Entire site.
 - Not run: Safari, Firefox, a real phone.
 
+## Release 529, 29 December 2026
+
+The Owner's word: "Release now". `main` `81b931c7` to `ab0ec69c`, release `wex-studio-v1-dbaf8dd5afb5840050ba260c2c73c87b27502740`, pointer 529: the outward pop and Side padding for a shrunk Header. Deploy run 779 succeeded, verify-live passed. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
+
 ## Release 528, 29 December 2026
 
 The Owner's word: "Release now". `main` `404689a3` to `81b931c7`, release `wex-studio-v1-41203b0ece49d7bc1cf4e0cd89f737944f09633d`, pointer 528: the oval shrunk bar, Book Now as one button, pictures behind the plus, More as an arrow and the bubble. Deploy run 778 succeeded, verify-live passed, scuba's four SVG files answer 200. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
 
-**After it, not released:** `50826ff6`, the bubble bursts like water (Owner: "This little water splash maybe"); then `87ca737f`, the splash is an outward pop instead: drops fly out past the circle and are gone (Owner). Tests 438/438 and 76/76. Seen in the local Studio.
+**After it, released as 529:** `50826ff6`, the bubble bursts like water (Owner: "This little water splash maybe"); then `87ca737f`, the splash is an outward pop instead: drops fly out past the circle and are gone (Owner). Tests 438/438 and 76/76. Seen in the local Studio.
 
-**Also not released:** `431ac0b2`, `dbaf8dd5`, Owner: the shrunk bar has 24px left and right, top and bottom stay 16. New Header setting Side padding, under When shrunk, by device. Tests 438/438 and 76/76; seen at 1280, 768 and 375.
+**Also released as 529:** `431ac0b2`, `dbaf8dd5`, Owner: the shrunk bar has 24px left and right, top and bottom stay 16. New Header setting Side padding, under When shrunk, by device. Tests 438/438 and 76/76; seen at 1280, 768 and 375.
 
 ## Release 527 and the display test on staging, 28 December 2026
 
