@@ -7,6 +7,14 @@
       import { createKitFoundationAdapter, createKitTemplateAdapter } from './kit-adapters.js';
       // The kit's own pictures, from this computer; without it they are not shown until a release.
       navigator.serviceWorker?.register('./kit-pictures-worker.js').catch(() => {});
+      // Preview's frame has no address of its own, so the worker does not serve it: its pictures are pointed at this computer.
+      new MutationObserver(() => {
+        for (const frame of document.querySelectorAll('iframe.wex-admin-template-page')) {
+          for (const picture of frame.contentDocument?.querySelectorAll('img[src^="https://codebynath.github.io/WEXdesigns/kits/"]') ?? []) {
+            picture.src = picture.src.replace('https://codebynath.github.io/WEXdesigns', location.origin);
+          }
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true });
       globalThis.wexStudioHostOptions = {
         templateAdapter: createKitTemplateAdapter(fetch.bind(globalThis)),
         foundationProfileAdapter: createKitFoundationAdapter(fetch.bind(globalThis)),
