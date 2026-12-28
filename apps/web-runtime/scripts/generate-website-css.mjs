@@ -173,8 +173,11 @@ function smallRules(rules) {
   });
 }
 
-/** The words under a picture where four of them stand beside one another on a phone (ADR 0059). */
-const SMALL_WORDS = '[data-wex-template] [data-wex-card] > [data-wex-element][data-wex-type="text"][data-wex-type] { font-size: var(--wex-type-size-12); line-height: var(--wex-type-line-height-16); }';
+/** What has the Menu's background as a colour of its own: the full screen menu, and the panel whose pictures have it behind their words (ADR 0059). */
+const FULL = ':is([data-wex-full], [data-wex-menu-behind] > [data-wex-type="menu"])';
+
+/** The words under a picture where four of them stand beside one another on a phone (ADR 0059): tiles of one height, as some have two lines. */
+const SMALL_WORDS = '[data-wex-template] [data-wex-card] > [data-wex-element][data-wex-type="text"][data-wex-type] { display: grid; flex: 1; place-content: center; inline-size: 100%; padding: var(--wex-space-4) var(--wex-space-8); border-radius: var(--wex-radius-large); font-size: var(--wex-type-size-12); line-height: var(--wex-type-line-height-16); }';
 
 /** What a full screen menu takes from the editor's own rules (ADR 0058): its background, which is the ink on its highlight, and its highlight, of the
  * colours a Text has; and where its groups move. @param {string[]} rules */
@@ -184,9 +187,9 @@ function fullRules(rules) {
   /** @param {string} device @param {RegExp} own @param {string} property @param {string} name */
   const taken = (device, own, property, name) => rules.flatMap((rule) => {
     const [, on, value, drawn] = own.exec(rule) ?? [];
-    return on === device ? [`[data-wex-full][data-wex-${device}-${property}${value}] { ${name}: ${drawn.replace('-added-text', '-added-full')}; }`] : [];
+    return on === device ? [`${property === 'background' ? FULL : '[data-wex-full]'}[data-wex-${device}-${property}${value}] { ${name}: ${drawn.replace('-added-text', '-added-full')}; }`] : [];
   });
-  return ['[data-wex-full] { --wex-template-full-ink: var(--wex-color-background-primary); }', ...WEBSITE_DEVICES.map(([device, when]) => {
+  return [`${FULL} { --wex-template-full-ink: var(--wex-color-background-primary); }`, ...WEBSITE_DEVICES.map(([device, when]) => {
     const made = [...taken(device, background, 'background', '--wex-template-full-ink'), ...taken(device, text, 'full-color', '--wex-template-full-color')];
     if (made.length < 4) throw new Error('A full screen menu has no colours.');
     return `@media ${when} {\n${[...made, ...(device === 'desktop' ? [] : ['[data-wex-full] { --wex-template-full-moves: 1; }']), ...(device === 'mobile' ? [SMALL_WORDS] : [])].join('\n')}\n}`;

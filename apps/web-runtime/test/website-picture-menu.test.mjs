@@ -30,6 +30,13 @@ test('each entry is its picture over its words, as one link, and a picture is no
   assert.equal(new Set(values.map(({ device, element }) => `${device} ${element}`)).size, values.length);
 });
 
+test('the panel has no background of its own: the words have it, in the colour chosen for the Menu', () => {
+  const css = read('../src/website/wex-website.generated.css');
+  assert.match(css, /\[data-wex-full-ready\] [^{]*:has\(> \[data-wex-cards\]\) \{ border-color: transparent; background: transparent; box-shadow: none; \}/);
+  assert.match(css, /\[data-wex-card\] > [^{]*\{[^}]*border-radius: 9999px; background: var\(--wex-template-full-ink\)/);
+  assert.match(css, /:is\(\[data-wex-full\], \[data-wex-menu-behind\] > \[data-wex-type="menu"\]\)\[data-wex-desktop-background\^="added-"\] \{ --wex-template-full-ink:/);
+});
+
 test('without its full screen menu, or with List, nothing is drawn as a picture entry', () => {
   for (const change of [(all) => { delete all['menu-more']; }, (all) => { all['menu-behind'] = 'list'; }]) {
     const template = pictureMenuTemplateTestSnapshot();
