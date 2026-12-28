@@ -48,13 +48,13 @@ export function createShelfNote(document, text) {
 }
 
 /**
- * A name, and where `groups` are given what kind it is, with a button: Add New, Save as Template, New page and a layer's Rename.
+ * A name, and where `groups` are given what kind it is, with a button: Save as Template, New page and a layer's Rename.
  * @param {Document} document
  * @param {{ button: string, value?: string, placeholder?: string, groups?: ReadonlyArray<readonly [string, ReadonlyArray<readonly [value: string, name: string]>]>, chosen?: string,
- *   selectLabel?: string, required?: boolean, submit: (name: string, value: string) => void | Promise<string | void> }} options `submit` may give
+ *   required?: boolean, submit: (name: string, value: string) => void | Promise<string | void> }} options `submit` may give
  *   back words to show, when it could not be done.
  */
-export function createTemplateForm(document, { button, value = '', placeholder = 'Name', groups, chosen, selectLabel = 'Kind of template', required = true, submit }) {
+export function createTemplateForm(document, { button, value = '', placeholder = 'Name', groups, chosen, required = true, submit }) {
   const form = document.createElement('div');
   form.className = 'wex-admin-template-add__panel';
   /** @param {HTMLElement} control */
@@ -72,7 +72,7 @@ export function createTemplateForm(document, { button, value = '', placeholder =
   name.setAttribute('aria-label', 'Name');
   field(name);
   const select = document.createElement('select');
-  select.setAttribute('aria-label', selectLabel);
+  select.setAttribute('aria-label', 'Kind of template');
   for (const [title, kinds] of groups ?? []) {
     const group = document.createElement('optgroup');
     group.label = title;

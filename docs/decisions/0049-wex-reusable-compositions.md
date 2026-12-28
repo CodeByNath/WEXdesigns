@@ -59,8 +59,10 @@ The template Editor composes elements in the Main wrapper and in Divs, and a tem
 - **Cards.** A card's three dots hold Edit, Rename, Duplicate and Delete, in the menu a layer has. Its trash can opens that menu at Delete, which asks
   first: there is no Undo. Deleting takes what was saved and what was published; copies already used elsewhere are their own and stay.
   Delete waits until the host can do it (Owner-directed, 26 December 2026).
-- **The card that makes a new one.** Each kind's first card is always its sketch: its Add New, or a click on the sketch, asks for a name and opens a
-  blank one. What is built never fills that card but gets one of its own beside it, with Rename (Owner-directed, 27 December 2026).
+- **Add New is apart from the templates.** The sections list only templates that were made or sent. Add New, a button in the Templates header in place of
+  the three dots, shows every kind's sketch instead; a click on one opens a blank template of that kind at once, and it is named with Rename. Back
+  returns. With no template yet Templates opens on Add New, otherwise on the templates. This replaces each kind's first card being its sketch
+  (Owner-directed, 28 December 2026).
 - **The Templates tab.** It shows the one list the Templates modal has, under each kind's heading: the kind that is open first, then Components,
   then the rest in the modal's order. A kind with nothing saved is left out. Searching comes later (Owner-directed, 26 December 2026).
   Save keeps everything built in the open template, a heading included, in that template and makes no other one. So a website part's own

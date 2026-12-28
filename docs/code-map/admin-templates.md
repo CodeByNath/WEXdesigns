@@ -17,8 +17,9 @@
 - 2026-12-28: The kit's whole Foundation is sent (ADR 0054): `kitFoundation` in `studio-workspace/kit-plugin.mjs` fills `KIT_FOUNDATION` and
   `KIT_FOUNDATION_VERSIONS`; `createFoundationProfileStore` shows each record as a draft. `takeIn` stores the added colours a template uses, and no others. `src/admin-station-template-sent-colours.js`
   does that before a template is saved or published. Test: `test/admin-station-kit-colours.test.mjs`.
-- 2026-12-27: Each kind's first card is always its sketch and makes a new one: `create` in `createTemplateCard`; every record, a website part's
-  own too, has a card beside it (ADR 0049). `nameEditor` in `-configuration.js` sets a template's name wherever its editor has it.
+- 2026-12-28: The sections list only templates there are. Add New (`admin-station-template-add-new.js`, `.css`) has the wireframes: its button is the Modal
+  header's `action`, in place of the three dots; `startAdding`/`endAdding` in `-editor.js` switch, and Templates opens on it while there is none (ADR 0049).
+- 2026-12-27: `nameEditor` in `-configuration.js` sets a template's name wherever its editor has it.
 - 2026-12-27: Display Conditions of a Header and a Footer (ADR 0053): `src/admin-station-template-conditions.js` reads and stores them through the
   host's optional `templateAdapter.conditions`, `-conditions-panel.js` is their place in the Editor's sidebar, opened by the first Publish, the bar's menu and
   the cards. `createSmallSelect` in `admin-station-property-controls.js` is the shared dropdown, now with groups. The rows under Header and Footer and the state

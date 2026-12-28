@@ -17,7 +17,7 @@ import { createMoreActionIcon, createSystemIcon } from './admin-station-system-i
 /**
  * @typedef {{ owner: string, label: string, icon: import('./admin-station-system-icons.js').SystemIconName, body: Element | DocumentFragment,
  *   trigger?: HTMLElement, layout?: 'sections', mode?: AdminModalMode, footer?: boolean, dismiss?: boolean,
- *   options?: (close: () => void) => Element,
+ *   action?: HTMLElement,
  *   actions: { state: () => AdminModalState, undo: () => void, menu: () => Array<{ action: AdminModalMenuAction, disabled: boolean }>,
  *     run: (action: AdminModalAction | AdminModalMenuAction) => unknown },
  *   onClose?: () => void }} AdminModalRequest
@@ -123,7 +123,7 @@ function menuItem(document, text) {
  * the same owner keeps the open one.
  * @param {HTMLElement} shell @param {AdminModalRequest} request
  */
-export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true, dismiss: withDismiss = true, options: extraOptions }) {
+export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true, dismiss: withDismiss = true, action: headerAction }) {
   const current = openModals.get(shell);
   if (current?.owner === owner) return null;
   current?.close(false);
@@ -155,13 +155,12 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
   optionsToggle.append(createMoreActionIcon(document));
   const optionsList = menuList(document, 'wex-admin-shell__drawer-header-menu-list', 'Edit options');
   const options = dropdown(optionsToggle, optionsList);
-  // A requester may add its own content to its options menu; it is given the menu's close. No other modal gets it.
-  if (extraOptions) optionsList.append(extraOptions(() => options.close()));
   optionsRoot.append(optionsToggle, optionsList);
   const dismiss = button(document, 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular', 'Close');
   dismiss.append(createSystemIcon(document, 'x'));
   // Each requester chooses its own Header; one that leaves out Close (`dismiss: false`) changes no other modal.
-  headerActions.append(optionsRoot, ...(withDismiss ? [dismiss] : []));
+  // One may have its own button in place of the options menu (`action`), when it has nothing to list there.
+  headerActions.append(headerAction ?? optionsRoot, ...(withDismiss ? [dismiss] : []));
   header.append(start, headerActions);
 
   const content = element(document, 'div', 'wex-admin-modal__body');
@@ -199,7 +198,7 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
 
   let busy = false;
   /** Where focus goes when the control holding it becomes unavailable. */
-  const fallback = withDismiss ? dismiss : optionsToggle;
+  const fallback = withDismiss ? dismiss : headerAction ?? optionsToggle;
   const currentMode = () => /** @type {AdminModalMode} */ (surface.dataset.adminModalMode);
 
   const menuItems = actions.menu().map(({ action }) => {

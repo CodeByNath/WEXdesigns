@@ -46,22 +46,22 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
     'admin-station-template-elements.js', 'admin-station-template-shelf.js',
   ].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')));
   assert.match(templates, /openTemplateEditor\(shell, templateGroups, trigger\);/);
-  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,\s*options: \(close\) => addNewOptions\(document, groups, \(path, name, title\) => create\(path, name, title\), close\),/);
+  assert.match(editor, /openAdminModalEditor\(shell, \{\s*owner: TEMPLATE_EDITOR_OWNER, label: 'Templates', icon: 'layers', body, trigger, layout: 'sections', mode: 'full', footer: false, dismiss: false,\s*action: addNew\.button,/);
   assert.match(editor, /state: \(\) => \(\{ dirty: false, publishable: false, saveable: false, canUndo: false \}\)/);
-  // The three sections in the navigation; each section's kinds as wireframe cards under it.
-  // All Templates first (selected on opening), listing every card, then the three sections.
+  // The three sections in the navigation; each section's templates as cards under it.
+  // All Templates first (selected on opening), listing every template, then the three sections.
   assert.match(editor, /const ALL_TEMPLATES = 'All Templates';/);
   assert.match(editor, /const sections = \[\s*\{ title: ALL_TEMPLATES, names: \[\.\.\.kinds, component\],/);
   // Each section's kinds are a list under it (Owner-directed); the navigation is the service Drawer's own.
   assert.match(editor, /names\.map\(\(name, at\) => \(\{ title: name, names: \[name\], under: templateId\(title\),/);
   assert.match(editor, /const nav = createSectionNav\(content, entries, \{ label: 'Template sections', onShow \}\);\s*nestSections\(nav, entries\);/);
   assert.match(editor, /unit\.append\(createSectionHead\(document, title, place, total\), list, note\);/);
-  // Each card: title with the three dots menu and Delete at the top end, then the wireframe as the shortcut.
+  // Each card: title with the three dots menu and Delete at the top end, then its picture as the shortcut.
   const card = await readFile(new URL('../src/admin-station-template-card.js', import.meta.url), 'utf8');
   assert.match(card, /head\.append\(about, actions\);/);
   assert.match(card, /actions\.append\(menu\.element, remove\);/);
   assert.match(card, /createSystemIcon\(document, 'trash'\)/);
-  assert.deepEqual([...card.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Add New', 'Edit', 'Display Conditions', 'Use WEX version', 'Rename', 'Duplicate', 'Delete']);
+  assert.deepEqual([...card.matchAll(/\{ text: '([^']+)'/g)].map(([, text]) => text), ['Edit', 'Display Conditions', 'Use WEX version', 'Rename', 'Duplicate', 'Delete']);
   assert.match(editor, /return template \? createTemplatePicture\(document, template, colours\) : createTemplateWireframe\(document, name\);/);
   const { templateWireframes } = await import('../src/admin-station-template-wireframes.js');
   const kinds = [...templates.matchAll(/\['([A-Za-z ]+)', \[([^\]]+)\]\]/g)].flatMap(([, , names]) => [...names.matchAll(/'([^']+)'/g)].map((name) => name[1]));
@@ -90,19 +90,22 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // The body shell has no padding, in one column and in two.
   assert.match(cards, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main \{\s*padding: 0;\s*\}/);
   // Close is left out of this modal only: the option belongs to the requester, the default keeps it.
-  assert.match(modal, /footer: withFooter = true, dismiss: withDismiss = true, options: extraOptions \}\) \{/);
-  assert.match(modal, /headerActions\.append\(optionsRoot, \.\.\.\(withDismiss \? \[dismiss\] : \[\]\)\);/);
+  assert.match(modal, /footer: withFooter = true, dismiss: withDismiss = true, action: headerAction \}\) \{/);
+  assert.match(modal, /headerActions\.append\(headerAction \?\? optionsRoot, \.\.\.\(withDismiss \? \[dismiss\] : \[\]\)\);/);
   // Without Close, Escape, an outside click and the handle do not close it; choosing another page in the Sidebar does.
   assert.match(modal, /if \(!withDismiss && !target\?\.closest\('\[data-admin-station-region="sidebar"\]'\)\) return;\s*close\(false\);/);
   assert.match(modal, /else if \(withDismiss\) close\(\);/);
   assert.match(modal, /close: \(\) => \{ if \(withDismiss\) close\(\); \},/);
-  // Add New in the options menu: a select of every kind (value = the template's path) and Create under it.
-  assert.match(modal, /if \(extraOptions\) optionsList\.append\(extraOptions\(\(\) => options\.close\(\)\)\);/);
+  // Add New is the header's own button in place of the three dots: every kind's wireframe, apart from the templates made.
+  assert.match(modal, /headerActions\.append\(headerAction \?\? optionsRoot,/);
+  assert.match(editor, /main\.append\(\.\.\.units, addNew\.view, \.\.\.editors\);/);
+  assert.match(editor, /return library\.templates\(id\)\s*\.map\(\(template\) => createTemplateCard\(/);
+  // Templates opens on it while nothing is made yet.
+  assert.match(editor, /void read\.then\(\(\) => \{\s*if \(isEmpty\(\) && !adding && !opening/);
   assert.match(shelf, /className = 'wex-search-input wex-search-input--small';/);
-  assert.match(editor, /\[`\$\{templateId\(title\)\}\/\$\{templateId\(name\)\}`, name\]/);
-  assert.match(editor, /button: 'Create', required: false,/);
+  assert.match(editor, /templateEditor\(document, name, \{ path: pathOf\(name\) \}\);/);
   assert.match(shelf, /className = 'wex-button wex-button--small wex-button--neutral';/);
-  // Create opens a fresh blank editor with its path and one shell: a Footer's at the bottom, others at the top.
+  // A wireframe opens a fresh blank editor with its path and one shell: a Footer's at the bottom, others at the top.
   assert.match(editor, /editor\.dataset\.adminTemplatePath = path;\s*editor\.dataset\.adminTemplatePlace = id === 'footer' \? 'bottom' : 'top';/);
   // Every kind has its one shell, from a card or Add New.
   assert.match(editor, /\n  editor\.append\(createTemplateWrapper\(document, name\)\);/);

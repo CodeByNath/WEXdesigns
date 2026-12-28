@@ -15,6 +15,7 @@
 @import "./admin-station-template-canvas.css";
 @import "./admin-station-template-shelf.css";
 @import "./admin-station-template-conditions.css";
+@import "./admin-station-template-add-new.css";
 
 /* Template cards, as the reference: as many columns as fit, each at least three times spacing 64 wide. The
  * card follows the colour card: its border and radius, the title in a row above a line, the wireframe below. */
@@ -181,7 +182,7 @@
   display: none;
 }
 
-/* The Modal header: the three dots in the cards view, the box-less x while a template is edited (Owner-directed,
+/* The Modal header: Add New in the cards view (admin-station-template-add-new.css), the box-less x while a template is edited (Owner-directed,
  * 10 December 2026). Only the header's own: the layers' three dots menus share its class and stay. */
 .wex-admin-modal__surface:not([data-admin-drawer-editing]) .wex-admin-template-editor-close,
 .wex-admin-modal[data-admin-modal-owner="templates"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-modal__header .wex-admin-shell__drawer-header-menu {
@@ -512,7 +513,7 @@
 /* In a centred band its content sits in the middle. */
 .wex-wf__strip > .wex-wf__spacer + .wex-wf__col { align-items: center; }
 
-/* The options menu's Add New: the select (Search Input, Small) and Create under it, inside the same menu, spaced
+/* A form in a menu: its fields (Search Input, Small) and its button under them, inside the same menu, spaced
  * by the menu's own gap. The select is drawn as the field's input. */
 .wex-admin-template-add,
 .wex-admin-template-add__panel {

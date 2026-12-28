@@ -24,7 +24,7 @@ Header and a Footer are shown.
    then a whole type, then all singular or all archives, then the entire site. Of two alike, the one whose conditions were saved last. The Studio says when another template has the same place.
 9. **Without it nothing changes.** For a host without `conditions` the Studio offers none of this and Publish works as before.
 10. **The list of one kind.** Under Header and Footer each template is a row: whether it is published, its name, who changed it and when, Edit, its picture,
-    and Instances with Edit Conditions. All Templates stays a grid. The first card still makes a new one.
+    and Instances with Edit Conditions. All Templates stays a grid. New ones are started in Add New (ADR 0049).
 11. **The kit** keeps its conditions in `kits/scuba/conditions` and a Studio release sends them as what a business starts from. The WEX Studio has no website, so it
     offers the places of one with posts, pages and media, and which one is always All: one page is chosen in the business's own Studio.
 
