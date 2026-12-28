@@ -12,17 +12,23 @@ const SETTLE = 700;
 function readyBubbles(menus) {
   const POPPED = 'data-wex-card-popped';
   const cards = [...menus.querySelectorAll('[data-wex-cards-bubble] [data-wex-card]')];
+  /** Those the pointer is on, by its own coming and going: in the Studio's Preview, a frame, `:hover` does not say it to a script. @type {Set<Element>} */
+  const over = new Set();
+  /** @param {Event} event */
+  const enter = ({ currentTarget }) => { over.add(/** @type {Element} */ (currentTarget)); };
   /** @param {Event} event */
   const pop = ({ currentTarget }) => /** @type {Element} */ (currentTarget).setAttribute(POPPED, '');
   /** Not while the drops still fly. @param {Event} event */
-  const leave = ({ currentTarget }) => {
+  const leave = ({ currentTarget, type }) => {
     const card = /** @type {Element} */ (currentTarget);
+    if (type === 'pointerleave') over.delete(card);
     const flying = card.getAnimations({ subtree: true }).some((each) => /** @type {CSSAnimation} */ (each).animationName === 'wex-bubble-burst');
-    if (!flying && !card.matches(':hover, :focus-visible')) card.removeAttribute(POPPED);
+    if (!flying && !over.has(card) && !card.matches(':focus-visible')) card.removeAttribute(POPPED);
   };
   const LEAVES = ['pointerleave', 'blur', 'animationend'];
-  for (const card of cards) { card.addEventListener('click', pop); for (const name of LEAVES) card.addEventListener(name, leave); }
+  for (const card of cards) { card.addEventListener('pointerenter', enter); card.addEventListener('click', pop); for (const name of LEAVES) card.addEventListener(name, leave); }
   return () => cards.forEach((card) => {
+    card.removeEventListener('pointerenter', enter);
     card.removeEventListener('click', pop);
     for (const name of LEAVES) card.removeEventListener(name, leave);
     card.removeAttribute(POPPED);
