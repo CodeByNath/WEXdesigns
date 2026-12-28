@@ -8,7 +8,8 @@
 ### Recent work (newest first)
 
 - 2026-12-28: A full screen menu (More) and a split button (ADR 0058). Settings `menu-more`, `full-color`, `dropdown-opens` and the third `menu-place` in `packages/wex/src/registrations/elements.mjs`; a Div may hold a
-  Dropdown. `src/website/render-menus.js` writes both from entries already drawn; `website-full-menu.js` is joined to the website's one script and `website-full-menu.css` is its look. More is not drawn on the canvas.
+  Dropdown. `small-show` leaves what a shrinking Header holds out of its bar (`data-wex-small-hide`).
+  `src/website/render-menus.js` writes both from entries already drawn; `website-full-menu.js` is joined to the website's one script and `website-full-menu.css` is its look. More is not drawn on the canvas.
   Test: `test/website-full-menu.test.mjs`; by hand: `studio-host/website.html?scroll`.
 - 2026-12-28: A Header that moves on scroll, and a Menu shown as Both (ADR 0057). Settings: `packages/wex/src/registrations/elements.mjs`; a property's `needs` and a section's `on`
   decide in `-properties.js` what is offered. `src/website/website-scroll.js` is the website's one script (`scripts/website-script.mjs` makes the release's file from it), `website-scroll.css` its

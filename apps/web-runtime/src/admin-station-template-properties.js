@@ -53,9 +53,23 @@ function isNeeded(field, { needs }) {
   return other !== undefined && field.getAttribute(settingAttribute(other, 'desktop')) === needs.code && isNeeded(field, other);
 }
 
-/** Whether a section has a meaning for this element. @param {Element} field @param {'header' | 'menu-entry' | undefined} on */
-const isMeant = (field, on) => !on || (on === 'header'
-  ? isMainWrapper(field) && field.parentElement?.getAttribute('data-template-kind') === 'header'
+/** Whether it is in a Header that shrinks; what a Menu holds has a place in it instead. @param {Element} field */
+function isInShrinking(field) {
+  let around = field;
+  while (!isMainWrapper(around)) {
+    const next = around.parentElement;
+    if (!next || next.getAttribute('data-template-element') === 'menu') return false;
+    around = next;
+  }
+  const property = registeredProperties(templateElementType(around)).find(({ needs }) => needs?.id === 'scroll-shrink');
+  return around !== field && isHeader(around) && property !== undefined && isNeeded(around, property);
+}
+
+/** @param {Element} field */
+const isHeader = (field) => isMainWrapper(field) && field.parentElement?.getAttribute('data-template-kind') === 'header';
+
+/** Whether a section has a meaning for this element. @param {Element} field @param {'header' | 'shrunk' | 'menu-entry' | undefined} on */
+const isMeant = (field, on) => !on || (on === 'header' ? isHeader(field) : on === 'shrunk' ? isInShrinking(field)
   : field.parentElement?.getAttribute('data-template-element') === 'menu');
 
 /** A row, drawn again after each choice, and with it the others in `drawn` when the choice limits theirs. `state` gives the

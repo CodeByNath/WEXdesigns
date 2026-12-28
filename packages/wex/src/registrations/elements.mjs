@@ -149,6 +149,8 @@ const properties = [
   { id: 'small-background', family: 'colour', name: 'Background', label: 'Background when shrunk', control: 'dropdown', devices: 'follow', addedColours: true, ...shrunk, choices: colours },
   { id: 'small-radius', family: 'geometry', name: 'Radius', label: 'Radius when shrunk', control: 'buttons', devices: 'follow', ...shrunk, choices: [...radii.slice(1), choice('round', 'Round')] },
   { id: 'small-shadow', family: 'shadow', name: 'Shadow', label: 'Shadow when shrunk', control: 'dropdown', devices: 'follow', ...shrunk, choices: shadows },
+  // Whether what a Header holds is still there once it has shrunk (ADR 0058): the letters beside a logo are not, say.
+  { id: 'small-show', family: 'visibility', name: 'Show', label: 'Show when shrunk', control: 'switch', devices: 'all', base: 'on', choices: [choice('on', 'On'), choice('off', 'Off')] },
   // How the element sits among the others in the one around it (Owner-directed, 26 December 2026): the browser's own flexbox, so
   // no tokens. None takes away what a wider device has.
   { id: 'align-self', family: 'layout', name: 'Align self', control: 'buttons', devices: 'follow', choices: [
@@ -169,8 +171,12 @@ const shared = [
   { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
 ];
 
-/** What an element also has while a Menu holds it. */
-const entry = [{ tab: 'advanced', title: 'In the menu', on: 'menu-entry', properties: ['menu-place'] }, ...shared];
+/** What an element also has while a Menu holds it, and while a Header that shrinks does. */
+const entry = [
+  { tab: 'advanced', title: 'In the menu', on: 'menu-entry', properties: ['menu-place'] },
+  { tab: 'advanced', title: 'When shrunk', on: 'shrunk', properties: ['small-show'] },
+  ...shared,
+];
 
 /** What an element that holds others has for them and for itself: a Div's own, less its page tag and widths. */
 const holder = [

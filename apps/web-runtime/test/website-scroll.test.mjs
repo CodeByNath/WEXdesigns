@@ -142,3 +142,22 @@ test('the bar comes in slowly from outside the window and leaves before the Head
   assert.equal(states(), 'fixed small');
   assert.equal(to(80), '');
 });
+
+test('what a Header holds can be left out of the bar: a mark that only the shrunk bar has a rule for, never in a Menu or without Shrink', () => {
+  const shown = (change = () => {}) => {
+    const template = scrollTemplateTestSnapshot();
+    const [root] = template.roots;
+    root.children.push({ id: 'el-lettersaaaaaaaaa', type: 'text', content: { kind: 'static', text: 'Letters' }, settings: { all: { 'small-show': 'off' } }, children: [] });
+    change(root);
+    assert.deepEqual(unregisteredInTemplate(template, elementRegistration), []);
+    return renderTemplate(template).html;
+  };
+  assert.match(shown(), /data-wex-id="el-lettersaaaaaaaaa" data-wex-small-hide /);
+  for (const change of [(root) => { delete root.settings.all['scroll-shrink']; }, (root) => { root.children.at(-1).settings.all['small-show'] = 'on'; }, (root) => { root.children[0].children.push(root.children.pop()); }]) {
+    assert.doesNotMatch(shown(change), /small-hide/);
+  }
+  assert.match(css, /\[data-wex-small\] \[data-wex-element\]\[data-wex-id\]\[data-wex-small-hide\] \{ display: none; \}/);
+  for (const [type, has] of [['div', true], ['text', true], ['image', true], ['icon', true], ['dropdown', true], ['menu', false]]) {
+    assert.equal(registeredSections(type, 'advanced').some(({ on }) => on === 'shrunk'), has, type);
+  }
+});

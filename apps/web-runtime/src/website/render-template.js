@@ -148,6 +148,7 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
     attributes['data-wex-id'] = id;
     if (href !== undefined && type !== 'dropdown') attributes.href = href;
     if (template.roots.includes(element)) for (const name of scrolls(element)) attributes[`data-wex-${name}`] = true;
+    if (view === AS_IT_IS && settings.all?.['small-show'] === 'off' && shrinks.has(element.id) && !template.roots.includes(element)) attributes['data-wex-small-hide'] = true;
     if (content) attributes['text' in content ? 'data-wex-text' : 'data-wex-image'] = true;
     for (const device of DEVICES) {
       /** @type {Record<string, string>} */

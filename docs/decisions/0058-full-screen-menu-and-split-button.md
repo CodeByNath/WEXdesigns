@@ -18,6 +18,7 @@ whole screen. **Book Now** has two parts: the button is a link, and the arrow be
 | The same, shown while it is on | Highlight | A colour, by device: the chosen tab and the headings |
 | What a Menu holds, Advanced, **In the menu** | Place | In the row, Behind plus or, new, **Only in More**. By device |
 | Dropdown, Settings, Content | Opens by | Whole entry or Arrow only, for all devices |
+| What a Header that shrinks holds, but not in a Menu, Advanced, **When shrunk** | Show | On or Off, for all devices; On at first |
 
 - **A Dropdown may stand in a Div too**, not only in a Menu. Still never in another Dropdown or Menu, at any depth.
 - **Arrow only** needs an icon at the end of the entry. It becomes the button that opens the panel, and the rest of the entry is the Dropdown's link. With Whole entry, or with no such icon, a link chosen
@@ -49,6 +50,8 @@ Tabs are along the top with a cross beside them, and the groups are below. Each 
 Set in the kit's saved Header; the published one is as it was.
 
 - **Desktop, at the top of the page:** the whole Header with its six entries. **Tablet and Mobile, from the start, and every device once scrolled:** the plus, the logo and Book Now.
+- **Logo:** one group with an Image, for the business's present round logo, and its name as Text: QSDC and Queensland Scuba Dive Company. Once scrolled only the Image is there. On Mobile the name is hidden from the start: there is no
+  room for it beside Book Now. The Image is a placeholder, and the words are in WEX's font, not the brush letters of the mock-up.
 - **Behind the plus:** Try Scuba, Snorkel, Certified Dive, PADI Courses and More. The first, third and fourth still open in place.
 - **In More:** Try Scuba, Certified Dive, PADI Courses, and Other with Snorkel, Private Charters and Contact. The highlight is scuba's own yellow.
 - **Book Now:** its link is empty until the page with all activities is there. The arrow opens Try Scuba, Snorkelling, Certified Dive and PADI Courses, Navy on White; their links are empty too.
