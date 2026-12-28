@@ -14,8 +14,8 @@
   website only (button and `popover`, or `details` where a browser cannot place a panel). `WEBSITE_LACKS_MENUS` in `admin-station-website-parts.js`
   keeps a menu from a host without `websiteDraws: ['menus']`. Test: `test/admin-station-template-menus.test.mjs`.
 
-- 2026-12-27: The kit's added colours are sent too (ADR 0054): `kitColours` in `studio-workspace/kit-plugin.mjs` fills `KIT_COLOURS` and
-  `KIT_COLOUR_VERSIONS`; `createFoundationProfileStore` shows them as drafts, and `takeIn` stores them. `src/admin-station-template-sent-colours.js`
+- 2026-12-28: The kit's whole Foundation is sent (ADR 0054): `kitFoundation` in `studio-workspace/kit-plugin.mjs` fills `KIT_FOUNDATION` and
+  `KIT_FOUNDATION_VERSIONS`; `createFoundationProfileStore` shows each record as a draft. `takeIn` stores the added colours a template uses, and no others. `src/admin-station-template-sent-colours.js`
   does that before a template is saved or published. Test: `test/admin-station-kit-colours.test.mjs`.
 - 2026-12-27: Each kind's first card is always its sketch and makes a new one: `create` in `createTemplateCard`; every record, a website part's
   own too, has a card beside it (ADR 0049). `nameEditor` in `-configuration.js` sets a template's name wherever its editor has it.

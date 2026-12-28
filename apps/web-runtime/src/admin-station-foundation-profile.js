@@ -5,8 +5,8 @@
  * reload. Each colour, each added swatch and each target's settings is its own record: it has its own undo steps, and Save and
  * Publish write only the records asked for over what was last confirmed. A step is what the record held before; null
  * is the WEX value, or no swatch. A profile is written as version 1 until it has settings, and one that was version 2 stays it. Settings
- * this Studio does not know are written back as they were read. A swatch WEX sent (ADR 0054) is a draft: shown where the business has none of that id,
- * or an earlier one of WEX's untouched, and stored only when it, or a template that uses it, is saved or published.
+ * this Studio does not know are written back as they were read. A record WEX sent (ADR 0054) is a draft: shown where the business has none of its own,
+ * or an earlier one of WEX's untouched, and stored only when it is saved or published, or for a swatch, a template that uses it.
  */
 import {
   WEX_FOUNDATION_PROFILE_SCHEMA,
@@ -17,7 +17,7 @@ import {
   WEX_WEBSITE_FOUNDATION_SCHEMA,
   WexWebsiteFoundationStateSchema,
 } from '@weerax/schemas';
-import { KIT_COLOUR_VERSIONS, KIT_COLOURS } from './admin-station-template-kit.js';
+import { KIT_FOUNDATION, KIT_FOUNDATION_VERSIONS } from './admin-station-template-kit.js';
 import { foundationForWebsite } from './website/website-version.js';
 
 /** @typedef {import('@weerax/schemas').WexFoundationColourName} ColourName */
@@ -54,18 +54,31 @@ const textOf = (value) => (typeof value === 'object' && value !== null
 /** @param {RecordValue | null} a @param {RecordValue | null} b */
 const same = (a, b) => textOf(a) === textOf(b);
 
-/** @param {FoundationProfileAdapter | null} adapter @param {readonly CustomSwatch[]} [kit] the swatches WEX sent
- * @param {Readonly<Record<string, readonly CustomSwatch[]>>} [versions] every version of them */
-export function createFoundationProfileStore(adapter, kit = KIT_COLOURS, versions = KIT_COLOUR_VERSIONS) {
-  /** @type {Map<RecordKey, CustomSwatch>} */
-  const sent = new Map((adapter ? kit : []).map((added) => [swatchKey(added.id), added]));
-  /** Those of them that are shown and not stored yet. @type {Map<RecordKey, CustomSwatch>} */
+/** The records of a profile, or of what WEX sent. @param {import('./admin-station-template-kit.js').KitFoundation | null} from @returns {Array<[RecordKey, RecordValue]>} */
+const recordsOf = (from) => [
+  .../** @type {Array<[ColourName, string]>} */ (Object.entries(from?.colours ?? {})),
+  ...(from?.custom ?? []).map((added) => /** @type {[RecordKey, RecordValue]} */ ([swatchKey(added.id), added])),
+  ...Object.entries(from?.settings ?? {}).map(([target, chosen]) => /** @type {[RecordKey, RecordValue]} */ ([settingsKey(target), chosen])),
+];
+
+/** @param {FoundationProfileAdapter | null} adapter @param {import('./admin-station-template-kit.js').KitFoundation} [kit] what WEX sent
+ * @param {import('./admin-station-template-kit.js').KitFoundationVersions} [versions] every version of it */
+export function createFoundationProfileStore(adapter, kit = KIT_FOUNDATION, versions = KIT_FOUNDATION_VERSIONS) {
+  /** @type {Map<string, readonly RecordValue[]>} */
+  const earlier = new Map();
+  for (const [name, held] of Object.entries(versions.colours ?? {})) earlier.set(name, held);
+  for (const [id, held] of Object.entries(versions.custom ?? {})) earlier.set(swatchKey(id), held);
+  for (const [target, held] of Object.entries(versions.settings ?? {})) earlier.set(settingsKey(target), held);
+  /** Null for a colour or setting WEX sent before and has put back to the WEX value since. @type {Map<RecordKey, RecordValue | null>} */
+  const sent = new Map(adapter ? [
+    ...[...Object.keys(versions.colours ?? {}), ...Object.keys(versions.settings ?? {}).map(settingsKey)]
+      .map((name) => /** @type {[RecordKey, null]} */ ([name, null])),
+    ...recordsOf(kit),
+  ] : []);
+  /** Those of them that are shown and not stored yet. @type {Map<RecordKey, RecordValue | null>} */
   const drafts = new Map();
   /** Whether it is one WEX sent before, and nothing of the business's own. @param {RecordKey} name @param {RecordValue} own */
-  const isEarlier = (name, own) => {
-    const newest = sent.get(name);
-    return Boolean(newest && !same(own, newest) && versions[newest.id]?.some((version) => same(own, version)));
-  };
+  const isEarlier = (name, own) => sent.has(name) && !same(own, sent.get(name) ?? null) && Boolean(earlier.get(name)?.some((version) => same(own, version)));
   /** @type {Map<RecordKey, RecordValue>} */
   const records = new Map();
   /** What each record held before its changes, and which change of the page it was. @type {Map<RecordKey, Array<{ before: RecordValue | null, at: number }>>} */
@@ -143,19 +156,16 @@ export function createFoundationProfileStore(adapter, kit = KIT_COLOURS, version
       const loaded = WexFoundationProfileLoadResultSchema.parse(result);
       republish = lacks && loaded.published !== null;
       for (const [map, source] of /** @type {const} */ ([[saved, loaded.profile], [published, loaded.published]])) {
-        for (const [name, hex] of /** @type {Array<[ColourName, string]>} */ (Object.entries(source?.colours ?? {}))) map.set(name, hex);
-        for (const added of source?.custom ?? []) map.set(swatchKey(added.id), added);
-        if (source?.schema !== WEX_FOUNDATION_PROFILE_SETTINGS_SCHEMA) continue;
-        second.add(map);
-        for (const [target, chosen] of Object.entries(source.settings ?? {})) map.set(settingsKey(target), chosen);
+        for (const [name, stored] of recordsOf(source)) map.set(name, stored);
+        if (source?.schema === WEX_FOUNDATION_PROFILE_SETTINGS_SCHEMA) second.add(map);
       }
       // A record already changed here keeps the newer value.
       for (const [name, stored] of saved) { if (!steps.has(name)) records.set(name, stored); }
-      for (const [name, added] of sent) {
+      for (const [name, given] of sent) {
         const own = saved.get(name) ?? published.get(name);
-        if (own && !isEarlier(name, own)) continue;
-        drafts.set(name, added);
-        if (!steps.has(name)) records.set(name, added);
+        if (own ? !isEarlier(name, own) : given === null) continue;
+        drafts.set(name, given);
+        if (!steps.has(name)) put(records, name, given);
       }
       return true;
     }).catch(() => { loading = null; return false; });
@@ -228,7 +238,7 @@ export function createFoundationProfileStore(adapter, kit = KIT_COLOURS, version
     },
     /** Back to what was last saved, or sent; with neither, the WEX value, or no swatch. @param {RecordKey} name */
     discard(name) {
-      preview(name, drafts.get(name) ?? saved.get(name) ?? null);
+      preview(name, (drafts.has(name) ? drafts : saved).get(name) ?? null);
       steps.delete(name);
     },
     /**
@@ -259,7 +269,7 @@ export function createFoundationProfileStore(adapter, kit = KIT_COLOURS, version
       if (!given.length) return true;
       return queued(async () => {
         if (!await load()) return false;
-        /** @param {'save' | 'publish'} step @param {Map<RecordKey, RecordValue>} from @param {RecordKey[]} which */
+        /** @param {'save' | 'publish'} step @param {Map<RecordKey, RecordValue | null>} from @param {RecordKey[]} which */
         const write = async (step, from, which) => !which.length || await persist(step, which.map((name) => [name, from.get(name) ?? null])) !== 'failed';
         if (!await write('save', drafts, given.filter((name) => drafts.has(name)))) return false;
         return action === 'save' || write('publish', saved, given.filter((name) => {

@@ -113,7 +113,7 @@ test('a build sends what is published in the WEX Studio, checked, and nothing th
   assert.deepEqual(await kitTemplates(folder), [template()]);
   const plugin = kitPlugin(folder);
   assert.equal(await plugin.load('/x/src/other.js'), null);
-  assert.equal(await plugin.load('/x/src/admin-station-template-kit.js'), `export const KIT_TEMPLATES = ${JSON.stringify([template()])};\nexport const KIT_VERSIONS = ${JSON.stringify({ [ID]: [await templateDigest(template())] })};\nexport const KIT_CONDITIONS = {};\nexport const KIT_COLOURS = [];\nexport const KIT_COLOUR_VERSIONS = {};\n`);
+  assert.equal(await plugin.load('/x/src/admin-station-template-kit.js'), `export const KIT_TEMPLATES = ${JSON.stringify([template()])};\nexport const KIT_VERSIONS = ${JSON.stringify({ [ID]: [await templateDigest(template())] })};\nexport const KIT_CONDITIONS = {};\nexport const KIT_FOUNDATION = {"colours":{},"custom":[],"settings":{}};\nexport const KIT_FOUNDATION_VERSIONS = {"colours":{},"settings":{},"custom":{}};\n`);
   // The source itself has none.
   assert.deepEqual(KIT_TEMPLATES, []);
 

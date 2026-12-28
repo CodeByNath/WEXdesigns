@@ -1,27 +1,32 @@
 // Puts the kit's published templates into a Studio build (ADR 0052): what is only saved in the WEX Studio is not sent.
-import { unregisteredInTemplate } from '@weerax/schemas';
+import { unregisteredInFoundation, unregisteredInTemplate } from '@weerax/schemas';
 
 import { elementRegistration } from '../src/admin-station-element-registration.js';
 import { templateDigest } from '../src/admin-station-template-versions.js';
 import { addedColoursIn } from '../src/admin-station-template-sent-colours.js';
-import { createKitFiles, hasColour } from './kit-files.mjs';
+import { createKitFiles, hasVersion } from './kit-files.mjs';
 
-/** The colours to send: those the kit adds, each with every version of it. A changed root colour or type setting belongs to the website as a
- * whole and is not sent; a kit that has one stops the build, as it would look different there (ADR 0054). @param {string} folder */
-export async function kitColours(folder) {
+/** The Foundation to send, with every version of each of its records (ADR 0054). A changed colour or a setting that was published before and is not now
+ * keeps its versions, so that a website still on one goes back to the WEX value; a colour the kit no longer adds is just not sent, as a website
+ * may use it. @param {string} folder */
+export async function kitFoundation(folder) {
   const files = createKitFiles(folder);
   const profile = await files.publishedFoundation();
-  if (Object.keys(profile?.colours ?? {}).length) throw new Error("The kit's Foundation changes a root colour. Add a colour of its own instead.");
-  if (profile && 'settings' in profile && profile.settings) throw new Error("The kit's Foundation has type or spacing settings, which are not sent yet.");
-  const [colours, all] = [profile?.custom ?? [], await files.colourVersions()];
-  for (const added of colours) if (!hasColour(all[added.id], added)) throw new Error(`The kit's colour ${added.name} was not published in the WEX Studio.`);
-  return { colours, versions: Object.fromEntries(colours.map(({ id }) => [id, all[id]])) };
+  const unknown = profile ? unregisteredInFoundation(profile, elementRegistration) : [];
+  if (unknown.length) throw new Error(`The kit's Foundation has what is not registered: ${unknown.join('; ')}`);
+  const { colours, custom, settings } = { colours: {}, custom: [], settings: {}, ...profile };
+  const all = await files.foundationVersions();
+  // Without it a website that takes this version could never be told from one that changed it.
+  for (const [versions, records] of [[all.colours, Object.entries(colours)], [all.custom, custom.map((added) => [added.id, added])], [all.settings, Object.entries(settings)]]) {
+    for (const [name, record] of records) if (!hasVersion(versions[name], record)) throw new Error(`The kit's Foundation has ${record.name ?? name}, which was not published in the WEX Studio.`);
+  }
+  return { foundation: { colours, custom, settings }, versions: { ...all, custom: Object.fromEntries(custom.map(({ id }) => [id, all.custom[id]])) } };
 }
 
 /** The templates to send, each checked: a wrong one stops the build. @param {string} folder */
 export async function kitTemplates(folder) {
   const templates = await createKitFiles(folder).published();
-  const sent = new Set((await kitColours(folder)).colours.map(({ id }) => id));
+  const sent = new Set((await kitFoundation(folder)).foundation.custom.map(({ id }) => id));
   for (const template of templates) {
     const name = template.name ?? template.id;
     const unknown = unregisteredInTemplate(template, elementRegistration);
@@ -49,10 +54,10 @@ export const kitPlugin = (folder) => ({
   async load(id) {
     if (!id.split('?')[0].endsWith('/src/admin-station-template-kit.js')) return null;
     const templates = await kitTemplates(folder);
-    const { colours, versions } = await kitColours(folder);
+    const { foundation, versions } = await kitFoundation(folder);
     const sent = new Set(templates.map(({ id }) => id));
     const conditions = (await createKitFiles(folder).conditions()).filter(({ template }) => sent.has(template)).map((record) => [record.template, record.conditions]);
     return `export const KIT_TEMPLATES = ${JSON.stringify(templates)};\nexport const KIT_VERSIONS = ${JSON.stringify(await kitVersions(folder, templates))};\nexport const KIT_CONDITIONS = ${JSON.stringify(Object.fromEntries(conditions))};\n`
-      + `export const KIT_COLOURS = ${JSON.stringify(colours)};\nexport const KIT_COLOUR_VERSIONS = ${JSON.stringify(versions)};\n`;
+      + `export const KIT_FOUNDATION = ${JSON.stringify(foundation)};\nexport const KIT_FOUNDATION_VERSIONS = ${JSON.stringify(versions)};\n`;
   },
 });
