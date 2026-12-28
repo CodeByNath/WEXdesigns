@@ -7,6 +7,28 @@
 /** How long a tab's own scrolling is not taken for the reader's, in milliseconds. */
 const SETTLE = 700;
 
+/** The bubble over a picture pops when it is pressed (ADR 0059), and may rise again once the pointer and the keyboard have left it. A link is not
+ * held back for it. The website CSS draws the bubble. @param {Element} menus @returns {() => void} */
+function readyBubbles(menus) {
+  const POPPED = 'data-wex-card-popped';
+  const cards = [...menus.querySelectorAll('[data-wex-cards-bubble] [data-wex-card]')];
+  /** @param {Event} event */
+  const pop = ({ currentTarget }) => /** @type {Element} */ (currentTarget).setAttribute(POPPED, '');
+  /** Not while the drops still fly. @param {Event} event */
+  const leave = ({ currentTarget }) => {
+    const card = /** @type {Element} */ (currentTarget);
+    const flying = card.getAnimations({ subtree: true }).some((each) => /** @type {CSSAnimation} */ (each).animationName === 'wex-bubble-burst');
+    if (!flying && !card.matches(':hover, :focus-visible')) card.removeAttribute(POPPED);
+  };
+  const LEAVES = ['pointerleave', 'blur', 'animationend'];
+  for (const card of cards) { card.addEventListener('click', pop); for (const name of LEAVES) card.addEventListener(name, leave); }
+  return () => cards.forEach((card) => {
+    card.removeEventListener('click', pop);
+    for (const name of LEAVES) card.removeEventListener(name, leave);
+    card.removeAttribute(POPPED);
+  });
+}
+
 /** Readies every full screen menu of a page, until what it returns is called. @param {Window} view */
 export function fullMenus(view) {
   const stops = [...view.document.querySelectorAll('[data-wex-full]')].map((full) => readyFullMenu(view, /** @type {HTMLElement} */ (full)));
@@ -145,7 +167,9 @@ function readyFullMenu(view, full) {
   holder.addEventListener('pointerleave', left);
   holder.addEventListener('focusin', focused);
   menus.setAttribute('data-wex-full-ready', '');
+  const stopBubbles = readyBubbles(menus);
   return () => {
+    stopBubbles();
     menus.removeAttribute('data-wex-full-ready');
     full.removeEventListener('toggle', toggled);
     full.removeEventListener('keydown', kept);

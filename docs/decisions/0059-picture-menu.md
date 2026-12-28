@@ -23,8 +23,9 @@ business may choose it, with its own pictures.
 - A Dropdown's own pages are only in More, not under its picture. That is why Pictures needs the full screen menu.
 - Pictures are only behind the button: not in the row at the top of the page, and not in More.
 - **The arrow** has no word. It is level with the middle of the pictures, in a circle of the Menu's Background, in the Menu's Icon colour; a screen reader says More. With five or more pictures it is beside the middle of the rows.
-- **Bubble:** pointing at a picture or its pill, or reaching it with the keyboard, sends a small water bubble out of the pill into the picture. There it swells into a glossy one over the whole picture and pops:
-  drops fly out past the picture on every side and are gone, in a little over two seconds, once each time. It is CSS only, in WEX's white and light accent. A touch screen has no pointing, so there and where less motion is asked for nothing moves.
+- **Bubble:** pointing at a picture or its pill, or reaching it with the keyboard, sends a small water bubble out of the pill into the picture. There it swells into a glossy one over the whole picture and stays while it is pointed at.
+  **Clicked, it pops** (Owner, 29 December 2026): drops fly out past the picture on every side and are gone in half a second. Another rises once the pointer has left and come back. A link opens at once and does not wait for the pop.
+  The script marks the click (`data-wex-card-popped`); the rest is CSS, in WEX's white and light accent. A touch screen has no pointing, so there and where less motion is asked for nothing moves.
 - **The words are in a pill of the Menu's Background**, as nothing else is behind them, and every pill is as wide as the widest (Owner, 29 December 2026), up to its picture's column: each holds the words of all, not seen or read out. The full screen menu keeps that Background over the whole screen, and so does the list.
 - Five or more are in rows of four, not counting those only in More. On Mobile the words are 12 pixels, so that four fit, and the pills are tiles of one height with Large corners, as some have two lines.
 - **Without the script** there is no More, so the list is shown with everything in it, and no pictures.
