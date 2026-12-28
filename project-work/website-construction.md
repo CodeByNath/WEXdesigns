@@ -1,11 +1,21 @@
 # Website construction
 
-Status: WAITING — the Owner's word to publish the scuba Header and its colours on staging, and the Owner's Footer design; released: pointer 527
+Status: WAITING — the Owner's Footer design; released: pointer 527
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Scuba's Header and colours published on staging, 28 December 2026
+
+The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging Studio (527); every save and publish answered 200. No repository change.
+
+- **Published:** Navy, Pink, Yellow and Teal, then the Header of release 525 (Logo, Menu, Book Now), replacing "Test 1". Publish accepted the menus.
+- **Seen on `/website-test/` in Chromium:** navy bar and pink Book Now at 1440, 768 and 375; the drop-down opens at 1440, the phone menu at 375; no sideways scroll, no console errors. Signed out (plain request) the new Header is served and "Test 1" is gone.
+- **Logo place is empty:** no picture is chosen, and the placeholder is not drawn on the website.
+- **Home, the post, search and 404** still have no Header slot. Display Conditions stay Include, Entire site.
+- Not run: Safari, Firefox, a real phone.
 
 ## Release 527 and the display test on staging, 28 December 2026
 
@@ -15,7 +25,7 @@ plus menu's colours, `31dc8c1c` with a mouse one group is lit and the others are
 - **Staging takes 527.** Its Studio loads it without errors and `website` names it, so a `website.json` with `scripts` is accepted.
 - **Display Conditions work there.** At the Owner's request the Header is stored as Include, Entire site.
 - **Seen on the website:** only `/website-test/` has a Header slot. It shows the published "Test 1". Home, the post, search and 404 have no slot, so nothing shows there. That is QSD's own setting.
-- **The scuba Header there is a draft from WEX (the one of 525)**, and no Foundation is saved or published there, so its Navy and Pink are not on the website either. Not published: not asked for.
+- **The scuba Header there is a draft from WEX (the one of 525)**, and no Foundation is saved or published there, so its Navy and Pink are not on the website either. Not published then; published later the same day, above.
 - **The Header with scroll, More and split Book Now is not sent.** It is saved in the WEX kit, not published. Publish on staging would refuse it until QSD loads the script and adds `'scroll'` to `websiteDraws`.
 
 ## Header on scroll: built 28 December 2026, released with pointer 527
