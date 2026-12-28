@@ -7,6 +7,16 @@ Builder: Owner-directed WEX Builder (composition/design only as approved; coder 
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
 
+## Pictures behind the plus: built 28 December 2026, not released
+
+ADR 0059, approved drawing ("Build it ... no release"). Local `website-delivery` only, on top of `404689a3`; not on `main`.
+
+- `e811f43e`, `820b11b6`, `88d214e2`: Book Now and the shrunk bar are Large (12); Book Now is one button.
+- `0bd82e40`: Menu, Full screen, **Behind button**: List or Pictures. Each entry's Image over its words, four side by side on every device, one link each, More under them. Needs the full screen menu.
+- `d54e5d40`: four animated SVG files drawn by WEX (`apps/web-runtime/public/kits/scuba/pictures`), in scuba's saved Header; published one unchanged. `da59e57e`: Preview in the local Studio shows them.
+- Checks: web-runtime 436/436, schemas and wex 76/76, type-check, website CSS check, local Studio build. Earlier website fixtures unchanged, one added. Seen in Chromium at 1440, 768 and 375, at the top and scrolled. Not run: Safari, Firefox, a real phone.
+- **Before that Header is published:** the pictures' address answers only after a release has them, and QSD keeps its own copies (WordPress refuses SVG by default). Links of the four are still empty.
+
 ## Scuba's Header and colours published on staging, 28 December 2026
 
 The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging Studio (527); every save and publish answered 200. No repository change.
