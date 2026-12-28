@@ -1,6 +1,6 @@
 # Website construction
 
-Status: BUILDER ACTION REQUIRED — Footer after Owner design; separate Foundation release gate
+Status: WAITING — the Owner's Footer design; the Foundation sending is reconciled, checked and held for the release with the Footer
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
@@ -10,7 +10,10 @@ Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://gi
 ## Immediate package
 
 1. Owner supplies Footer design. Build it using existing registered WEX elements, tokens and Foundation, with placeholders and stable identity; save/publish the master in the WEX workspace when Owner authorises. Prove responsive preview and website artifact, draft delivery and no overwrite of business-owned copies. Do not wait for QSD conditions/menu work.
-2. Full Foundation sending is reported built at local `1978511b`, not in audited remote main. Inspect exact candidate, tests and compatibility/rollback before promotion; hold Studio release until the Owner says “Release now”. Do not release automatically as part of Footer work.
+2. Full Foundation sending is built and held: the Owner directed on 28 December 2026 that it is released **together with the Footer**, at "Release now". Candidate, local
+   on `website-delivery`, over `main` `9aed30d8`: `91741e1e` (the former `1978511b`, same patch) and `354e9ec3` (one stale sentence in ADR 0052). The Builder's older
+   order-of-work commit `4c6abe20` was dropped in favour of the approved ADR 0052. Evidence: 413 runtime, 75 schema and wex tests, type-check, release and pointer checks, and a
+   trial release build, removed again. Nothing new is written to a host: profile version 2, which pointer 525 already reads and writes, so the Studio can go back to 525.
 3. During steps 2–4, prepare the typed field/collection contract with QSD for step 5; do not implement data features prematurely. Follow ADR 0052 safeguards, including revision-aware writes before selling and no published rendering regressions.
 4. QSD's separate active package is Display Conditions then menus on staging only; do not change QSD from WEX. Actual Header/Footer cutover requires separate approval.
 
