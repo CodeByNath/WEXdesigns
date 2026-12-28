@@ -15,6 +15,7 @@ ADR 0059, approved drawing ("Build it ... no release"). Local `website-delivery`
 - `0bd82e40`: Menu, Full screen, **Behind button**: List or Pictures. Each entry's Image over its words, four side by side on every device, one link each, More under them. Needs the full screen menu.
 - `d54e5d40`: four animated SVG files drawn by WEX (`apps/web-runtime/public/kits/scuba/pictures`), in scuba's saved Header; published one unchanged. `da59e57e`: Preview in the local Studio shows them.
 - Checks: web-runtime 436/436, schemas and wex 76/76, type-check, website CSS check, local Studio build. Earlier website fixtures unchanged, one added. Seen in Chromium at 1440, 768 and 375, at the top and scrolled. Not run: Safari, Firefox, a real phone.
+- Owner's refinement, `63709c4d`, `7e07c281`: no navy panel; each name and More is a navy pill (tiles of one height on Mobile); the drawings show on a light page. The full screen menu stays navy. web-runtime 437/437, type-check, CSS check, Studio build; seen at 1440, 768 and 375.
 - **Before that Header is published:** the pictures' address answers only after a release has them, and QSD keeps its own copies (WordPress refuses SVG by default). Links of the four are still empty.
 
 ## Scuba's Header and colours published on staging, 28 December 2026
