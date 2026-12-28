@@ -1,13 +1,24 @@
 # Website construction
 
-Status: WAITING — the Owner's word to release the Header on scroll, the full screen menu and the split button (built, local commits only), and the Owner's Footer design; released: pointer 526
+Status: WAITING — the Owner's word to publish the scuba Header and its colours on staging, and the Owner's Footer design; released: pointer 527
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
 
-## Header on scroll: built 28 December 2026, not released
+## Release 527 and the display test on staging, 28 December 2026
+
+The Owner's word: "Release now". `main` `2100b585` to `404689a3`, release `wex-studio-v1-31dc8c1c1510db889d1c1e112bf87ad18a82536b`, pointer 527. Ten commits, the last two new: `53592839` full-screen menu in the
+plus menu's colours, `31dc8c1c` with a mouse one group is lit and the others are at 40%. web-runtime 432/432, schemas and wex 76/76, type-check, release and pointer checks, Deploy run 777 passed, live pointer and manifest verified.
+
+- **Staging takes 527.** Its Studio loads it without errors and `website` names it, so a `website.json` with `scripts` is accepted.
+- **Display Conditions work there.** At the Owner's request the Header is stored as Include, Entire site.
+- **Seen on the website:** only `/website-test/` has a Header slot. It shows the published "Test 1". Home, the post, search and 404 have no slot, so nothing shows there. That is QSD's own setting.
+- **The scuba Header there is a draft from WEX (the one of 525)**, and no Foundation is saved or published there, so its Navy and Pink are not on the website either. Not published: not asked for.
+- **The Header with scroll, More and split Book Now is not sent.** It is saved in the WEX kit, not published. Publish on staging would refuse it until QSD loads the script and adds `'scroll'` to `websiteDraws`.
+
+## Header on scroll: built 28 December 2026, released with pointer 527
 
 ADR 0057, approved drawing. Local `website-delivery` only: `81ac4ff7` (ADR 0056, connect-your-own-AI note), `6a485f93` (source, tests, ADR, QSD contract section 6), `4f68f02b` (scuba kit's saved Header; published one unchanged). Not on `main`.
 
@@ -15,7 +26,7 @@ ADR 0057, approved drawing. Local `website-delivery` only: `81ac4ff7` (ADR 0056,
 - Checks: web-runtime 421/421, schemas and wex 76/76, type-check, website CSS check. Earlier website fixtures unchanged, one added. Seen in Chromium at 1440, 1024 and 375. Not run: Safari, Firefox, a real phone.
 - Before QSD takes the release: its `website.json` reader must accept the new `scripts` field. Until QSD loads the script and says `'scroll'` in `websiteDraws`, such a Header is saved but not published there.
 
-## Full screen menu and split Book Now: built 28 December 2026, not released
+## Full screen menu and split Book Now: built 28 December 2026, released with pointer 527
 
 ADR 0058, approved drawing; it replaces scuba's table in ADR 0057. Local `website-delivery` only, on top of the three above: `73a5fbc0` (source, tests, ADR, QSD contract section 6), `6c52ee67` (scuba kit's saved Header; published one unchanged). Not on `main`.
 
