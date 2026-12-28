@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; released: pointer 529
+Status: WAITING — the Owner's Footer design; released: pointer 530
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
@@ -31,13 +31,17 @@ The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging St
 - **Home, the post, search and 404** still have no Header slot. Display Conditions stay Include, Entire site.
 - Not run: Safari, Firefox, a real phone.
 
+## Release 530, 29 December 2026
+
+The Owner's word: "Release now". `main` `ab0ec69c` to `bbeb6e90`, release `wex-studio-v1-9f845d79bc35c728cd6017f14a35c631d0ae9f8f`, pointer 530: the pills under the pictures are as wide as the widest. Deploy run 780 succeeded, verify-live passed. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
+
 ## Release 529, 29 December 2026
 
 The Owner's word: "Release now". `main` `81b931c7` to `ab0ec69c`, release `wex-studio-v1-dbaf8dd5afb5840050ba260c2c73c87b27502740`, pointer 529: the outward pop and Side padding for a shrunk Header. Deploy run 779 succeeded, verify-live passed. Tests 438/438 and 76/76, type-check, release and pointer checks.
 
 Opened in the staging Studio the same day, looking only: it loads the 529 files, the editor opens, and Side padding is there, hidden while Shrink is off. The Header there is still the older one with the full menu row and Stay on screen off, so the shrunk bar, the artwork menu and the pop were not seen there.
 
-**After it, not released:** `9f845d79`, Owner: the pills are neither fit content nor full width; all are as wide as the widest, on every size, up to the picture's column. Each pill holds the words of all, unseen (`data-wex-card-rooms`); the website format is unchanged. Tests 438/438 and 76/76; seen at 1280 and 700, and measured at 768, 375 and 360.
+**After it, released as 530:** `9f845d79`, Owner: the pills are neither fit content nor full width; all are as wide as the widest, on every size, up to the picture's column. Each pill holds the words of all, unseen (`data-wex-card-rooms`); the website format is unchanged. Tests 438/438 and 76/76; seen at 1280 and 700, and measured at 768, 375 and 360.
 
 ## Release 528, 29 December 2026
 
