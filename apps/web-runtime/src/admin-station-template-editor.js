@@ -1,7 +1,7 @@
 import { openAdminModalEditor } from './admin-station-modal-editor.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { createSectionHead, createSectionNav } from './admin-station-product-sections.js';
-import { createTemplateAddNew } from './admin-station-template-add-new.js';
+import { createTemplateAddNew, createWireframeCard } from './admin-station-template-add-new.js';
 import { createTemplateCard } from './admin-station-template-card.js';
 import { createTemplateConditions } from './admin-station-template-conditions.js';
 import { createTemplateColours } from './admin-station-template-colours.js';
@@ -66,12 +66,15 @@ function templateSection(document, title, place, total, cards, rows, loaded) {
   unit.setAttribute('aria-label', title);
   const list = document.createElement('ul');
   list.className = 'wex-admin-template-cards';
-  list.classList.toggle('wex-admin-template-cards--rows', rows);
-  const note = createShelfNote(document, title === COMPONENTS
-    ? 'No components yet. In a template, open the three dots of a Div and choose Save as Template.' : 'No templates yet. Choose Add New to start one.');
+  const note = createShelfNote(document, 'No components yet. In a template, open the three dots of a Div and choose Save as Template.');
   unit.append(createSectionHead(document, title, place, total), list, note);
   const draw = () => {
+    // The cards are new ones, so the focus stays at its place among them.
+    const held = [...list.querySelectorAll('button')].findIndex((button) => button === document.activeElement);
     list.replaceChildren(...cards());
+    if (held >= 0) list.querySelectorAll('button')[held]?.focus();
+    // A wireframe of what is missing keeps a card's width.
+    list.classList.toggle('wex-admin-template-cards--rows', rows && !list.querySelector('[data-admin-template-create]'));
     note.hidden = !loaded() || list.children.length > 0;
   };
   draw();
@@ -124,14 +127,20 @@ export function openTemplateEditor(shell, groups, trigger) {
   const pathOf = (name) => `${templateId(groups.find(([, names]) => names.includes(name))?.[0] ?? '')}/${templateId(name)}`;
   /** @param {import('./admin-station-template-library.js').Template} template */
   const nameOf = ({ kind, name }) => name ?? kindName(kind);
-  /** The cards of these kinds: every template there is of each, never its wireframe, which is in Add New. `rows`: each is a row of its own (Owner-directed, 27 December 2026).
+  /** The cards of these kinds: every template there is of each, then the wireframe of each kind that has none, once that is known. `rows`: each is a row of its own (Owner-directed, 27 December 2026).
    * @param {readonly string[]} names @param {boolean} rows */
-  const cardsOf = (names, rows) => names.flatMap((name) => {
+  const cardsOf = (names, rows) => [...names.flatMap((name) => {
     const id = templateId(name);
     return library.templates(id)
       .map((template) => createTemplateCard(document, template.id, nameOf(template), cardPicture(template.id, name), cardWork(template.id),
         { facts: library.facts(template.id), ...(rows ? { places: conditions.text(template.id) } : {}) }));
-  });
+  }), ...names.filter((name) => loaded && kinds.includes(name) && !library.templates(templateId(name)).length)
+    .map((name) => createWireframeCard(document, name, (kind) => { from = selectedSection(); create(kind); }))];
+  /** Whether the saved templates are read. */
+  let loaded = false;
+  /** The section Back, and leaving a new template, returns to. */
+  let from = templateId(ALL_TEMPLATES);
+  let selectedSection = () => from;
   /** Whether the wireframes of Add New are shown. */
   let adding = false;
   /** @type {(name: string) => void} */
@@ -200,7 +209,6 @@ export function openTemplateEditor(shell, groups, trigger) {
     ]),
     { title: COMPONENTS, names: [component], place: groupTitles.length, total: groupTitles.length },
   ];
-  let loaded = false;
   const drawn = sections.map(({ title, names, under, place, total }) => {
     const rows = Boolean(under) && conditions.has(templateId(title));
     return templateSection(document, title, place, total, () => cardsOf(names, rows), rows, () => loaded);
@@ -297,13 +305,12 @@ export function openTemplateEditor(shell, groups, trigger) {
   /** @param {string} id */
   const navButton = (id) => /** @type {HTMLButtonElement | null} */ (nav.querySelector(`[data-template-section="${id}"]`));
   const allTemplates = templateId(ALL_TEMPLATES);
-  const isEmpty = () => !cardsOf([...kinds, component], false).length;
-  /** The section Back returns to. */
-  let from = allTemplates;
+  const isEmpty = () => ![...kinds, component].some((name) => library.templates(templateId(name)).length);
+  selectedSection = () => nav.querySelector('[aria-pressed="true"]')?.getAttribute('data-template-section') ?? allTemplates;
   /** The wireframes in place of the templates; no section is selected then, and pointing at one previews nothing. */
   const startAdding = () => {
     opening = null;
-    from = nav.querySelector('[aria-pressed="true"]')?.getAttribute('data-template-section') ?? allTemplates;
+    from = selectedSection();
     adding = true;
     nav.querySelectorAll('[aria-pressed]').forEach((each) => each.setAttribute('aria-pressed', 'false'));
     onShow(from);

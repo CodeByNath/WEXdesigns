@@ -7,8 +7,9 @@ import { createTemplateWireframe } from './admin-station-template-wireframes.js'
  * Templates header opens it and, while it is shown, is Back to the templates.
  */
 
-/** @param {Document} document @param {string} name @param {(name: string) => void} create */
-function wireframeCard(document, name, create) {
+/** One kind's wireframe, which starts a template of that kind: in Add New, and among the templates for a kind that has none yet
+ * (Owner-directed, 28 December 2026). @param {Document} document @param {string} name @param {(name: string) => void} create */
+export function createWireframeCard(document, name, create) {
   const item = document.createElement('li');
   item.className = 'wex-admin-template-card';
   const head = document.createElement('div');
@@ -47,7 +48,7 @@ export function createTemplateAddNew(document, kinds, on) {
   head.append(heading);
   const list = document.createElement('ul');
   list.className = 'wex-admin-template-cards';
-  list.append(...kinds.map((name) => wireframeCard(document, name, on.create)));
+  list.append(...kinds.map((name) => createWireframeCard(document, name, on.create)));
   view.append(head, list);
   /** @param {boolean} shown */
   const show = (shown) => {

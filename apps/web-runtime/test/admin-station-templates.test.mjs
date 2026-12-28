@@ -99,6 +99,8 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // Add New is the header's own button in place of the three dots: every kind's wireframe, apart from the templates made.
   assert.match(modal, /headerActions\.append\(headerAction \?\? optionsRoot,/);
   assert.match(editor, /main\.append\(\.\.\.units, addNew\.view, \.\.\.editors\);/);
+  // A kind with none yet has its wireframe after them.
+  assert.match(editor, /loaded && kinds\.includes\(name\) && !library\.templates\(templateId\(name\)\)\.length\)\s*\.map\(\(name\) => createWireframeCard\(/);
   assert.match(editor, /return library\.templates\(id\)\s*\.map\(\(template\) => createTemplateCard\(/);
   // The one button is Back while the wireframes show.
   const addNew = await readFile(new URL('../src/admin-station-template-add-new.js', import.meta.url), 'utf8');

@@ -59,7 +59,8 @@ The template Editor composes elements in the Main wrapper and in Divs, and a tem
 - **Cards.** A card's three dots hold Edit, Rename, Duplicate and Delete, in the menu a layer has. Its trash can and the menu's Delete open the
   one question on its own over the page, with Cancel (Owner-directed, 28 December 2026): there is no Undo. Deleting takes what was saved and what was published; copies already used elsewhere are their own and stay.
   Delete waits until the host can do it (Owner-directed, 26 December 2026).
-- **Add New is apart from the templates.** The sections list only templates that were made or sent. Add New, a button in the Templates header in place of
+- **Add New is apart from the templates.** The sections list the templates that were made or sent, and after them, for each kind
+  that has none, its sketch, so what is missing is seen and started there (Owner-directed, 28 December 2026). Add New, a button in the Templates header in place of
   the three dots, shows every kind's sketch instead; a click on one opens a blank template of that kind at once, and it is named with Rename. The
   same button is then Back, which returns; it is neutral, and the sketches have no plus. With no template yet Templates opens on Add New, otherwise on the templates. This replaces each kind's first card being its sketch
   (Owner-directed, 28 December 2026).
