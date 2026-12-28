@@ -53,7 +53,7 @@ Set in the kit's saved Header; the published one is as it was.
 - **Logo:** one group with an Image, for the business's present round logo, and its name as Text: QSDC and Queensland Scuba Dive Company. Once scrolled only the Image is there. On Mobile the name is hidden from the start: there is no
   room for it beside Book Now. The Image is a placeholder, and the words are in WEX's font, not the brush letters of the mock-up.
 - **Behind the plus:** Try Scuba, Snorkel, Certified Dive, PADI Courses and More. The first, third and fourth still open in place.
-- **In More:** Try Scuba, Certified Dive, PADI Courses, and Other with Snorkel, Private Charters and Contact. The highlight is scuba's own yellow.
+- **In More:** Try Scuba, Certified Dive, PADI Courses, and Other with Snorkel, Private Charters and Contact. The highlight is white, as the words behind the button are, so both menus look the same (Owner, 28 December 2026).
 - **Book Now:** its link is empty until the page with all activities is there. The arrow opens Try Scuba, Snorkelling, Certified Dive and PADI Courses, Navy on White; their links are empty too.
 
 ## What was tried

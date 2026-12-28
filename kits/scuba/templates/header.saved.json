@@ -146,7 +146,7 @@
               "row-gap": "12",
               "padding": "0",
               "icon-color": "white",
-              "full-color": "added-brand-yellow"
+              "full-color": "white"
             },
             "tablet": {
               "menu-as": "button",
