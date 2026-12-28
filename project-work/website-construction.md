@@ -18,6 +18,7 @@ ADR 0059, approved drawing ("Build it ... no release"). Local `website-delivery`
 - Owner's refinement, `63709c4d`, `7e07c281`: no navy panel; each name and More is a navy pill (tiles of one height on Mobile); the drawings show on a light page. The full screen menu stays navy. web-runtime 437/437, type-check, CSS check, Studio build; seen at 1440, 768 and 375.
 - `ff83f591`, Owner: the shrunk bar is Round (the oval) again; Book Now stays Large. Seen in the local Studio's Preview on all three devices.
 - `16388064`, Owner chose option C: More is a small round arrow at the end of the row, no word, level with the pictures. Phone gaps are 8px so four and the arrow fit at 375 and 360. Tests 437/437 and 76/76, type-check, Studio build. Not run: Safari, Firefox, a real phone.
+- `5b2a373a`, `41203b0e`, Owner's idea: pointing at a picture or its pill sends a water bubble out of the pill, which swells glossy over the picture and bursts. New Menu setting Picture hover, None or Bubble; scuba has Bubble. No bubble on touch or with less motion. Tests 438/438 and 76/76, type-check, Studio build; seen in Chromium. Not run: Safari, Firefox, a real phone.
 - **Before that Header is published:** the pictures' address answers only after a release has them, and QSD keeps its own copies (WordPress refuses SVG by default). Links of the four are still empty.
 
 ## Scuba's Header and colours published on staging, 28 December 2026
