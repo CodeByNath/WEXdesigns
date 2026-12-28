@@ -113,6 +113,8 @@
 - 2026-12-25: The Main wrapper's Content tab: eight properties in sections, small dropdowns and buttons from the Foundation's values,
   `admin-station-template-properties.js` and `.css`; each choice is a step in `trackPropertyChange`
   (`admin-station-template-history.js`, ADR 0043).
+- 2026-12-28: The page keeps its device's width while it is edited and the body shell scrolls sideways
+  (`admin-station-template-editor.css`, `-preview.css`; the tabs follow in `admin-station-template-canvas.js`, ADR 0043).
 - 2026-12-28: An eye before Publish previews in one click, as Preview in the menu does; Edit takes its place meanwhile
   (`admin-station-template-bar.js`, ADR 0043).
 - 2026-12-28: The Editor's heading has an x in place of the edit icon; like Cancel it closes the editor back to the cards, the

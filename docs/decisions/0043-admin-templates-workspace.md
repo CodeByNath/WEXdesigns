@@ -404,3 +404,13 @@ several Main wrappers (Owner-directed, 26 December 2026): [ADR 0049](0049-wex-re
 Owner-directed. The cards view fills the Admin Body as a page, as the editor does: no gap, border or radius, and no
 Modal handle. This replaces "The cards view keeps its frame, radius and handle" of 24 December. Its header, sections and
 cards are unchanged, and so is every other Modal.
+
+## Amendment, 28 December 2026: the page keeps its device's width while it is edited
+
+Owner-directed. Beside the Editor the page was squeezed into the room left, so a Header's menu wrapped that does not on the
+website. The build shell now has the width the preview gives it, and the body shell scrolls sideways to the rest. Desktop is
+the window's width, never narrower than the Foundation's Laptop (`--wex-layout-max-laptop`, 1200px) nor wider than its Content Width;
+Tablet is always 1024px. Mobile stands for any phone, so it still narrows with the body shell. This supersedes "a most
+width: a narrower body shell still fills" for Desktop and Tablet. The other way the Owner named, the page scaled down to fit, was
+not taken: its text and spacing would not be seen at their size. An
+element chosen in Layers or in the layer dropdown is brought in view. No new token.

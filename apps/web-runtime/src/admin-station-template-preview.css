@@ -36,3 +36,8 @@
 .wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-body-element > .wex-admin-template-body-element__placeholder {
   padding-inline-start: 0;
 }
+
+/* The page has all the room there is. */
+.wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-main {
+  --wex-admin-template-room: 100%;
+}

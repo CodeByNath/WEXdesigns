@@ -147,13 +147,18 @@
   padding: 0;
 }
 
-/* The build shell stretches across the body shell at every width, up to the Foundation's Content Width, and is
- * centred past it (Owner-directed, 22 December 2026). On Tablet and Mobile it takes the device's Break Points width
- * instead (Owner-directed, 23 December 2026). */
+/* The build shell is as wide as in the preview whatever room the Editor leaves, so nothing in it wraps for want of room; the
+ * body shell scrolls sideways to the rest (Owner-directed, 28 December 2026). Desktop is the window's width, from the Foundation's Laptop to its
+ * Content Width, and centred past it; Tablet is its Break Points width. Mobile, which stands for any phone, still
+ * narrows with the body shell. */
 .wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main > * {
-  inline-size: 100%;
-  max-inline-size: var(--wex-admin-template-device-inline-size, var(--wex-layout-max-wide));
+  inline-size: var(--wex-admin-template-device-inline-size, clamp(var(--wex-layout-max-laptop), var(--wex-admin-template-room, 100vw), var(--wex-layout-max-wide)));
+  max-inline-size: none;
   margin-inline: auto;
+}
+
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] > .wex-admin-modal__frame:has([data-template-device="mobile"]) .wex-admin-drawer-main.wex-admin-template-main > :is(.wex-admin-product-editor, .wex-admin-template-outside) {
+  max-inline-size: 100%;
 }
 
 /* The template editor (standalone, beside the locked service Editor): it is always in the Form Editor style,

@@ -200,8 +200,8 @@ test('Layers: a plus on every layer opens a full width, square dropdown; added l
   // While a template is edited the Modal takes the main Header's room; the logo square stays on top of the Sidebar.
   assert.match(editorCss, /:has\(\[data-admin-modal-owner="templates"\] \[data-admin-drawer-editing\]\) :is\(\.wex-admin-shell__navigation, \.wex-admin-shell__drawer-trigger\) \{\s*display: none;/);
   assert.match(editorCss, /:has\(\[data-admin-modal-owner="templates"\] \[data-admin-drawer-editing\]\) > \.wex-admin-modal \{\s*grid-row-start: 1;[^}]*background: var\(--wex-color-layer-02\);/);
-  // The build shell stretches at every width, never past the Foundation's Content Width.
-  assert.match(editorCss, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main > \* \{\s*inline-size: 100%;\s*max-inline-size: var\(--wex-admin-template-device-inline-size, var\(--wex-layout-max-wide\)\);\s*margin-inline: auto;/);
+  // The build shell has the preview's width whatever the Editor leaves, never past the Foundation's Content Width.
+  assert.match(editorCss, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main > \* \{\s*inline-size: var\(--wex-admin-template-device-inline-size, clamp\([^;]*var\(--wex-layout-max-wide\)\)\);\s*max-inline-size: none;\s*margin-inline: auto;/);
   // The Editor collapse handle is the Modal handle's pill, toggling the Editor down to the handle alone.
   const formEditorSource = await readFile(new URL('../src/admin-station-template-form-editor.js', import.meta.url), 'utf8');
   assert.match(formEditorSource, /handle\.className = 'wex-button wex-button--small wex-button--subtle wex-admin-shell__drawer-mode-control wex-admin-editor-handle';/);

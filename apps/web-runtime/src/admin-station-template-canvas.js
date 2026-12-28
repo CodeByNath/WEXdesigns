@@ -145,7 +145,7 @@ export function createTemplateCanvas(document, main, editor) {
   };
 
   /** Lays the control over its field; its tab (but see `tabPlace`), and the outline its dropdown opens in, are centred on it and never pass the
-   * body shell's sides.
+   * body shell's sides while it is in view.
    * @param {Control} control */
   const place = (control) => {
     const { frame, tab, menu, field } = control;
@@ -167,7 +167,8 @@ export function createTemplateCanvas(document, main, editor) {
     if (frame.hidden) return;
     const shell = main.getBoundingClientRect();
     setPlace(frame, at);
-    const openWidth = Math.max(at.width, menu.offsetWidth);
+    // Never wider than what shows of a wider page, so all its choices are in view.
+    const openWidth = Math.min(main.clientWidth, Math.max(at.width, menu.offsetWidth));
     const size = { width: tab.offsetWidth, height: tab.offsetHeight };
     // With its dropdown open the outline is as wide as that, so the tab has its usual place.
     const where = isRoot(field) || !menu.hidden ? 'in' : tabPlace(at, size, besideOthers(field));
@@ -176,7 +177,8 @@ export function createTemplateCanvas(document, main, editor) {
       const centred = at.x - shell.x + (at.width - width) / 2;
       const right = at.right - shell.x;
       const wanted = name === 'tab' && where === 'beside' ? (right + width > main.clientWidth ? at.x - shell.x - width : right) : centred;
-      const start = Math.max(0, Math.min(wanted, main.clientWidth - width));
+      const inView = at.right > shell.x && at.x < shell.x + main.clientWidth;
+      const start = inView ? Math.max(0, Math.min(wanted, main.clientWidth - width)) : wanted;
       frame.style.setProperty(`${PLACE}${name}-x`, `${start + main.scrollLeft}px`);
     }
     frame.style.setProperty(`${PLACE}open-width`, `${openWidth}px`);
@@ -224,6 +226,8 @@ export function createTemplateCanvas(document, main, editor) {
   const View = document.defaultView;
   const observer = View && 'ResizeObserver' in View ? new View.ResizeObserver(() => { place(chosen); hover(null); }) : null;
   observer?.observe(main);
+  // The page can be wider than the body shell: scrolled sideways, the tabs stay where they can be seen.
+  main.addEventListener('scroll', () => { place(chosen); place(hovered); });
 
   main.addEventListener('pointermove', (event) => {
     if (placing) { pointPlacing(event); return; }

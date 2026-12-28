@@ -126,7 +126,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     drawShelves();
   };
   // Between the heading and those tabs, any layer of the tree can be chosen to edit (Owner-directed).
-  const picker = createTemplateLayerPicker(document, (field) => { choose(field); showTab('general'); });
+  const picker = createTemplateLayerPicker(document, (field) => { find(field); showTab('general'); });
   picker.element.hidden = true;
   // Above it, any page or template (Owner-directed). It opens here too, so the layer picker has its layers.
   let staying = false;
@@ -326,7 +326,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     if (selected) {
       if (placing) layers.append(createTemplateNotice(document, PLACING_HINT[placing.action](placing.name), 'Cancel', () => { endPlacing(); draw(); }));
       else if (notice) layers.append(createTemplateNotice(document, notice, 'Close', () => { notice = ''; draw(); }));
-      layers.append(createTemplateLayers(document, selected, choose, () => {
+      layers.append(createTemplateLayers(document, selected, find, () => {
         showTab('general');
         editingTabs.focus();
       }, work));
@@ -344,6 +344,8 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     selected.setAttribute('data-form-builder-selected', '');
     draw();
   };
+  /** Chosen by its layer, a field is brought in view: the page can be wider than the body shell. @param {Element} field */
+  const find = (field) => { choose(field); field.scrollIntoView({ block: 'nearest' }); };
   /** Draws the pages of the page picker, and Templates while it is open. */
   const drawShelves = () => {
     const open = form();
