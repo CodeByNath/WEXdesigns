@@ -4,10 +4,15 @@
  * each state. It has no import, so that `scripts/website-script.mjs` can make that file from it as it stands.
  */
 
-/** From where on, in pixels past its own place: it shrinks, it goes to the bottom, and it comes back to the top. */
-const SHRINK = 8;
+/** From where on, in pixels past its own place, it goes to the bottom, and it comes back to the top. */
 const DOWN = 440;
 const UP = 360;
+/** A Header that shrinks goes away with the page. How far past its own end the bar comes in, and where it leaves again on the way back. */
+const COME = 140;
+const LEAVE = 100;
+/** How long the bar takes to come in and to leave, in milliseconds. */
+const IN = { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+const OUT = { duration: 260, easing: 'ease-in' };
 /** The room around a Header that has shrunk, as the website CSS has it. */
 const EDGE = 16;
 
@@ -29,8 +34,9 @@ function followHeader(view, bar) {
   // Stands in its place while it is fixed, so that the page does not move.
   const space = document.createElement('div');
   space.setAttribute('data-wex-scroll-space', '');
-  /** On its way to the other end of the window. @type {Animation | null} */
+  /** On its way in or out of the window. @type {Animation | null} */
   let moving = null;
+  let leaving = false;
   let width = view.innerWidth;
   let asked = 0;
   const isStill = () => view.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,15 +50,18 @@ function followHeader(view, bar) {
   };
 
   const wanted = () => {
-    const past = top() - (is('fixed') ? space : bar).getBoundingClientRect().top;
-    const small = does('shrink') && past > SHRINK;
-    const fixed = does('shrink') ? small : past > 0;
+    const place = is('fixed') ? space : bar;
+    const past = top() - place.getBoundingClientRect().top;
+    const height = place.offsetHeight;
+    const fixed = does('shrink') ? past > height + (is('fixed') ? LEAVE : COME) : past > 0;
     const footer = footerTop();
     return {
-      small, fixed,
+      fixed,
+      // The Header's own place is in the window: nothing may be in its way.
+      back: past <= height,
       bottom: fixed && does('bottom') && footer >= view.innerHeight && past > (is('bottom') ? UP : DOWN),
       // Never while the keyboard is in it.
-      away: fixed && does('hide') && footer <= top() + bar.offsetHeight + (small ? EDGE : 0) && !bar.querySelector(':focus-visible'),
+      away: fixed && does('hide') && footer <= top() + bar.offsetHeight + (does('shrink') ? EDGE : 0) && !bar.querySelector(':focus-visible'),
     };
   };
 
@@ -62,42 +71,56 @@ function followHeader(view, bar) {
     for (const opened of bar.querySelectorAll('details[open]')) opened.removeAttribute('open');
   };
 
-  const stopMoving = () => { moving?.cancel(); moving = null; };
+  const stopMoving = () => { moving?.cancel(); moving = null; leaving = false; };
 
-  /** Out at the end it is at, and in at the other. */
-  const move = () => {
-    const at = bar.getBoundingClientRect();
-    const out = is('bottom') ? view.innerHeight - at.top : -at.bottom;
+  /** The Header as it was made, in its place. */
+  const settle = () => { stopMoving(); for (const name of ['fixed', 'small', 'bottom', 'away']) set(name, false); space.remove(); };
+
+  /** @param {boolean} bottom */
+  const fix = (bottom) => {
+    if (!is('fixed')) { space.style.blockSize = `${bar.getBoundingClientRect().height}px`; bar.after(space); }
+    set('fixed', true);
+    set('small', does('shrink'));
+    set('bottom', bottom);
+  };
+
+  /** Just outside the window, at the end it is at. It must not be moving. */
+  const outside = () => { const at = bar.getBoundingClientRect(); return `0 ${is('bottom') ? view.innerHeight - at.top : -at.bottom}px`; };
+
+  const comeIn = () => {
+    moving = bar.animate([{ translate: outside() }, { translate: '0 0' }], IN);
+    moving.onfinish = () => { moving = null; ask(); };
+  };
+
+  /** Out from where it is now, which may be halfway in; then in again at the end it is wanted at, if it still is. */
+  const goOut = () => {
     closeMenus();
-    moving = bar.animate([{ translate: '0 0' }, { translate: `0 ${out}px` }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+    const now = view.getComputedStyle(bar).translate;
+    stopMoving();
+    leaving = true;
+    moving = bar.animate([{ translate: now === 'none' ? '0 0' : now }, { translate: outside() }], { ...OUT, fill: 'forwards' });
     moving.onfinish = () => {
+      const next = wanted();
+      if (!next.fixed) { settle(); return; }
       stopMoving();
-      set('bottom', !is('bottom'));
-      const to = bar.getBoundingClientRect();
-      moving = bar.animate([{ translate: `0 ${is('bottom') ? view.innerHeight - to.top : -to.bottom}px` }, { translate: '0 0' }], { duration: 300, easing: 'ease-out' });
-      moving.onfinish = () => { moving = null; ask(); };
+      fix(next.bottom);
+      comeIn();
     };
   };
 
-  /** @param {boolean} animated */
-  const update = (animated) => {
+  /** @param {boolean} scrolled */
+  const update = (scrolled) => {
     const next = wanted();
-    if (next.fixed !== is('fixed') || next.small !== is('small')) {
-      stopMoving();
+    const animated = scrolled && !isStill();
+    if (next.fixed && !is('fixed')) {
       closeMenus();
-      const from = bar.getBoundingClientRect();
-      if (next.fixed && !is('fixed')) { space.style.blockSize = `${from.height}px`; bar.after(space); }
-      if (!next.fixed) space.remove();
-      set('fixed', next.fixed);
-      set('small', next.small);
-      set('bottom', next.bottom);
-      const to = bar.getBoundingClientRect();
-      if (animated && !isStill() && from.width !== to.width) {
-        const same = { maxInlineSize: 'none', marginInline: 'auto' };
-        bar.animate([{ ...same, inlineSize: `${from.width}px` }, { ...same, inlineSize: `${to.width}px` }], { duration: 300, easing: 'ease-out' });
-      }
-    } else if (next.bottom !== is('bottom') && !moving) {
-      if (animated && !isStill()) move();
+      fix(next.bottom);
+      if (animated && does('shrink')) comeIn();
+    } else if (!next.fixed && is('fixed')) {
+      if (!animated || !does('shrink') || next.back) { closeMenus(); settle(); return; }
+      if (!leaving) goOut();
+    } else if (next.bottom !== is('bottom') && !leaving) {
+      if (animated) goOut();
       else { closeMenus(); set('bottom', next.bottom); }
     }
     if (next.away && !is('away')) closeMenus();
@@ -105,8 +128,6 @@ function followHeader(view, bar) {
   };
 
   const ask = () => { if (!asked) asked = view.requestAnimationFrame(() => { asked = 0; update(true); }); };
-  /** The Header as it was made, in its place. */
-  const settle = () => { stopMoving(); for (const name of ['fixed', 'small', 'bottom', 'away']) set(name, false); space.remove(); };
   // Another width is another Header, whose own height is measured again; a phone's address bar only changes the height.
   const resized = () => {
     if (view.innerWidth !== width) { width = view.innerWidth; settle(); update(false); } else ask();

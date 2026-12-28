@@ -83,26 +83,29 @@ test('the script of a release is the source as one closed file, and the website 
 });
 
 /** A window with one Header of 88 and a footer, as far as the script asks. */
-function page({ does = ['stay', 'shrink', 'bottom', 'hide'], footerAt = 3000 } = {}) {
+function page({ does = ['stay', 'shrink', 'bottom', 'hide'], footerAt = 3000, still = true } = {}) {
   const marks = new Set([...does.map((name) => `data-wex-scroll-${name}`)]);
   const listeners = {};
   let focused = null;
-  const view = { innerWidth: 1200, innerHeight: 800, scrollY: 0, matchMedia: () => ({ matches: true }), getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  const view = { innerWidth: 1200, innerHeight: 800, scrollY: 0, matchMedia: () => ({ matches: still }), getComputedStyle: () => ({ translate: '0px -40px', getPropertyValue: () => '' }),
     requestAnimationFrame: (run) => { run(); return 0; }, cancelAnimationFrame: () => {}, addEventListener: (name, run) => { listeners[name] = run; }, removeEventListener: (name) => { delete listeners[name]; } };
   const rect = (top) => ({ top, bottom: top + 88, width: 1200, height: 88 });
-  const space = { style: {}, on: false, setAttribute() {}, remove() { space.on = false; }, getBoundingClientRect: () => rect(-view.scrollY) };
-  const bar = { offsetHeight: 88, hasAttribute: (name) => marks.has(name), toggleAttribute: (name, on) => { if (on) marks.add(name); else marks.delete(name); }, after: () => { space.on = true; },
+  const space = { style: {}, on: false, offsetHeight: 88, setAttribute() {}, remove() { space.on = false; }, getBoundingClientRect: () => rect(-view.scrollY) };
+  const moves = [];
+  const bar = { offsetHeight: 88, animate: (frames, { duration }) => { const move = { path: frames.map(({ translate }) => translate).join(' > '), duration, cancel() {} }; moves.push(move); return move; }, hasAttribute: (name) => marks.has(name), toggleAttribute: (name, on) => { if (on) marks.add(name); else marks.delete(name); }, after: () => { space.on = true; },
     closest: () => null, querySelector: () => focused, querySelectorAll: () => [], getBoundingClientRect: () => rect(marks.has('data-wex-fixed') ? 16 : -view.scrollY) };
   const footer = { getBoundingClientRect: () => ({ top: footerAt - view.scrollY }) };
   view.document = { createElement: () => space, querySelector: () => null, querySelectorAll: (selector) => (selector === 'footer' ? [footer] : [bar]) };
   const stop = scrollHeaders(view);
   const states = () => ['fixed', 'small', 'bottom', 'away'].filter((name) => marks.has(`data-wex-${name}`)).join(' ');
-  return { to: (y) => { view.scrollY = y; listeners.scroll(); return states(); }, focus: (on) => { focused = on; }, states, stop, space, listeners };
+  return { to: (y) => { view.scrollY = y; listeners.scroll(); return states(); }, focus: (on) => { focused = on; }, states, stop, space, listeners, moves };
 }
 
-test('it shrinks after 8, moves to the bottom at 440 and back at 360, comes up when the footer is in view and hides where it meets it', () => {
+test('it goes away with the page, is a bar once well past its own end, moves to the bottom at 440 and back at 360, comes up when the footer is in view and hides where it meets it', () => {
   const { to, focus, states, stop, space, listeners } = page();
-  assert.deepEqual([0, 8, 9, 440, 441, 400, 359, 441].map(to), ['', '', 'fixed small', 'fixed small', 'fixed small bottom', 'fixed small bottom', 'fixed small', 'fixed small bottom']);
+  // 88 high: the bar comes at 228, and leaves at 188.
+  assert.deepEqual([0, 88, 228, 229, 189, 188, 229, 440, 441, 400, 359, 441].map(to),
+    ['', '', '', 'fixed small', 'fixed small', '', 'fixed small', 'fixed small', 'fixed small bottom', 'fixed small bottom', 'fixed small', 'fixed small bottom']);
   // Its place on the page stays as high as it was.
   assert.deepEqual([space.on, space.style.blockSize], [true, '88px']);
   assert.deepEqual([2200, 2201, 2895, 2896, 2895].map(to), ['fixed small bottom', 'fixed small', 'fixed small', 'fixed small away', 'fixed small']);
@@ -115,4 +118,27 @@ test('it shrinks after 8, moves to the bottom at 440 and back at 360, comes up w
 test('each does only what is on: staying alone keeps the whole bar at the top, from where the page would take it away', () => {
   const { to } = page({ does: ['stay'] });
   assert.deepEqual([0, 1, 600, 2950, 0].map(to), ['', 'fixed', 'fixed', 'fixed', '']);
+});
+
+test('the bar comes in slowly from outside the window and leaves before the Header is back; it never changes its shape in sight', () => {
+  const { to, states, moves } = page({ still: false });
+  const last = () => moves.at(-1);
+  to(300);
+  assert.deepEqual([states(), last().path, last().duration], ['fixed small', '0 -104px > 0 0', 900]);
+  // Wanted at the bottom while still on its way in: out from where it is, and in there.
+  to(500);
+  assert.deepEqual([states(), last().path, last().duration], ['fixed small', '0px -40px > 0 -104px', 260]);
+  to(520);
+  assert.equal(moves.length, 2);
+  last().onfinish();
+  assert.deepEqual([states(), last().path, moves.length], ['fixed small bottom', '0 784px > 0 0', 3]);
+  last().onfinish();
+  to(180);
+  assert.deepEqual([states(), moves.length], ['fixed small bottom', 4]);
+  last().onfinish();
+  assert.equal(states(), '');
+  // Scrolled back faster than it leaves: the Header is there at once.
+  to(300); last().onfinish(); to(180);
+  assert.equal(states(), 'fixed small');
+  assert.equal(to(80), '');
 });

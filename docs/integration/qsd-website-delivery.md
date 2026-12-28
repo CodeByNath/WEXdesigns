@@ -210,9 +210,9 @@ readers and the keyboard. The second copy has identities of its own, so section 
 | Do | See |
 | --- | --- |
 | Open the page | The whole Header, in its place |
-| Scroll a little | It shrinks to a bar with the plus, the logo, the entries set to be in the row, and Book Now. The page under it does not jump |
+| Scroll a little | The whole Header goes away with the page, unchanged. Then a bar comes in slowly from the top, with the plus, the logo, the entries set to be in the row, and Book Now. The page does not jump |
 | Scroll on, about 440 pixels | It leaves at the top and comes in at the bottom. The plus opens upwards |
-| Scroll back, to about 360 | It is at the top again |
+| Scroll back, to about 360 | It is at the top again. Further up the bar leaves, and the whole Header comes in with the page |
 | Scroll until the footer is in view | It goes to the top, and is hidden once the footer reaches it. Scrolling up brings it back |
 | Ask the device for less motion | The same places, with no movement between them |
 | Turn JavaScript off | The whole Header, standing still; menus open. There is no More, and every entry is in the plus list |

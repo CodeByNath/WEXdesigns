@@ -7,7 +7,7 @@ scrolling" from [ADR 0055](0055-menus.md). The behaviour is that of the Owner's 
 
 ## In short
 
-A Header can stay on screen while the page is scrolled. It shrinks to a bar, moves to the bottom of the window, comes back up when the footer is in view, and hides where it meets it. Some of its menu
+A Header can stay on screen while the page is scrolled. Once the page has taken the whole Header away it comes back as a small bar, moves to the bottom of the window, comes back up when the footer is in view, and hides where it meets it. Some of its menu
 entries stay in the bar and the rest are behind a plus. All of it is chosen in the Editor, and Preview shows it on a page that scrolls.
 
 ## In the Editor
@@ -22,7 +22,10 @@ entries stay in the bar and the rest are behind a plus. All of it is chosen in t
 
 - A Menu in a row becomes Both by itself once its Header has shrunk. One shown as Button stays that. With no entry behind the plus there is no plus.
 - **Round** is a choice of this one setting. It is no Foundation radius, and the radius tokens are as they were.
-- **Distances are fixed**, with no settings: it shrinks after 8 pixels, goes down after 440, and comes back up at 360, so that it does not flicker between the two.
+- **It never shrinks in sight.** Changed at the Owner's request on 28 December 2026, as squeezing the wide Header into the bar was a jerk. The whole Header goes away with the page, and the bar then comes in slowly from the
+  edge of the window. On the way back the bar leaves first and the whole Header comes in with the page. The bar comes in as slowly at the bottom.
+- **Distances and times are fixed**, with no settings: the bar comes in 140 pixels after the whole Header has gone and leaves at 100, goes down after 440 and comes back up at 360, so that it does not flicker between the
+  two. It takes 0.9 seconds to come in and 0.26 to leave.
 - In the registration a property may name another that it `needs`, and a section where it has a meaning (`on`). The Editor shows and the website writes neither without it.
 
 ## On the website
