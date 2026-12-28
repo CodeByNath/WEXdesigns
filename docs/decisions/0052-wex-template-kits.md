@@ -141,7 +141,7 @@ Steps 1–4 need no dynamic record binding; agree step 5's contract with QSD whi
 - **Too much at once.** Fields, lists and pages touch both systems. Hence the small steps; steps 1 and 2 have value without them.
 - **Names that do not fit the next business.** Names say what a thing is (`title`, `main-photo`), never what it is about (`dive-site`).
 - **Fields and private data.** A hidden page's values must not show through a list, a search or an old cached page. That is the host's check,
-  and it needs test cases before step 3 is released.
+  and it needs test cases before step 5 is released.
 - **Space.** Retained Studio releases are 742 MB of about 1 GB on GitHub Pages. Kits are text and small, but what to do about the
   limit must be decided before many more releases.
 
@@ -156,6 +156,6 @@ Steps 1–4 need no dynamic record binding; agree step 5's contract with QSD whi
 
 - How a business that changed its copy sees what is different in WEX's newer one, side by side. Today it takes the whole of WEX's or keeps its own.
 - Selling, licences, and accounts for others who make kits.
-- Names and types of the first fields; they are agreed with the host before step 3.
+- Names and types of the first fields; they are agreed with the host during steps 2–4, before step 5 is built.
 - How all of it looks. Each screen comes from the Owner's design or from existing WEX components.
 - Menus made from the site's pages, forms, and production.
