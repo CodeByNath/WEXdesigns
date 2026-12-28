@@ -15,10 +15,13 @@ export const TEMPLATE_LINK = 'data-template-link';
 export const holdsLink = (field) => registeredElement(templateElementType(field))?.link === true
   && !field.classList?.contains('wex-admin-template-canvas');
 
+/** Whether it is a Dropdown that its whole entry opens, so that nothing of it is a link. @param {Element} field */
+const opensWhole = (field) => templateElementType(field) === 'dropdown' && field.getAttribute('data-template-dropdown-opens') !== 'arrow';
+
 /** Whether its link has no use: what is in a Dropdown's entry opens the Dropdown, and what holds a Menu cannot be one link (ADR 0055).
  * @param {Element} field */
 const linkMeetsMenu = (field) => field.hasAttribute(TEMPLATE_LINK)
-  && Boolean(field.parentElement?.closest('[data-template-element="dropdown-entry"]') || field.querySelector('[data-template-element="menu"]'));
+  && Boolean(field.parentElement?.closest('[data-template-element="dropdown-entry"]') || field.querySelector('[data-template-element="menu"], [data-template-element="dropdown"]'));
 
 /** Whether an element around it or in it has a link too: a page cannot have one link in another. @param {Element} field */
 export const linkMeetsAnother = (field) => field.hasAttribute(TEMPLATE_LINK)
@@ -38,6 +41,7 @@ export function createLinkField(document, field) {
   const check = () => {
     note.textContent = field.getAttribute(TEMPLATE_LINK) && !storableLink(field)
       ? 'This link is not saved yet. Start with https://, mailto:, tel:, / or #.'
+      : field.hasAttribute(TEMPLATE_LINK) && opensWhole(field) ? 'This link is used only with Opens by set to Arrow only.'
       : linkMeetsMenu(field) ? 'This link is not used: an entry only opens its panel, and a menu cannot be inside a link.'
       : linkMeetsAnother(field) ? 'An element around this one or inside it has a link too. Only one can work, so remove one.' : '';
   };

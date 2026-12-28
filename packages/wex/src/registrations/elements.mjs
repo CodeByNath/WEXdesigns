@@ -134,7 +134,14 @@ const properties = [
     choices: [choice('bars-3', 'Lines', undefined, 'bars-3'), choice('plus', 'Plus', undefined, 'plus')] },
   // Where an entry stands while its Menu is shown as Both, or is in a Header that has shrunk. With nothing chosen, in the row.
   { id: 'menu-place', family: 'layout', name: 'Place', label: 'Place in the menu', control: 'buttons', devices: 'follow',
-    choices: [choice('row', 'In the row'), choice('button', 'Behind plus')] },
+    choices: [choice('row', 'In the row'), choice('button', 'Behind plus'), choice('more', 'Only in More')] },
+  // The entries over the whole screen, in groups, opened by More at the end of what is behind the button (ADR 0058; Owner-approved, 28
+  // December 2026). Highlight is its headings and its chosen tab.
+  { id: 'menu-more', family: 'layout', name: 'Full screen menu', control: 'switch', devices: 'all', base: 'off', choices: [choice('on', 'On'), choice('off', 'Off')] },
+  { id: 'full-color', family: 'colour', name: 'Highlight', label: 'Highlight in the full screen menu', control: 'dropdown', devices: 'follow', addedColours: true, needs: { id: 'menu-more', code: 'on' }, choices: colours },
+  // What of a Dropdown's entry opens its panel: all of it, or only the icon at its end, and the rest is a link: a split button.
+  { id: 'dropdown-opens', family: 'layout', name: 'Opens by', label: 'Dropdown opens by', control: 'buttons', devices: 'all',
+    choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only')] },
   // What a Header does while the page is scrolled (ADR 0057; Owner-approved, 28 December 2026), and how it looks once it has shrunk. Round
   // is the pill, only here: it is no Foundation radius.
   scrollSwitch('scroll-stay', 'Stay on screen'), scrollSwitch('scroll-shrink', 'Shrink', 'scroll-stay'),
@@ -175,7 +182,7 @@ const holder = [
 /** Div is what a template's Main wrapper is too. A Menu holds the entries once, for every device; a Dropdown is one entry and the panel it
  * opens, one level only (ADR 0055). */
 const elements = [
-  { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon', 'menu'], link: true, sections: [
+  { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon', 'menu', 'dropdown'], link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
     ...holder,
     { tab: 'advanced', title: 'On scroll', on: 'header', properties: ['scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide'] },
@@ -207,10 +214,12 @@ const elements = [
     sections: [
       { tab: 'settings', title: 'Content', properties: ['menu-as', 'padding'] },
       { tab: 'settings', title: 'Menu button', properties: ['menu-icon', 'icon-color'] },
+      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'full-color'] },
       ...holder,
       ...shared,
     ] },
-  { type: 'dropdown', name: 'Dropdown', children: [], parts: ['dropdown-entry', 'dropdown-panel'], sections: entry },
+  { type: 'dropdown', name: 'Dropdown', children: [], parts: ['dropdown-entry', 'dropdown-panel'], nests: false, link: true,
+    sections: [{ tab: 'settings', title: 'Content', properties: ['dropdown-opens'] }, ...entry] },
   { type: 'dropdown-entry', name: 'Entry', children: ['text', 'image', 'icon'],
     starts: { settings: { desktop: { direction: 'row', align: 'center', 'column-gap': '4' } }, children: [
       { type: 'text', settings: { desktop: { type: 'navigation-small' } } },

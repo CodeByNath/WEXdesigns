@@ -42,6 +42,8 @@ gets. While editing, the canvas shows the Header as it is at the top of the page
 
 ## Scuba's Header
 
+**Replaced** the same day by [ADR 0058](0058-full-screen-menu-and-split-button.md): the same bar on every device, with no entries in it. Kept here as the record.
+
 Set in the kit's saved Header; the published one is as it was.
 
 | | Desktop, shrunk | Tablet | Mobile |

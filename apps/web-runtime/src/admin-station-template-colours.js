@@ -17,6 +17,7 @@ export const TEMPLATE_ADDED_COLOURS = /** @type {const} */ ([
   ['background', '--wex-admin-template-added-background'], ['border-color', '--wex-admin-template-added-border'],
   ['text-color', '--wex-admin-template-added-text'], ['icon-color', '--wex-admin-template-added-icon'],
   ['icon-hover-color', '--wex-admin-template-added-icon-hover'], ['small-background', '--wex-admin-template-added-small-background'],
+  ['full-color', '--wex-admin-template-added-full'],
 ]);
 
 /** @param {HTMLElement} shell @param {HTMLElement} main the body shell */

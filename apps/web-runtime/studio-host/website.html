@@ -15,6 +15,7 @@
       import { businessColoursTestSnapshot, headerTemplateTestSnapshot } from './header-template-test-snapshot.js';
       import { publishedTestPart } from './template-test-adapter.js';
       import { drawBusinessFoundation, drawTemplate } from '../src/website/render-template.js';
+      import { fullMenus } from '../src/website/website-full-menu.js';
       import { scrollHeaders } from '../src/website/website-scroll.js';
       import { writeWebsiteFoundation, writeWebsitePart } from '../src/website/write-website.js';
       const asked = new URLSearchParams(location.search);
@@ -30,6 +31,7 @@
         // ?scroll gives it a page to scroll, with a footer.
         if (asked.has('scroll')) document.body.insertAdjacentHTML('beforeend', '<main></main><footer></footer>');
         scrollHeaders(window);
+        fullMenus(window);
       } else document.body.textContent = 'Nothing is published yet.';
     </script>
   </body>

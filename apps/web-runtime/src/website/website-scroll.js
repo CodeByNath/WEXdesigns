@@ -1,6 +1,6 @@
 /**
- * What a published Header does while its page is scrolled (ADR 0057). The one script a website gets from WEX: a fixed file of the Studio
- * release, the same for every website, that reads only the marks of the Main wrapper and sets its state as marks. The website CSS draws
+ * What a published Header does while its page is scrolled (ADR 0057). With `website-full-menu.js` the one script a website gets from WEX: a fixed file of the
+ * Studio release, the same for every website. This part reads only the marks of the Main wrapper and sets its state as marks. The website CSS draws
  * each state. It has no import, so that `scripts/website-script.mjs` can make that file from it as it stands.
  */
 

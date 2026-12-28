@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { WEX_WEBSITE_DEPTH_MAX, WEX_WEBSITE_NODES_MAX, WEX_WEBSITE_VERSION_BYTES_MAX } from '@weerax/schemas';
 import { foundationForWebsite, recordDigest, templateForWebsite } from '../src/website/website-version.js';
 import { writeWebsiteFoundation, writeWebsitePart } from '../src/website/write-website.js';
-import { businessFoundationTestSnapshot, headerTemplateTestSnapshot, menuTemplateTestSnapshot, scrollTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
+import { businessFoundationTestSnapshot, fullMenuTemplateTestSnapshot, headerTemplateTestSnapshot, menuTemplateTestSnapshot, scrollTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
 import { randomTemplate } from '../studio-host/website-compare.js';
 
 /**
@@ -46,6 +46,9 @@ export async function websiteFixtures() {
   // Only for a host that also loads the release's script (ADR 0057).
   const scroll = await templateForWebsite(scrollTemplateTestSnapshot());
   parts.push({ name: 'a Header that stays on screen, its Menu in a row and behind its button', record: scroll.record, version: JSON.stringify(scroll.part), ...writeWebsitePart(scroll.part) });
+
+  const full = await templateForWebsite(fullMenuTemplateTestSnapshot());
+  parts.push({ name: 'the same with a full screen menu and a split button', record: full.record, version: JSON.stringify(full.part), ...writeWebsitePart(full.part) });
 
   const foundations = [];
   for (const [name, profile] of /** @type {Array<[string, any]>} */ ([

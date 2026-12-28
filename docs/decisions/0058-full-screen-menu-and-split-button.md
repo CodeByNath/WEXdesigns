@@ -1,0 +1,62 @@
+# 0058: A full screen menu and a split button
+
+## Status
+
+Accepted — the Owner approved the drawn design on 28 December 2026 and it was built the same day. Not released. It adds to [ADR 0055](0055-menus.md) and
+[ADR 0057](0057-header-on-scroll.md), and replaces the table of scuba's Header in the second. The behaviour is that of the Owner's Quack'R'Duck site, looked at on its staging site.
+
+## In short
+
+Once scrolled, scuba's Header is the same small bar on every device: the plus, the logo and Book Now. The plus opens a short list. **More**, the last in that list, opens every page on the
+whole screen. **Book Now** has two parts: the button is a link, and the arrow beside it opens its own list.
+
+## In the Editor
+
+| Where | Setting | Choices |
+| --- | --- | --- |
+| Menu, Settings, **Full screen** | Full screen menu | On or Off, for all devices; Off at first |
+| The same, shown while it is on | Highlight | A colour, by device: the chosen tab and the headings |
+| What a Menu holds, Advanced, **In the menu** | Place | In the row, Behind plus or, new, **Only in More**. By device |
+| Dropdown, Settings, Content | Opens by | Whole entry or Arrow only, for all devices |
+
+- **A Dropdown may stand in a Div too**, not only in a Menu. Still never in another Dropdown or Menu, at any depth.
+- **Arrow only** needs an icon at the end of the entry. It becomes the button that opens the panel, and the rest of the entry is the Dropdown's link. With Whole entry, or with no such icon, a link chosen
+  on the Dropdown is not used, and the Editor says so beside it. Until a link is chosen the main part is plain words.
+- With Full screen menu off, an entry set to Only in More is behind the plus. No entry is ever lost.
+- More looks as the first Dropdown of the list does, and is not made or chosen by hand. The canvas does not draw it while editing; Preview does.
+
+## The full screen menu
+
+Tabs are along the top with a cross beside them, and the groups are below. Each Dropdown of the Menu is a group with its words as the heading; all else is in the last group, **Other**. Groups are at most 728 pixels wide.
+
+| | Tablet and Mobile | Desktop |
+| --- | --- | --- |
+| When it opens | The first group is open | All are open |
+| Pressing a tab | Its group goes to the top and opens, the others fold | It scrolls to its group; the order stays |
+| Pressing a heading | It opens or folds where it is; several may be open | The same |
+| Scrolling | Tabs and cross stay. The highlighted tab is the group being read. The order stays | The same |
+
+## On the website
+
+- **In the same script.** The release's one script now also has [website-full-menu.js](../../apps/web-runtime/src/website/website-full-menu.js). A host has nothing more to load, mark or say: `'scroll'` in `websiteDraws` means that the
+  script is there, and Publish refuses a full screen menu without it. The part's shape is the same.
+- **Without the script there is no More**, and every entry is in the plus list. A split button needs no script.
+- The full screen menu is written from the Menu's own entries, so nothing is entered twice. Other templates are written byte for byte as before.
+- It is a dialog: the keyboard stays in it, Escape and the cross close it, and the page behind does not scroll.
+
+## Scuba's Header
+
+Set in the kit's saved Header; the published one is as it was.
+
+- **Desktop, at the top of the page:** the whole Header with its six entries. **Tablet and Mobile, from the start, and every device once scrolled:** the plus, the logo and Book Now.
+- **Behind the plus:** Try Scuba, Snorkel, Certified Dive, PADI Courses and More. The first, third and fourth still open in place.
+- **In More:** Try Scuba, Certified Dive, PADI Courses, and Other with Snorkel, Private Charters and Contact. The highlight is scuba's own yellow.
+- **Book Now:** its link is empty until the page with all activities is there. The arrow opens Try Scuba, Snorkelling, Certified Dive and PADI Courses, Navy on White; their links are empty too.
+
+## What was tried
+
+28 December 2026, in the app's browser (Chromium), with scuba's saved Header at 1440, 1300, 1024 and 375 pixels: the bar, both lists, More, tabs, headings, scrolling and closing. **Not run:** Safari, Firefox and a real phone. They are for the proof on staging.
+
+## Not in this
+
+- Waves, pictures or other decoration in the full screen menu, and words of one's own for More and Other.

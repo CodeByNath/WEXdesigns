@@ -1,0 +1,128 @@
+/**
+ * The full screen menu of a published Menu (ADR 0058): its tabs, its groups and its button to close it. It is in the website's one script with
+ * `website-scroll.js`, and like it reads only marks, sets its state as marks and has no import. The website CSS draws it. Until it has run
+ * the Menu has no More, and everything is in what the menu button opens.
+ */
+
+/** How long a tab's own scrolling is not taken for the reader's, in milliseconds. */
+const SETTLE = 700;
+
+/** Readies every full screen menu of a page, until what it returns is called. @param {Window} view */
+export function fullMenus(view) {
+  const stops = [...view.document.querySelectorAll('[data-wex-full]')].map((full) => readyFullMenu(view, /** @type {HTMLElement} */ (full)));
+  return () => stops.forEach((stop) => stop());
+}
+
+/** @param {Window} view @param {HTMLElement} full @returns {() => void} */
+function readyFullMenu(view, full) {
+  const { document } = view;
+  const menus = full.closest('[data-wex-menus]');
+  const bar = full.querySelector('[data-wex-full-tabs]');
+  const holder = full.querySelector('[data-wex-full-groups]');
+  const cross = full.querySelector('[data-wex-full-close]');
+  const groups = /** @type {HTMLDetailsElement[]} */ ([...full.querySelectorAll('[data-wex-full-group]')]);
+  if (!menus || !bar || !holder || !cross || !full.showPopover) return () => {};
+  /** Until when scrolling is a tab's. */
+  let settled = 0;
+
+  const button = () => { const made = document.createElement('button'); made.type = 'button'; return made; };
+  /** @param {Element} group */
+  const head = (group) => /** @type {HTMLElement} */ (group.querySelector('[data-wex-full-head]'));
+  /** On a small device the chosen group comes to the top; on a wide one the page goes to it. The website CSS says which. */
+  const moves = () => view.getComputedStyle(full).getPropertyValue('--wex-template-full-moves').trim() === '1';
+  /** @returns {ScrollBehavior} */
+  const how = () => (view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+  const tabs = groups.map((group) => {
+    const tab = button();
+    tab.setAttribute('data-wex-full-tab', '');
+    // Its words as the heading has them, without the icon.
+    tab.append(...[...head(group).children].filter((each) => each.getAttribute('data-wex-type') !== 'icon').map((each) => each.cloneNode(true)));
+    tab.addEventListener('click', () => choose(group));
+    return tab;
+  });
+
+  /** @param {Element} group @param {ScrollBehavior} [behavior] */
+  const mark = (group, behavior = how()) => {
+    const chosen = tabs[groups.indexOf(/** @type {HTMLDetailsElement} */ (group))];
+    for (const tab of tabs) if (tab === chosen) tab.setAttribute('aria-current', 'true'); else tab.removeAttribute('aria-current');
+    if (chosen) bar.scrollTo({ left: chosen.offsetLeft - (bar.clientWidth - chosen.offsetWidth) / 2, behavior });
+  };
+
+  /** A tab: its group is shown, wherever it was. @param {HTMLDetailsElement} group */
+  const choose = (group) => {
+    settled = view.performance.now() + SETTLE;
+    if (moves()) {
+      holder.prepend(group);
+      for (const each of groups) each.open = each === group;
+      full.scrollTo({ top: 0 });
+    } else {
+      group.open = true;
+      group.scrollIntoView({ block: 'start', behavior: how() });
+    }
+    mark(group);
+  };
+
+  const shown = () => /** @type {HTMLDetailsElement[]} */ ([...holder.children]).filter((group) => group.getClientRects().length > 0);
+
+  /** As it is each time it opens: in its own order, the first group open on a small device and all on a wide one. */
+  const begin = () => {
+    holder.append(...groups);
+    groups.forEach((group, at) => { /** @type {HTMLElement} */ (tabs[at]).hidden = !group.getClientRects().length; });
+    const [first] = shown();
+    for (const group of groups) group.open = !moves() || group === first;
+    full.scrollTo({ top: 0 });
+    if (first) mark(first, 'auto');
+    close.focus();
+  };
+
+  /** Scrolling moves nothing: only the tab of the group that is read is marked. */
+  const read = () => {
+    if (view.performance.now() < settled) return;
+    const line = (bar.parentElement ?? bar).getBoundingClientRect().bottom + 1;
+    const all = shown();
+    const ended = full.scrollTop > 0 && full.scrollTop + full.clientHeight >= full.scrollHeight - 1;
+    const group = ended ? all.at(-1) : all.filter((each) => each.getBoundingClientRect().top <= line).at(-1) ?? all[0];
+    if (group && !tabs[groups.indexOf(group)]?.hasAttribute('aria-current')) mark(group);
+  };
+
+  const close = button();
+  close.setAttribute('aria-label', 'Close menu');
+  close.append(...cross.childNodes);
+  close.addEventListener('click', () => {
+    full.hidePopover();
+    // And what More is in, which would be open under it.
+    for (const panel of menus.querySelectorAll('[popover]:popover-open')) /** @type {HTMLElement} */ (panel).hidePopover();
+    for (const opened of menus.querySelectorAll('[data-wex-menu] > details[open]')) opened.removeAttribute('open');
+  });
+
+  /** @param {Event} event */
+  const toggled = (event) => { if (/** @type {ToggleEvent} */ (event).newState === 'open') begin(); };
+  /** The keyboard stays in it while it covers the page. @param {KeyboardEvent} event */
+  const kept = (event) => {
+    if (event.key !== 'Tab') return;
+    const all = /** @type {HTMLElement[]} */ ([...full.querySelectorAll('button, a[href], summary')]).filter((each) => each.checkVisibility?.({ visibilityProperty: true }) ?? true);
+    const [first, last] = [all[0], all.at(-1)];
+    if (document.activeElement !== (event.shiftKey ? first : last)) return;
+    event.preventDefault();
+    (event.shiftKey ? last : first)?.focus();
+  };
+
+  bar.append(...tabs);
+  cross.append(close);
+  full.setAttribute('role', 'dialog');
+  full.setAttribute('aria-label', 'Menu');
+  full.addEventListener('toggle', toggled);
+  full.addEventListener('keydown', kept);
+  full.addEventListener('scroll', read, { passive: true });
+  menus.setAttribute('data-wex-full-ready', '');
+  return () => {
+    menus.removeAttribute('data-wex-full-ready');
+    full.removeEventListener('toggle', toggled);
+    full.removeEventListener('keydown', kept);
+    full.removeEventListener('scroll', read);
+    cross.append(...close.childNodes);
+    close.remove();
+    tabs.forEach((tab) => tab.remove());
+  };
+}

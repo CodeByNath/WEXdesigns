@@ -36,14 +36,14 @@ test('a new Dropdown has its entry, with words and an arrow, and its panel; a ne
   assert.equal(settings.mobile, undefined);
 });
 
-test('one level only: a Dropdown is only in a Menu, a Menu in no other, and the two parts stay where they are', () => {
+test('one level only: a Dropdown is in a Menu or a Div and never in another, a Menu in no other, and the two parts stay where they are', () => {
   const { root } = open();
   const menu = addTemplateElement(root, 'menu', 'Menu');
   const dropdown = addTemplateElement(menu, 'dropdown', 'Dropdown');
   const [entry, panel] = templateElementsIn(dropdown);
   const box = addTemplateElement(panel, 'div', 'Div');
   assert.deepEqual([[root, 'dropdown'], [root, 'menu'], [menu, 'menu'], [menu, 'dropdown'], [panel, 'dropdown'], [box, 'menu'], [entry, 'div'], [dropdown, 'text'], [root, 'dropdown-panel']]
-    .map(([parent, type]) => mayHoldType(parent, type)), [false, true, false, true, false, false, false, false, false]);
+    .map(([parent, type]) => mayHoldType(parent, type)), [true, true, false, true, false, false, false, false, false]);
   // A Div that holds a Menu is not put in one either.
   const holder = addTemplateElement(root, 'div', 'Div');
   addTemplateElement(holder, 'menu', 'Menu');
@@ -64,7 +64,9 @@ test('what is pointed at beside a part goes beside its Dropdown, in Layers and o
   assert.deepEqual(allowedPlace(words, { parent: dropdown, before: null }), { parent: menu, before: null });
   assert.deepEqual(allowedPlace(words, { parent: panel, before: null }), { parent: panel, before: null });
   assert.deepEqual(layerLanding(words, entry, 0.1, true), { parent: menu, before: dropdown });
-  assert.equal(templatePlaceOf(dropdown, words), null);
+  // A Dropdown may stand in a Div, so beside words there; never in the panel of another.
+  assert.equal(templatePlaceOf(dropdown, words)?.parent === root, true);
+  assert.equal(mayHoldType(panel, 'dropdown'), false);
 });
 
 test('a record with other parts, or a Menu inside a Menu, is not taken', () => {

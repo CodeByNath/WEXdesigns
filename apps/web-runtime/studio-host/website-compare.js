@@ -22,7 +22,7 @@ export function randomTemplate(seed) {
     const number = made;
     const settings = {};
     for (const property of registeredProperties(type)) {
-      // What a Header does on scroll and a Menu's own places have tests of their own.
+      // What a Header does on scroll and a Menu's own places have tests of their own, and so has a Dropdown.
       if (/^(?:scroll|small|menu)-/.test(property.id)) continue;
       for (const scope of property.devices === 'all' ? ['all'] : ['desktop', 'tablet', 'mobile']) {
         if (random() > (scope === 'desktop' || scope === 'all' ? 0.5 : 0.2)) continue;
@@ -37,7 +37,7 @@ export function randomTemplate(seed) {
     }
     const content = type === 'text' ? { kind: 'static', text: pick(['Dive courses', 'Two\nlines', 'A longer line of words that has to wrap somewhere on a small screen']) }
       : type === 'image' ? { kind: 'static', image: { src: 'https://example.test/picture.jpg', alt: 'A reef' } } : undefined;
-    const children = depth && type === 'div' ? Array.from({ length: 1 + Math.floor(random() * 3) }, () => element(pick(registeredElement(type).children.filter((each) => each !== 'menu' && (depth > 1 || each !== 'div'))), depth - 1)) : [];
+    const children = depth && type === 'div' ? Array.from({ length: 1 + Math.floor(random() * 3) }, () => element(pick(registeredElement(type).children.filter((each) => each !== 'menu' && each !== 'dropdown' && (depth > 1 || each !== 'div'))), depth - 1)) : [];
     return { id: `el-${String.fromCharCode(97 + number % 26, 97 + Math.floor(number / 26))}${'a'.repeat(14)}`, type, ...(content ? { content } : {}),
       ...(random() > 0.7 ? { link: '/page' } : {}), settings, children };
   };

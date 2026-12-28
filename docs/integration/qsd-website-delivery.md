@@ -16,6 +16,9 @@ Studio saves a template that has a menu but does not publish it. Nothing else ch
 **A Header that stays on screen** ([ADR 0057](../decisions/0057-header-on-scroll.md)): once section 6 works, add `'scroll'` to `websiteDraws`, so `['menus', 'scroll']`. Without it the
 Studio saves such a Header but does not publish it. The part's shape does not change.
 
+**A full screen menu and a split button** ([ADR 0058](../decisions/0058-full-screen-menu-and-split-button.md)): nothing more to build. The same script does the menu, and `'scroll'` stands for it too. Both use only what
+section 2 already allows. A split button needs only `'menus'`.
+
 QSD does not read a template's choices to decide a look, and takes no HTML or CSS text from a browser.
 
 ## 1. The adapters
@@ -202,7 +205,7 @@ WEX does all of it: the settings, the look, and the one script. QSD serves that 
 A Menu of such a Header, or one shown as Both, is in the part twice: a row, and a panel with its button. Both have every entry. The CSS shows of each what the device needs, and hides the rest from screen
 readers and the keyboard. The second copy has identities of its own, so section 2's rules on `id` hold as they are.
 
-**Test:** the last case in `parts` of [website-version-fixtures.json](website-version-fixtures.json), byte for byte. Then on staging, on a page longer than two windows, on Desktop, Tablet and Mobile:
+**Test:** the last two cases in `parts` of [website-version-fixtures.json](website-version-fixtures.json), byte for byte. Then on staging, on a page longer than two windows, on Desktop, Tablet and Mobile:
 
 | Do | See |
 | --- | --- |
@@ -212,4 +215,10 @@ readers and the keyboard. The second copy has identities of its own, so section 
 | Scroll back, to about 360 | It is at the top again |
 | Scroll until the footer is in view | It goes to the top, and is hidden once the footer reaches it. Scrolling up brings it back |
 | Ask the device for less motion | The same places, with no movement between them |
-| Turn JavaScript off | The whole Header, standing still; menus open |
+| Turn JavaScript off | The whole Header, standing still; menus open. There is no More, and every entry is in the plus list |
+| Press the plus, then More | Every page on the whole screen, with tabs and a cross. The page behind does not scroll |
+| Press the last tab, on Tablet and Mobile | Its group goes to the top and opens, and the others fold |
+| Press a heading | It opens or folds where it is |
+| Scroll in it | Tabs and cross stay, and the highlighted tab is the group being read |
+| Press the cross, or Escape | It closes, and the page is where it was |
+| Press the arrow of Book Now | Its list. The rest of the button is a link, once it has one |

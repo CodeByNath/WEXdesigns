@@ -5,6 +5,7 @@ import { foundationValues } from '../admin-station-foundation-values.js';
 import { systemIconNode } from '../admin-station-system-icons.js';
 import { TEMPLATE_ADDED_COLOURS } from '../admin-station-template-colours.js';
 import { WEBSITE_DEVICES, websiteAttribute } from './website-devices.js';
+import { drawFullMenu, drawMore, drawSplitButton } from './render-menus.js';
 import { writeWebsiteFoundation, writeWebsitePart } from './write-website.js';
 
 /**
@@ -85,11 +86,22 @@ function secondIdentities(roots) {
 /** What a Menu's place in the bar is; the rest of its settings are how its entries stand, in a row or behind the button. */
 const MENU_PLACE = new Set(['align-self', 'flex-size', 'order', 'visibility']);
 
-/** Whether it is a Menu or holds one: it cannot be a link then, as a link has no button in it. @param {TemplateElement} element @returns {boolean} */
-const hasMenu = ({ type, children }) => type === 'menu' || children.some(hasMenu);
+/** Whether it is or holds a Menu or a Dropdown: it cannot be a link then, as a link has no button in it. @param {TemplateElement} element @returns {boolean} */
+const hasMenu = ({ type, children }) => type === 'menu' || type === 'dropdown' || children.some(hasMenu);
+
+/** @param {TemplateElement} element */
+const isFull = (element) => element.type === 'menu' && isOn(element, { id: 'menu-more', code: 'on' });
+/** Whether a Menu of it has a full screen one (ADR 0058). @param {TemplateElement} element @returns {boolean} */
+export const hasFullMenu = (element) => isFull(element) || element.children.some(hasFullMenu);
+
+/** Whether only the icon at the end of its entry opens a Dropdown, and the rest is a link. @param {TemplateElement} element */
+const isSplitButton = ({ type, settings, children }) => type === 'dropdown' && settings.all?.['dropdown-opens'] === 'arrow'
+  && (children[0]?.children.length ?? 0) > 1 && children[0]?.children.at(-1)?.type === 'icon';
+/** Whether a Dropdown of it is such a split button. @param {TemplateElement} element @returns {boolean} */
+export const hasSplitButton = (element) => isSplitButton(element) || element.children.some(hasSplitButton);
 
 /** @param {string} tag @param {Record<string, string | true>} attributes @param {Node[]} [children] @returns {Exclude<Node, string>} */
-const node = (tag, attributes, children = []) => ({ tag, attributes, children });
+export const node = (tag, attributes, children = []) => ({ tag, attributes, children });
 
 /**
  * The template as a page part. Throws for a template that is not valid, or has what is not registered.
@@ -113,10 +125,12 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
   ];
 
   const shrinks = new Set(template.roots.filter((root) => scrolls(root).includes('scroll-shrink')).flatMap(idsIn));
-  /** The entries of a Menu that is drawn twice. @type {Set<TemplateElement>} */
-  const isEntry = new Set();
+  /** The entries of a Menu that is drawn twice, each with that Menu. @type {Map<TemplateElement, TemplateElement>} */
+  const isEntry = new Map();
+  /** The entry and the panel of each Dropdown behind a menu button, for the full screen menu. @type {Map<TemplateElement, [Exclude<Node, string>, Exclude<Node, string>]>} */
+  const dropdowns = new Map();
   /** @param {TemplateElement} menu */
-  const isSplit = (menu) => shrinks.has(menu.id) || DEVICES.some((device) => shown(menu, device) === 'both');
+  const isSplit = (menu) => shrinks.has(menu.id) || isFull(menu) || DEVICES.some((device) => shown(menu, device) === 'both');
 
   /** @param {TemplateElement} element @param {boolean} linked whether an element around it has a link, or opens a panel
    * @param {boolean} [phrase] whether it is in a button, which holds no boxes @param {View} [view] @returns {Node[]} */
@@ -126,23 +140,26 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
     const { type, content, link, settings, children } = element;
     const id = view.id(element.id);
     // A page cannot have one link in another, so the outer one counts.
-    const href = linked || hasMenu(element) ? undefined : link;
+    const href = linked || (type !== 'dropdown' && hasMenu(element)) || (type === 'dropdown' && !isSplitButton(element)) ? undefined : link;
     const tag = settings.all?.tag;
-    const name = href !== undefined ? 'a' : phrase ? 'span' : !tag || tag === 'a' ? 'div' : tag;
+    const name = href !== undefined && type !== 'dropdown' ? 'a' : phrase ? 'span' : !tag || tag === 'a' ? 'div' : tag;
     /** @type {Record<string, string | true>} */
     const attributes = template.roots.includes(element) ? { 'data-wex-template': template.id } : { 'data-wex-element': true, 'data-wex-type': type };
     attributes['data-wex-id'] = id;
-    if (href !== undefined) attributes.href = href;
+    if (href !== undefined && type !== 'dropdown') attributes.href = href;
     if (template.roots.includes(element)) for (const name of scrolls(element)) attributes[`data-wex-${name}`] = true;
     if (content) attributes['text' in content ? 'data-wex-text' : 'data-wex-image'] = true;
     for (const device of DEVICES) {
       /** @type {Record<string, string>} */
       const set = {};
       for (const property of registeredProperties(type)) {
-        if (property.devices === 'all' || (property.needs && !(template.roots.includes(element) && isOn(element, property.needs)))) continue;
+        if (property.devices === 'all' || (property.needs && !((type !== 'div' || template.roots.includes(element)) && isOn(element, property.needs)))) continue;
         if (property.id === ENTRY_PLACE && !(view !== AS_IT_IS && isEntry.has(element))) continue;
         // Where it stands and whether it is there are as on the device itself.
-        const value = valueOn(element, property, property.devices === 'separate' || property.id === ENTRY_PLACE || (type === 'menu' && property.id === 'icon-color') ? device : view.from(device));
+        const chosen = valueOn(element, property, property.devices === 'separate' || property.id === ENTRY_PLACE || (type === 'menu' && property.id === 'icon-color') ? device : view.from(device));
+        // With no full screen menu it is behind the button, so that it is not lost.
+        const menu = isEntry.get(element);
+        const value = property.id === ENTRY_PLACE && chosen === 'more' && menu && !isFull(menu) ? 'button' : chosen;
         if (value === null) continue;
         attributes[websiteAttribute(device, property.id)] = value;
         const handed = handedOver(property.id, value);
@@ -154,12 +171,16 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
       : content ? [node('img', { 'data-wex-picture': true, src: content.image.src, alt: content.image.alt })]
         : isEmpty(element) ? [node('span', { [type === 'text' ? 'data-wex-words' : 'data-wex-picture']: true, 'data-wex-stand-in': true })]
         : type === 'icon' ? [node('span', { 'data-wex-icon': true }, [systemIconNode(settings.all?.icon ?? 'star')])]
-          : children.flatMap((child) => draw(child, linked || href !== undefined || type === 'dropdown-entry', type === 'dropdown-entry', view));
+          : children.flatMap((child) => draw(child, linked || (href !== undefined && type !== 'dropdown') || type === 'dropdown-entry', type === 'dropdown-entry', view));
     if (type === 'dropdown') {
       // Its entry opens its panel.
       const panel = `wex-${view.id(children[1]?.id ?? '')}`;
       const [entry, held] = /** @type {Array<Exclude<Node, string>>} */ (inside);
       if (!entry || !held) return [];
+      dropdowns.set(element, [entry, held]);
+      if (isSplitButton(element)) {
+        return [node(name, { ...attributes, 'data-wex-split': true }, [drawSplitButton(entry, href, (marks, icon, label) => opener(panel, marks, icon, { 'aria-label': label })), node('div', { popover: true, id: panel, ...held.attributes }, held.children)])];
+      }
       return [node(name, attributes, [...opener(panel, entry.attributes, entry.children), node('div', { popover: true, id: panel, ...held.attributes }, held.children)])];
     }
     if (type === 'menu' && view === AS_IT_IS) {
@@ -198,7 +219,7 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
    * @param {TemplateElement} menu @returns {Node[]}
    */
   const drawTwice = (menu) => {
-    menu.children.forEach((child) => isEntry.add(child));
+    menu.children.forEach((child) => isEntry.set(child, menu));
     const shownAs = (/** @type {TemplateDevice} */ device) => shown(menu, device);
     /** @param {TemplateDevice} device */
     const wider = (device) => DEVICES.slice(0, DEVICES.indexOf(device) + 1).reverse().find((each) => shownAs(each) === 'row');
@@ -212,15 +233,35 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
     const place = marksOf(menu, (id) => MENU_PLACE.has(id));
     /** One of the two without its place, its button and how it is shown, which are said beside it. @param {View} view @param {Record<string, string>} as */
     const list = (view, as) => draw(menu, false, false, view).flatMap((drawn) => (typeof drawn === 'string' ? [] : [{ ...drawn, attributes: { ...Object.fromEntries(
-      Object.entries(drawn.attributes).filter(([name]) => !DEVICES.some((device) => ['menu-as', 'icon-color', ...MENU_PLACE].some((each) => name === websiteAttribute(device, each))))), ...as } }]));
+      Object.entries(drawn.attributes).filter(([name]) => !DEVICES.some((device) => ['menu-as', 'icon-color', 'full-color', ...MENU_PLACE].some((each) => name === websiteAttribute(device, each))))), ...as } }]));
     const button = Object.fromEntries(DEVICES.map((device) => [websiteAttribute(device, 'menu-as'), 'button']));
     const [panel] = list(behind, button);
     if (!panel) return [];
     const id = `wex-${menu.id}`;
+    /** @type {Node[]} */
+    let full = [];
+    if (isFull(menu)) {
+      // Made of what is behind the button, so that nothing in it is chosen, or looks, otherwise there.
+      const look = (/** @type {string} */ property) => Object.fromEntries(DEVICES.flatMap((device) => {
+        const registered = registeredProperties('menu').find((each) => each.id === property);
+        const value = registered && valueOn(menu, registered, behind.from(device));
+        return value ? [[websiteAttribute(device, property), value]] : [];
+      }));
+      const entries = menu.children.flatMap((child) => {
+        const parts = dropdowns.get(child);
+        const drawn = panel.children.find((each) => typeof each !== 'string' && each.attributes['data-wex-id'] === child.id);
+        return !drawn || typeof drawn === 'string' ? [] : [{ drawn, parts }];
+      });
+      const fullId = `wex-${second(menu.id)}`;
+      const close = node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...marksOf(menu, (each) => each === 'icon-color') }, [node('span', { 'data-wex-icon': true }, [systemIconNode('x')])]);
+      full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, close)];
+      panel.children = [...panel.children, drawMore(entries, fullId)];
+    }
     return [node('nav', { 'data-wex-menus': true, ...marksOf(menu, (each) => each === 'menu-as') }, [
       node('div', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-menu-behind': true, ...button, ...place }, [
         ...opener(id, buttonMarks(menu), [menuIcon(menu, marksOf(menu, (each) => each === 'icon-color'))], { 'aria-label': 'Menu' }),
         node('div', { popover: true, id, ...panel.attributes }, panel.children),
+        ...full,
       ]),
       node('div', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-menu-row': true, ...place }, list(row, {})),
     ])];

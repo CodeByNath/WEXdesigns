@@ -63,6 +63,28 @@ export const scrollTemplateTestSnapshot = () => {
   return template;
 };
 
+/** The same again with a full screen menu, one entry only in it, and a split button beside the Menu (ADR 0058). */
+export const fullMenuTemplateTestSnapshot = () => {
+  const template = scrollTemplateTestSnapshot();
+  const [root] = template.roots;
+  const [menu] = root.children;
+  menu.settings.all['menu-more'] = 'on';
+  menu.settings.desktop['full-color'] = 'added-brand';
+  menu.settings.tablet['full-color'] = 'yellow';
+  Object.assign(menu.children[0].settings, { desktop: { 'menu-place': 'button' } });
+  menu.children[1].settings.desktop['menu-place'] = 'more';
+  const [first] = menuTemplateTestSnapshot().roots[0].children[0].children;
+  const [entry, panel] = first.children;
+  root.children.push({ id: id('split'), type: 'dropdown', link: '/book', settings: { all: { 'dropdown-opens': 'arrow' }, desktop: { 'flex-size': 'none' } }, children: [
+    { ...entry, id: id('splitentry'), settings: { desktop: { ...entry.settings.desktop, background: 'accent', padding: '12', 'column-gap': '8' } }, children: [
+      { id: id('splitwords'), type: 'text', content: { kind: 'static', text: 'Book now' }, settings: { desktop: { 'text-color': 'white' } }, children: [] },
+      { ...entry.children[1], id: id('splitarrow') },
+    ] },
+    { ...panel, id: id('splitpanel'), children: [menuLink('splitfirst', 'Try scuba', '/book/try')] },
+  ] });
+  return template;
+};
+
 /** A business's Foundation with settings as well: a type, both paddings and both gaps, differing by device. */
 export const businessFoundationTestSnapshot = () => ({
   ...businessColoursTestSnapshot(), schema: 'wex-foundation-profile@2',

@@ -1,5 +1,5 @@
 import { WEX_WEBSITE_PART_SCHEMA, WexWebsitePartListSchema } from '@weerax/schemas';
-import { scrolls } from './website/render-template.js';
+import { hasFullMenu, scrolls } from './website/render-template.js';
 import { templateForWebsite } from './website/website-version.js';
 
 /**
@@ -39,15 +39,19 @@ export async function lacksPart(adapter, id) {
 export const WEBSITE_LACKS_MENUS = 'website-lacks-menus';
 
 /** @param {Pick<import('@weerax/schemas').WexTemplateElement, 'type' | 'children'>} element @returns {boolean} */
-const hasMenu = ({ type, children }) => type === 'menu' || children.some(hasMenu);
+const hasMenu = ({ type, children }) => type === 'menu' || type === 'dropdown' || children.some(hasMenu);
 
 /** The same for a Header that moves while the page is scrolled: the host has to load the website's script (ADR 0057). */
 export const WEBSITE_LACKS_SCROLL = 'website-lacks-scroll';
+
+/** And for a full screen menu, whose tabs are that script's (ADR 0058). */
+export const WEBSITE_LACKS_FULL_MENU = 'website-lacks-full-menu';
 
 /** What Publish says when this website cannot show a template yet. @type {Readonly<Record<string, string>>} */
 export const WEBSITE_LACKS = Object.freeze({
   [WEBSITE_LACKS_MENUS]: 'Saved, but not published. This website cannot show menus yet. It has to be updated first.',
   [WEBSITE_LACKS_SCROLL]: 'Saved, but not published. This website cannot show a Header that stays on screen yet. It has to be updated first.',
+  [WEBSITE_LACKS_FULL_MENU]: 'Saved, but not published. This website cannot show a full screen menu yet. It has to be updated first.',
 });
 
 /** Publishes the template, with its website version where the host takes one. @param {TemplateAdapter} adapter @param {Template} template */
@@ -55,5 +59,6 @@ export async function publishTemplate(adapter, template) {
   if (!takesParts(adapter)) return adapter.publish(template);
   if (template.roots.some(hasMenu) && !adapter.websiteDraws?.includes('menus')) throw new Error(WEBSITE_LACKS_MENUS);
   if (template.roots.some((root) => scrolls(root).length) && !adapter.websiteDraws?.includes('scroll')) throw new Error(WEBSITE_LACKS_SCROLL);
+  if (template.roots.some(hasFullMenu) && !adapter.websiteDraws?.includes('scroll')) throw new Error(WEBSITE_LACKS_FULL_MENU);
   return adapter.publish(template, await templateForWebsite(template));
 }

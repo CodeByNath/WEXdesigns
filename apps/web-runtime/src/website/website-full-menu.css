@@ -1,0 +1,51 @@
+/* The full screen menu and the split button (ADR 0058), in the page's own names. The generator puts the first part after the rules made from the
+ * editor's, and the second in each device's media query, with that device for DEVICE; which colours it has it makes from the editor's own
+ * rules (`--wex-template-full-ink`, its background, and `--wex-template-full-color`, its highlight). `data-wex-full-ready` is set by `website-full-menu.js`:
+ * without it there is no More. */
+
+/* after */
+[data-wex-element][data-wex-full] { display: none; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block-start: var(--wex-space-64); padding: 0; padding-inline: max(var(--wex-space-16), calc((100% - 728px) / 2)); --wex-template-full-line: color-mix(in srgb, var(--wex-color-dark-grey), var(--wex-color-light-grey)); }
+[data-wex-template] [data-wex-element][data-wex-full]:popover-open { display: block; position: fixed; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; }
+:root:has([data-wex-full]:popover-open) { overflow: hidden; }
+[data-wex-menu-more] { display: none; }
+[data-wex-full-ready] [data-wex-menu-more] { display: block; }
+[data-wex-menu-more] > button { inline-size: 100%; }
+[data-wex-full-bar] { position: sticky; z-index: 1; inset-block-start: 0; display: flex; align-items: center; gap: var(--wex-space-16); padding-block: var(--wex-space-16); background: var(--wex-template-full-ink); }
+[data-wex-full-tabs] { position: relative; display: flex; flex: 1 1 0; gap: var(--wex-space-8); overflow-x: auto; scrollbar-width: none; }
+[data-wex-full-tab] { flex: none; padding: var(--wex-space-8) var(--wex-space-16); border: var(--wex-border-width-default) solid var(--wex-template-full-line); border-radius: 9999px; }
+[data-wex-full-tab][hidden] { display: none; }
+[data-wex-full-tab] [data-wex-element] { background: transparent; }
+[data-wex-full-tab][aria-current] { text-decoration: underline; }
+[data-wex-full-close] > button { display: block; margin-inline-end: calc(-1 * var(--wex-space-8)); padding: var(--wex-space-8); }
+[data-wex-full-group] { background: transparent; border-block-end: var(--wex-border-width-default) solid var(--wex-template-full-line); }
+[data-wex-full-group]:last-child { border-block-end: 0; }
+[data-wex-full-head] { display: flex; align-items: center; justify-content: space-between; padding-block: var(--wex-space-16); }
+[data-wex-full-group][open] > [data-wex-full-head] > [data-wex-type="icon"] { rotate: 180deg; }
+[data-wex-full-links] { display: grid; justify-items: start; gap: var(--wex-space-16); padding-block-end: var(--wex-space-16); }
+[data-wex-element][data-wex-split-entry] { display: flex; flex-direction: row; align-items: stretch; padding: 0; cursor: default; }
+[data-wex-element][data-wex-split-main] { flex: 1 1 auto; padding: var(--wex-template-padding); cursor: default; }
+a[data-wex-element][data-wex-split-main] { cursor: pointer; }
+[data-wex-element][data-wex-split-arrow] { position: relative; display: flex; align-items: center; padding: var(--wex-template-padding); }
+[data-wex-split-arrow] > [data-wex-element] > [data-wex-icon]::before { content: ""; position: absolute; inset: 0 auto 0 0; border-inline-start: var(--wex-border-width-default) solid; }
+[data-wex-split]:has(> :popover-open, details[open]) [data-wex-split-arrow] svg { rotate: 180deg; }
+[data-wex-split-entry] > details { display: none; }
+[data-wex-split-entry] { anchor-name: --wex-entry; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-element][data-wex-split] > [data-wex-element][data-wex-type="dropdown-panel"]:popover-open { inset-inline: auto anchor(--wex-entry end); margin-block: var(--wex-space-8); }
+  [data-wex-template][data-wex-small] [data-wex-split] > [data-wex-element][data-wex-type="dropdown-panel"]:popover-open { inset-block: anchor(--wex-bar bottom) auto; }
+  [data-wex-template][data-wex-bottom] [data-wex-split] > [data-wex-element][data-wex-type="dropdown-panel"]:popover-open { inset-block: auto anchor(--wex-bar top); }
+}
+@supports not (anchor-name: --wex-bar) {
+  [data-wex-split-entry] > button { display: none; }
+  [data-wex-split-entry] > details { display: flex; }
+  [data-wex-split]:has(details[open]) > [data-wex-element][data-wex-type="dropdown-panel"] { display: flex; inset-inline: auto 0; }
+}
+
+/* by device */
+[data-wex-full-ready] > [data-wex-menu-behind] > [data-wex-element] > [data-wex-element][data-wex-DEVICE-menu-place="more"] { display: none; }
+[data-wex-full][data-wex-DEVICE-full-color] [data-wex-full-head] [data-wex-element][data-wex-type], [data-wex-full][data-wex-DEVICE-full-color] [data-wex-full-head] [data-wex-element][data-wex-type] > [data-wex-icon] { color: var(--wex-template-full-color); }
+[data-wex-full][data-wex-DEVICE-full-color] [data-wex-full-tab][aria-current] { border-color: var(--wex-template-full-color); background: var(--wex-template-full-color); text-decoration: none; }
+[data-wex-full][data-wex-DEVICE-full-color] [data-wex-full-tab][aria-current] [data-wex-element][data-wex-type] { color: var(--wex-template-full-ink); }
+[data-wex-menu][data-wex-DEVICE-menu-as="button"] [data-wex-split-entry] > button { display: none; }
+[data-wex-menu][data-wex-DEVICE-menu-as="button"] [data-wex-split-entry] > details { display: flex; }
+[data-wex-menu][data-wex-DEVICE-menu-as="button"] [data-wex-split]:has(details[open]) > [data-wex-element][data-wex-type="dropdown-panel"] { display: flex; }

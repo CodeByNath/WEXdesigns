@@ -64,6 +64,23 @@
   cursor: pointer;
 }
 
-.wex-admin-template-menu-row > .wex-admin-template-body-element[data-template-menu-place="button"] {
+.wex-admin-template-menu-row > .wex-admin-template-body-element:is([data-template-menu-place="button"], [data-template-menu-place="more"]) {
   display: none;
+}
+
+/* A split button (ADR 0058): the line between its link and the icon that opens its panel, as high as the entry. On a website the two are pressed apart. */
+.wex-admin-template-body-element[data-template-element="dropdown"][data-template-dropdown-opens="arrow"] > .wex-admin-template-body-element[data-template-element="dropdown-entry"] {
+  position: relative;
+}
+
+.wex-admin-template-body-element[data-template-element="dropdown"][data-template-dropdown-opens="arrow"] > [data-template-element="dropdown-entry"] > .wex-admin-template-body-element[data-template-element="icon"]:last-child:not(:first-child) {
+  padding-inline-start: var(--wex-space-12);
+}
+
+.wex-admin-template-body-element[data-template-element="dropdown"][data-template-dropdown-opens="arrow"] > [data-template-element="dropdown-entry"] > .wex-admin-template-body-element[data-template-element="icon"]:last-child:not(:first-child) > .wex-admin-template-body-element__placeholder::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  margin-inline-start: calc(-1 * var(--wex-space-12));
+  border-inline-start: var(--wex-border-width-default) solid;
 }

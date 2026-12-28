@@ -40,7 +40,7 @@ An entry with a dropdown only opens it. If its own page is needed, that is the f
   the Studio says that this website cannot show menus yet, and the template can be saved but not published there.
 - **An older browser** that cannot place a panel at its entry (no CSS anchor positioning) gets the browser's own `details` instead: the same places and looks, but there a
   dropdown and the phone menu close only by what opened them, not by Escape or a press outside.
-- **An entry holds no link.** It only opens, so a link chosen on what is in it, or around a Menu, is left out on the website; the Editor says so beside the setting.
+- **An entry holds no link**, but for a split button ([ADR 0058](0058-full-screen-menu-and-split-button.md)). It only opens, so a link chosen on what is in it, or around a Menu, is left out on the website; the Editor says so beside the setting.
 
 ## Order
 
