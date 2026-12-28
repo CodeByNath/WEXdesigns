@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — QSD builds from `docs/integration/qsd-brief-conditions-and-menus.md` on `main`: Display Conditions, then menus
+Status: WAITING — QSD builds Display Conditions, then menus (`docs/integration/qsd-brief-conditions-and-menus.md` on `main`); in WEX, sending the kit's whole Foundation is built and waits for the Owner's "Release now"
 Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
 Branch: `main` at `181a3d7a8f1be1158f26c7f325f4e2fcb4b3ef2f`
 Builder: BUILDER
@@ -259,6 +259,17 @@ ADR 0054: a Studio release now sends the kit's published added colours, as draft
 first. What QSD changed wins. QSD needs no change. Not sent yet: changed base and system colours, type and spacing settings. WEX has one font only.
 Local commits `70358f12f386a753dc05656b97553fb786c558a1` and `44345b83afa64f9709178a79a2a39fa52b4b2378` on `website-delivery`. 403/403 runtime tests, type-check and a trial Studio build pass; the Header was
 seen in the WEX Studio on desktop, tablet and mobile. Not proven yet: the colours arriving on staging.
+
+## The kit's whole Foundation, 28 December 2026 (built, not released)
+
+The Owner directed that base and system colours, type, padding and gap settings are sent with the kit too (ADR 0054, extended). WEX commit
+`1978511b`, local only. Each colour and each target arrives as a draft of its own. The business's own wins; an untouched one follows WEX's newer
+version, and goes back when WEX puts it back. A template takes along only the added colours it uses: what changes the whole website is stored only
+by its own Save or Publish on the Foundation page. Nothing new from QSD.
+
+Evidence: 413 runtime, 75 schema and wex tests, type-check. In a browser, with a throwaway kit: arrival, publishing one setting alone, a newer
+version, one put back, and the business's own kept. The scuba kit has only its four added colours now, so a release today sends no other values.
+Open: nothing on the Foundation page says that a draft from WEX waits, and each is published one by one.
 
 ## Display conditions, 27 December 2026 (released, pointer 522)
 
