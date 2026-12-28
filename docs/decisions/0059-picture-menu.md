@@ -7,7 +7,7 @@ drawings to [ADR 0052](0052-wex-template-kits.md).
 
 ## In short
 
-The plus of a Header can open pictures instead of a list: each entry is its picture over its words, up to four side by side on every device, with a small **More** in the middle under them. There is no panel behind them (Owner, 28 December 2026). Any
+The plus of a Header can open pictures instead of a list: each entry is its picture over its words, up to four side by side on every device, with a small round arrow after them that opens **More**, the full screen menu (Owner, 29 December 2026; it was the word More under them). There is no panel behind them (Owner, 28 December 2026). Any
 business may choose it, with its own pictures.
 
 ## In the Editor
@@ -21,8 +21,9 @@ business may choose it, with its own pictures.
 
 - A Dropdown's own pages are only in More, not under its picture. That is why Pictures needs the full screen menu.
 - Pictures are only behind the button: not in the row at the top of the page, and not in More.
-- **The words are in a pill of the Menu's Background**, and More too, as nothing else is behind them. The full screen menu keeps that Background over the whole screen, and so does the list.
-- Five or more are in rows of four. On Mobile the words are 12 pixels, so that four fit, and the pills are tiles of one height with Large corners, as some have two lines.
+- **The arrow** has no word. It is level with the middle of the pictures, in a circle of the Menu's Background, in the Menu's Icon colour; a screen reader says More. With five or more pictures it is beside the middle of the rows.
+- **The words are in a pill of the Menu's Background**, as nothing else is behind them. The full screen menu keeps that Background over the whole screen, and so does the list.
+- Five or more are in rows of four, not counting those only in More. On Mobile the words are 12 pixels, so that four fit, and the pills are tiles of one height with Large corners, as some have two lines.
 - **Without the script** there is no More, so the list is shown with everything in it, and no pictures.
 - The part's shape, the script and `websiteDraws` are the same. Every other template is written byte for byte as before.
 
@@ -40,5 +41,5 @@ idea only; nothing of it is used.
 
 ## What was tried
 
-28 December 2026, in the app's browser (Chromium), with scuba's saved Header at 1440, 768 and 375 pixels, at the top of the page and scrolled: the pictures, More, and no sideways scrolling. **Not run:** Safari,
+28 and 29 December 2026, in the app's browser (Chromium), with scuba's saved Header at 1440, 768, 375 and 360 pixels: the pictures, the arrow, the menu it opens, and no sideways scrolling. **Not run:** Safari,
 Firefox and a real phone.

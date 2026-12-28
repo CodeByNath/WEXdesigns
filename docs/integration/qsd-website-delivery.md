@@ -219,7 +219,7 @@ readers and the keyboard. The second copy has identities of its own, so section 
 | Scroll until the footer is in view | It goes to the top, and is hidden once the footer reaches it. Scrolling up brings it back |
 | Ask the device for less motion | The same places, with no movement between them |
 | Turn JavaScript off | The whole Header, standing still; menus open. There is no More, and every entry is in the plus list |
-| Press the plus, then More | Every page on the whole screen, with tabs and a cross. The page behind does not scroll |
+| Press the plus, then More (the round arrow, when the plus opens pictures) | Every page on the whole screen, with tabs and a cross. The page behind does not scroll |
 | Press the last tab, on Tablet and Mobile | Its group goes to the top and opens, and the others fold |
 | Press a heading | It opens or folds where it is |
 | Scroll in it | Tabs and cross stay, and the highlighted tab is the group being read |

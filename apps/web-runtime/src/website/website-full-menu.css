@@ -10,14 +10,17 @@
 [data-wex-menu-more] { display: none; }
 [data-wex-full-ready] [data-wex-menu-more] { display: block; }
 [data-wex-menu-more] > button { inline-size: 100%; }
-[data-wex-cards] { display: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--wex-space-12); row-gap: var(--wex-space-16); inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; }
-[data-wex-cards][data-wex-cards-rows] { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-wex-cards] { display: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wex-space-8) var(--wex-space-12); inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; }
+[data-wex-cards-held] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--wex-space-12); row-gap: var(--wex-space-16); }
+[data-wex-cards-held][data-wex-cards-rows] { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 [data-wex-full-ready] :has(> [data-wex-cards]) > [data-wex-element] { display: none; }
 [data-wex-full-ready] [data-wex-cards] { display: grid; }
-[data-wex-element][data-wex-card] { display: flex; flex-direction: column; align-items: center; gap: var(--wex-space-8); padding: 0; background: transparent; }
+[data-wex-element][data-wex-card] { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: var(--wex-space-8); padding: 0; background: transparent; }
+[data-wex-cards]:not(:has([data-wex-cards-rows], [data-wex-card] > :nth-child(3))) :is([data-wex-cards-held], [data-wex-card]) { grid-row: 1 / span 2; grid-template-rows: subgrid; row-gap: var(--wex-space-8); }
+[data-wex-card] > :only-child { grid-row-end: -1; }
 [data-wex-full-ready] [data-wex-element][data-wex-type="menu"][data-wex-type]:has(> [data-wex-cards]) { border-color: transparent; background: transparent; box-shadow: none; }
-[data-wex-card] > [data-wex-element][data-wex-type="text"], [data-wex-cards] + [data-wex-menu-more] > button > * { padding: var(--wex-space-8) var(--wex-space-16); border-radius: 9999px; background: var(--wex-template-full-ink); text-align: center; }
-[data-wex-cards] + [data-wex-menu-more] > button { display: block; inline-size: fit-content; margin-inline: auto; }
+[data-wex-card] > [data-wex-element][data-wex-type="text"] { padding: var(--wex-space-8) var(--wex-space-16); border-radius: 9999px; background: var(--wex-template-full-ink); text-align: center; }
+[data-wex-more-arrow] { display: block; padding: var(--wex-space-8); border-radius: 9999px; background: var(--wex-template-full-ink); }
 [data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"]:has(> [data-wex-cards]):popover-open { inset-inline: var(--wex-space-16); inline-size: fit-content; max-inline-size: none; margin-inline: auto; }
 [data-wex-full-bar] { position: sticky; z-index: 1; inset-block-start: 0; display: flex; align-items: center; gap: var(--wex-space-16); padding-block: var(--wex-space-16); background: var(--wex-template-full-ink); }
 [data-wex-full-tabs] { position: relative; display: flex; flex: 1 1 0; gap: var(--wex-space-8); overflow-x: auto; scrollbar-width: none; }

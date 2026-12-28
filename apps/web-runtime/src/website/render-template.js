@@ -281,10 +281,11 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
         return !drawn || typeof drawn === 'string' ? [] : [{ drawn, parts }];
       });
       const fullId = `wex-${second(menu.id)}`;
-      const close = node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...marksOf(menu, (each) => each === 'icon-color') }, [node('span', { 'data-wex-icon': true }, [systemIconNode('x')])]);
-      full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, close)];
-      const cards = asPictures ? [drawCards(menu.children.map((child) => drawCard(child, behind)).filter(({ children }) => children.length))] : [];
-      panel.children = [...panel.children, ...cards, drawMore(entries, fullId, asPictures)];
+      /** @param {string} name */
+      const icon = (name) => node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...marksOf(menu, (each) => each === 'icon-color') }, [node('span', { 'data-wex-icon': true }, [systemIconNode(name)])]);
+      full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, icon('x'))];
+      const more = asPictures ? drawCards(menu.children.map((child) => drawCard(child, behind)).filter(({ children }) => children.length), fullId, icon('arrow-right')) : drawMore(entries, fullId);
+      panel.children = [...panel.children, more];
     }
     return [node('nav', { 'data-wex-menus': true, ...marksOf(menu, (each) => each === 'menu-as') }, [
       node('div', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-menu-behind': true, ...button, ...place }, [

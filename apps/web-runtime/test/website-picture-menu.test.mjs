@@ -21,9 +21,11 @@ test('each entry is its picture over its words, as one link, and a picture is no
   assert.equal([...html.matchAll(/<img /g)].length, [...cards.matchAll(/<img /g)].length);
   // No arrow, no panel and no link in a link.
   assert.doesNotMatch(cards, /<svg|popover|<details|<a [^>]*>(?:(?!<\/a>).)*<a /);
-  // The one only in More is marked so, and More is only its word.
+  // The one only in More is marked so, and More is an arrow after them, with its word for who cannot see it.
   assert.match(cards, /data-wex-card[^>]*data-wex-desktop-menu-place="more"/);
-  assert.doesNotMatch(html.slice(html.indexOf('data-wex-menu-more>'), html.indexOf('data-wex-full ')), /<svg/);
+  const more = html.slice(html.indexOf('data-wex-menu-more>'), html.indexOf('data-wex-full '));
+  assert.match(more, /^data-wex-menu-more><button type="button" popovertarget="[^"]+" data-wex-more-arrow aria-label="More">.*<svg/);
+  assert.doesNotMatch(more, /data-wex-words/);
   // The list stays beside them, for a page without the script, with the Dropdown's own panel.
   assert.match(html.slice(html.indexOf('data-wex-menu-behind'), html.indexOf('data-wex-cards')), /All courses/);
   const { values } = drawTemplate(template);
@@ -46,11 +48,12 @@ test('without its full screen menu, or with List, nothing is drawn as a picture 
   assert.doesNotMatch(renderTemplate(fullMenuTemplateTestSnapshot()).html, /data-wex-card/);
 });
 
-test('more than four are in rows of four', () => {
+test('more than four are in rows of four, without those only in More', () => {
   const template = pictureMenuTemplateTestSnapshot();
+  assert.doesNotMatch(renderTemplate(JSON.parse(read('../../../kits/scuba/templates/header.saved.json'))).html, /data-wex-cards-rows/);
   assert.doesNotMatch(renderTemplate(template).html, /data-wex-cards-rows/);
   const [menu] = template.roots[0].children;
-  menu.children.push(...['a', 'b'].map((letter) => ({ id: `el-${letter.repeat(16)}`, type: 'text', content: { kind: 'static', text: 'Another' }, settings: {}, children: [] })));
+  menu.children.push(...['a', 'b', 'c'].map((letter) => ({ id: `el-${letter.repeat(16)}`, type: 'text', content: { kind: 'static', text: 'Another' }, settings: {}, children: [] })));
   assert.match(renderTemplate(template).html, /data-wex-cards-rows/);
 });
 
