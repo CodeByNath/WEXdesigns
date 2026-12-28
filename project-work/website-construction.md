@@ -1,11 +1,19 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; the Templates changes and the Foundation sending are released, pointer 526
+Status: WAITING — the Owner's word to release the Header on scroll (built, local commits only), and the Owner's Footer design; released: pointer 526
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Header on scroll: built 28 December 2026, not released
+
+ADR 0057, approved drawing. Local `website-delivery` only: `81ac4ff7` (ADR 0056, connect-your-own-AI note), `6a485f93` (source, tests, ADR, QSD contract section 6), `4f68f02b` (scuba kit's saved Header; published one unchanged). Not on `main`.
+
+- Built: On scroll and When shrunk on a Header's Main wrapper; Menu shown as Both, plus icon, place of each entry; one script file in the Studio release; Preview as a scrolling page.
+- Checks: web-runtime 421/421, schemas and wex 76/76, type-check, website CSS check. Earlier website fixtures unchanged, one added. Seen in Chromium at 1440, 1024 and 375. Not run: Safari, Firefox, a real phone.
+- Before QSD takes the release: its `website.json` reader must accept the new `scripts` field. Until QSD loads the script and says `'scroll'` in `websiteDraws`, such a Header is saved but not published there.
 
 ## Immediate package
 
