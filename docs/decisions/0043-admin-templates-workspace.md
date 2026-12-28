@@ -243,6 +243,8 @@ bar: no Editor, no Sidebar or logo square, no selection ring, dashed frames or d
 name stay until elements hold content of their own. It is the canvas itself, so unsaved changes show. The devices still work. Edit, plain beside Publish, and Escape go back to the
 Editor as it was; opening or leaving a template ends the preview. A separate preview page waits until templates are
 stored. No new token.
+An eye before Publish opens the same preview in one click, and Edit takes its place meanwhile (Owner-directed, 28 December
+2026). Leaving the preview puts the focus on the eye.
 
 ## Amendment, 24 December 2026: added and removed elements are changes
 

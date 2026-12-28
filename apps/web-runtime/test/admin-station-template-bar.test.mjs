@@ -12,7 +12,7 @@ test('the top bar holds the devices and a split button: Publish, and a menu that
   // The Editor's heading shows the name; the bar has it for screen readers only.
   assert.doesNotMatch(bar + css, /template-bar__name/);
   assert.match(bar, /setAttribute\('aria-label', `\$\{template/);
-  assert.match(bar, /actions\.append\(edit, root\);/);
+  assert.match(bar, /actions\.append\(eye, edit, root\);/);
   assert.match(bar, /root\.append\(publish, toggle, menu\);/);
   // Publish acts at once and is disabled until something changed; Save, Undo and Discard are offered then too.
   assert.match(bar, /publish\.addEventListener\('click', \(\) => \{\s*closeMenu\(\);\s*persist\('publish'\);/);
@@ -31,8 +31,8 @@ test('the bar is the frame\'s first row, outside what scrolls, and the Editor ha
   assert.match(editor, /content\.before\(formEditor\.bar\);/);
   assert.match(css, /\.wex-admin-template-bar \{[^}]*grid-area: header;[^}]*block-size: var\(--wex-admin-shell-header-size\);/);
   assert.match(css, /\.wex-admin-shell__drawer-action-choices \{\s*inset-block: calc\(100% \+ var\(--wex-space-4\)\) auto;/);
-  // Edit, Publish and its chevron are Small buttons.
-  assert.equal((bar.match(/wex-button wex-button--small/g) ?? []).length, 3);
+  // The eye, Edit, Publish and its chevron are Small buttons.
+  assert.equal((bar.match(/wex-button wex-button--small/g) ?? []).length, 4);
   // Button paddings and gaps are the shared button's own (ADR 0010, ADR 0032): the bar sets none.
   assert.doesNotMatch(css, /padding-(?:block|inline)|\bgap:/);
   // The chevron alone is the darker action blue, after Publish's light blue and before the nothing-to-publish colours.
@@ -66,6 +66,10 @@ test('Preview leads the Publish menu and shows the page alone, with Edit and Esc
   const preview = await readFile(new URL('../src/admin-station-template-preview.css', import.meta.url), 'utf8');
   assert.match(editorCss, /@import "\.\/admin-station-template-preview\.css";/);
   assert.match(bar, /edit\.addEventListener\('click', leavePreview\);/);
+  // The eye before Publish does the same in one click, and Edit takes its place meanwhile (Owner-directed, 28 December 2026).
+  assert.match(bar, /eye\.append\(createSystemIcon\(document, 'eye'\)\);/);
+  assert.match(bar, /eye\.hidden = on;\s*edit\.hidden = !on;/);
+  assert.match(bar, /for \(const each of \[eye, preview\]\) each\.addEventListener\('click'/);
   assert.match(bar, /element\.addEventListener\('keydown', onEscape\);/);
   // Opening or leaving a template always ends the preview.
   assert.match(formEditor, /bar\.setPreview\(false\);/);

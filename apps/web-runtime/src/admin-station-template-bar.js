@@ -6,7 +6,7 @@ export const ADMIN_TEMPLATE_PUBLISH_EVENT = 'wex:admin-template-publish';
 export const ADMIN_TEMPLATE_PERSIST_FAILED_EVENT = 'wex:admin-template-persist-failed';
 
 /**
- * The template editor's top bar (Owner-directed, 24 December 2026): the device switcher in the middle, and at the end a
+ * The template editor's top bar (Owner-directed, 24 December 2026): the device switcher in the middle, and at the end an eye that previews, then a
  * split button: Publish, and beside it a chevron whose menu lists Preview, Save, Display Conditions (a Header or a Footer that is stored), Undo, Discard and Cancel. It is the
  * frame's first row, outside everything that scrolls, so it is always in view.
  * Save and Publish go through the host's template adapter (ADR 0047) and announce themselves once it has confirmed them.
@@ -64,10 +64,17 @@ export function createTemplateBar(document, devices, leave) {
   edit.className = 'wex-button wex-button--small wex-button--neutral';
   edit.textContent = 'Edit';
   edit.hidden = true;
+  // Preview in one click, before Publish; while previewing Edit takes its place (Owner-directed, 28 December 2026).
+  const eye = document.createElement('button');
+  eye.type = 'button';
+  eye.className = 'wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small';
+  eye.setAttribute('aria-label', 'Preview');
+  eye.title = 'Preview';
+  eye.append(createSystemIcon(document, 'eye'));
   root.append(publish, toggle, menu);
   const actions = document.createElement('div');
   actions.className = 'wex-admin-template-bar__actions';
-  actions.append(edit, root);
+  actions.append(eye, edit, root);
   element.append(devices, actions);
 
   const closeMenu = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
@@ -86,12 +93,13 @@ export function createTemplateBar(document, devices, leave) {
   /** Shows the page alone (admin-station-template-preview.css), or the Editor again. @param {boolean} on */
   const setPreview = (on) => {
     element.toggleAttribute('data-template-previewing', on);
+    eye.hidden = on;
     edit.hidden = !on;
     preview.hidden = on;
     previewTemplateMenus(document, on);
   };
-  const leavePreview = () => { setPreview(false); toggle.focus(); };
-  preview.addEventListener('click', () => { closeMenu(); setPreview(true); edit.focus(); });
+  const leavePreview = () => { setPreview(false); eye.focus(); };
+  for (const each of [eye, preview]) each.addEventListener('click', () => { closeMenu(); setPreview(true); edit.focus(); });
   edit.addEventListener('click', leavePreview);
   /** The Modal keeps Escape from the page, so the bar listens on itself too. @param {KeyboardEvent} event */
   const onEscape = (event) => {
