@@ -40,7 +40,11 @@
             "desktop": {
               "padding": "0",
               "background": "added-brand-navy",
-              "flex-size": "none"
+              "flex-size": "none",
+              "direction": "row",
+              "align": "center",
+              "column-gap": "8",
+              "wrap": "no-wrap"
             },
             "tablet": {
               "flex-size": "grow"
@@ -50,20 +54,81 @@
             {
               "id": "el-vwhapak25w6rbqx2",
               "type": "image",
-              "label": "Logo",
+              "label": "Box logo",
               "settings": {
                 "desktop": {
-                  "image-width": "272px",
+                  "image-width": "62px",
                   "image-height": "56px",
                   "fit": "contain",
                   "flex-size": "none"
                 },
                 "mobile": {
-                  "image-width": "160px",
+                  "image-width": "53px",
                   "image-height": "48px"
                 }
               },
               "children": []
+            },
+            {
+              "id": "el-mnmcm4zwsq42sga7",
+              "type": "div",
+              "label": "Name",
+              "settings": {
+                "all": {
+                  "small-show": "off"
+                },
+                "desktop": {
+                  "direction": "row",
+                  "wrap": "no-wrap",
+                  "align": "center",
+                  "column-gap": "12",
+                  "padding": "0",
+                  "background": "added-brand-navy",
+                  "flex-size": "none"
+                },
+                "mobile": {
+                  "visibility": "hide"
+                }
+              },
+              "children": [
+                {
+                  "id": "el-alstza2s5ctqdu4r",
+                  "type": "text",
+                  "label": "Short name",
+                  "content": {
+                    "kind": "static",
+                    "text": "QSDC"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "heading-small",
+                      "size": "32",
+                      "weight": "semibold",
+                      "line-height": "40",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-4kd7cio6bw3lkbnz",
+                  "type": "text",
+                  "label": "Full name",
+                  "content": {
+                    "kind": "static",
+                    "text": "QUEENSLAND\nSCUBA DIVE\nCOMPANY"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "navigation-small",
+                      "size": "12",
+                      "line-height": "16",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                }
+              ]
             }
           ]
         },
