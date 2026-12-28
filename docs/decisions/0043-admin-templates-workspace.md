@@ -305,7 +305,8 @@ and rejected by the Owner: WEX's own design is used, never a copy. An element al
 Content at first: Content is one of its sections (Owner-directed). A plain Settings label in place of the three tabs was tried
 and put back: the tabs stay.
 The heading then takes the full width: a back chevron at the start, in place of the edit icon, leaves editing for Layers,
-and the label stands at the end (Owner-directed). The chevron is the same button as the plus
+and the label stands at the end (Owner-directed). While no element is edited, an x stands there in place of the edit icon: it
+closes the editor back to the Templates page, as Cancel in the top bar's menu does (Owner-directed, 28 December 2026). The chevron is the same button as the plus
 and the pencil in Layers, with its states; the service Editor's circular button was tried and was too big, and a layer's own
 small chevron has no hover state. The row keeps the 24px content line on both sides: the
 chevron's circle starts with the tabs, and the label ends where the pencil's circle does.

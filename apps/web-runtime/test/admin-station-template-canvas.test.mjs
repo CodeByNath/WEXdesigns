@@ -202,7 +202,10 @@ test('while an element is edited, the heading says so and its own tabs replace t
   assert.match(editor, /tabs\.hidden = key === 'general' \|\| key === 'conditions';\s*editingTabs\.hidden = key !== 'general';/);
   assert.match(editor, /name\.textContent = !conditions\.element\.hidden \? 'Display Conditions' : editing \? `Editing \$\{templateLayerName\(selected\)\}` : label;/);
   // The heading takes the full width: a back chevron that returns to Layers, then the label at the end.
-  assert.match(editor, /'Back to Layers'\);\s*back\.append\(createSystemIcon\(document, 'chevron-left'\)\);\s*back\.addEventListener\('click', \(event\) => \{\s*showTab\('layers'\);/);
+  assert.match(editor, /editing \? 'Back to Layers' : 'Close editor'\);\s*back\.append\(createSystemIcon\(document, editing \? 'chevron-left' : 'x'\)\);\s*if \(editing\) \{\s*back\.addEventListener\('click', \(event\) => \{\s*showTab\('layers'\);/);
+  // Not editing, an x is there that closes the editor, as Cancel does (Owner-directed, 28 December 2026).
+  assert.match(editor, /\} else back\.addEventListener\('click', leave\);/);
+  assert.match(read('editor.js'), /leaveEditor = \(\) => \{[\s\S]*?leave\(\);\s*addNew\.button\.focus\(\);\s*if \(id\) toCard\(id\);/);
   assert.match(editor, /back\.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';/);
   assert.match(editor, /heading\.append\(back, name\);/);
   assert.match(read('editor.css'), /\.wex-admin-template-editing-heading \{\s*inline-size: 100%;\s*justify-content: space-between;/);

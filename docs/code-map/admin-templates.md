@@ -113,6 +113,9 @@
 - 2026-12-25: The Main wrapper's Content tab: eight properties in sections, small dropdowns and buttons from the Foundation's values,
   `admin-station-template-properties.js` and `.css`; each choice is a step in `trackPropertyChange`
   (`admin-station-template-history.js`, ADR 0043).
+- 2026-12-28: The Editor's heading has an x in place of the edit icon; like Cancel it closes the editor back to the cards, the
+  focus on the template's card (`nameHeading` in `admin-station-template-form-editor.js`, `leaveEditor` in
+  `admin-station-template-editor.js`, ADR 0043).
 - 2026-12-25: While an element is edited, a dropdown under the heading holds the whole layer tree and edits the layer
   chosen: `admin-station-template-layer-picker.js` and `.css` (ADR 0043).
 - 2026-12-25: While an element is edited the heading reads Editing and its name, and Content, Style and Advanced replace

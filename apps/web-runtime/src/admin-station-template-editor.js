@@ -333,7 +333,13 @@ export function openTemplateEditor(shell, groups, trigger) {
     content.dataset.adminProductSection = content.dataset.adminProductSelected;
     onShow(content.dataset.adminProductSelected);
   };
-  leaveEditor = leave;
+  // Cancel and the x beside the Editor's heading: the focus goes to the card of the template that was open, or to Add New when it was never saved.
+  leaveEditor = () => {
+    const id = [...editors, ...created].find((editor) => !editor.hidden)?.dataset.templateId;
+    leave();
+    addNew.button.focus();
+    if (id) toCard(id);
+  };
   // While a template is edited, the Modal header shows a box-less x (the Modal's own Close button) in place of the
   // three dots, and it closes the editor back to the cards (Owner-directed, 10 December 2026).
   const closeEditor = document.createElement('button');

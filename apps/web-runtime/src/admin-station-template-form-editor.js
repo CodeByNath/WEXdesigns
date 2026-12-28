@@ -24,7 +24,7 @@ import { endTyping, latestPropertyChange, noteLayoutChange, undoTemplateChange }
 /**
  * The template editor's own Editor (standalone, Owner-directed 6 December 2026): the service Drawer's Form Editor
  * toolkit rebuilt for the Templates modal, beside the locked service files and never through them. It draws the
- * same parts with the same classes: the Editor heading (edit icon, the field's name), the Layers, Editor and Templates
+ * same parts with the same classes: the Editor heading (an x that closes the editor, the field's name), the Layers, Editor and Templates
  * tabs (Owner-directed, 26 December 2026). Editor has the page and layer dropdowns and the element's settings, whose own tabs, Settings and
  * Advanced, take their place. The device switcher, Cancel, the one-step back chevron and the Publish /
  * Save / Discard button are in the top bar (Owner-directed, 24 December 2026). The toolkit's pure parts (the
@@ -262,7 +262,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
 
   const refreshBar = () => bar.refresh(templateStoreFor(form())?.state() ?? null);
 
-  /** The heading: the edit icon and the selected element's name. While it is edited, the full width: a back chevron at the
+  /** The heading: an x that closes the editor, as Cancel does (Owner-directed, 28 December 2026), and the selected element's name. While it is edited, the full width: a back chevron at the
    * start that leaves editing for Layers, and Editing and the name at the end (Owner-directed). Edited, the Main wrapper
    * goes by its name in Layers. */
   const nameHeading = () => {
@@ -274,27 +274,21 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     // The selected part's name only, without the service Editor's "(Field)" label (Owner-directed).
     const label = isMainWrapper(selected) ? selected.getAttribute('data-field-label') ?? '' : templateLayerName(selected);
     name.textContent = !conditions.element.hidden ? 'Display Conditions' : editing ? `Editing ${templateLayerName(selected)}` : label;
+    const back = document.createElement('button');
+    back.type = 'button';
+    // The same button as the plus and the pencil in Layers, with its states (Owner-directed).
+    back.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';
+    back.setAttribute('aria-label', editing ? 'Back to Layers' : 'Close editor');
+    back.append(createSystemIcon(document, editing ? 'chevron-left' : 'x'));
     if (editing) {
-      const back = document.createElement('button');
-      back.type = 'button';
-      // The same button as the plus and the pencil in Layers, with its states (Owner-directed).
-      back.className = 'wex-button wex-button--small wex-button--borderless wex-action-button-icon-only--small wex-action-button-icon-only--circular';
-      back.setAttribute('aria-label', 'Back to Layers');
-      back.append(createSystemIcon(document, 'chevron-left'));
       back.addEventListener('click', (event) => {
         showTab('layers');
         // From the keyboard, the focus goes on to the selected layer's pencil, which opened it.
         const edit = event.detail === 0 ? layers.querySelector('.wex-admin-template-layer__edit') : null;
         if (edit instanceof HTMLElement) edit.focus();
       });
-      heading.append(back, name);
-      return;
-    }
-    const icon = createSystemIcon(document, 'pencil-square');
-    icon.setAttribute('aria-hidden', 'false');
-    icon.setAttribute('role', 'img');
-    icon.setAttribute('aria-label', 'Edit');
-    heading.append(icon, name);
+    } else back.addEventListener('click', leave);
+    heading.append(back, name);
   };
   /** Fills the Settings and Advanced tabs with what the selected element is registered to have (ADR 0046). */
   const drawSettings = () => {
