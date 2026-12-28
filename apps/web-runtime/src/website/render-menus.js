@@ -77,8 +77,8 @@ const isShown = ({ attributes }) => WEBSITE_DEVICES.some(([device]) => attribute
 
 /** The entries as pictures (ADR 0059), beside the list of the same. The website CSS shows the one or the other: without the script there is no More, so
  * there the list is, with all that is in it. After them is a round button with an arrow and no word, which opens the full screen menu.
- * @param {Element[]} cards @param {string} panel @param {Element} arrow */
-export const drawCards = (cards, panel, arrow) => node('div', { 'data-wex-cards': true }, [
+ * @param {Element[]} cards @param {string} panel @param {Element} arrow @param {boolean} bubble whether one rises over a picture that is pointed at */
+export const drawCards = (cards, panel, arrow, bubble) => node('div', { 'data-wex-cards': true, ...(bubble ? { 'data-wex-cards-bubble': true } : {}) }, [
   node('div', { 'data-wex-cards-held': true, ...(cards.filter(isShown).length > BESIDE ? { 'data-wex-cards-rows': true } : {}) }, cards),
   node('div', { 'data-wex-menu-more': true }, [node('button', { type: 'button', popovertarget: panel, 'data-wex-more-arrow': true, 'aria-label': 'More' }, [arrow])]),
 ]);

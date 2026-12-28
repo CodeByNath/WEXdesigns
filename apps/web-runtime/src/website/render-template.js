@@ -284,7 +284,7 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
       /** @param {string} name */
       const icon = (name) => node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...marksOf(menu, (each) => each === 'icon-color') }, [node('span', { 'data-wex-icon': true }, [systemIconNode(name)])]);
       full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, icon('x'))];
-      const more = asPictures ? drawCards(menu.children.map((child) => drawCard(child, behind)).filter(({ children }) => children.length), fullId, icon('arrow-right')) : drawMore(entries, fullId);
+      const more = asPictures ? drawCards(menu.children.map((child) => drawCard(child, behind)).filter(({ children }) => children.length), fullId, icon('arrow-right'), isOn(menu, { id: 'menu-hover', code: 'bubble' })) : drawMore(entries, fullId);
       panel.children = [...panel.children, more];
     }
     return [node('nav', { 'data-wex-menus': true, ...marksOf(menu, (each) => each === 'menu-as') }, [

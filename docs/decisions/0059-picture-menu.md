@@ -13,6 +13,7 @@ business may choose it, with its own pictures.
 ## In the Editor
 
 - Menu, Settings, **Full screen**, shown while Full screen menu is on: **Behind button**, List or Pictures, for all devices. With nothing chosen, a list as before.
+- **Picture hover**, None or Bubble, for all devices, shown while Behind button is Pictures. With nothing chosen, None (Owner, 29 December 2026).
 - **The picture is an ordinary Image** in the entry: in a Dropdown's entry, or in a Div with the Text. It is chosen, changed and sized like any other.
 - The canvas shows the entries as a list and an entry's picture while that entry is worked on. Preview shows them side by side.
 - **The link** of a picture is the one chosen on the Dropdown or the Div. Until one is chosen it is no link.
@@ -22,6 +23,8 @@ business may choose it, with its own pictures.
 - A Dropdown's own pages are only in More, not under its picture. That is why Pictures needs the full screen menu.
 - Pictures are only behind the button: not in the row at the top of the page, and not in More.
 - **The arrow** has no word. It is level with the middle of the pictures, in a circle of the Menu's Background, in the Menu's Icon colour; a screen reader says More. With five or more pictures it is beside the middle of the rows.
+- **Bubble:** pointing at a picture or its pill, or reaching it with the keyboard, sends a small water bubble out of the pill into the picture. There it swells into a glossy one over the whole picture and bursts into drops,
+  inside the picture, in about two seconds, once each time. It is CSS only, in WEX's white and light accent. A touch screen has no pointing, so there and where less motion is asked for nothing moves.
 - **The words are in a pill of the Menu's Background**, as nothing else is behind them. The full screen menu keeps that Background over the whole screen, and so does the list.
 - Five or more are in rows of four, not counting those only in More. On Mobile the words are 12 pixels, so that four fit, and the pills are tiles of one height with Large corners, as some have two lines.
 - **Without the script** there is no More, so the list is shown with everything in it, and no pictures.

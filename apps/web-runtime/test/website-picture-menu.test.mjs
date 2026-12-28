@@ -48,6 +48,20 @@ test('without its full screen menu, or with List, nothing is drawn as a picture 
   assert.doesNotMatch(renderTemplate(fullMenuTemplateTestSnapshot()).html, /data-wex-card/);
 });
 
+test('a bubble rises over a picture only where it is chosen, for a pointer or the keyboard, and not where less motion is asked for', () => {
+  const template = pictureMenuTemplateTestSnapshot();
+  assert.doesNotMatch(renderTemplate(template).html, /data-wex-cards-bubble/);
+  const { all } = template.roots[0].children[0].settings;
+  all['menu-hover'] = 'bubble';
+  assert.match(renderTemplate(template).html, /<div data-wex-cards data-wex-cards-bubble>/);
+  all['menu-behind'] = 'list';
+  assert.doesNotMatch(renderTemplate(template).html, /data-wex-cards-bubble/);
+  const css = read('../src/website/website-full-menu.css');
+  const [, held] = /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\n([\s\S]*?)\n\}/.exec(css) ?? [];
+  assert.equal(held?.match(/animation: wex-bubble-/g)?.length, 3);
+  assert.equal(css.match(/animation: wex-bubble-/g)?.length, 3);
+});
+
 test('more than four are in rows of four, without those only in More', () => {
   const template = pictureMenuTemplateTestSnapshot();
   assert.doesNotMatch(renderTemplate(JSON.parse(read('../../../kits/scuba/templates/header.saved.json'))).html, /data-wex-cards-rows/);

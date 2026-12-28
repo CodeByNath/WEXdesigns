@@ -7,6 +7,7 @@
 
 ### Recent work (newest first)
 
+- 2026-12-29: Picture hover (ADR 0059). Setting `menu-hover`, which needs `menu-behind`; `drawCards` marks `data-wex-cards-bubble` and `website-full-menu.css` has the bubble. More is the round arrow in `drawCards`.
 - 2026-12-28: Pictures behind the menu button (ADR 0059). Setting `menu-behind`, which needs `menu-more`. `drawCard` in `src/website/render-template.js` draws each entry again as `data-wex-card`, beside the list;
   `website-full-menu.css` shows the one or the other by `data-wex-full-ready`. Scuba's pictures: `public/kits/scuba/pictures`, shown in the local WEX Studio by `studio-workspace/kit-pictures-worker.js`.
   Test: `test/website-picture-menu.test.mjs`.

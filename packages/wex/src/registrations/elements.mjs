@@ -143,6 +143,9 @@ const properties = [
   // by side, as a link. A Dropdown's panel is then only in the full screen menu, so it needs that.
   { id: 'menu-behind', family: 'layout', name: 'Behind button', label: 'What is behind the button', control: 'buttons', devices: 'all', needs: { id: 'menu-more', code: 'on' },
     choices: [choice('list', 'List'), choice('pictures', 'Pictures')] },
+  // What a picture there does when it is pointed at (Owner, 29 December 2026): a water bubble rises from its words over it, and bursts.
+  { id: 'menu-hover', family: 'layout', name: 'Picture hover', label: 'What a picture does when pointed at', control: 'buttons', devices: 'all', needs: { id: 'menu-behind', code: 'pictures' }, base: 'none',
+    choices: [choice('none', 'None'), choice('bubble', 'Bubble')] },
   // What of a Dropdown's entry opens its panel: all of it, or only the icon at its end, and the rest is a link: a split button.
   { id: 'dropdown-opens', family: 'layout', name: 'Opens by', label: 'Dropdown opens by', control: 'buttons', devices: 'all',
     choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only')] },
@@ -224,7 +227,7 @@ const elements = [
     sections: [
       { tab: 'settings', title: 'Content', properties: ['menu-as', 'padding'] },
       { tab: 'settings', title: 'Menu button', properties: ['menu-icon', 'icon-color'] },
-      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'full-color', 'menu-behind'] },
+      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'full-color', 'menu-behind', 'menu-hover'] },
       ...holder,
       ...shared,
     ] },
