@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; released: pointer 530
+Status: WAITING — the Owner's Footer design; released: pointer 531
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
@@ -31,11 +31,15 @@ The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging St
 - **Home, the post, search and 404** still have no Header slot. Display Conditions stay Include, Entire site.
 - Not run: Safari, Firefox, a real phone.
 
+## Release 531, 29 December 2026
+
+The Owner's word: "Release now". `main` `bbeb6e90` to `51b0e26a`, release `wex-studio-v1-c377c10c1f074ad147c81251926b4b62ee60b6cb`, pointer 531: the bubble over a picture stays and pops on a click. Deploy run 781 succeeded, verify-live passed. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio. Nothing is built and unreleased: `main` has all of it.
+
 ## Release 530, 29 December 2026
 
 The Owner's word: "Release now". `main` `ab0ec69c` to `bbeb6e90`, release `wex-studio-v1-9f845d79bc35c728cd6017f14a35c631d0ae9f8f`, pointer 530: the pills under the pictures are as wide as the widest. Deploy run 780 succeeded, verify-live passed. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
 
-**After it, not released:** `c11e4481`, `c377c10c` (in Preview `:hover` is false to a script, so it follows the pointer itself), Owner: "let the burst happen when clicks". The bubble rises, stays while pointed at, and pops on a click; another rises after the pointer has left. The website's script marks the click, so QSD needs the script of that release for the pop. A link does not wait for it. Tests 438/438 and 76/76; watched frame by frame in Chromium at 1280. Not run: Safari, Firefox, a click on a real link.
+**After it, released as 531:** `c11e4481`, `c377c10c` (in Preview `:hover` is false to a script, so it follows the pointer itself), Owner: "let the burst happen when clicks". The bubble rises, stays while pointed at, and pops on a click; another rises after the pointer has left. The website's script marks the click, so QSD needs the script of that release for the pop. A link does not wait for it. Tests 438/438 and 76/76; watched frame by frame in Chromium at 1280. Not run: Safari, Firefox, a click on a real link.
 
 ## Release 529, 29 December 2026
 
