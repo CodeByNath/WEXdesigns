@@ -145,15 +145,38 @@ function tokensFor(css) {
 
 /** `website-menu.css` in its three parts: how menus open, which only a website has rules for. */
 function menuRules() {
-  const parts = readFileSync(at('../src/website/website-menu.css'), 'utf8').split(/\/\*[\s\S]*?\*\//).map((part) => part.trim()).filter(Boolean);
-  if (parts.length !== 3) throw new Error('website-menu.css has three parts.');
-  const [before, after, byDevice] = parts;
-  return { before, after: [after, ...WEBSITE_DEVICES.map(([device, when]) => `@media ${when} {\n${byDevice.replaceAll('DEVICE', device)}\n}`)] };
+  const [before, after, byDevice] = partsOf('website-menu.css', 3);
+  return { before, after: [after, ...forEachDevice(byDevice)] };
+}
+
+/** The parts of a stylesheet only a website has, each after its own comment. @param {string} file @param {number} count */
+function partsOf(file, count) {
+  const parts = readFileSync(at(`../src/website/${file}`), 'utf8').split(/\/\* (?:first|after|by device)[^*]*\*\//).slice(1).map((part) => part.replace(/\/\*[\s\S]*?\*\/\n?/g, '').trim());
+  if (parts.length !== count) throw new Error(`${file} has ${count} parts.`);
+  return parts;
+}
+
+/** @param {string} rules */
+const forEachDevice = (rules) => WEBSITE_DEVICES.map(([device, when]) => `@media ${when} {\n${rules.replaceAll('DEVICE', device)}\n}`);
+
+/** How a Header looks once it has shrunk (ADR 0057): the editor's own rules for a background, a radius and a shadow, for the marks of that state,
+ * and Round, which only it has. @param {string[]} rules */
+function smallRules(rules) {
+  const own = /^:is\(\[data-wex-template\], \[data-wex-element\]\)\[data-wex-(desktop|tablet|mobile)-(background|radius|shadow)(\^?="[\w-]+")\] \{ (.*) \}$/;
+  return WEBSITE_DEVICES.map(([device, when]) => {
+    const small = rules.flatMap((rule) => {
+      const [, on, property, value, drawn] = own.exec(rule) ?? [];
+      if (on !== device || (property === 'radius' && value === '="none"')) return [];
+      return [`[data-wex-template][data-wex-small][data-wex-${device}-small-${property}${value}] { ${drawn.replace('-added-background', '-added-small-background')} }`];
+    });
+    return `@media ${when} {\n${[...small, `[data-wex-template][data-wex-small][data-wex-${device}-small-radius="round"] { border-radius: 9999px; }`].join('\n')}\n}`;
+  });
 }
 
 export function websiteCss() {
   const rules = drawing();
   const menus = menuRules();
+  const [scroll, scrollByDevice] = partsOf('website-scroll.css', 2);
   return [
     '/* Generated from the template editor\'s own rules by scripts/generate-website-css.mjs (ADR 0048). Do not edit. */',
     ...tokensFor(rules.join('\n')),
@@ -163,7 +186,7 @@ export function websiteCss() {
     // The editor holds the Main wrapper in a grid, which gives it a height its elements can wrap in.
     ':where([data-wex-part]) { display: grid; grid-template-columns: minmax(0, 1fr); }',
     ':where([data-wex-template]) { font-family: var(--wex-type-family-sans); }',
-    menus.before, ...rules, ...menus.after, '',
+    menus.before, ...rules, ...menus.after, scroll, ...forEachDevice(scrollByDevice), ...smallRules(rules), '',
   ].join('\n');
 }
 

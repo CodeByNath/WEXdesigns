@@ -180,7 +180,7 @@ export interface WexTemplateAdapter {
   publish(template: WexTemplateConfiguration, website?: { record: string; part: WexWebsitePart }): Promise<WexTemplateReceipt>;
   /** Which published templates have a website version, and of which contract. A host without it is sent none. */
   website?(): Promise<Array<{ id: string; contract: string }>>;
-  /** What of a website version it writes besides what the first ones had: `menus` (ADR 0055). It is never sent what is not named here. */
+  /** What of a website version it writes besides what the first ones had: `menus` (ADR 0055), and `scroll`: it loads the website's script (ADR 0057). It is never sent what is not named here. */
   websiteDraws?: ReadonlyArray<string>;
   list?(): Promise<WexTemplateConfiguration[]>;
   remove?(id: string): Promise<WexTemplateReceipt>;

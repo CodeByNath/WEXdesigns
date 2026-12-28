@@ -41,3 +41,14 @@
 .wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-main {
   --wex-admin-template-room: 100%;
 }
+
+/* A Header that moves on scroll is previewed as the page itself, in the canvas's place (ADR 0057; `admin-station-template-page.js`). */
+.wex-admin-modal[data-admin-drawer-mode="full"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-drawer-main.wex-admin-template-main[data-template-page] > :not(.wex-admin-template-page) {
+  display: none;
+}
+
+.wex-admin-template-page {
+  display: block;
+  block-size: 100%;
+  border: 0;
+}

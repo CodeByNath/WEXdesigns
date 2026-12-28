@@ -16,7 +16,7 @@ import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-templa
 import { KIT_TEMPLATES, KIT_VERSIONS } from './admin-station-template-kit.js';
 import { keepSentColours } from './admin-station-template-sent-colours.js';
 import { isEarlierVersion, sameTemplate } from './admin-station-template-versions.js';
-import { lacksPart, publishTemplate, WEBSITE_LACKS_MENUS } from './admin-station-website-parts.js';
+import { lacksPart, publishTemplate, WEBSITE_LACKS } from './admin-station-website-parts.js';
 
 /**
  * Saving a template (`wex-template-configuration@2`, `@weerax/schemas`, ADR 0047). The canvas holds the one state that
@@ -222,7 +222,7 @@ export function createTemplateStore(editor, adapter, sent = null, versions = [],
         const receipt = await write('save', template);
         return { ok: true, template, receipt: action === 'publish' ? await write('publish', template) : receipt };
       } catch (cause) {
-        return { ok: false, error: cause instanceof Error && cause.message === WEBSITE_LACKS_MENUS ? cause.message : 'persistence-failed' };
+        return { ok: false, error: cause instanceof Error && cause.message in WEBSITE_LACKS ? cause.message : 'persistence-failed' };
       } finally {
         busy = false;
       }

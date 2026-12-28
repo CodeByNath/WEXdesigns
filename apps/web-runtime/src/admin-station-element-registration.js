@@ -22,7 +22,7 @@ export const registeredProperties = (type) => (registeredElement(type)?.sections
 
 /** An element's sections in one tab, with their properties. @param {string} type @param {ElementTab} tab */
 export const registeredSections = (type, tab) => (registeredElement(type)?.sections ?? []).filter((section) => section.tab === tab)
-  .map(({ title, properties: ids }) => ({ title, properties: ids.map((id) => /** @type {Property} */ (properties.get(id))) }));
+  .map(({ title, on, properties: ids }) => ({ title, on, properties: ids.map((id) => /** @type {Property} */ (properties.get(id))) }));
 
 /** The properties that differ by device in one way. @param {Property['devices']} devices */
 export const propertiesByDevice = (devices) => elementRegistration.properties.filter((property) => property.devices === devices).map(({ id }) => id);

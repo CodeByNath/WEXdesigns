@@ -40,3 +40,30 @@
   padding: var(--wex-space-16) var(--wex-space-24);
   color: var(--wex-color-text-secondary);
 }
+
+/* Shown as Both (ADR 0057): the row is a drawn copy of the Menu without what is behind the button, and the Menu itself is the button's panel, with
+ * every entry, open while it is worked on. */
+.wex-admin-template-body-element[data-template-element="menu"][data-template-menu-as="both"]:not(.wex-admin-template-menu-row) {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  display: none;
+}
+
+.wex-admin-modal:not(:has([data-template-previewing])) .wex-admin-template-body-element[data-template-element="menu"][data-template-menu-as="both"]:not(.wex-admin-template-menu-row):is([data-form-builder-selected], :has([data-form-builder-selected])) {
+  display: flex;
+}
+
+.wex-admin-template-body-element[data-template-element="menu"][data-template-menu-as="both"]:not(.wex-admin-template-menu-row) .wex-admin-template-body-element[data-template-element="dropdown-panel"] {
+  position: static;
+  inline-size: auto;
+}
+
+.wex-admin-template-menu-row {
+  cursor: pointer;
+}
+
+.wex-admin-template-menu-row > .wex-admin-template-body-element[data-template-menu-place="button"] {
+  display: none;
+}

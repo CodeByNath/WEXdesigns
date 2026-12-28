@@ -26,8 +26,8 @@ test('every choice an element offers has its rule on every device', () => {
       for (const [device] of WEBSITE_DEVICES) {
         const attribute = websiteAttribute(device, id);
         if (control === 'size') { assert.match(css, new RegExp(`${attribute}\\]|--wex-template-${id}\\)`)); continue; }
-        // On, and a Menu in a row, are how an element is anyway.
-        for (const { code } of choices.filter((choice) => choice.code !== 'show' && !(id === 'menu-as' && choice.code === 'row'))) assert.ok(css.includes(`[${attribute}="${code}"]`), `${attribute} ${code}`);
+        // On, and a Menu or its entry in a row, are how an element is anyway.
+        for (const { code } of choices.filter((choice) => choice.code !== 'show' && !(id.startsWith('menu-') && choice.code === 'row'))) assert.ok(css.includes(`[${attribute}="${code}"]`), `${attribute} ${code}`);
       }
     }
   }
@@ -36,7 +36,7 @@ test('every choice an element offers has its rule on every device', () => {
 test('every value is a WEX token or the business\'s, so either can change without another set of rules', () => {
   const rules = css.slice(css.indexOf(':where('));
   assert.doesNotMatch(rules, /#[0-9a-f]{3,8}\b|\brgb/);
-  for (const [, name] of rules.matchAll(/var\((--wex-(?!template-|business-)[\w-]+)/g)) assert.match(css, new RegExp(`  ${name}: `));
+  for (const [, name] of rules.matchAll(/var\((--wex-(?!template-|business-|website-)[\w-]+)/g)) assert.match(css, new RegExp(`  ${name}: `));
 });
 
 test('a template becomes a page part with its tags, links, words, picture and icon', () => {

@@ -1,0 +1,38 @@
+/* A Header that stays on screen, and a Menu whose entries are partly in the row and partly behind the button (ADR 0057), in the page's own names.
+ * The generator puts the first part after the rules made from the editor's, and the second in each device's media query, with that device
+ * for DEVICE; how a Header looks once it has shrunk it makes from the editor's own rules. The states, `data-wex-fixed`, `-small`,
+ * `-bottom` and `-away`, are set by `website-scroll.js` alone: without it the Header stands still and all else works. */
+
+/* after */
+[data-wex-menus] { display: contents; }
+[data-wex-menu][data-wex-menu-behind] { flex: 0 0 auto; }
+[data-wex-menu]:has(> :popover-open) > button[data-wex-menu-plus] svg, [data-wex-menu] > details[open] > summary[data-wex-menu-plus] svg { rotate: 45deg; }
+/* `--wex-website-top` is the room a website keeps at the top of the window, for a bar of its own. */
+[data-wex-template][data-wex-fixed] { position: fixed; z-index: 1000; inset-block: var(--wex-website-top, 0px) auto; inset-inline: 0; }
+[data-wex-template][data-wex-fixed][data-wex-bottom] { inset-block: auto 0; }
+[data-wex-template][data-wex-fixed][data-wex-small] { inset-block-start: calc(var(--wex-website-top, 0px) + var(--wex-space-16)); inline-size: fit-content; max-inline-size: calc(100% - 2 * var(--wex-space-16)); margin-inline: auto; }
+[data-wex-template][data-wex-fixed][data-wex-small][data-wex-bottom] { inset-block: auto var(--wex-space-16); }
+[data-wex-template][data-wex-away] { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-wex-template][data-wex-scroll-hide] { transition: opacity 300ms, visibility 300ms; }
+  [data-wex-menu-plus] svg { transition: rotate 300ms; }
+}
+[data-wex-template][data-wex-fixed] [popover]:popover-open { position: fixed; }
+[data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="dropdown-panel"] { inset-block: auto 100%; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="dropdown-panel"]:popover-open { inset-block: auto anchor(--wex-entry top); }
+}
+
+/* by device */
+[data-wex-menus][data-wex-DEVICE-menu-as="button"] > [data-wex-menu-row] { display: none; }
+[data-wex-template]:not([data-wex-small]) [data-wex-menus]:not([data-wex-DEVICE-menu-as="button"], [data-wex-DEVICE-menu-as="both"]) > [data-wex-menu-behind] { display: none; }
+[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu][data-wex-menu-behind] { order: -1; }
+[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-behind]:not(:has([data-wex-DEVICE-menu-place="button"])) { display: none; }
+:is([data-wex-small] [data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]), [data-wex-menus][data-wex-DEVICE-menu-as="both"]) > [data-wex-menu-row] > [data-wex-element] > [data-wex-element][data-wex-DEVICE-menu-place="button"] { display: none; }
+[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-behind] > [data-wex-element] > [data-wex-element]:not([data-wex-DEVICE-menu-place="button"]) { display: none; }
+[data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"] { inset: 100% auto auto 0; inline-size: max-content; max-inline-size: 100%; margin-block: var(--wex-space-8); border-radius: var(--wex-radius-large); }
+[data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"] { inset-block: auto 100%; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"]:popover-open { inset: anchor(--wex-bar bottom) auto auto anchor(--wex-bar left); max-inline-size: anchor-size(--wex-bar inline); }
+  [data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"]:popover-open { inset-block: auto anchor(--wex-bar top); }
+}

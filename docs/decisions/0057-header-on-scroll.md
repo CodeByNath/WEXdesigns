@@ -1,0 +1,62 @@
+# 0057: A Header that moves on scroll
+
+## Status
+
+Accepted — the Owner approved the drawn settings and scuba's values on 28 December 2026, and it was built the same day. Not released. It takes up "a Header that stays at the top while
+scrolling" from [ADR 0055](0055-menus.md). The behaviour is that of the Owner's Quack'R'Duck header, measured on its staging site.
+
+## In short
+
+A Header can stay on screen while the page is scrolled. It shrinks to a bar, moves to the bottom of the window, comes back up when the footer is in view, and hides where it meets it. Some of its menu
+entries stay in the bar and the rest are behind a plus. All of it is chosen in the Editor, and Preview shows it on a page that scrolls.
+
+## In the Editor
+
+| Where | Setting | Choices |
+| --- | --- | --- |
+| A Header's Main wrapper, Advanced, **On scroll** | Stay on screen, Shrink, Move to the bottom, Hide at the footer | On or Off, for all devices; Off at first. Without the first the others are not shown |
+| The same, **When shrunk**, shown while Shrink is on | Background, Radius, Shadow | By device. Radius is 4, 8, 12 or Round |
+| Menu, Settings, Content | Shown as | Row, Button or, new, **Both**. By device |
+| Menu, Settings, Menu button | Icon | Lines or Plus. The plus turns into a cross while its panel is open |
+| What a Menu holds, Advanced, **In the menu** | Place | In the row or Behind plus. By device |
+
+- A Menu in a row becomes Both by itself once its Header has shrunk. One shown as Button stays that. With no entry behind the plus there is no plus.
+- **Round** is a choice of this one setting. It is no Foundation radius, and the radius tokens are as they were.
+- **Distances are fixed**, with no settings: it shrinks after 8 pixels, goes down after 440, and comes back up at 360, so that it does not flicker between the two.
+- In the registration a property may name another that it `needs`, and a section where it has a meaning (`on`). The Editor shows and the website writes neither without it.
+
+## On the website
+
+- **One script, and not in a part.** The browser cannot do this with CSS alone. A part still cannot hold a script (ADR 0051, rule 3). The script is a fixed file of the Studio release, the same for every
+  website: [website-scroll.js](../../apps/web-runtime/src/website/website-scroll.js) as it stands, named in `website.json`. It reads and sets marks; the website CSS draws every state. Without it the Header stands still and all else works.
+- **The Menu is written twice** where a row and a button are there at once: an entry cannot be in two places otherwise. The row looks as on the nearest wider device where the Menu is only a row, and the panel as on the nearest
+  narrower one where it is not. So Desktop's panel looks like Tablet's, with nothing chosen twice. Other templates are written byte for byte as before.
+- **The host must load the script and say so** with `'scroll'` in `templateAdapter.websiteDraws` ([contract](../integration/qsd-website-delivery.md), section 6). Until then Publish saves the template and says that this website cannot
+  show such a Header yet.
+- With less motion asked for, it changes place without moving. While the keyboard is in it, it is never hidden.
+
+## Preview
+
+A template with any of this is previewed as the page itself: the website version, the website CSS and the website script, in a frame as wide as the shown device, over plain areas and a footer. So what is seen there is what a website
+gets. While editing, the canvas shows the Header as it is at the top of the page. Other templates are previewed as before.
+
+## Scuba's Header
+
+Set in the kit's saved Header; the published one is as it was.
+
+| | Desktop, shrunk | Tablet | Mobile |
+| --- | --- | --- | --- |
+| In the row | Try Scuba, Snorkel, Certified Dive, PADI Courses | Try Scuba, Snorkel | None |
+| Behind the plus | Private Charters, Contact | The other four | All six |
+| Always there | Logo and Book Now | Logo and Book Now | Logo and Book Now |
+
+At the top of the page Desktop has the whole Header, and Tablet and Mobile have the same as once shrunk, over the full width. Shrunk it is Navy, Round, with a Medium shadow.
+
+## What was tried
+
+28 December 2026, in the app's browser (Chromium), with scuba's saved Header in Preview at 1440, 1024 and 375 pixels: shrinking, moving down and up, coming up for the footer, hiding, and the plus opening upwards. **Not run:** Safari, Firefox and a real
+phone. They are for the proof on staging.
+
+## Not in this
+
+- Distances or timings of one's own, other animations, and any of this for a template that is not a Header.

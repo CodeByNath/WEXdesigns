@@ -1033,3 +1033,149 @@
   [data-wex-menu]:has(> details[open]) > [data-wex-element][data-wex-type="menu"][data-wex-mobile-menu-as="button"] { display: flex; }
 }
 }
+[data-wex-menus] { display: contents; }
+[data-wex-menu][data-wex-menu-behind] { flex: 0 0 auto; }
+[data-wex-menu]:has(> :popover-open) > button[data-wex-menu-plus] svg, [data-wex-menu] > details[open] > summary[data-wex-menu-plus] svg { rotate: 45deg; }
+[data-wex-template][data-wex-fixed] { position: fixed; z-index: 1000; inset-block: var(--wex-website-top, 0px) auto; inset-inline: 0; }
+[data-wex-template][data-wex-fixed][data-wex-bottom] { inset-block: auto 0; }
+[data-wex-template][data-wex-fixed][data-wex-small] { inset-block-start: calc(var(--wex-website-top, 0px) + var(--wex-space-16)); inline-size: fit-content; max-inline-size: calc(100% - 2 * var(--wex-space-16)); margin-inline: auto; }
+[data-wex-template][data-wex-fixed][data-wex-small][data-wex-bottom] { inset-block: auto var(--wex-space-16); }
+[data-wex-template][data-wex-away] { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-wex-template][data-wex-scroll-hide] { transition: opacity 300ms, visibility 300ms; }
+  [data-wex-menu-plus] svg { transition: rotate 300ms; }
+}
+[data-wex-template][data-wex-fixed] [popover]:popover-open { position: fixed; }
+[data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="dropdown-panel"] { inset-block: auto 100%; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="dropdown-panel"]:popover-open { inset-block: auto anchor(--wex-entry top); }
+}
+@media (width > 1024px) {
+[data-wex-menus][data-wex-desktop-menu-as="button"] > [data-wex-menu-row] { display: none; }
+[data-wex-template]:not([data-wex-small]) [data-wex-menus]:not([data-wex-desktop-menu-as="button"], [data-wex-desktop-menu-as="both"]) > [data-wex-menu-behind] { display: none; }
+[data-wex-menus]:not([data-wex-desktop-menu-as="button"]) > [data-wex-menu][data-wex-menu-behind] { order: -1; }
+[data-wex-menus]:not([data-wex-desktop-menu-as="button"]) > [data-wex-menu-behind]:not(:has([data-wex-desktop-menu-place="button"])) { display: none; }
+:is([data-wex-small] [data-wex-menus]:not([data-wex-desktop-menu-as="button"]), [data-wex-menus][data-wex-desktop-menu-as="both"]) > [data-wex-menu-row] > [data-wex-element] > [data-wex-element][data-wex-desktop-menu-place="button"] { display: none; }
+[data-wex-menus]:not([data-wex-desktop-menu-as="button"]) > [data-wex-menu-behind] > [data-wex-element] > [data-wex-element]:not([data-wex-desktop-menu-place="button"]) { display: none; }
+[data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-desktop-menu-as="button"] { inset: 100% auto auto 0; inline-size: max-content; max-inline-size: 100%; margin-block: var(--wex-space-8); border-radius: var(--wex-radius-large); }
+[data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-desktop-menu-as="button"] { inset-block: auto 100%; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-desktop-menu-as="button"]:popover-open { inset: anchor(--wex-bar bottom) auto auto anchor(--wex-bar left); max-inline-size: anchor-size(--wex-bar inline); }
+  [data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-desktop-menu-as="button"]:popover-open { inset-block: auto anchor(--wex-bar top); }
+}
+}
+@media (767px < width <= 1024px) {
+[data-wex-menus][data-wex-tablet-menu-as="button"] > [data-wex-menu-row] { display: none; }
+[data-wex-template]:not([data-wex-small]) [data-wex-menus]:not([data-wex-tablet-menu-as="button"], [data-wex-tablet-menu-as="both"]) > [data-wex-menu-behind] { display: none; }
+[data-wex-menus]:not([data-wex-tablet-menu-as="button"]) > [data-wex-menu][data-wex-menu-behind] { order: -1; }
+[data-wex-menus]:not([data-wex-tablet-menu-as="button"]) > [data-wex-menu-behind]:not(:has([data-wex-tablet-menu-place="button"])) { display: none; }
+:is([data-wex-small] [data-wex-menus]:not([data-wex-tablet-menu-as="button"]), [data-wex-menus][data-wex-tablet-menu-as="both"]) > [data-wex-menu-row] > [data-wex-element] > [data-wex-element][data-wex-tablet-menu-place="button"] { display: none; }
+[data-wex-menus]:not([data-wex-tablet-menu-as="button"]) > [data-wex-menu-behind] > [data-wex-element] > [data-wex-element]:not([data-wex-tablet-menu-place="button"]) { display: none; }
+[data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-tablet-menu-as="button"] { inset: 100% auto auto 0; inline-size: max-content; max-inline-size: 100%; margin-block: var(--wex-space-8); border-radius: var(--wex-radius-large); }
+[data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-tablet-menu-as="button"] { inset-block: auto 100%; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-tablet-menu-as="button"]:popover-open { inset: anchor(--wex-bar bottom) auto auto anchor(--wex-bar left); max-inline-size: anchor-size(--wex-bar inline); }
+  [data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-tablet-menu-as="button"]:popover-open { inset-block: auto anchor(--wex-bar top); }
+}
+}
+@media (width <= 767px) {
+[data-wex-menus][data-wex-mobile-menu-as="button"] > [data-wex-menu-row] { display: none; }
+[data-wex-template]:not([data-wex-small]) [data-wex-menus]:not([data-wex-mobile-menu-as="button"], [data-wex-mobile-menu-as="both"]) > [data-wex-menu-behind] { display: none; }
+[data-wex-menus]:not([data-wex-mobile-menu-as="button"]) > [data-wex-menu][data-wex-menu-behind] { order: -1; }
+[data-wex-menus]:not([data-wex-mobile-menu-as="button"]) > [data-wex-menu-behind]:not(:has([data-wex-mobile-menu-place="button"])) { display: none; }
+:is([data-wex-small] [data-wex-menus]:not([data-wex-mobile-menu-as="button"]), [data-wex-menus][data-wex-mobile-menu-as="both"]) > [data-wex-menu-row] > [data-wex-element] > [data-wex-element][data-wex-mobile-menu-place="button"] { display: none; }
+[data-wex-menus]:not([data-wex-mobile-menu-as="button"]) > [data-wex-menu-behind] > [data-wex-element] > [data-wex-element]:not([data-wex-mobile-menu-place="button"]) { display: none; }
+[data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-mobile-menu-as="button"] { inset: 100% auto auto 0; inline-size: max-content; max-inline-size: 100%; margin-block: var(--wex-space-8); border-radius: var(--wex-radius-large); }
+[data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-mobile-menu-as="button"] { inset-block: auto 100%; }
+@supports (anchor-name: --wex-bar) {
+  [data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-mobile-menu-as="button"]:popover-open { inset: anchor(--wex-bar bottom) auto auto anchor(--wex-bar left); max-inline-size: anchor-size(--wex-bar inline); }
+  [data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-mobile-menu-as="button"]:popover-open { inset-block: auto anchor(--wex-bar top); }
+}
+}
+@media (width > 1024px) {
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="accent"] { background: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="accent-dark"] { background: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="accent-light"] { background: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="black"] { background: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="dark"] { background: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="dark-grey"] { background: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="white"] { background: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="light"] { background: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="light-grey"] { background: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="yellow"] { background: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="yellow-dark"] { background: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="yellow-light"] { background: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="green"] { background: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="green-dark"] { background: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="green-light"] { background: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="red"] { background: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="red-dark"] { background: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background="red-light"] { background: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-background^="added-"] { background: var(--wex-template-added-small-background, transparent); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-radius="small"] { border-radius: var(--wex-radius-small); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-radius="default-8"] { border-radius: var(--wex-radius-default); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-radius="large"] { border-radius: var(--wex-radius-large); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-shadow="none"] { box-shadow: none; }
+[data-wex-template][data-wex-small][data-wex-desktop-small-shadow="light"] { box-shadow: var(--wex-shadow-light); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-shadow="medium"] { box-shadow: var(--wex-shadow-default); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-shadow="dark"] { box-shadow: var(--wex-shadow-dark); }
+[data-wex-template][data-wex-small][data-wex-desktop-small-radius="round"] { border-radius: 9999px; }
+}
+@media (767px < width <= 1024px) {
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="accent"] { background: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="accent-dark"] { background: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="accent-light"] { background: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="black"] { background: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="dark"] { background: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="dark-grey"] { background: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="white"] { background: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="light"] { background: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="light-grey"] { background: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="yellow"] { background: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="yellow-dark"] { background: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="yellow-light"] { background: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="green"] { background: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="green-dark"] { background: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="green-light"] { background: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="red"] { background: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="red-dark"] { background: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background="red-light"] { background: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-background^="added-"] { background: var(--wex-template-added-small-background, transparent); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-radius="small"] { border-radius: var(--wex-radius-small); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-radius="default-8"] { border-radius: var(--wex-radius-default); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-radius="large"] { border-radius: var(--wex-radius-large); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-shadow="none"] { box-shadow: none; }
+[data-wex-template][data-wex-small][data-wex-tablet-small-shadow="light"] { box-shadow: var(--wex-shadow-light); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-shadow="medium"] { box-shadow: var(--wex-shadow-default); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-shadow="dark"] { box-shadow: var(--wex-shadow-dark); }
+[data-wex-template][data-wex-small][data-wex-tablet-small-radius="round"] { border-radius: 9999px; }
+}
+@media (width <= 767px) {
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="accent"] { background: var(--wex-business-colour-accent, var(--wex-color-accent)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="accent-dark"] { background: var(--wex-business-colour-accent-dark, var(--wex-color-accent-dark)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="accent-light"] { background: var(--wex-business-colour-accent-light, var(--wex-color-accent-light)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="black"] { background: var(--wex-business-colour-black, var(--wex-color-black)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="dark"] { background: var(--wex-business-colour-dark, var(--wex-color-dark)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="dark-grey"] { background: var(--wex-business-colour-dark-grey, var(--wex-color-dark-grey)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="white"] { background: var(--wex-business-colour-white, var(--wex-color-white)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="light"] { background: var(--wex-business-colour-light, var(--wex-color-light)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="light-grey"] { background: var(--wex-business-colour-light-grey, var(--wex-color-light-grey)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="yellow"] { background: var(--wex-business-colour-yellow, var(--wex-color-yellow)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="yellow-dark"] { background: var(--wex-business-colour-yellow-dark, var(--wex-color-yellow-dark)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="yellow-light"] { background: var(--wex-business-colour-yellow-light, var(--wex-color-yellow-light)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="green"] { background: var(--wex-business-colour-green, var(--wex-color-green)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="green-dark"] { background: var(--wex-business-colour-green-dark, var(--wex-color-green-dark)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="green-light"] { background: var(--wex-business-colour-green-light, var(--wex-color-green-light)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="red"] { background: var(--wex-business-colour-red, var(--wex-color-red)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="red-dark"] { background: var(--wex-business-colour-red-dark, var(--wex-color-red-dark)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background="red-light"] { background: var(--wex-business-colour-red-light, var(--wex-color-red-light)); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-background^="added-"] { background: var(--wex-template-added-small-background, transparent); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-radius="small"] { border-radius: var(--wex-radius-small); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-radius="default-8"] { border-radius: var(--wex-radius-default); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-radius="large"] { border-radius: var(--wex-radius-large); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-shadow="none"] { box-shadow: none; }
+[data-wex-template][data-wex-small][data-wex-mobile-small-shadow="light"] { box-shadow: var(--wex-shadow-light); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-shadow="medium"] { box-shadow: var(--wex-shadow-default); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-shadow="dark"] { box-shadow: var(--wex-shadow-dark); }
+[data-wex-template][data-wex-small][data-wex-mobile-small-radius="round"] { border-radius: 9999px; }
+}

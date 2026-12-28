@@ -87,9 +87,12 @@ function isInside(parent, type) {
   return false;
 }
 
+/** A copy that is only drawn, as the row of a Menu shown as Both: never an element, and never stored. */
+export const TEMPLATE_COPY = 'data-template-copy';
+
 /** The elements directly inside `parent`. @param {Element} parent */
 export function templateElementsIn(parent) {
-  return [...parent.children].filter((child) => child.hasAttribute('data-template-element'));
+  return [...parent.children].filter((child) => child.hasAttribute('data-template-element') && !child.hasAttribute(TEMPLATE_COPY));
 }
 
 /** A new element with what it is registered to start with, and its parts. @param {Document} document @param {string} type @param {string} label

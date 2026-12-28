@@ -22,6 +22,8 @@ export function randomTemplate(seed) {
     const number = made;
     const settings = {};
     for (const property of registeredProperties(type)) {
+      // What a Header does on scroll and a Menu's own places have tests of their own.
+      if (/^(?:scroll|small|menu)-/.test(property.id)) continue;
       for (const scope of property.devices === 'all' ? ['all'] : ['desktop', 'tablet', 'mobile']) {
         if (random() > (scope === 'desktop' || scope === 'all' ? 0.5 : 0.2)) continue;
         const followed = (id) => ['mobile', 'tablet', 'desktop'].slice(['mobile', 'tablet', 'desktop'].indexOf(scope)).map((each) => settings[each]?.[id]).find(Boolean) ?? null;

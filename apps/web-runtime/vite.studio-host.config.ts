@@ -3,6 +3,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 import { defineConfig, type Plugin } from 'vite';
 
+// @ts-expect-error -- plain JavaScript, outside the type-checked source
+import { websiteScript } from './scripts/website-script.mjs';
 import { websiteRelease } from './src/website/website-release.js';
 // @ts-expect-error -- plain JavaScript, outside the type-checked source
 import { kitPlugin } from './studio-workspace/kit-plugin.mjs';
@@ -25,7 +27,8 @@ function studioHostManifest(): Plugin {
       if (fonts.length !== 1) this.error('WEX website fonts were not emitted as one style sheet');
       // For websites, beside the Studio's own (ADR 0051): the CSS exactly as it was generated and tested, and what belongs to it.
       const website = this.emitFile({ type: 'asset', name: 'wex-website.css', source: readFileSync(new URL('./src/website/wex-website.generated.css', import.meta.url), 'utf8') });
-      this.emitFile({ type: 'asset', fileName: 'website.json', source: `${JSON.stringify(websiteRelease([...fonts, this.getFileName(website)]), null, 2)}\n` });
+      const script = this.emitFile({ type: 'asset', name: 'wex-website-scroll.js', source: websiteScript() });
+      this.emitFile({ type: 'asset', fileName: 'website.json', source: `${JSON.stringify(websiteRelease([...fonts, this.getFileName(website)], [this.getFileName(script)]), null, 2)}\n` });
       this.emitFile({
         type: 'asset',
         fileName: 'manifest.json',

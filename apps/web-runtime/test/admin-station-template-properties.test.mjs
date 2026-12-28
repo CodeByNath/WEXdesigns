@@ -11,7 +11,9 @@ const css = read('admin-station-template-properties.css');
 const visibility = read('admin-station-template-visibility.css');
 const source = read('admin-station-template-properties.js') + read('admin-station-property-sections.js');
 const controls = read('admin-station-property-controls.js');
-const sections = [...registeredSections('div', 'settings'), ...registeredSections('div', 'advanced')];
+/** What has a meaning only on a Header's Main wrapper or in a Menu is tested in `website-scroll.test.mjs`. */
+const everywhere = (type, tab) => registeredSections(type, tab).filter(({ on }) => !on);
+const sections = [...everywhere('div', 'settings'), ...everywhere('div', 'advanced')];
 const properties = sections.flatMap((section) => section.properties);
 const choices = (name) => properties.find(({ id }) => id === name).choices;
 const codes = (name) => choices(name).map(({ code }) => code);
@@ -87,9 +89,9 @@ test('a row is a name and a small WEX control, and every div has the same set, t
 });
 
 test('every element has the same Layout and Visibility in Advanced, and the one around it lays it out', () => {
-  const shared = registeredSections('div', 'advanced');
+  const shared = everywhere('div', 'advanced');
   assert.deepEqual(shared.map(({ title }) => title), ['Layout', 'Visibility']);
-  for (const type of ['text', 'image', 'icon']) assert.deepEqual(registeredSections(type, 'advanced'), shared, type);
+  for (const type of ['text', 'image', 'icon']) assert.deepEqual(everywhere(type, 'advanced'), shared, type);
   // Each differs by device, and None takes away what a wider device has.
   for (const { devices } of shared[0].properties) assert.equal(devices, 'follow');
   for (const name of ['flex-size', 'order']) assert.equal(codes(name)[0], 'none');

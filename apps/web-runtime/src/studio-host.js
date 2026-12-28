@@ -1,8 +1,13 @@
 import './admin-station.css';
+import websiteStyles from './website/wex-website.generated.css?inline';
 
 import { mountAdminStation } from './admin-station-shell.js';
+import { setTemplatePageStyles } from './admin-station-template-page.js';
 import { resolveHeaderPrimaryActionProperties } from './header-primary-action-property-binding.js';
 import { resolveLogoImagePropertyBinding } from './logo-property-binding.js';
+
+// Preview shows a Header that moves on scroll as the website does (ADR 0057).
+setTemplatePageStyles(websiteStyles);
 
 const MOUNT_SELECTOR = '#qsd-studio-host';
 const HOST_OPTIONS_KEY = 'wexStudioHostOptions';

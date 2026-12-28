@@ -1,5 +1,9 @@
-import { createTemplateElementIcon, createTemplateStandIn } from './admin-station-template-element-icons.js';
-import { settingAttribute } from './admin-station-template-responsive.js';
+import { createTemplateStandIn } from './admin-station-template-element-icons.js';
+import { propertiesByDevice } from './admin-station-element-registration.js';
+import { createSystemIcon } from './admin-station-system-icons.js';
+import { TEMPLATE_COPY } from './admin-station-template-elements.js';
+import { separateAttribute, settingAttribute, showTemplateDevice, valueOnDevice } from './admin-station-template-responsive.js';
+import { showTemplateText } from './admin-station-template-text.js';
 
 /**
  * Menus that open (ADR 0055), on the canvas. `admin-station-template-menu.css` draws a Menu and a Dropdown closed, as the website has them, and
@@ -8,6 +12,7 @@ import { settingAttribute } from './admin-station-template-responsive.js';
  * Preview they open and close as on the website, where the browser does it without any of this.
  */
 const BUTTON = 'wex-admin-template-menu-button';
+const ROW = 'wex-admin-template-menu-row';
 const OPEN = 'data-template-open';
 /** How a Menu sits among the others, which its button then does. */
 const PLACE = ['align-self', 'flex-size', 'order', 'visibility'];
@@ -15,14 +20,46 @@ const PLACE = ['align-self', 'flex-size', 'order', 'visibility'];
 /** @param {Document} document */
 const isPreviewing = (document) => Boolean(document.querySelector('[data-template-previewing]'));
 
-/** The Menu whose button `target` is in. @param {Element | null} target @returns {Element | null} */
-export const menuOfButton = (target) => target?.closest(`.${BUTTON}`)?.nextElementSibling ?? null;
+/** The Menu whose button, or drawn row, `target` is in. @param {Element | null} target @returns {Element | null} */
+export const menuOfButton = (target) => {
+  let at = target?.closest(`.${BUTTON}, .${ROW}`) ?? null;
+  while (at && (at.classList.contains(BUTTON) || at.classList.contains(ROW))) at = at.nextElementSibling;
+  return at;
+};
 
-/** Draws the button of every Menu that is behind one on the shown device. @param {Element | null} editor */
-export function showTemplateMenuButtons(editor) {
+/** The row of a Menu shown as Both: a copy without identities, looking as on the nearest wider device where the Menu is only a row, as on the
+ * website. @param {HTMLElement} menu @param {'desktop' | 'tablet' | 'mobile'} device */
+function createRow(menu, device) {
+  const devices = /** @type {const} */ (['desktop', 'tablet', 'mobile']);
+  const from = devices.slice(0, devices.indexOf(device)).reverse().find((each) => (valueOnDevice(menu, 'menu-as', each).value ?? 'row') === 'row') ?? device;
+  const holder = menu.ownerDocument.createElement('div');
+  const row = /** @type {HTMLElement} */ (menu.cloneNode(true));
+  holder.append(row);
+  showTemplateDevice(holder, { follow: propertiesByDevice('follow'), separate: [] }, from);
+  showTemplateText(holder, from);
+  const all = [row, ...row.querySelectorAll('[data-template-element]')];
+  const originals = [menu, ...menu.querySelectorAll('[data-template-element]')];
+  all.forEach((copy, at) => {
+    const original = /** @type {Element} */ (originals[at]);
+    const own = copy === row ? [...PLACE, 'menu-as'] : ['visibility', 'menu-place'];
+    for (const property of own) {
+      const value = property === 'visibility' ? original.getAttribute(separateAttribute(device, property)) : valueOnDevice(original, property, device).value;
+      if (value === null) copy.removeAttribute(`data-template-${property}`);
+      else copy.setAttribute(`data-template-${property}`, value);
+    }
+    for (const name of ['data-field-name', 'data-form-builder-selected', 'aria-label', OPEN]) copy.removeAttribute(name);
+    copy.setAttribute(TEMPLATE_COPY, '');
+  });
+  row.classList.add(ROW);
+  return row;
+}
+
+/** Draws the button of every Menu that has one on the shown device, and the row beside it of one shown as Both.
+ * @param {Element | null} editor @param {'desktop' | 'tablet' | 'mobile'} [device] */
+export function showTemplateMenuButtons(editor, device = 'desktop') {
   if (!editor) return;
-  editor.querySelectorAll(`.${BUTTON}`).forEach((button) => button.remove());
-  for (const menu of editor.querySelectorAll('[data-template-element="menu"][data-template-menu-as="button"]')) {
+  editor.querySelectorAll(`.${BUTTON}, .${ROW}`).forEach((button) => button.remove());
+  for (const menu of editor.querySelectorAll('[data-template-element="menu"]:is([data-template-menu-as="button"], [data-template-menu-as="both"])')) {
     if (!(menu instanceof HTMLElement)) continue;
     const document = menu.ownerDocument;
     const button = document.createElement('div');
@@ -32,11 +69,15 @@ export function showTemplateMenuButtons(editor) {
       const value = menu.getAttribute(`data-template-${property}`);
       if (value !== null) button.setAttribute(`data-template-${property}`, value);
     }
+    const both = menu.getAttribute('data-template-menu-as') === 'both';
+    // Beside a row the button leads the bar.
+    if (both) button.setAttribute('data-template-order', 'first');
+    const name = menu.getAttribute('data-template-menu-icon') === 'plus' ? 'plus' : 'bars-3';
     // An Icon like any other, in the Menu's own colour for it.
     const icon = document.createElement('div');
     icon.className = 'wex-admin-template-body-element';
     icon.dataset.templateElement = 'icon';
-    icon.dataset.templateIcon = 'bars-3';
+    icon.dataset.templateIcon = name;
     for (const device of /** @type {const} */ (['desktop', 'tablet', 'mobile'])) {
       const attribute = settingAttribute({ id: 'icon-color', devices: 'follow' }, device);
       const value = menu.getAttribute(attribute);
@@ -47,11 +88,11 @@ export function showTemplateMenuButtons(editor) {
     const own = menu.style.getPropertyValue('--wex-admin-template-added-icon');
     if (own) icon.style.setProperty('--wex-admin-template-added-icon', own);
     const holder = createTemplateStandIn(document, 'icon');
-    holder.setAttribute('data-icon', 'bars-3');
-    holder.replaceChildren(createTemplateElementIcon(document, 'menu'));
+    holder.setAttribute('data-icon', name);
+    holder.replaceChildren(createSystemIcon(document, name));
     icon.append(holder);
     button.append(icon);
-    menu.before(button);
+    menu.before(button, ...(both ? [createRow(menu, device)] : []));
   }
   // On another device in Preview nothing is open, and the new buttons answer too.
   if (isPreviewing(editor.ownerDocument)) previewTemplateMenus(editor.ownerDocument, true);

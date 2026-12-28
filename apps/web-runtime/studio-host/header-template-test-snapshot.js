@@ -49,6 +49,20 @@ export const menuTemplateTestSnapshot = () => ({
   }],
 });
 
+/** The same Header, staying on screen: it shrinks, moves and hides, its Menu is in a row on Desktop, Both on Tablet and behind its plus on Mobile, and
+ * one entry is behind the plus. */
+export const scrollTemplateTestSnapshot = () => {
+  const template = menuTemplateTestSnapshot();
+  const [root] = template.roots;
+  Object.assign(root.settings.all, { 'scroll-stay': 'on', 'scroll-shrink': 'on', 'scroll-bottom': 'on', 'scroll-hide': 'on' });
+  Object.assign(root.settings.desktop, { 'small-background': 'added-brand', 'small-radius': 'round', 'small-shadow': 'medium' });
+  const [menu] = root.children;
+  Object.assign(menu.settings, { all: { 'menu-icon': 'plus' }, mobile: { 'menu-as': 'button', order: 'first' } });
+  Object.assign(menu.settings.tablet, { 'menu-as': 'both' });
+  Object.assign(menu.children[1].settings, { desktop: { ...menu.children[1].settings.desktop, 'menu-place': 'button' } });
+  return template;
+};
+
 /** A business's Foundation with settings as well: a type, both paddings and both gaps, differing by device. */
 export const businessFoundationTestSnapshot = () => ({
   ...businessColoursTestSnapshot(), schema: 'wex-foundation-profile@2',

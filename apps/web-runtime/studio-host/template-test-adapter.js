@@ -67,7 +67,7 @@ export function createTestTemplateAdapter(storage, { fail = false, website = fal
       const checked = await checkPublish('part', template, version, read(part) !== null);
       return write(template.id, { [record]: checked.record, [part]: checked.version ?? 'null' });
     },
-    ...(website ? { websiteDraws: ['menus'], async website() { return listed().flatMap((id) => { const part = read(`${KEY}-${id}-website`); return part ? [{ id, contract: part.schema }] : []; }); } } : {}),
+    ...(website ? { websiteDraws: ['menus', 'scroll'], async website() { return listed().flatMap((id) => { const part = read(`${KEY}-${id}-website`); return part ? [{ id, contract: part.schema }] : []; }); } } : {}),
   };
 }
 

@@ -59,12 +59,14 @@ export const WexPropertyRegistrationSchema = z.object({
   slideTo: z.number().int().positive().optional(),
   /** The property it takes the place of while the pointer is over the element. */
   hoverOf: CodeSchema.optional(),
+  /** The property, with what is chosen for it, without which this one does nothing: it is then not offered. */
+  needs: z.object({ id: CodeSchema, code: CodeSchema }).strict().optional(),
   choices: z.array(WexPropertyChoiceSchema)
     .refine((choices) => new Set(choices.map(({ code }) => code)).size === choices.length, 'Choice codes must be unique.'),
 }).strict()
   .refine(({ control, choices, units }) => (control === 'size' ? choices.length === 0 && Boolean(units) : choices.length > 0 && !units),
     'A size has units and no choices; every other property has choices and no units.')
-  // Its first choice is on, and is what it has with nothing chosen.
+  // Its first choice is on, and is what it has with nothing chosen, unless its base is the other.
   .refine(({ control, choices }) => control !== 'switch' || choices.length === 2, 'A switch has two choices.')
   .refine(({ base, choices, units }) => !base || (units ? units.some((unit) => unit === parsePropertySize(base)?.unit) : choices.some(({ code }) => code === base)),
     'The base is one of its choices, or a size in one of its units.')
@@ -98,6 +100,8 @@ export const WexElementDefinitionSchema = z.object({
   sections: z.array(z.object({
     tab: WexElementTabSchema,
     title: z.string().trim().min(1),
+    /** Only where it has a meaning: a Header's Main wrapper, or what a Menu holds. Everywhere without it. */
+    on: z.enum(['header', 'menu-entry']).optional(),
     properties: z.array(CodeSchema).min(1),
   }).strict()),
 }).strict();
@@ -126,6 +130,7 @@ export const WexElementRegistrationSchema = z.object({
   const fail = (message: string) => context.addIssue({ code: 'custom', message });
   if (ids.size !== properties.length) fail('A property is registered once.');
   if (types.size !== elements.length) fail('An element is registered once.');
+  for (const { id, needs } of properties) if (needs && (needs.id === id || !codes.get(needs.id)?.has(needs.code))) fail(`${id} needs what is not registered: ${needs.id} ${needs.code}.`);
   for (const { id, choices } of properties) for (const { limits = {} } of choices) for (const [other, allowed] of Object.entries(limits)) {
     if (other === id || !allowed.every((code) => codes.get(other)?.has(code))) fail(`${id} limits ${other} to what is not registered.`);
   }
@@ -155,6 +160,7 @@ export const WexElementRegistrationSchema = z.object({
     const used = sections.flatMap((section) => section.properties);
     if (new Set(used).size !== used.length) fail(`${type} has a property twice.`);
     for (const id of used) if (!ids.has(id)) fail(`${type} has an unregistered property: ${id}.`);
+    for (const { id, needs } of properties) if (needs && used.includes(id) && !used.includes(needs.id)) fail(`${type} has ${id} without ${needs.id}.`);
     for (const { id, hoverOf } of properties) if (hoverOf && used.includes(id) && !used.includes(hoverOf)) fail(`${type} has ${id} without ${hoverOf}.`);
     for (const child of children) if (!types.has(child)) fail(`${type} holds an unregistered element: ${child}.`);
   }

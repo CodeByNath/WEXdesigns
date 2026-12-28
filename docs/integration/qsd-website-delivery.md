@@ -13,6 +13,9 @@ and the [version 2 profile](qsd-foundation-profile-v2.md), whose rules all still
 **Menus** ([ADR 0055](../decisions/0055-menus.md)): once section 2's four menu rows are checked and written, add `websiteDraws: ['menus']` to `templateAdapter`. Without it the
 Studio saves a template that has a menu but does not publish it. Nothing else changes, and the contract stays `wex-website-part@1`.
 
+**A Header that stays on screen** ([ADR 0057](../decisions/0057-header-on-scroll.md)): once section 6 works, add `'scroll'` to `websiteDraws`, so `['menus', 'scroll']`. Without it the
+Studio saves such a Header but does not publish it. The part's shape does not change.
+
 QSD does not read a template's choices to decide a look, and takes no HTML or CSS text from a browser.
 
 ## 1. The adapters
@@ -111,10 +114,13 @@ The manifest's shape does not change, and the Studio does not load them.
   "contract": "wex-website@1",
   "parts": ["wex-website-part@1"], "foundations": ["wex-website-foundation@1"],
   "styles": ["assets/wex-website-fonts-….css", "assets/wex-website-….css"],
+  "scripts": ["assets/wex-website-scroll-….js"],
   "devices": { "desktop": "(width > 1024px)", "tablet": "(767px < width <= 1024px)", "mobile": "(width <= 767px)" }
 }
 ```
 
+- `scripts` is there from the first release with ADR 0057, and in none before. **Before QSD takes that release**, check that its reader of `website.json` accepts a file with
+  this field and one without it. If it refuses fields it does not know, change that first: the release would otherwise not load.
 - **Check first** that QSD's release loader accepts a release with more files than the Studio's own, and one without `website.json` (all before this).
 - Copy `styles` and the font files they name to QSD, check each against its digest, and serve them from QSD with the release in the
   address: `font/woff2` and `font/woff` for fonts, and a long, immutable cache time. If a digest is wrong, keep the copy in use.
@@ -177,3 +183,33 @@ slot off; a slot that has a version then refuses Publish until `website()` is ba
 
 Report back the staging commit, the PHP and WordPress versions, the page cache in use, the security headers sent, the release the website
 uses, and each result. Leave no test records behind.
+
+## 6. A Header that stays on screen
+
+WEX does all of it: the settings, the look, and the one script. QSD serves that script and says where its footer is.
+
+1. **Serve the script** in `website.json`'s `scripts` as the CSS is served: from QSD's own checked copy of the same release as the `styles`, at an address with the
+   release in it, `Content-Type: text/javascript; charset=utf-8`, `nosniff`, a long immutable cache time. Never from GitHub Pages, never inline.
+2. **Load it** on each page that shows a part, with `<script src="…" defer></script>`, once. The page needs `script-src 'self'` and nothing more. Keep it out of any
+   plugin that joins, rewrites or delays scripts. It has no settings, sends nothing, stores nothing and reads only `data-wex-…` marks.
+3. **Mark the footer.** Put `data-wex-website-footer` on the element around the site's footer. Without it the last `<footer>` of the page is used, which may be a comment's.
+4. **Leave the Header free.** No element around the slot may have `transform`, `filter`, `perspective`, `contain` or `overflow` other than `visible`: a bar fixed in it would not follow the window.
+5. **A bar of the site's own at the top**, such as WordPress's admin bar for a signed-in user: set `--wex-website-top` on `:root` to its height, in `px`, and only while it is there
+   and stays on screen. The Header keeps under it.
+6. The states `data-wex-fixed`, `-small`, `-bottom` and `-away`, and the element `data-wex-scroll-space`, are the script's. Do not write, save or style them. If the script does not load, the Header stands still at
+   the top of the page and its menus still open.
+
+A Menu of such a Header, or one shown as Both, is in the part twice: a row, and a panel with its button. Both have every entry. The CSS shows of each what the device needs, and hides the rest from screen
+readers and the keyboard. The second copy has identities of its own, so section 2's rules on `id` hold as they are.
+
+**Test:** the last case in `parts` of [website-version-fixtures.json](website-version-fixtures.json), byte for byte. Then on staging, on a page longer than two windows, on Desktop, Tablet and Mobile:
+
+| Do | See |
+| --- | --- |
+| Open the page | The whole Header, in its place |
+| Scroll a little | It shrinks to a bar with the plus, the logo, the entries set to be in the row, and Book Now. The page under it does not jump |
+| Scroll on, about 440 pixels | It leaves at the top and comes in at the bottom. The plus opens upwards |
+| Scroll back, to about 360 | It is at the top again |
+| Scroll until the footer is in view | It goes to the top, and is hidden once the footer reaches it. Scrolling up brings it back |
+| Ask the device for less motion | The same places, with no movement between them |
+| Turn JavaScript off | The whole Header, standing still; menus open |

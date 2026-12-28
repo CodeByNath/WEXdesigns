@@ -51,6 +51,7 @@ presentation authority and explicit domain ownership.
 - [0054: A Kit Brings Its Foundation](0054-kit-colours.md)
 - [0055: Menus That Open](0055-menus.md)
 - [0056: Connect Your Own AI](0056-connect-your-own-ai.md)
+- [0057: A Header That Moves on Scroll](0057-header-on-scroll.md)
 
 ## Superseded
 

@@ -7,6 +7,11 @@
 
 ### Recent work (newest first)
 
+- 2026-12-28: A Header that moves on scroll, and a Menu shown as Both (ADR 0057). Settings: `packages/wex/src/registrations/elements.mjs`; a property's `needs` and a section's `on`
+  decide in `-properties.js` what is offered. `src/website/website-scroll.js` is the website's one script (`scripts/website-script.mjs` makes the release's file from it), `website-scroll.css` its
+  states; how the shrunk bar looks the generator makes from the editor's own rules. `drawTwice` in `render-template.js` writes such a Menu as a row and a panel. `admin-station-template-page.js`
+  is their Preview, the page in a frame; `createRow` in `-menus.js` draws the row on the canvas. `websiteDraws: ['scroll']` lets one be published. Test: `test/website-scroll.test.mjs`; by
+  hand: `studio-host/website.html?scroll`.
 - 2026-12-27: QSD's work order for Display Conditions and menus: `docs/integration/qsd-brief-conditions-and-menus.md`, over the two contracts beside it.
 - 2026-12-27: Menu and Dropdown (ADR 0055). Registered in `packages/wex/src/registrations/elements.mjs` with `parts` (a Dropdown's entry and panel,
   which stay), `nests` and `starts`. `mayHoldType` and `allowedPlace` in `-elements.js` say what goes where. `src/admin-station-template-menus.js` is the

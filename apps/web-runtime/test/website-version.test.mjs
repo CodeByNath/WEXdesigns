@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { websiteScript } from '../scripts/website-script.mjs';
 
 import { WEX_WEBSITE_BOX_TAGS, WexWebsitePartSchema, WexWebsiteReleaseSchema } from '@weerax/schemas';
 import { fixturesText } from '../scripts/generate-website-fixtures.mjs';
@@ -199,4 +200,7 @@ test('a Studio build has the website CSS exactly as generated, its fonts, and wh
   assert.match(fonts, /@font-face/);
   assert.doesNotMatch(fonts, /https?:/);
   assert.deepEqual(manifest.styles.filter((path) => website.styles.includes(path)), []);
+  // Its one script is the source as it stands, and no part of the Studio.
+  assert.deepEqual(await Promise.all(website.scripts.map((path) => readFile(new URL(path, output), 'utf8'))), [websiteScript()]);
+  assert.notEqual(website.scripts[0], manifest.entry);
 });

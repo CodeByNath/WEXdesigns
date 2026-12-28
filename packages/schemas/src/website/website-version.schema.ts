@@ -146,6 +146,8 @@ export const WexWebsiteReleaseSchema = z.object({
   foundations: z.array(z.string()).min(1),
   /** In the order they go into the page; the business's Foundation and the parts' values come after them. */
   styles: z.array(z.string().regex(/^assets\/[A-Za-z0-9._-]+\.css$/)).min(1),
+  /** Same-origin files, each loaded with `defer` (ADR 0057). A release before them has none. */
+  scripts: z.array(z.string().regex(/^assets\/[A-Za-z0-9._-]+\.js$/)).optional(),
   devices: z.object({ desktop: z.string(), tablet: z.string(), mobile: z.string() }).strict(),
 }).strict();
 

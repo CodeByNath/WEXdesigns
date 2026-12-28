@@ -45,6 +45,20 @@ const icons = [
   'tv', 'user', 'user-group', 'x',
 ].map((code) => choice(code, code.charAt(0).toUpperCase() + code.slice(1).replaceAll('-', ' '), undefined, code));
 
+const radii = [
+  choice('none', 'None'), choice('small', '4', '--wex-radius-small'),
+  choice('default-8', '8', '--wex-radius-default'), choice('large', '12', '--wex-radius-large'),
+];
+const shadows = [
+  choice('none', 'None'), choice('light', 'Light', '--wex-shadow-light'),
+  choice('medium', 'Medium', '--wex-shadow-default'), choice('dark', 'Dark', '--wex-shadow-dark'),
+];
+
+/** @param {string} id @param {string} name @param {string} [after] the switch it does nothing without */
+const scrollSwitch = (id, name, after) => ({ id, family: 'layout', name, label: `${name} on scroll`, control: 'switch', devices: 'all', base: 'off',
+  ...(after ? { needs: { id: after, code: 'on' } } : {}), choices: [choice('on', 'On'), choice('off', 'Off')] });
+const shrunk = { needs: { id: 'scroll-shrink', code: 'on' } };
+
 /** @param {string} token @param {string[]} sizes */
 const scale = (token, sizes) => sizes.map((size) => choice(size, size, `--wex-type-${token}-${size}`));
 
@@ -74,14 +88,8 @@ const properties = [
   { id: 'row-gap', family: 'spacing', name: 'Row gap', control: 'dropdown', devices: 'follow', choices: spaces },
   { id: 'background', family: 'colour', name: 'Background', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
   // The Foundation's middle radius and shadow are called Default, so they are told apart from nothing chosen.
-  { id: 'radius', family: 'geometry', name: 'Radius', control: 'buttons', devices: 'follow', choices: [
-    choice('none', 'None'), choice('small', '4', '--wex-radius-small'),
-    choice('default-8', '8', '--wex-radius-default'), choice('large', '12', '--wex-radius-large'),
-  ] },
-  { id: 'shadow', family: 'shadow', name: 'Shadow', control: 'dropdown', devices: 'follow', choices: [
-    choice('none', 'None'), choice('light', 'Light', '--wex-shadow-light'),
-    choice('medium', 'Medium', '--wex-shadow-default'), choice('dark', 'Dark', '--wex-shadow-dark'),
-  ] },
+  { id: 'radius', family: 'geometry', name: 'Radius', control: 'buttons', devices: 'follow', choices: radii },
+  { id: 'shadow', family: 'shadow', name: 'Shadow', control: 'dropdown', devices: 'follow', choices: shadows },
   { id: 'border', family: 'geometry', name: 'Width', label: 'Border width', control: 'buttons', devices: 'follow',
     choices: [choice('none', 'None'), choice('1', '1px', '--wex-border-width-default')] },
   { id: 'border-color', family: 'colour', name: 'Colour', label: 'Border colour', control: 'dropdown', devices: 'follow', addedColours: true,
@@ -120,8 +128,20 @@ const properties = [
   { id: 'icon-hover-color', family: 'colour', name: 'Colour', label: 'Icon colour on hover', control: 'dropdown', devices: 'follow', addedColours: true, hoverOf: 'icon-color', choices: colours },
   // How a Menu is shown on a device (ADR 0055): its entries beside one another, or behind the menu button. With nothing chosen, a row.
   { id: 'menu-as', family: 'layout', name: 'Shown as', label: 'Menu shown as', control: 'buttons', devices: 'follow', choices: [
-    choice('row', 'Row'), choice('button', 'Button'),
+    choice('row', 'Row'), choice('button', 'Button'), choice('both', 'Both'),
   ] },
+  { id: 'menu-icon', family: 'element', name: 'Icon', label: 'Menu button icon', control: 'buttons', devices: 'all',
+    choices: [choice('bars-3', 'Lines', undefined, 'bars-3'), choice('plus', 'Plus', undefined, 'plus')] },
+  // Where an entry stands while its Menu is shown as Both, or is in a Header that has shrunk. With nothing chosen, in the row.
+  { id: 'menu-place', family: 'layout', name: 'Place', label: 'Place in the menu', control: 'buttons', devices: 'follow',
+    choices: [choice('row', 'In the row'), choice('button', 'Behind plus')] },
+  // What a Header does while the page is scrolled (ADR 0057; Owner-approved, 28 December 2026), and how it looks once it has shrunk. Round
+  // is the pill, only here: it is no Foundation radius.
+  scrollSwitch('scroll-stay', 'Stay on screen'), scrollSwitch('scroll-shrink', 'Shrink', 'scroll-stay'),
+  scrollSwitch('scroll-bottom', 'Move to the bottom', 'scroll-stay'), scrollSwitch('scroll-hide', 'Hide at the footer', 'scroll-stay'),
+  { id: 'small-background', family: 'colour', name: 'Background', label: 'Background when shrunk', control: 'dropdown', devices: 'follow', addedColours: true, ...shrunk, choices: colours },
+  { id: 'small-radius', family: 'geometry', name: 'Radius', label: 'Radius when shrunk', control: 'buttons', devices: 'follow', ...shrunk, choices: [...radii.slice(1), choice('round', 'Round')] },
+  { id: 'small-shadow', family: 'shadow', name: 'Shadow', label: 'Shadow when shrunk', control: 'dropdown', devices: 'follow', ...shrunk, choices: shadows },
   // How the element sits among the others in the one around it (Owner-directed, 26 December 2026): the browser's own flexbox, so
   // no tokens. None takes away what a wider device has.
   { id: 'align-self', family: 'layout', name: 'Align self', control: 'buttons', devices: 'follow', choices: [
@@ -142,6 +162,9 @@ const shared = [
   { tab: 'advanced', title: 'Visibility', properties: ['visibility'] },
 ];
 
+/** What an element also has while a Menu holds it. */
+const entry = [{ tab: 'advanced', title: 'In the menu', on: 'menu-entry', properties: ['menu-place'] }, ...shared];
+
 /** What an element that holds others has for them and for itself: a Div's own, less its page tag and widths. */
 const holder = [
   { tab: 'settings', title: 'Items', properties: ['direction', 'justify', 'align', 'wrap', 'column-gap', 'row-gap'] },
@@ -155,24 +178,26 @@ const elements = [
   { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon', 'menu'], link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
     ...holder,
-    ...shared,
+    { tab: 'advanced', title: 'On scroll', on: 'header', properties: ['scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide'] },
+    { tab: 'advanced', title: 'When shrunk', on: 'header', properties: ['small-background', 'small-radius', 'small-shadow'] },
+    ...entry,
   ] },
   { type: 'text', name: 'Text', children: [], content: 'text', link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['type'] },
     { tab: 'settings', title: 'Typography', properties: ['size', 'weight', 'style', 'line-height', 'text-align'] },
     { tab: 'settings', title: 'Appearance', properties: ['text-color'] },
-    ...shared,
+    ...entry,
   ] },
   { type: 'image', name: 'Image', children: [], content: 'image', link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['image-width', 'image-height', 'shape', 'fit'] },
     { tab: 'settings', title: 'Appearance', properties: ['radius', 'shadow'] },
     { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
-    ...shared,
+    ...entry,
   ] },
   { type: 'icon', name: 'Icon', children: [], link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['icon', 'icon-align', 'icon-size', 'icon-rotate'] },
     { tab: 'settings', title: 'Appearance', properties: ['icon-color', 'icon-hover-color', 'background', 'padding', 'radius'] },
-    ...shared,
+    ...entry,
   ] },
   { type: 'menu', name: 'Menu', children: ['div', 'text', 'image', 'icon', 'dropdown'], nests: false,
     starts: { settings: {
@@ -181,11 +206,11 @@ const elements = [
     } },
     sections: [
       { tab: 'settings', title: 'Content', properties: ['menu-as', 'padding'] },
-      { tab: 'settings', title: 'Menu button', properties: ['icon-color'] },
+      { tab: 'settings', title: 'Menu button', properties: ['menu-icon', 'icon-color'] },
       ...holder,
       ...shared,
     ] },
-  { type: 'dropdown', name: 'Dropdown', children: [], parts: ['dropdown-entry', 'dropdown-panel'], sections: shared },
+  { type: 'dropdown', name: 'Dropdown', children: [], parts: ['dropdown-entry', 'dropdown-panel'], sections: entry },
   { type: 'dropdown-entry', name: 'Entry', children: ['text', 'image', 'icon'],
     starts: { settings: { desktop: { direction: 'row', align: 'center', 'column-gap': '4' } }, children: [
       { type: 'text', settings: { desktop: { type: 'navigation-small' } } },

@@ -63,6 +63,8 @@ export async function verifyReleaseDirectory(directory, expected = {}) {
     assert.equal(website.contract, 'wex-website@1');
     assert.ok(Array.isArray(website.styles) && website.styles.length > 0);
     for (const style of website.styles) assert.ok(safeRelativePath(style) && Object.hasOwn(manifest.files, style) && !manifest.styles.includes(style));
+    // Releases before ADR 0057 have no script for websites.
+    for (const script of website.scripts ?? []) assert.ok(safeRelativePath(script) && Object.hasOwn(manifest.files, script) && script !== manifest.entry);
   }
 
   for (const path of delivered) {

@@ -16,7 +16,7 @@ const SETTING = '--wex-admin-template-foundation-';
 export const TEMPLATE_ADDED_COLOURS = /** @type {const} */ ([
   ['background', '--wex-admin-template-added-background'], ['border-color', '--wex-admin-template-added-border'],
   ['text-color', '--wex-admin-template-added-text'], ['icon-color', '--wex-admin-template-added-icon'],
-  ['icon-hover-color', '--wex-admin-template-added-icon-hover'],
+  ['icon-hover-color', '--wex-admin-template-added-icon-hover'], ['small-background', '--wex-admin-template-added-small-background'],
 ]);
 
 /** @param {HTMLElement} shell @param {HTMLElement} main the body shell */
@@ -26,6 +26,7 @@ export function createTemplateColours(shell, main) {
     .map(({ id, name, value }) => ({ code: `${WEX_ADDED_COLOUR_PREFIX}${id}`, name, value, kept: store.isKept(swatchKey(id)) }));
   return {
     load: store.load,
+    profile: () => store.profile(),
     /** The added colours, as choices: only saved ones, so a saved template never names one a reload would lose. */
     choices: () => added().filter(({ kept }) => kept).map(({ code, name }) => ({ code, name })),
     /** Shows `editor`'s elements in the business's colours, for the values they have now; `surface` hands over the changed ones,

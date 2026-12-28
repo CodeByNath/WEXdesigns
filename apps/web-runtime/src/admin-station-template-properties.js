@@ -1,8 +1,8 @@
-import { registeredSections } from './admin-station-element-registration.js';
+import { registeredProperties, registeredSections } from './admin-station-element-registration.js';
 import { createChoiceButtons, createPropertyControl, createSizeField } from './admin-station-property-controls.js';
 import { createSection, namedRow, sectionDevices } from './admin-station-property-sections.js';
 import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
-import { templateElementType } from './admin-station-template-elements.js';
+import { isMainWrapper, templateElementType } from './admin-station-template-elements.js';
 import { endTyping, trackPropertyChange, trackTyping } from './admin-station-template-history.js';
 import { createLinkField, holdsLink } from './admin-station-template-link.js';
 import { createImageContent, holdsImage } from './admin-station-template-media.js';
@@ -45,6 +45,19 @@ function sizeRow(document, field, device, property) {
   return row;
 }
 
+/** Whether a property does anything, with what is chosen for the one it needs and for that one's own.
+ * @param {Element} field @param {Property} property @returns {boolean} */
+function isNeeded(field, { needs }) {
+  if (!needs) return true;
+  const other = registeredProperties(templateElementType(field)).find(({ id }) => id === needs.id);
+  return other !== undefined && field.getAttribute(settingAttribute(other, 'desktop')) === needs.code && isNeeded(field, other);
+}
+
+/** Whether a section has a meaning for this element. @param {Element} field @param {'header' | 'menu-entry' | undefined} on */
+const isMeant = (field, on) => !on || (on === 'header'
+  ? isMainWrapper(field) && field.parentElement?.getAttribute('data-template-kind') === 'header'
+  : field.parentElement?.getAttribute('data-template-element') === 'menu');
+
 /** A row, drawn again after each choice, and with it the others in `drawn` when the choice limits theirs. `state` gives the
  * control's value, what it follows and, where its choices are limited, those it has.
  * @param {Document} document @param {Element} field @param {Property} property @param {string} name @param {string} label
@@ -54,10 +67,11 @@ function propertyRow(document, field, property, name, label, attribute, state, d
   const { row, text } = namedRow(document, property, name);
   const draw = () => {
     const { value, follows, choices = property.choices } = state();
+    row.hidden = !isNeeded(field, property);
     row.toggleAttribute('data-template-follows', follows !== '');
     row.replaceChildren(text, createPropertyControl(document, withAdded({ ...property, choices }, added, value), { label, value, follows, onChoose: (code) => {
       trackPropertyChange(field, attribute, code);
-      if (property.choices.some(({ limits }) => limits)) drawn.forEach((each) => each());
+      if (property.choices.some(({ limits }) => limits) || registeredProperties(templateElementType(field)).some(({ needs }) => needs?.id === property.id)) drawn.forEach((each) => each());
       else draw();
       // The control is drawn again, so the focus goes on to the same place in it.
       const place = property.control === 'buttons' ? `[data-choice="${code ?? 'default'}"]` : 'button';
@@ -134,7 +148,7 @@ export function createTemplateProperties(document, field, devices, tab, added) {
   const link = tab === 'settings' && holdsLink(field) ? [createLinkField(document, field)] : [];
   /** @param {Property} property */
   const rows = (property) => propertyRows(document, field, devices.current(), property, added, drawn);
-  const sections = registeredSections(templateElementType(field), tab);
+  const sections = registeredSections(templateElementType(field), tab).filter(({ on }) => isMeant(field, on));
   if (!sections.length) {
     const note = document.createElement('p');
     note.className = 'wex-admin-template-properties__none wex-type-body-small-regular';
@@ -147,6 +161,12 @@ export function createTemplateProperties(document, field, devices, tab, added) {
       return hover ? hoverRows(document, property.label ?? property.name, rows(property), rows(hover)) : rows(property);
     });
     const all = index > 0 ? settings : content.length ? [...content, ...link, ...settings] : [...settings.slice(0, 1), ...link, ...settings.slice(1)];
-    return createSection(document, title, all, properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined);
+    const section = createSection(document, title, all, properties.some((property) => property.devices === 'follow') ? sectionDevices(document, title, devices) : undefined);
+    if (!properties.some(({ needs }) => needs)) return section;
+    // Drawn after its rows: one that has nothing to offer is left out.
+    const draw = () => { section.hidden = !properties.some((property) => isNeeded(field, property)); };
+    drawn.add(draw);
+    draw();
+    return section;
   });
 }

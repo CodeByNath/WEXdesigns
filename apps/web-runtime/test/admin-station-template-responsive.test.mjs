@@ -43,9 +43,9 @@ test('the shown device is what every div is drawn from, and nothing chosen is lo
   assert.deepEqual(shown('mobile'), ['8', 'large']);
 });
 
-test('every setting is per device but Element, Icon and Visibility', () => {
-  assert.equal(DEVICE_PROPERTIES.follow.length, 35);
-  assert.deepEqual(propertiesByDevice('all'), ['tag', 'icon']);
+test('every setting is per device but Element, Icon, the menu button\'s icon, what a Header does on scroll and Visibility', () => {
+  assert.equal(DEVICE_PROPERTIES.follow.length, 39);
+  assert.deepEqual(propertiesByDevice('all'), ['tag', 'icon', 'menu-icon', 'scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide']);
   assert.equal(attributeDevice(deviceAttribute('tablet', 'column-gap')), 'tablet');
   assert.equal(attributeDevice('data-template-tag'), null);
 });

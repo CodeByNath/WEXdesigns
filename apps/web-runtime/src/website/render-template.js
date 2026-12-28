@@ -44,8 +44,43 @@ function handedOver(property, value) {
   return [added[1].replace('--wex-admin-template-', '--wex-template-'), `var(--wex-business-${value})`];
 }
 
+/** Whether a choice for every device is made, and does something. @param {TemplateElement} element @param {{ id: string, code: string }} choice @returns {boolean} */
+function isOn(element, { id, code }) {
+  const needs = registeredProperties(element.type).find((property) => property.id === id)?.needs;
+  return element.settings.all?.[id] === code && (!needs || isOn(element, needs));
+}
+
+/** What a Main wrapper does while the page is scrolled. @param {TemplateElement} root */
+export const scrolls = (root) => ['scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide'].filter((id) => isOn(root, { id, code: 'on' }));
+
+/** @param {TemplateElement} menu @param {TemplateDevice} device @returns {string} */
+function shown(menu, device) {
+  const property = registeredProperties('menu').find(({ id }) => id === 'menu-as');
+  return (property && valueOn(menu, property, device)) ?? 'row';
+}
+
 /** An empty Text or Image has only the editor's stand-in, which is never content. @param {TemplateElement} element */
 const isEmpty = ({ type, content }) => (type === 'text' || type === 'image') && !content;
+
+/** Where the entries of a Menu shown as Both stand; a mark of theirs only there. */
+const ENTRY_PLACE = 'menu-place';
+
+/** How an element is drawn where its Menu is drawn twice: under which identity, and with which device's choices on each device.
+ * @typedef {{ id: (id: string) => string, from: (device: TemplateDevice) => TemplateDevice }} View */
+/** @type {View} */
+const AS_IT_IS = { id: (id) => id, from: (device) => device };
+
+/** @param {TemplateElement} element @returns {string[]} */
+const idsIn = ({ id, children }) => [id, ...children.flatMap(idsIn)];
+
+/** Another identity for each element, for its second copy: the same every time, and none that the template has. @param {TemplateElement[]} roots */
+function secondIdentities(roots) {
+  const letters = 'abcdefghijklmnopqrstuvwxyz234567';
+  const ids = new Set(roots.flatMap(idsIn));
+  const turned = (/** @type {number} */ by) => (/** @type {string} */ id) => `el-${[...id.slice(3)].map((letter) => letters[(letters.indexOf(letter) + by) % letters.length]).join('')}`;
+  for (let by = 1; by < letters.length; by += 1) if (![...ids].some((id) => ids.has(turned(by)(id)))) return turned(by);
+  throw new Error('No second identity is free.');
+}
 
 /** What a Menu's place in the bar is; the rest of its settings are how its entries stand, in a row or behind the button. */
 const MENU_PLACE = new Set(['align-self', 'flex-size', 'order', 'visibility']);
@@ -58,14 +93,17 @@ const node = (tag, attributes, children = []) => ({ tag, attributes, children })
 
 /**
  * The template as a page part. Throws for a template that is not valid, or has what is not registered.
- * @param {unknown} configuration @returns {Part}
+ * @param {unknown} configuration @param {{ standIns?: boolean }} [options] `standIns`: an empty Text or Image is there too, marked, for Preview;
+ *   a website has none. @returns {Part}
  */
-export function drawTemplate(configuration) {
+export function drawTemplate(configuration, { standIns = false } = {}) {
   const template = WexTemplateConfigurationSchema.parse(configuration);
   const unknown = unregisteredInTemplate(template, elementRegistration);
   if (unknown.length) throw new Error(`The template has what is not registered: ${unknown.join('; ')}`);
   /** @type {Map<TemplateDevice, Part['values']>} */
   const values = new Map(DEVICES.map((device) => [device, []]));
+  /** Made only where it is needed. @type {((id: string) => string) | null} */
+  let second = null;
 
   /** What opens something, twice: the button of a panel, and `details` for a browser that cannot place one (ADR 0055).
    * @param {string} panel @param {Record<string, string | true>} attributes @param {Node[]} inside @param {Record<string, string>} [named] */
@@ -74,11 +112,19 @@ export function drawTemplate(configuration) {
     node('details', { 'data-wex-opener': true }, [node('summary', { ...named, ...attributes }, inside)]),
   ];
 
+  const shrinks = new Set(template.roots.filter((root) => scrolls(root).includes('scroll-shrink')).flatMap(idsIn));
+  /** The entries of a Menu that is drawn twice. @type {Set<TemplateElement>} */
+  const isEntry = new Set();
+  /** @param {TemplateElement} menu */
+  const isSplit = (menu) => shrinks.has(menu.id) || DEVICES.some((device) => shown(menu, device) === 'both');
+
   /** @param {TemplateElement} element @param {boolean} linked whether an element around it has a link, or opens a panel
-   * @param {boolean} [phrase] whether it is in a button, which holds no boxes @returns {Node[]} */
-  const draw = (element, linked, phrase = false) => {
-    if (isEmpty(element)) return [];
-    const { id, type, content, link, settings, children } = element;
+   * @param {boolean} [phrase] whether it is in a button, which holds no boxes @param {View} [view] @returns {Node[]} */
+  const draw = (element, linked, phrase = false, view = AS_IT_IS) => {
+    if (isEmpty(element) && !standIns) return [];
+    if (element.type === 'menu' && view === AS_IT_IS && isSplit(element)) return drawTwice(element);
+    const { type, content, link, settings, children } = element;
+    const id = view.id(element.id);
     // A page cannot have one link in another, so the outer one counts.
     const href = linked || hasMenu(element) ? undefined : link;
     const tag = settings.all?.tag;
@@ -87,13 +133,16 @@ export function drawTemplate(configuration) {
     const attributes = template.roots.includes(element) ? { 'data-wex-template': template.id } : { 'data-wex-element': true, 'data-wex-type': type };
     attributes['data-wex-id'] = id;
     if (href !== undefined) attributes.href = href;
+    if (template.roots.includes(element)) for (const name of scrolls(element)) attributes[`data-wex-${name}`] = true;
     if (content) attributes['text' in content ? 'data-wex-text' : 'data-wex-image'] = true;
     for (const device of DEVICES) {
       /** @type {Record<string, string>} */
       const set = {};
       for (const property of registeredProperties(type)) {
-        if (property.devices === 'all') continue;
-        const value = valueOn(element, property, device);
+        if (property.devices === 'all' || (property.needs && !(template.roots.includes(element) && isOn(element, property.needs)))) continue;
+        if (property.id === ENTRY_PLACE && !(view !== AS_IT_IS && isEntry.has(element))) continue;
+        // Where it stands and whether it is there are as on the device itself.
+        const value = valueOn(element, property, property.devices === 'separate' || property.id === ENTRY_PLACE || (type === 'menu' && property.id === 'icon-color') ? device : view.from(device));
         if (value === null) continue;
         attributes[websiteAttribute(device, property.id)] = value;
         const handed = handedOver(property.id, value);
@@ -103,29 +152,78 @@ export function drawTemplate(configuration) {
     }
     const inside = content && 'text' in content ? [node('span', { 'data-wex-words': true }, [content.text])]
       : content ? [node('img', { 'data-wex-picture': true, src: content.image.src, alt: content.image.alt })]
+        : isEmpty(element) ? [node('span', { [type === 'text' ? 'data-wex-words' : 'data-wex-picture']: true, 'data-wex-stand-in': true })]
         : type === 'icon' ? [node('span', { 'data-wex-icon': true }, [systemIconNode(settings.all?.icon ?? 'star')])]
-          : children.flatMap((child) => draw(child, linked || href !== undefined || type === 'dropdown-entry', type === 'dropdown-entry'));
+          : children.flatMap((child) => draw(child, linked || href !== undefined || type === 'dropdown-entry', type === 'dropdown-entry', view));
     if (type === 'dropdown') {
       // Its entry opens its panel.
-      const panel = `wex-${children[1]?.id}`;
+      const panel = `wex-${view.id(children[1]?.id ?? '')}`;
       const [entry, held] = /** @type {Array<Exclude<Node, string>>} */ (inside);
       if (!entry || !held) return [];
       return [node(name, attributes, [...opener(panel, entry.attributes, entry.children), node('div', { popover: true, id: panel, ...held.attributes }, held.children)])];
     }
-    if (type === 'menu') {
+    if (type === 'menu' && view === AS_IT_IS) {
       const all = Object.entries(attributes);
       const placed = (/** @type {string} */ attribute) => DEVICES.some((device) => [...MENU_PLACE].some((property) => attribute === websiteAttribute(device, property)));
       const shownAs = (/** @type {string} */ attribute) => DEVICES.some((device) => attribute === websiteAttribute(device, 'menu-as'));
       const button = (/** @type {string} */ attribute) => DEVICES.some((device) => attribute === websiteAttribute(device, 'icon-color'));
-      const icon = node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': id, ...Object.fromEntries(all.filter(([each]) => button(each))) },
-        [node('span', { 'data-wex-icon': true }, [systemIconNode('bars-3')])]);
+      const icon = menuIcon(element, Object.fromEntries(all.filter(([each]) => button(each))));
       const panel = `wex-${id}`;
       return [node('nav', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-id': id, ...Object.fromEntries(all.filter(([each]) => placed(each) || shownAs(each))) }, [
-        ...opener(panel, { 'data-wex-menu-button': true }, [icon], { 'aria-label': 'Menu' }),
+        ...opener(panel, buttonMarks(element), [icon], { 'aria-label': 'Menu' }),
         node('div', { popover: true, id: panel, ...Object.fromEntries(all.filter(([each]) => !placed(each) && !button(each))) }, inside),
       ])];
     }
     return [node(name, attributes, inside)];
+  };
+
+  /** @param {TemplateElement} menu */
+  const iconOf = ({ settings }) => (settings.all?.['menu-icon'] === 'plus' ? 'plus' : 'bars-3');
+  /** The plus turns into a cross while its panel is open. @param {TemplateElement} menu @returns {Record<string, true>} */
+  const buttonMarks = (menu) => ({ 'data-wex-menu-button': true, ...(iconOf(menu) === 'plus' ? { 'data-wex-menu-plus': true } : {}) });
+  /** @param {TemplateElement} menu @param {Record<string, string | true>} colours */
+  const menuIcon = (menu, colours) => node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...colours },
+    [node('span', { 'data-wex-icon': true }, [systemIconNode(iconOf(menu))])]);
+
+  /** What is chosen for a Menu on each device, as marks. @param {TemplateElement} menu @param {(property: string) => boolean} held */
+  const marksOf = (menu, held) => Object.fromEntries(DEVICES.flatMap((device) => registeredProperties('menu').filter(({ id }) => held(id)).flatMap((property) => {
+    const value = valueOn(menu, property, device);
+    return value === null ? [] : [[websiteAttribute(device, property.id), value]];
+  })));
+
+  /**
+   * A Menu that has a row and a button at once, on a device or once its Header has shrunk (ADR 0057): drawn twice, as a Menu in a row and as one
+   * behind its button, each with all entries. The website CSS shows of each what is there. The row looks as on the nearest wider device where the Menu
+   * is only a row, and the panel as on the nearest narrower one where it is not, so that each has a look the business chose for it.
+   * @param {TemplateElement} menu @returns {Node[]}
+   */
+  const drawTwice = (menu) => {
+    menu.children.forEach((child) => isEntry.add(child));
+    const shownAs = (/** @type {TemplateDevice} */ device) => shown(menu, device);
+    /** @param {TemplateDevice} device */
+    const wider = (device) => DEVICES.slice(0, DEVICES.indexOf(device) + 1).reverse().find((each) => shownAs(each) === 'row');
+    /** @param {TemplateDevice} device */
+    const narrower = (device) => DEVICES.slice(DEVICES.indexOf(device) + 1).find((each) => shownAs(each) !== 'row');
+    second ??= secondIdentities(template.roots);
+    /** @type {View} */
+    const row = { id: second, from: (device) => wider(device) ?? device };
+    /** @type {View} */
+    const behind = { id: (id) => id, from: (device) => (shownAs(device) !== 'row' && (shownAs(device) === 'button' || wider(device)) ? device : narrower(device) ?? device) };
+    const place = marksOf(menu, (id) => MENU_PLACE.has(id));
+    /** One of the two without its place, its button and how it is shown, which are said beside it. @param {View} view @param {Record<string, string>} as */
+    const list = (view, as) => draw(menu, false, false, view).flatMap((drawn) => (typeof drawn === 'string' ? [] : [{ ...drawn, attributes: { ...Object.fromEntries(
+      Object.entries(drawn.attributes).filter(([name]) => !DEVICES.some((device) => ['menu-as', 'icon-color', ...MENU_PLACE].some((each) => name === websiteAttribute(device, each))))), ...as } }]));
+    const button = Object.fromEntries(DEVICES.map((device) => [websiteAttribute(device, 'menu-as'), 'button']));
+    const [panel] = list(behind, button);
+    if (!panel) return [];
+    const id = `wex-${menu.id}`;
+    return [node('nav', { 'data-wex-menus': true, ...marksOf(menu, (each) => each === 'menu-as') }, [
+      node('div', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-menu-behind': true, ...button, ...place }, [
+        ...opener(id, buttonMarks(menu), [menuIcon(menu, marksOf(menu, (each) => each === 'icon-color'))], { 'aria-label': 'Menu' }),
+        node('div', { popover: true, id, ...panel.attributes }, panel.children),
+      ]),
+      node('div', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-menu-row': true, ...place }, list(row, {})),
+    ])];
   };
 
   return { root: node('div', { 'data-wex-part': true }, template.roots.flatMap((root) => draw(root, false))), values: [...values.values()].flat() };

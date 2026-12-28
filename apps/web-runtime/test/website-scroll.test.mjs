@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+
+import { unregisteredInTemplate, WexWebsitePartSchema } from '@weerax/schemas';
+import { websiteScript } from '../scripts/website-script.mjs';
+import { elementRegistration, registeredSections } from '../src/admin-station-element-registration.js';
+import { needsPage } from '../src/admin-station-template-page.js';
+import { publishTemplate, WEBSITE_LACKS } from '../src/admin-station-website-parts.js';
+import { drawTemplate, renderTemplate } from '../src/website/render-template.js';
+import { scrollHeaders } from '../src/website/website-scroll.js';
+import { templateForWebsite } from '../src/website/website-version.js';
+import { headerTemplateTestSnapshot, menuTemplateTestSnapshot, scrollTemplateTestSnapshot } from '../studio-host/header-template-test-snapshot.js';
+
+const css = readFileSync(new URL('../src/website/wex-website.generated.css', import.meta.url), 'utf8');
+
+test('a Header\'s settings on scroll start off, each needs the one before it, and Round is only for the shrunk bar', () => {
+  const scroll = registeredSections('div', 'advanced').filter(({ on }) => on === 'header');
+  assert.deepEqual(scroll.map(({ title, properties }) => [title, ...properties.map(({ name }) => name)]), [
+    ['On scroll', 'Stay on screen', 'Shrink', 'Move to the bottom', 'Hide at the footer'], ['When shrunk', 'Background', 'Radius', 'Shadow'],
+  ]);
+  for (const { base, devices } of scroll[0].properties) assert.deepEqual([base, devices], ['off', 'all']);
+  assert.deepEqual(scroll[0].properties.map(({ needs }) => needs?.id), [undefined, 'scroll-stay', 'scroll-stay', 'scroll-stay']);
+  assert.ok(scroll[1].properties.every(({ needs, devices }) => needs.id === 'scroll-shrink' && devices === 'follow'));
+  assert.deepEqual(elementRegistration.properties.filter(({ choices }) => choices.some(({ code }) => code === 'round')).map(({ id }) => id), ['small-radius']);
+  for (const type of ['div', 'text', 'image', 'icon', 'dropdown']) assert.ok(registeredSections(type, 'advanced').some(({ on, title }) => on === 'menu-entry' && title === 'In the menu'), type);
+});
+
+test('the Menu of a Header that shrinks is written as a row and as a panel, each identity and panel once', async () => {
+  const template = scrollTemplateTestSnapshot();
+  assert.deepEqual(unregisteredInTemplate(template, elementRegistration), []);
+  const { part } = await templateForWebsite(template);
+  assert.equal(WexWebsitePartSchema.safeParse(part).success, true);
+  const { html, css: own } = renderTemplate(template);
+  assert.equal(renderTemplate(scrollTemplateTestSnapshot()).html, html);
+  assert.match(html, /<header data-wex-template="header" data-wex-id="[^"]+" data-wex-scroll-stay data-wex-scroll-shrink data-wex-scroll-bottom data-wex-scroll-hide /);
+  assert.match(html, /<nav data-wex-menus data-wex-tablet-menu-as="both" data-wex-mobile-menu-as="button">/);
+  const [behind, row] = html.split('data-wex-menu-row');
+  // Every entry is in both, so that each device shows its own.
+  for (const half of [behind, row]) for (const words of ['Courses', 'All courses', 'Contact']) assert.ok(half.includes(`>${words}<`), words);
+  // The row looks as on Desktop also on Tablet, and the panel as on Tablet also on Desktop.
+  assert.match(row, /data-wex-type="menu"[^>]*data-wex-tablet-direction="row"/);
+  assert.match(behind, /popover[^>]*data-wex-type="menu"[^>]*data-wex-desktop-direction="column"/);
+  assert.match(row, /data-wex-desktop-menu-place="button"/);
+  assert.match(behind, /data-wex-menu-plus/);
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(new Set(ids).size, 3);
+  assert.match(own, /--wex-template-added-small-background: var\(--wex-business-added-brand\)/);
+  assert.doesNotMatch(html, /<script|style=|on\w+="/);
+});
+
+test('what does nothing is not on the page: no scroll without Stay on screen, none outside a Main wrapper, and other Headers are as before', () => {
+  const off = scrollTemplateTestSnapshot();
+  delete off.roots[0].settings.all['scroll-stay'];
+  assert.doesNotMatch(renderTemplate(off).html, /data-wex-scroll-|-small-/);
+  const inside = menuTemplateTestSnapshot();
+  inside.roots[0].children.push({ id: 'el-innerdivaaaaaaaa', type: 'div', settings: { all: { 'scroll-stay': 'on' }, desktop: { 'menu-place': 'button' } }, children: [] });
+  assert.doesNotMatch(renderTemplate(inside).html, /data-wex-scroll-|menu-place|data-wex-menus/);
+  assert.deepEqual([headerTemplateTestSnapshot(), menuTemplateTestSnapshot(), scrollTemplateTestSnapshot()].map(needsPage), [false, false, true]);
+  // An empty Text is marked for Preview only.
+  assert.match(JSON.stringify(drawTemplate(headerTemplateTestSnapshot(), { standIns: true })), /data-wex-stand-in/);
+  assert.doesNotMatch(JSON.stringify(drawTemplate(headerTemplateTestSnapshot())), /data-wex-stand-in/);
+});
+
+test('a website that does not load the script is sent no such Header, and Publish says why', async () => {
+  const sent = [];
+  const adapter = (websiteDraws) => ({ website: async () => [], websiteDraws, publish: async (...all) => { sent.push(all); return { persisted: true, revision: 1 }; } });
+  await assert.rejects(publishTemplate(adapter(['menus']), scrollTemplateTestSnapshot()), { message: 'website-lacks-scroll' });
+  assert.equal(sent.length, 0);
+  assert.match(WEBSITE_LACKS['website-lacks-scroll'], /not published.*cannot show a Header that stays on screen yet/);
+  await publishTemplate(adapter(['menus', 'scroll']), scrollTemplateTestSnapshot());
+  assert.equal(sent.length, 1);
+});
+
+test('the script of a release is the source as one closed file, and the website CSS has every state it sets', () => {
+  const script = websiteScript();
+  assert.doesNotThrow(() => new vm.Script(script));
+  assert.doesNotMatch(script, /^\s*(?:import|export) |eval|innerHTML|fetch|localStorage|cookie/m);
+  for (const state of ['fixed', 'small', 'bottom', 'away']) assert.ok(css.includes(`[data-wex-${state}]`), state);
+  for (const [, half] of css.matchAll(/\[data-wex-small\]\[data-wex-tablet-small-(background|radius|shadow)/g)) assert.ok(half);
+  assert.match(css, /prefers-reduced-motion/);
+});
+
+/** A window with one Header of 88 and a footer, as far as the script asks. */
+function page({ does = ['stay', 'shrink', 'bottom', 'hide'], footerAt = 3000 } = {}) {
+  const marks = new Set([...does.map((name) => `data-wex-scroll-${name}`)]);
+  const listeners = {};
+  let focused = null;
+  const view = { innerWidth: 1200, innerHeight: 800, scrollY: 0, matchMedia: () => ({ matches: true }), getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    requestAnimationFrame: (run) => { run(); return 0; }, cancelAnimationFrame: () => {}, addEventListener: (name, run) => { listeners[name] = run; }, removeEventListener: (name) => { delete listeners[name]; } };
+  const rect = (top) => ({ top, bottom: top + 88, width: 1200, height: 88 });
+  const space = { style: {}, on: false, setAttribute() {}, remove() { space.on = false; }, getBoundingClientRect: () => rect(-view.scrollY) };
+  const bar = { offsetHeight: 88, hasAttribute: (name) => marks.has(name), toggleAttribute: (name, on) => { if (on) marks.add(name); else marks.delete(name); }, after: () => { space.on = true; },
+    closest: () => null, querySelector: () => focused, querySelectorAll: () => [], getBoundingClientRect: () => rect(marks.has('data-wex-fixed') ? 16 : -view.scrollY) };
+  const footer = { getBoundingClientRect: () => ({ top: footerAt - view.scrollY }) };
+  view.document = { createElement: () => space, querySelector: () => null, querySelectorAll: (selector) => (selector === 'footer' ? [footer] : [bar]) };
+  const stop = scrollHeaders(view);
+  const states = () => ['fixed', 'small', 'bottom', 'away'].filter((name) => marks.has(`data-wex-${name}`)).join(' ');
+  return { to: (y) => { view.scrollY = y; listeners.scroll(); return states(); }, focus: (on) => { focused = on; }, states, stop, space, listeners };
+}
+
+test('it shrinks after 8, moves to the bottom at 440 and back at 360, comes up when the footer is in view and hides where it meets it', () => {
+  const { to, focus, states, stop, space, listeners } = page();
+  assert.deepEqual([0, 8, 9, 440, 441, 400, 359, 441].map(to), ['', '', 'fixed small', 'fixed small', 'fixed small bottom', 'fixed small bottom', 'fixed small', 'fixed small bottom']);
+  // Its place on the page stays as high as it was.
+  assert.deepEqual([space.on, space.style.blockSize], [true, '88px']);
+  assert.deepEqual([2200, 2201, 2895, 2896, 2895].map(to), ['fixed small bottom', 'fixed small', 'fixed small', 'fixed small away', 'fixed small']);
+  focus({});
+  assert.equal(to(2950), 'fixed small');
+  stop();
+  assert.deepEqual([states(), space.on, Object.keys(listeners)], ['', false, []]);
+});
+
+test('each does only what is on: staying alone keeps the whole bar at the top, from where the page would take it away', () => {
+  const { to } = page({ does: ['stay'] });
+  assert.deepEqual([0, 1, 600, 2950, 0].map(to), ['', 'fixed', 'fixed', 'fixed', '']);
+});

@@ -8,7 +8,7 @@ import { imageValue, showTemplateMedia, storableImage, TEMPLATE_IMAGE, templateI
 const read = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
 const css = read('admin-station-template-media.css');
 const shared = read('admin-station-template-properties.css');
-const sections = (type) => [...registeredSections(type, 'settings'), ...registeredSections(type, 'advanced')].map(({ title, properties }) => [title, ...properties.map(({ name }) => name)]);
+const sections = (type) => [...registeredSections(type, 'settings'), ...registeredSections(type, 'advanced')].filter(({ on }) => !on).map(({ title, properties }) => [title, ...properties.map(({ name }) => name)]);
 
 function node(values = {}) {
   const held = new Map(Object.entries(values));
@@ -24,7 +24,7 @@ test('Image and Icon have their settings, each choice with a rule of its own', (
   assert.deepEqual(sections('image'), [['Content', 'Width', 'Height', 'Shape', 'Fit'], ['Appearance', 'Radius', 'Shadow'], ['Border', 'Width', 'Colour'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
   assert.deepEqual(sections('icon'), [['Content', 'Choose icon', 'Align', 'Size', 'Rotate'], ['Appearance', 'Colour', 'Colour', 'Background', 'Padding', 'Radius'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
   assert.equal(registeredElement('image').content, 'image');
-  for (const { id, choices } of ['image', 'icon'].flatMap(registeredProperties).filter(({ devices }) => devices === 'follow')) {
+  for (const { id, choices } of ['image', 'icon'].flatMap(registeredProperties).filter(({ id, devices }) => devices === 'follow' && id !== 'menu-place')) {
     for (const { code, token } of choices) {
       const rule = (css + shared).split('\n').find((line) => line.includes(`[data-template-${id}="${code}"]`));
       assert.ok(rule, `${id} ${code}`);

@@ -92,6 +92,7 @@ export function createTemplateBar(document, devices, leave) {
   });
   document.addEventListener('click', (event) => { if (!(event.target instanceof Node) || !root.contains(event.target)) closeMenu(); });
 
+  /** @type {(on: boolean) => void} */ let previewed = () => {};
   /** Shows the page alone (admin-station-template-preview.css), or the Editor again. @param {boolean} on */
   const setPreview = (on) => {
     element.toggleAttribute('data-template-previewing', on);
@@ -99,6 +100,7 @@ export function createTemplateBar(document, devices, leave) {
     edit.hidden = !on;
     preview.hidden = on;
     previewTemplateMenus(document, on);
+    previewed(on);
   };
   const leavePreview = () => { setPreview(false); eye.focus(); };
   for (const each of [eye, preview]) each.addEventListener('click', () => { closeMenu(); setPreview(true); edit.focus(); });
@@ -145,6 +147,7 @@ export function createTemplateBar(document, devices, leave) {
     element, refresh, setPreview,
     /** The open template's name is for screen readers only: the Editor's heading shows it. With none the bar is hidden. @param {string | null} template */
     show: (template) => { element.hidden = template === null; element.setAttribute('aria-label', `${template ?? 'Template'} actions`); },
+    /** @param {(on: boolean) => void} run */ onPreview: (run) => { previewed = run; },
     /** @param {() => void} run */ onUndo: (run) => { undoStep = run; },
     /** @param {(action: 'save' | 'publish') => void} run */ onPersist: (run) => { persist = run; },
     /** @param {() => void} run */ onDiscard: (run) => { discard = run; },

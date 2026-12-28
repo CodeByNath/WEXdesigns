@@ -24,7 +24,7 @@ const DEFAULT = Object.freeze({ code: 'default', name: 'Default' });
  * @returns {HTMLElement}
  */
 export function createPropertyControl(document, { control, choices, base }, { label, value, follows = '', onChoose }) {
-  if (control === 'switch') return createSwitch(document, label, choices, value, onChoose);
+  if (control === 'switch') return createSwitch(document, label, choices, value, onChoose, base);
   const all = [DEFAULT, ...choices];
   const chosen = value ?? DEFAULT.code;
   /** @param {string} code */
@@ -35,10 +35,11 @@ export function createPropertyControl(document, { control, choices, base }, { la
     : createSmallSelect(document, label, all, chosen, choose, follows);
 }
 
-/** Two choices: the first is on, and is what it has with nothing chosen. @param {Document} document @param {string} label
- * @param {ReadonlyArray<Choice>} choices @param {string | null} value @param {(code: string | null) => void} onChoose */
-function createSwitch(document, label, [on, off], value, onChoose) {
-  const isOn = value === null || value === on?.code;
+/** Two choices: the first is on, and is what it has with nothing chosen, unless `base` is the other. @param {Document} document @param {string} label
+ * @param {ReadonlyArray<Choice>} choices @param {string | null} value @param {(code: string | null) => void} onChoose
+ * @param {string} [base] */
+function createSwitch(document, label, [on, off], value, onChoose, base = on?.code) {
+  const isOn = (value ?? base) === on?.code;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'wex-admin-field-status';
@@ -53,7 +54,10 @@ function createSwitch(document, label, [on, off], value, onChoose) {
   knob.className = 'wex-admin-field-status__knob';
   knob.setAttribute('aria-hidden', 'true');
   button.append(word, knob);
-  button.addEventListener('click', () => onChoose(isOn ? off?.code ?? null : null));
+  button.addEventListener('click', () => {
+    const next = (isOn ? off : on)?.code ?? null;
+    onChoose(next === base ? null : next);
+  });
   return button;
 }
 

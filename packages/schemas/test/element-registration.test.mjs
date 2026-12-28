@@ -65,3 +65,14 @@ test('a Foundation target names registered properties, and its fixed choices are
     { ...target, fixed: { padding: '8' } }, { ...target, fixed: { other: '9' } }, { ...target, value: '8px' }]) assert.equal(having(wrong), false, JSON.stringify(wrong));
   assert.equal(having(target, target), false);
 });
+
+test('a property may need a choice of another its element has, and a section may be for one place only', () => {
+  const stay = { ...padding, id: 'stay', family: 'layout', control: 'switch', devices: 'all', base: 'off', choices: [{ code: 'on', name: 'On' }, { code: 'off', name: 'Off' }] };
+  const needing = (needs) => ({ ...padding, needs });
+  const holding = (properties, on) => ({ ...div, sections: [{ ...div.sections[0], properties, ...(on ? { on } : {}) }] });
+  assert.equal(accepts([stay, needing({ id: 'stay', code: 'on' })], [holding(['stay', 'padding'], 'header')]), true);
+  assert.equal(accepts([stay, needing({ id: 'stay', code: 'on' })], [holding(['padding'])]), false);
+  assert.equal(accepts([stay, needing({ id: 'stay', code: 'maybe' })], [holding(['stay', 'padding'])]), false);
+  assert.equal(accepts([needing({ id: 'padding', code: '8' })], [div]), false);
+  assert.equal(accepts([padding], [holding(['padding'], 'footer')]), false);
+});

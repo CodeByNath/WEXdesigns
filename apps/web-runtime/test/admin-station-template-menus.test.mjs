@@ -4,8 +4,9 @@ import test from 'node:test';
 
 import { elementRegistration } from '../src/admin-station-element-registration.js';
 import { applyTemplate, createTemplateStore, readTemplate } from '../src/admin-station-template-configuration.js';
-import { addTemplateElement, allowedPlace, canLeaveTemplate, canSwapTemplateElements, createTemplateWrapper, duplicateTemplateElement, insertTemplateElements, mayHoldType, moveTemplateElement, templateElementsIn, templateElementType, templatePlaceOf } from '../src/admin-station-template-elements.js';
+import { addTemplateElement, allowedPlace, canLeaveTemplate, canSwapTemplateElements, createTemplateWrapper, duplicateTemplateElement, insertTemplateElements, mayHoldType, moveTemplateElement, TEMPLATE_COPY, templateElementsIn, templateElementType, templatePlaceOf } from '../src/admin-station-template-elements.js';
 import { layerLanding } from '../src/admin-station-template-layer-drag.js';
+import { WEBSITE_LACKS } from '../src/admin-station-website-parts.js';
 import { renderTemplate } from '../src/website/render-template.js';
 import { templateForWebsite } from '../src/website/website-version.js';
 import { unregisteredInTemplate, WexWebsitePartSchema } from '@weerax/schemas';
@@ -101,7 +102,7 @@ test('a website that cannot show menus is sent none: the template is saved, not 
   const held = new Map();
   const storage = { getItem: (key) => held.get(key) ?? null, setItem: (key, value) => { held.set(key, value); } };
   const { websiteDraws, ...older } = createTestTemplateAdapter(storage, { website: true });
-  assert.deepEqual(websiteDraws, ['menus']);
+  assert.deepEqual(websiteDraws, ['menus', 'scroll']);
   const { editor } = open();
   const store = createTemplateStore(editor, older);
   await store.load();
@@ -111,7 +112,8 @@ test('a website that cannot show menus is sent none: the template is saved, not 
   assert.equal(held.has('wex-fixture-template-header-published'), false);
   older.websiteDraws = websiteDraws;
   assert.equal((await store.persist('publish')).ok, true);
-  assert.match(read('admin-station-template-form-editor.js'), /result\.error === WEBSITE_LACKS_MENUS[\s\S]{0,200}This website cannot show menus yet/);
+  assert.match(read('admin-station-template-form-editor.js'), /WEBSITE_LACKS\[result\.error\]/);
+  assert.match(WEBSITE_LACKS['website-lacks-menus'], /This website cannot show menus yet/);
 });
 
 test('selecting opens while editing, never in Preview, and that is no part of a website', () => {
@@ -120,4 +122,17 @@ test('selecting opens while editing, never in Preview, and that is no part of a 
   assert.doesNotMatch(read('website/wex-website.generated.css'), /form-builder|template-open|menu-button\]? \{ background: transparent/);
   // Every device has its own rules for a Menu behind its button.
   for (const device of ['desktop', 'tablet', 'mobile']) assert.ok(read('website/wex-website.generated.css').includes(`[data-wex-menu][data-wex-${device}-menu-as="button"] > button { display: block; }`), device);
+});
+
+test('the row drawn beside the button of a Menu shown as Both is no element: not in Layers, and never stored', () => {
+  const { editor, root } = open();
+  const menu = addTemplateElement(root, 'menu', 'Menu');
+  addTemplateElement(menu, 'text', 'Text');
+  const before = JSON.stringify(readTemplate(editor));
+  const copy = menu.cloneNode(true);
+  copy.setAttribute(TEMPLATE_COPY, '');
+  root.insertBefore(copy, menu);
+  assert.deepEqual(templateElementsIn(root), [menu]);
+  assert.equal(JSON.stringify(readTemplate(editor)), before);
+  assert.match(read('admin-station-template-menus.js'), /for \(const name of \['data-field-name'[^\n]*removeAttribute\(name\);\s*copy\.setAttribute\(TEMPLATE_COPY, ''\);/);
 });

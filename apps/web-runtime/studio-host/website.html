@@ -2,7 +2,7 @@
 <html lang="en" data-wex-theme="light">
   <head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>WEX website fixture</title>
-    <style>body { margin: 0; }</style>
+    <style>body { margin: 0; } body > main { block-size: 300vh; } body > footer { block-size: 100vh; background: gray; }</style>
   </head>
   <body>
     <script type="module">
@@ -15,6 +15,7 @@
       import { businessColoursTestSnapshot, headerTemplateTestSnapshot } from './header-template-test-snapshot.js';
       import { publishedTestPart } from './template-test-adapter.js';
       import { drawBusinessFoundation, drawTemplate } from '../src/website/render-template.js';
+      import { scrollHeaders } from '../src/website/website-scroll.js';
       import { writeWebsiteFoundation, writeWebsitePart } from '../src/website/write-website.js';
       const asked = new URLSearchParams(location.search);
       const example = asked.has('example');
@@ -26,6 +27,9 @@
         sheet.replaceSync((foundation ? writeWebsiteFoundation(foundation) : '') + css);
         document.adoptedStyleSheets = [sheet];
         document.body.insertAdjacentHTML('afterbegin', html);
+        // ?scroll gives it a page to scroll, with a footer.
+        if (asked.has('scroll')) document.body.insertAdjacentHTML('beforeend', '<main></main><footer></footer>');
+        scrollHeaders(window);
       } else document.body.textContent = 'Nothing is published yet.';
     </script>
   </body>

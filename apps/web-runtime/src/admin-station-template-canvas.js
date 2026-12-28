@@ -69,7 +69,7 @@ export const tabPlace = (element, tab, inRow) => {
 
 /**
  * @param {Document} document @param {HTMLElement} main the body shell, which scrolls
- * @param {{ selected: () => Element | null, choose: (field: Element, settings: boolean) => void }} editor `choose` selects
+ * @param {{ selected: () => Element | null, device: () => import('./admin-station-template-responsive.js').TemplateDevice, choose: (field: Element, settings: boolean) => void }} editor `choose` selects
  *   `field` and draws the Editor again; with `settings` it shows the field's settings, else the Layers.
  */
 export function createTemplateCanvas(document, main, editor) {
@@ -215,7 +215,7 @@ export function createTemplateCanvas(document, main, editor) {
   const refresh = () => {
     const field = editor.selected();
     const form = field?.closest('[data-admin-template-editor]') ?? null;
-    showTemplateMenuButtons(form);
+    showTemplateMenuButtons(form, editor.device());
     const wrappers = templateWrappersIn(form);
     chosen.field = field && wrappers.length ? field : null;
     wrappers.forEach((wrapper) => setLevels(wrapper, 1));

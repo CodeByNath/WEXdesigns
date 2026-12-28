@@ -3,7 +3,7 @@ import { createTemplateLayers, fitLayerRows } from './admin-station-template-lay
 import { ADMIN_FIELD_HISTORY_EVENT } from './admin-station-field-history.js';
 import { createSystemIcon } from './admin-station-system-icons.js';
 import { ADMIN_TEMPLATE_PERSIST_FAILED_EVENT, ADMIN_TEMPLATE_PUBLISH_EVENT, ADMIN_TEMPLATE_SAVE_EVENT, createTemplateBar } from './admin-station-template-bar.js';
-import { templateStoreFor } from './admin-station-template-configuration.js';
+import { readTemplate, templateStoreFor } from './admin-station-template-configuration.js';
 import { createTemplateConditionsPanel } from './admin-station-template-conditions-panel.js';
 import { createTemplateCanvas } from './admin-station-template-canvas.js';
 import { createTemplateLayerPicker } from './admin-station-template-layer-picker.js';
@@ -16,9 +16,10 @@ import { createTemplateWrapper, duplicateTemplateElement, insertTemplateElements
 import { elementsFrom, sectionsFrom } from './admin-station-template-library.js';
 import { createTemplateNotice } from './admin-station-template-notice.js';
 import { createTemplateOutside } from './admin-station-template-outside.js';
+import { createTemplatePage } from './admin-station-template-page.js';
 import { createTemplatePagePicker } from './admin-station-template-page-picker.js';
 import { createTemplateForm, createTemplateShelf } from './admin-station-template-shelf.js';
-import { WEBSITE_LACKS_MENUS } from './admin-station-website-parts.js';
+import { WEBSITE_LACKS } from './admin-station-website-parts.js';
 import { endTyping, latestPropertyChange, noteLayoutChange, undoTemplateChange } from './admin-station-template-history.js';
 
 /**
@@ -315,7 +316,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     canvas.refresh();
   });
   // They may arrive after a template is opened.
-  void colours.load().then(() => { showDevice(); drawSettings(); });
+  void colours.load().then(() => { showDevice(); drawSettings(); canvas.refresh(); });
   /** The Editor names the selected field and draws its Layers; with none it is empty. */
   const draw = () => {
     unit.toggleAttribute('data-editor-active', selected !== null);
@@ -447,6 +448,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
   };
   const canvas = createTemplateCanvas(document, main, {
     selected: () => selected,
+    device: devices.current,
     // Working on the canvas (adding, moving, removing) shows Layers; only a click on an element itself jumps to its
     // settings, the Editor tab (Owner-directed).
     choose: (field, settings) => {
@@ -498,6 +500,8 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
     undoTemplateChange(editor);
     if (device && device !== devices.current()) devices.choose(device);
   }));
+  const page = createTemplatePage(document, main);
+  bar.onPreview((on) => { const open = on && form(); if (open) page.show(readTemplate(open), colours.profile()); else page.hide(); });
   bar.onDiscard(() => goBack((editor) => templateStoreFor(editor)?.discard()));
   const openId = () => form()?.getAttribute('data-template-id') ?? '';
   const hasConditions = () => site.conditions.has(form()?.getAttribute('data-template-kind') ?? '');
@@ -521,8 +525,9 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
       ? [action === 'save' ? ADMIN_TEMPLATE_SAVE_EVENT : ADMIN_TEMPLATE_PUBLISH_EVENT, { template: result.template, receipt: result.receipt }]
       : [ADMIN_TEMPLATE_PERSIST_FAILED_EVENT, { action, error: result.error }];
     bar.element.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
-    if (!result.ok && result.error === WEBSITE_LACKS_MENUS) {
-      notice = 'Saved, but not published. This website cannot show menus yet. It has to be updated first.';
+    const lacks = result.ok ? undefined : WEBSITE_LACKS[result.error];
+    if (lacks) {
+      notice = lacks;
       showTab('layers');
       draw();
     }
