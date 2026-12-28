@@ -1,6 +1,6 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; released: pointer 527
+Status: WAITING — the Owner's Footer design; released: pointer 528
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
@@ -30,6 +30,12 @@ The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging St
 - **Logo place is empty:** no picture is chosen, and the placeholder is not drawn on the website.
 - **Home, the post, search and 404** still have no Header slot. Display Conditions stay Include, Entire site.
 - Not run: Safari, Firefox, a real phone.
+
+## Release 528, 29 December 2026
+
+The Owner's word: "Release now". `main` `404689a3` to `81b931c7`, release `wex-studio-v1-41203b0ece49d7bc1cf4e0cd89f737944f09633d`, pointer 528: the oval shrunk bar, Book Now as one button, pictures behind the plus, More as an arrow and the bubble. Deploy run 778 succeeded, verify-live passed, scuba's four SVG files answer 200. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
+
+**After it, not released:** `50826ff6`, the bubble bursts like water (Owner: "This little water splash maybe"). Seen in the local Studio.
 
 ## Release 527 and the display test on staging, 28 December 2026
 
