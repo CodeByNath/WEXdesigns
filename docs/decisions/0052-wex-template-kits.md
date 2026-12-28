@@ -125,6 +125,15 @@ This is the locked product sequence, not a claim that the later capabilities are
 
 Steps 1–4 need no dynamic record binding; agree step 5's contract with QSD while 2–4 are built. Templates are sent one by one first; the whole kit is assembled last. Footer work must not wait for QSD Header delivery. QSD Services and their existing form, storage and lifecycle remain unchanged.
 
+**Noted for step 7 (Owner, 28 December 2026): editing on the live page.** The order above is unchanged and nothing of this is built. While a WEX admin, not a
+WordPress one, is signed in, the template editor's top bar stays on every page of the live website: the page can be seen on Desktop, Tablet and Mobile, and a
+button in Publish's place opens the Editor's panel there, so a page is edited without going to the Studio and back. To settle when step 7 is planned:
+
+- how the host proves who is a WEX admin, and that a visitor gets no bar and none of its code;
+- saying that a Header, a Footer or another shared template changes every page that shows it;
+- how a live page is shown at another device's width;
+- explicit Publish stays the only way to the public website.
+
 ## Permanent product and integration safeguards (Owner approved, 28 December 2026)
 
 - WEX is one independent horizontal product: page builder, templates, components, Foundation, forms, custom post type/field definitions, generic storage and website runtime. Start with QSD, then any WordPress business, with other hosts possible later. WEX never depends on QSD; QSD owns scuba-domain identity, persistence, relationships, lifecycle, permissions and business rules. Generic WEX runtime code currently in QSD must remain separable through explicit host adapters; no premature extraction or second domain system.
