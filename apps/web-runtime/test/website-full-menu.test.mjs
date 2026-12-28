@@ -150,3 +150,37 @@ test('on a wide one all are open and stay in their order, and a tab goes to its 
   tabs[1].on.click();
   assert.deepEqual([order(), chosen(), groups[1].wentTo], ['One+ Two+ Three+', 1, true]);
 });
+
+test('the first group is lit until the pointer moves, then the one it is on, and none once it leaves', () => {
+  const { full, holder, groups, tabs, stop } = menu(false);
+  const lit = () => groups.filter((group) => group.hasAttribute('data-wex-full-lit')).map(({ name }) => name).join();
+  const at = (group, movementX = 0) => ({ movementX, movementY: 0, target: { closest: () => group } });
+  assert.equal(lit(), 'One');
+  // It came up under a pointer at rest.
+  holder.on.pointerover(at(groups[1]));
+  assert.equal(lit(), 'One');
+  // A tab takes the light along.
+  tabs[2].on.click();
+  assert.equal(lit(), 'Three');
+  holder.on.pointermove(at(groups[1], 3));
+  assert.equal(lit(), 'Two');
+  // Scrolling brings another group to the pointer.
+  holder.on.pointerover(at(groups[0]));
+  assert.equal(lit(), 'One');
+  // The keyboard's group is never a dim one.
+  holder.on.focusin(at(groups[2]));
+  assert.equal(lit(), 'Three');
+  holder.on.pointerleave();
+  assert.equal(lit(), '');
+  holder.on.focusin(at(groups[1]));
+  tabs[1].on.click();
+  assert.equal(lit(), '');
+  full.on.toggle({ newState: 'open' });
+  assert.equal(lit(), 'One');
+  stop();
+  assert.deepEqual([lit(), Object.keys(holder.on)], ['', []]);
+});
+
+test('only a mouse dims the groups that are not lit', () => {
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\n {2}\[data-wex-full-groups\]:has\(> \[data-wex-full-lit\]\) > \[data-wex-full-group\]:not\(\[data-wex-full-lit\]\) \{ opacity: 0\.4; \}/);
+});

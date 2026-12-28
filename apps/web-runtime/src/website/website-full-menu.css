@@ -19,6 +19,12 @@
 [data-wex-full-close] > button { display: block; margin-inline-end: calc(-1 * var(--wex-space-8)); padding: var(--wex-space-8); }
 [data-wex-full-group] { background: transparent; border-block-end: var(--wex-border-width-default) solid var(--wex-template-full-line); }
 [data-wex-full-group]:last-child { border-block-end: 0; }
+@media (hover: hover) and (pointer: fine) {
+  [data-wex-full-groups]:has(> [data-wex-full-lit]) > [data-wex-full-group]:not([data-wex-full-lit]) { opacity: 0.4; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-wex-full-group] { transition: opacity 300ms; }
+}
 [data-wex-full-head] { display: flex; align-items: center; justify-content: space-between; padding-block: var(--wex-space-16); }
 [data-wex-full-group][open] > [data-wex-full-head] > [data-wex-type="icon"] { rotate: 180deg; }
 [data-wex-full-links] { display: grid; justify-items: start; gap: var(--wex-space-16); padding-block-end: var(--wex-space-16); }

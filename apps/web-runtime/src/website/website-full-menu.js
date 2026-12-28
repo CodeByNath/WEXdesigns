@@ -24,6 +24,10 @@ function readyFullMenu(view, full) {
   if (!menus || !bar || !holder || !cross || !full.showPopover) return () => {};
   /** Until when scrolling is a tab's. */
   let settled = 0;
+  /** Whether the pointer has moved since it opened: one that only rests where the menu came up lights nothing. */
+  let moved = false;
+  /** Whether the pointer is on the groups. */
+  let over = false;
 
   const button = () => { const made = document.createElement('button'); made.type = 'button'; return made; };
   /** @param {Element} group */
@@ -42,11 +46,17 @@ function readyFullMenu(view, full) {
     return tab;
   });
 
+  /** One group is lit and the website CSS dims the others, for a mouse only; with none lit, none is dim. @param {Element | null | undefined} group */
+  const light = (group) => { for (const each of groups) if (each === group) each.setAttribute('data-wex-full-lit', ''); else each.removeAttribute('data-wex-full-lit'); };
+  /** The light goes along with what is read or has the keyboard, but never comes back by itself. @param {Element | null | undefined} group */
+  const follow = (group) => { if (group && groups.some((each) => each.hasAttribute('data-wex-full-lit'))) light(group); };
+
   /** @param {Element} group @param {ScrollBehavior} [behavior] */
   const mark = (group, behavior = how()) => {
     const chosen = tabs[groups.indexOf(/** @type {HTMLDetailsElement} */ (group))];
     for (const tab of tabs) if (tab === chosen) tab.setAttribute('aria-current', 'true'); else tab.removeAttribute('aria-current');
     if (chosen) bar.scrollTo({ left: chosen.offsetLeft - (bar.clientWidth - chosen.offsetWidth) / 2, behavior });
+    if (!over) follow(group);
   };
 
   /** A tab: its group is shown, wherever it was. @param {HTMLDetailsElement} group */
@@ -72,6 +82,8 @@ function readyFullMenu(view, full) {
     const [first] = shown();
     for (const group of groups) group.open = !moves() || group === first;
     full.scrollTo({ top: 0 });
+    [moved, over] = [false, false];
+    light(first);
     if (first) mark(first, 'auto');
     close.focus();
   };
@@ -97,6 +109,19 @@ function readyFullMenu(view, full) {
   });
 
   /** @param {Event} event */
+  const groupAt = (event) => /** @type {Element} */ (event.target).closest('[data-wex-full-group]');
+  /** The pointer on a group, also when scrolling brought the group to it. @param {Event} event */
+  const pointed = (event) => {
+    const { movementX, movementY } = /** @type {PointerEvent} */ (event);
+    moved ||= Boolean(movementX || movementY);
+    const group = groupAt(event);
+    if (moved && group) { over = true; light(group); }
+  };
+  const left = () => { over = false; if (moved) light(null); };
+  /** @param {Event} event */
+  const focused = (event) => follow(groupAt(event));
+
+  /** @param {Event} event */
   const toggled = (event) => { if (/** @type {ToggleEvent} */ (event).newState === 'open') begin(); };
   /** The keyboard stays in it while it covers the page. @param {KeyboardEvent} event */
   const kept = (event) => {
@@ -115,12 +140,21 @@ function readyFullMenu(view, full) {
   full.addEventListener('toggle', toggled);
   full.addEventListener('keydown', kept);
   full.addEventListener('scroll', read, { passive: true });
+  holder.addEventListener('pointermove', pointed);
+  holder.addEventListener('pointerover', pointed);
+  holder.addEventListener('pointerleave', left);
+  holder.addEventListener('focusin', focused);
   menus.setAttribute('data-wex-full-ready', '');
   return () => {
     menus.removeAttribute('data-wex-full-ready');
     full.removeEventListener('toggle', toggled);
     full.removeEventListener('keydown', kept);
     full.removeEventListener('scroll', read);
+    holder.removeEventListener('pointermove', pointed);
+    holder.removeEventListener('pointerover', pointed);
+    holder.removeEventListener('pointerleave', left);
+    holder.removeEventListener('focusin', focused);
+    light(null);
     cross.append(...close.childNodes);
     close.remove();
     tabs.forEach((tab) => tab.remove());

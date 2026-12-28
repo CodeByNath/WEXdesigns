@@ -37,6 +37,9 @@ Tabs are along the top with a cross beside them, and the groups are below. Each 
 | Pressing a heading | It opens or folds where it is; several may be open | The same |
 | Scrolling | Tabs and cross stay. The highlighted tab is the group being read. The order stays | The same |
 
+**With a mouse one group is lit and the others are at 40%** (Owner, 28 December 2026, as on the Quack'R'Duck menu): the first when it opens, then the one under the pointer; off the list all are full again. A tab and the keyboard
+take the light along. Never on a touch screen. The change takes 0.3 seconds, or none where less motion is asked for.
+
 ## On the website
 
 - **In the same script.** The release's one script now also has [website-full-menu.js](../../apps/web-runtime/src/website/website-full-menu.js). A host has nothing more to load, mark or say: `'scroll'` in `websiteDraws` means that the
