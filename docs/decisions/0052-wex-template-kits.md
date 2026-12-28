@@ -2,10 +2,7 @@
 
 ## Status
 
-Proposed — 27 December 2026. One part is Owner-directed and built: templates are made in the WEX Studio first and kept in WEX, as the
-first kit for scuba, and QSD receives them with a Studio release (rules 3 to 6, and How it is sent). The rest is not built and waits for the Owner. It would extend
-[ADR 0047](0047-wex-template-configuration.md), [ADR 0049](0049-wex-reusable-compositions.md) and
-[ADR 0051](0051-wex-website-delivery.md); all three stay as they are until the Owner accepts it.
+Owner-approved product direction and safeguards — 28 December 2026. The approved order below supersedes the 27 December sequence; ADRs 0047, 0049 and 0051 remain authoritative for their technical contracts. The master-template delivery and version protection are built; later kit, data, installation and commercial details remain unimplemented and require their bounded contracts. Approval of the direction does not approve undecided implementation details.
 
 ## In short
 
@@ -73,7 +70,7 @@ This is the most important choice in the plan, as it decides where a business's 
 
 ## How it is sent
 
-Built 27 December 2026. In the WEX Studio, **Save** keeps work in WEX and **Publish** marks it ready to send. A Studio release puts what is published
+Initial delivery, built 27 December 2026 (historical; ADR 0054 subsequently added kit colours). In the WEX Studio, **Save** keeps work in WEX and **Publish** marks it ready to send. A Studio release puts what is published
 in `kits/scuba` inside the Studio itself, so it has the release's digest and needs nothing new from the host. The build stops if a
 template is not valid, not registered, or uses a colour added in the WEX Studio's Foundation, as the Foundation is not sent yet. A picture
 has to be a placeholder: WEX stores no files.
@@ -110,23 +107,34 @@ Studio is built with them. A published template that is not in its list stops th
 
 The order for a new version is always the same: the host learns to read it, then the Studio writes it.
 
-## Order
+## Owner-approved delivery order (28 December 2026)
 
-Each step is useful by itself and is a release of its own, at the Owner's word.
+This is the locked product sequence, not a claim that the later capabilities are built. Only the Owner may change it through explicit accepted authority.
 
-| Step | What | Finished when |
+| Step | What | Prerequisite / completion |
 | --- | --- | --- |
-| 0 | The WEX Studio keeps what is built (done) | A named Header is saved in `kits/scuba` and is there after a reload |
-| 1 | Main header for scuba, and sending it (sending is built) | Built in the WEX Studio, it arrives on staging as a draft; published there, it closes the Header proof of ADR 0051 |
-| 1b | Kits: contract, publishing, the library | A small kit, a Header, a Footer and one page, is built in WEX and arrives on staging as drafts; a second one published later shows in the library by itself |
-| 2 | Examples to fill in | They are found, filled from the business's own media, and never public |
-| 3 | Data fields for pages | One page template shows two different pages |
-| 4 | Lists and custom posts | One template shows every service, and a grid shows them all |
-| 5 | Video, then the full scuba kit | The scuba website is built from the kit |
-| 6 | The second business | A dance kit made from a copy of the scuba one, without new code |
+| 1 | Header | WEX sends it; QSD adds Display Conditions, then menu delivery; real Header is on the scuba website after separate site cutover approval. |
+| 2 | Footer | Build independently of QSD Header work; deliver as draft; show after host readiness and approved cutover. |
+| 3 | Sections | Own place in Templates; Video only if an approved design requires it; each section can be inserted into a page. |
+| 4 | 404 page | Full-page template kind and Display Conditions; wrong address shows it with correct HTTP status. |
+| 5 | Search and archives | Typed data fields and a repeatable element; one template displays a host-supplied list. |
+| 6 | Single page template | Reuse step 5 fields; one template serves two different records. |
+| 7 | WordPress pages | Managed Pages, existing lifecycle semantics; a page can be made, filled, shown and hidden via Studio. |
+| 8 | Scuba kit | Kit ID and immutable version; assemble already proven parts; an empty site becomes the complete website after business approval. |
+| 9 | Second kit and kit library | Standalone WEX WordPress plugin, kit selection/library and installation identity; second business runs without new business-specific platform code. |
 
-Step 3 needs the host's page work, queued as Managed WordPress Pages. In step 1 the pages are templates only: the kit creates no
-page on the website. Step 6 is the real test of the idea: if it needs new code, the names or the kit were too much about scuba.
+Steps 1–4 need no dynamic record binding; agree step 5's contract with QSD while 2–4 are built. Templates are sent one by one first; the whole kit is assembled last. Footer work must not wait for QSD Header delivery. QSD Services and their existing form, storage and lifecycle remain unchanged.
+
+## Permanent product and integration safeguards (Owner approved, 28 December 2026)
+
+- WEX is one independent horizontal product: page builder, templates, components, Foundation, forms, custom post type/field definitions, generic storage and website runtime. Start with QSD, then any WordPress business, with other hosts possible later. WEX never depends on QSD; QSD owns scuba-domain identity, persistence, relationships, lifecycle, permissions and business rules. Generic WEX runtime code currently in QSD must remain separable through explicit host adapters; no premature extraction or second domain system.
+- Masters and immutable versions live in WEX. Release offers drafts only. Each site owns its saved/published copy, data, media, assignments and modifications; explicit business Publish is the public boundary. Unknown provenance fails closed. Never overwrite modified local work or expose draft replacements. Retain stable template IDs across delivery, new IDs for independent duplicates, immutable fingerprints, kit ID/version at step 8 and installation/site ID at step 9. Names, positions and slugs are not identity.
+- Design inheritance: WEX root tokens → kit defaults → business Foundation → template/element overrides. Overrides never mutate upstream. Protect published rendering from incompatible CSS/renderer revisions; validate compatibility and rollback before promoting a release. A release does not silently replace a business's published choices.
+- Before commercial use, enforce editor-observed revisions on writes (including Foundation and assignments), rejecting stale/conflicting saves rather than relying only on database transactions. Preserve independent saved/published records, authenticated site scope, atomic artifact binding, recovery and cache invalidation.
+- One versioned, typed binding contract for single records and collections: WEX defines stable semantic field IDs, type, presentation and fallback; host connects to authoritative data and validates permission, visibility, escaping and limits. Repeaters take bounded host-supplied collections. No QSD database access from WEX; no private/disabled/draft data or example placeholders in public output. Compatibility readers precede writers. Agree contract/fixtures during 2–4; implement at 5, not before.
+- Managed Pages at step 7 reuse the established QSD lifecycle, native WordPress storage and platform identity. A stored native published post is not a public authorization: only Active, settled records are public, across direct routes, REST, search, archive, menus, sitemaps, feeds and caches. Enable/Restore returns to Pending; deletion preserves tombstone rules. Template/fallback cannot bypass eligibility.
+- Before selling: independent WEX plugin, generic CPT/form capabilities, installation/update/licensing/payment design, code and kit privacy/distribution decision, capacity and compatibility testing. No commercial server, customer telemetry, licence/payment scheme or new deployment authority is implied today. Initial public repository visibility is known, not a permanent commercial privacy decision.
+- Staging proof and independent evidence precede any site cutover. No production deployment, existing website replacement, unapproved visual value or locked Service change is authorised by this decision. Scope changes, contract changes outside accepted authority and any departure from this order require explicit Owner approval.
 
 ## Risks
 
@@ -137,14 +145,14 @@ page on the website. Step 6 is the real test of the idea: if it needs new code, 
 - **Space.** Retained Studio releases are 742 MB of about 1 GB on GitHub Pages. Kits are text and small, but what to do about the
   limit must be decided before many more releases.
 
-## For the Owner to decide
+## Earlier proposal choices (resolved only where covered by the approved safeguards)
 
-1. **Copies.** Each business gets its own copy, and a changed master never changes a live website. Proposed: yes.
+1. **Copies.** Each business gets its own copy, and a changed master never changes a live website. Accepted: yes.
 2. **What was not filled in.** Left out of the website, with Publish saying so; or Publish refused until all is filled. Proposed: left out.
 3. **Who can read kits.** The repository and GitHub Pages are both public: anyone with the address could take the design, though no business content is
    in it. Proposed: accept that for the first kits, and choose a server when kits are to be sold or kept private.
 
-## Not decided
+## Not decided — implementation details, not changes to the locked direction
 
 - How a business that changed its copy sees what is different in WEX's newer one, side by side. Today it takes the whole of WEX's or keeps its own.
 - Selling, licences, and accounts for others who make kits.
