@@ -61,10 +61,12 @@ export function createTemplateBar(document, devices, leave) {
   const cancel = menuItem('Cancel');
   const edit = document.createElement('button');
   edit.type = 'button';
-  edit.className = 'wex-button wex-button--small wex-button--neutral';
-  edit.textContent = 'Edit';
+  edit.className = 'wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small';
+  edit.setAttribute('aria-label', 'Edit');
+  edit.title = 'Edit';
+  edit.append(createSystemIcon(document, 'pencil-square'));
   edit.hidden = true;
-  // Preview in one click, before Publish; while previewing Edit takes its place (Owner-directed, 28 December 2026).
+  // Preview in one click, before Publish; while previewing Edit, a pencil, takes its place (Owner-directed, 28 December 2026).
   const eye = document.createElement('button');
   eye.type = 'button';
   eye.className = 'wex-button wex-button--small wex-button--neutral wex-action-button-icon-only--small';

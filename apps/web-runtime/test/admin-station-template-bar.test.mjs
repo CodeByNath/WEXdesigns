@@ -70,6 +70,7 @@ test('Preview leads the Publish menu and shows the page alone, with Edit and Esc
   assert.match(bar, /edit\.addEventListener\('click', leavePreview\);/);
   // The eye before Publish does the same in one click, and Edit takes its place meanwhile (Owner-directed, 28 December 2026).
   assert.match(bar, /eye\.append\(createSystemIcon\(document, 'eye'\)\);/);
+  assert.match(bar, /edit\.setAttribute\('aria-label', 'Edit'\);\s*edit\.title = 'Edit';\s*edit\.append\(createSystemIcon\(document, 'pencil-square'\)\);/);
   assert.match(bar, /eye\.hidden = on;\s*edit\.hidden = !on;/);
   assert.match(bar, /for \(const each of \[eye, preview\]\) each\.addEventListener\('click'/);
   assert.match(bar, /element\.addEventListener\('keydown', onEscape\);/);
