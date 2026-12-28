@@ -134,6 +134,9 @@ button in Publish's place opens the Editor's panel there, so a page is edited wi
 - how a live page is shown at another device's width;
 - explicit Publish stays the only way to the public website.
 
+**Noted for after step 7 (Owner, 28 December 2026): connect your own AI.** Admins and developers work by chat from their own AI, through actions WEX offers; drafts
+only. The plan is [ADR 0056](0056-connect-your-own-ai.md). The order above is unchanged and nothing of this is built.
+
 ## Permanent product and integration safeguards (Owner approved, 28 December 2026)
 
 - WEX is one independent horizontal product: page builder, templates, components, Foundation, forms, custom post type/field definitions, generic storage and website runtime. Start with QSD, then any WordPress business, with other hosts possible later. WEX never depends on QSD; QSD owns scuba-domain identity, persistence, relationships, lifecycle, permissions and business rules. Generic WEX runtime code currently in QSD must remain separable through explicit host adapters; no premature extraction or second domain system.
