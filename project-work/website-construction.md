@@ -1,13 +1,22 @@
 # Website construction
 
-Status: WAITING — QSD builds Display Conditions, then menus (`docs/integration/qsd-brief-conditions-and-menus.md` on `main`); in WEX, sending the kit's whole Foundation is built and waits for the Owner's "Release now"
-Phase: 2 — templates are built in WEX and sent to QSD; released as pointer 520
-Branch: `main` at `181a3d7a8f1be1158f26c7f325f4e2fcb4b3ef2f`
-Builder: BUILDER
-Requested by the Owner: 27 December 2026, "Website Construction Handover" (audit WEX, prepare the next package).
-Base: `main` `05aa7939daa6206783df75a9416f2019a738ee87`, Studio pointer 515.
+Status: BUILDER ACTION REQUIRED — Footer after Owner design; separate Foundation release gate
+Phase: 2 — Footer, independent of QSD Header delivery
+Actor: BUILDER, once the Owner supplies/approves the Footer design
+Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
-QSD storage is reported accepted by that handover. WEX did not verify it: QSD is not opened from here.
+Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Immediate package
+
+1. Owner supplies Footer design. Build it using existing registered WEX elements, tokens and Foundation, with placeholders and stable identity; save/publish the master in the WEX workspace when Owner authorises. Prove responsive preview and website artifact, draft delivery and no overwrite of business-owned copies. Do not wait for QSD conditions/menu work.
+2. Full Foundation sending is reported built at local `1978511b`, not in audited remote main. Inspect exact candidate, tests and compatibility/rollback before promotion; hold Studio release until the Owner says “Release now”. Do not release automatically as part of Footer work.
+3. During steps 2–4, prepare the typed field/collection contract with QSD for step 5; do not implement data features prematurely. Follow ADR 0052 safeguards, including revision-aware writes before selling and no published rendering regressions.
+4. QSD's separate active package is Display Conditions then menus on staging only; do not change QSD from WEX. Actual Header/Footer cutover requires separate approval.
+
+Keep current locked Service files and root tokens untouched. No invented visual values, schema or host API changes without accepted authority, production, new kit/library implementation, or release permission inferred. Verify branch capacity; existing merged topic housekeeping only when authorised. Report exact source SHA, tests, responsive evidence, exclusions and limits once per bounded package.
+
+## Historical evidence (retained below; earlier next-action instructions superseded)
 
 ## Audit: what exists
 
@@ -129,7 +138,7 @@ pointer and manifest. QSD adoption verified: the signed-in Studio on staging run
   cases refused. Not tried on QSD.
 - Nothing built. No QSD work assigned.
 
-## Next action
+## Earlier next-action record (superseded by above assignment)
 
 Owner-directed order, 28 December 2026 (ADR 0052, "Order"; WEX commit `4c6abe20`, local only): Header, Footer, sections, 404, search and archives, single page
 template, WordPress pages, the scuba kit, then a second kit. Separate templates are sent first; the whole kit is put together last.
