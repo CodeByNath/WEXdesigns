@@ -134,7 +134,6 @@ export function openTemplateEditor(shell, groups, trigger) {
   });
   /** Whether the wireframes of Add New are shown. */
   let adding = false;
-  let endAdding = () => {};
   /** @type {(name: string) => void} */
   let create = () => {};
   /** @type {(id: string, into?: 'sent' | 'conditions') => void} */
@@ -209,7 +208,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   const units = drawn.map(({ unit }) => unit);
   for (const { onChange } of [library, conditions]) onChange(() => drawn.forEach(({ draw }) => draw()));
   const editors = kinds.map((name) => templateEditor(document, name));
-  const addNew = createTemplateAddNew(document, kinds, { create: (name) => create(name), back: () => endAdding() });
+  const addNew = createTemplateAddNew(document, kinds, { create: (name) => create(name), add: () => startAdding(), back: () => navButton(from)?.click() });
   main.append(...units, addNew.view, ...editors);
   const read = library.load().then(() => { loaded = true; drawn.forEach(({ draw }) => draw()); });
   void conditions.load();
@@ -301,21 +300,15 @@ export function openTemplateEditor(shell, groups, trigger) {
   const isEmpty = () => !cardsOf([...kinds, component], false).length;
   /** The section Back returns to. */
   let from = allTemplates;
-  /** The wireframes in place of the templates; no section is selected then, and pointing at one previews nothing.
-   * @param {boolean} [canGoBack] */
-  const startAdding = (canGoBack = true) => {
+  /** The wireframes in place of the templates; no section is selected then, and pointing at one previews nothing. */
+  const startAdding = () => {
     opening = null;
     from = nav.querySelector('[aria-pressed="true"]')?.getAttribute('data-template-section') ?? allTemplates;
     adding = true;
     nav.querySelectorAll('[aria-pressed]').forEach((each) => each.setAttribute('aria-pressed', 'false'));
     onShow(from);
-    addNew.show(true, canGoBack);
+    addNew.show(true);
   };
-  endAdding = () => {
-    navButton(from)?.click();
-    addNew.button.focus();
-  };
-  addNew.button.addEventListener('click', () => { startAdding(); addNew.focus(); });
   // Before the navigation shows the chosen section.
   nav.addEventListener('click', () => { if (adding) { adding = false; addNew.show(false); } }, true);
 
@@ -397,7 +390,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   // With nothing made yet Templates opens on Add New, otherwise on the templates (Owner-directed, 28 December 2026); not when another
   // place was chosen meanwhile.
   void read.then(() => {
-    if (isEmpty() && !adding && !opening && !surface.hasAttribute('data-admin-drawer-editing') && nav.querySelector('[aria-pressed="true"]') === navButton(allTemplates)) startAdding(false);
+    if (isEmpty() && !adding && !opening && !surface.hasAttribute('data-admin-drawer-editing') && nav.querySelector('[aria-pressed="true"]') === navButton(allTemplates)) startAdding();
   });
   // What was just saved or published is in the lists at once.
   for (const name of [ADMIN_TEMPLATE_SAVE_EVENT, ADMIN_TEMPLATE_PUBLISH_EVENT]) {

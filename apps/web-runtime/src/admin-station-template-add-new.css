@@ -1,28 +1,11 @@
 /* Add New in Templates: the wireframes on their own (Owner-directed, 28 December 2026; ADR 0049). */
 .wex-admin-drawer-section.wex-admin-template-new[hidden],
-.wex-admin-template-new__trigger[hidden],
-.wex-admin-template-new__back[hidden],
 .wex-admin-modal[data-admin-modal-owner="templates"] .wex-admin-modal__surface[data-admin-drawer-editing] .wex-admin-template-new__trigger {
   display: none;
-}
-
-/* At the start, over the heading. */
-.wex-admin-template-new__back {
-  justify-self: start;
 }
 
 /* With no buttons in it, the title's row is as tall as that of a template's card. */
 .wex-admin-template-new__head {
   box-sizing: content-box;
   min-block-size: var(--wex-button-small-target-size);
-}
-
-.wex-admin-template-new__open {
-  position: relative;
-}
-
-.wex-admin-template-new__plus {
-  position: absolute;
-  inset: 0;
-  margin: auto;
 }
