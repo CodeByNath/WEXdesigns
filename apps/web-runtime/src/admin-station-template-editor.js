@@ -208,7 +208,7 @@ export function openTemplateEditor(shell, groups, trigger) {
   const units = drawn.map(({ unit }) => unit);
   for (const { onChange } of [library, conditions]) onChange(() => drawn.forEach(({ draw }) => draw()));
   const editors = kinds.map((name) => templateEditor(document, name));
-  const addNew = createTemplateAddNew(document, kinds, { create: (name) => create(name), add: () => addFrom(), back: () => navButton(from)?.click() });
+  const addNew = createTemplateAddNew(document, kinds, { create: (name) => create(name), add: () => startAdding(), back: () => navButton(from)?.click() });
   main.append(...units, addNew.view, ...editors);
   const read = library.load().then(() => { loaded = true; drawn.forEach(({ draw }) => draw()); });
   void conditions.load();
@@ -308,15 +308,6 @@ export function openTemplateEditor(shell, groups, trigger) {
     nav.querySelectorAll('[aria-pressed]').forEach((each) => each.setAttribute('aria-pressed', 'false'));
     onShow(from);
     addNew.show(true);
-  };
-  /** In the section of one kind Add New starts one of that kind at once; anywhere else it shows the wireframes (Owner-directed, 28 December 2026). */
-  const addFrom = () => {
-    const selected = nav.querySelector('[aria-pressed="true"]')?.getAttribute('data-template-section');
-    const kind = sections.find(({ title, under }) => under && templateId(title) === selected);
-    if (!kind) { startAdding(); return; }
-    opening = null;
-    from = templateId(kind.title);
-    create(kind.title);
   };
   // Before the navigation shows the chosen section.
   nav.addEventListener('click', () => { if (adding) { adding = false; addNew.show(false); } }, true);
