@@ -21,7 +21,9 @@ Header and a Footer are shown.
 7. **The host has the places.** WEX knows no page or post type: the host lists them and finds pages by name. WEX keeps the host's id of a page and the
    name it had, only to show it.
 8. **Which one is shown.** An exclusion always counts. Of the templates left, the most exact place wins: one page, then one category, tag, author or parent,
-   then a whole type, then all singular or all archives, then the entire site. Of two alike, the one whose conditions were saved last. The Studio says when another template has the same place.
+   then a whole type, then all singular or all archives, then the entire site. Of two alike, the one whose conditions were saved last.
+   Clarified 28 December 2026: among those with one chosen, a direct one comes before `-child` and `-any-child`, and those two are alike; with none chosen,
+   direct and child are alike. The Studio says when another template has the same place.
 9. **Without it nothing changes.** For a host without `conditions` the Studio offers none of this and Publish works as before.
 10. **The list of one kind.** Under Header and Footer each template is a row: whether it is published, its name, who changed it and when, Edit, its picture,
     and Instances with Edit Conditions. All Templates stays a grid. New ones are started in Add New (ADR 0049).

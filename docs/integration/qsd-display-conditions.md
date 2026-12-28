@@ -75,8 +75,8 @@ For the slot `header`, and in the same way for `footer`:
 2. Leave out each with an `exclude` that fits the page.
 3. Of the rest, take each one's most exact `include` that fits. From the most exact:
    1. one page or post (`item`), `front-page`, `not-found`, `search`
-   2. one category, tag, author or parent (`item`); a direct one before `-child` and `-any-child`
-   3. the same without an `item`, and `date`
+   2. one category, tag, author or parent (`item`); a direct one before `-child` and `-any-child`, which are alike
+   3. the same without an `item`, and `date`: all alike, direct or child
    4. a whole type: `page`, `post`, `media`
    5. `all`
    6. `site`
@@ -92,6 +92,14 @@ For the slot `header`, and in the same way for `footer`:
 | A: include `page`; B: include `child` of 7, the parent of 42 | B | A | today's |
 | A: include `site`, exclude `page`; B: include `page` 42 | B | today's | A |
 | A and B: include `site`, B saved last | B | B | B |
+
+Direct and child conditions (clarified 28 December 2026). Category 8 is directly under category 5, and category 9 under 8:
+
+| Conditions | Archive of category 8 | Archive of category 9 |
+| --- | --- | --- |
+| A: include `category`; B: include `category-child`, both without an `item` | saved last | saved last |
+| A: include `category-child` of 5; B: include `category-any-child` of 5 | saved last | B |
+| A: include `category` 8; B: include `category-child` of 5, saved last | A | today's |
 
 A page that was deleted fits nothing. A visitor never sees an error or a draft.
 
