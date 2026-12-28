@@ -621,7 +621,7 @@
               "settings": {
                 "desktop": {
                   "background": "added-brand-pink",
-                  "radius": "default-8",
+                  "radius": "large",
                   "direction": "row",
                   "align": "center",
                   "column-gap": "8",
