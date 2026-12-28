@@ -37,6 +37,8 @@ The Owner's word: "Release now". `main` `81b931c7` to `ab0ec69c`, release `wex-s
 
 Opened in the staging Studio the same day, looking only: it loads the 529 files, the editor opens, and Side padding is there, hidden while Shrink is off. The Header there is still the older one with the full menu row and Stay on screen off, so the shrunk bar, the artwork menu and the pop were not seen there.
 
+**After it, not released:** `9f845d79`, Owner: the pills are neither fit content nor full width; all are as wide as the widest, on every size, up to the picture's column. Each pill holds the words of all, unseen (`data-wex-card-rooms`); the website format is unchanged. Tests 438/438 and 76/76; seen at 1280 and 700, and measured at 768, 375 and 360.
+
 ## Release 528, 29 December 2026
 
 The Owner's word: "Release now". `main` `404689a3` to `81b931c7`, release `wex-studio-v1-41203b0ece49d7bc1cf4e0cd89f737944f09633d`, pointer 528: the oval shrunk bar, Book Now as one button, pictures behind the plus, More as an arrow and the bubble. Deploy run 778 succeeded, verify-live passed, scuba's four SVG files answer 200. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
