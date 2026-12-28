@@ -22,6 +22,7 @@ ADR 0058, approved drawing; it replaces scuba's table in ADR 0057. Local `websit
 - Built: Menu, Full screen (on/off, highlight) and the place Only in More; Dropdown in a Div, with Opens by Arrow only and a link. Scuba: plus, logo and Book Now on every device once scrolled.
 - Checks: web-runtime 428/428, schemas and wex 76/76, type-check, website CSS check, local Studio build. Earlier website fixtures unchanged, one added. Seen in Chromium at 1440, 1300, 1024 and 375. Not run: Safari, Firefox, a real phone.
 - `a00e128c`, Owner's refinement: the whole Header scrolls away with the page and the bar then slides in over 0.9 seconds; it no longer shrinks in sight. ADR 0057 and the QSD test table updated. web-runtime 429/429, schemas and wex 76/76, type-check, CSS check, Studio build; seen in Chromium at 1300, 1024 and 375.
+- `ef5580bb` (setting When shrunk, Show) and `154192e1` (scuba's saved Header): logo is an Image placeholder with QSDC and the company name as Text; once scrolled only the Image. Name hidden on Mobile, no room. The Image is for the business's present round logo. web-runtime 430/430, schemas and wex 76/76, other checks as above.
 - QSD: nothing beyond the scroll package; the same script and `'scroll'` cover it. All links in Book Now are empty until the pages exist.
 
 ## Immediate package
