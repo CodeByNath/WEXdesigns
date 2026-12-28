@@ -24,7 +24,7 @@
           "row-gap": "16",
           "padding": "16",
           "small-background": "added-brand-navy",
-          "small-radius": "large",
+          "small-radius": "round",
           "small-shadow": "medium"
         },
         "mobile": {
