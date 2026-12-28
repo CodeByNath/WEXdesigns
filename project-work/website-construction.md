@@ -131,8 +131,12 @@ pointer and manifest. QSD adoption verified: the signed-in Studio on staging run
 
 ## Next action
 
-OWNER: decide the three points in ADR 0051: the method, where the first Header appears, and what it has.
-BUILDER, after that: accept the ADR on `main`, then the contracts, test cases and release files.
+Owner-directed order, 28 December 2026 (ADR 0052, "Order"; WEX commit `4c6abe20`, local only): Header, Footer, sections, 404, search and archives, single page
+template, WordPress pages, the scuba kit, then a second kit. Separate templates are sent first; the whole kit is put together last.
+
+OWNER: the Footer's design, and "Release now" for the Foundation sending when wanted.
+BUILDER, after that: the Footer in the WEX Studio with placeholders. Agree the data fields contract with QSD while steps 2 to 4 are made.
+QSD: Display Conditions, then menus.
 
 ## Phase 2: ADR 0051 accepted by the Owner, WEX side built, 27 December 2026
 
