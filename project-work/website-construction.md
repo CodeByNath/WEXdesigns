@@ -35,7 +35,7 @@ The Owner's word: "Yes, please. Go ahead and publish it." Done in the staging St
 
 The Owner's word: "Release now". `main` `ab0ec69c` to `bbeb6e90`, release `wex-studio-v1-9f845d79bc35c728cd6017f14a35c631d0ae9f8f`, pointer 530: the pills under the pictures are as wide as the widest. Deploy run 780 succeeded, verify-live passed. Tests 438/438 and 76/76, type-check, release and pointer checks. Not opened in the staging Studio.
 
-**After it, not released:** `c11e4481`, Owner: "let the burst happen when clicks". The bubble rises, stays while pointed at, and pops on a click; another rises after the pointer has left. The website's script marks the click, so QSD needs the script of that release for the pop. A link does not wait for it. Tests 438/438 and 76/76; watched frame by frame in Chromium at 1280. Not run: Safari, Firefox, a click on a real link.
+**After it, not released:** `c11e4481`, `c377c10c` (in Preview `:hover` is false to a script, so it follows the pointer itself), Owner: "let the burst happen when clicks". The bubble rises, stays while pointed at, and pops on a click; another rises after the pointer has left. The website's script marks the click, so QSD needs the script of that release for the pop. A link does not wait for it. Tests 438/438 and 76/76; watched frame by frame in Chromium at 1280. Not run: Safari, Firefox, a click on a real link.
 
 ## Release 529, 29 December 2026
 
