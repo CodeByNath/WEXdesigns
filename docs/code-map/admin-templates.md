@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-29: Scuba's refined Header is published in the kit (scroll, More, pictures, Book Now, the business's logo), so a Studio release sends it to the business as a draft (ADR 0052). Its version is added to `kits/scuba/versions/header.json`.
+
 - 2026-12-29: The full screen menu stays when it is opened from a plus that was hovered, not clicked (ADR 0057). `hoverHeaderMenus` in `website-scroll.js` leaves its panel open while `data-wex-full` covers the page: More is in that panel, so closing it closed both. Test: `website-menu-hover.test.mjs`. No release.
 - 2026-12-29: The business's logo in templates (ADR 0060). Image setting `image-source`; `src/business-logo.js` holds the logo that `studio-host.js` resolves from the host's `profile.logo` connection, for the canvas, cards, page Preview and the website part. Scuba's saved Header uses it; the local WEX Studio is given the address in `studio-workspace/index.html`. Test: `test/business-logo.test.mjs`. No release.
 

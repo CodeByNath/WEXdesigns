@@ -8,17 +8,25 @@
       "type": "div",
       "settings": {
         "all": {
-          "tag": "header"
+          "tag": "header",
+          "scroll-stay": "on",
+          "scroll-shrink": "on",
+          "scroll-bottom": "on",
+          "scroll-hide": "on"
         },
         "desktop": {
-          "padding": "16",
+          "padding": "12",
           "direction": "row",
           "justify": "space-between",
           "align": "center",
           "wrap": "no-wrap",
           "column-gap": "24",
           "row-gap": "16",
-          "background": "added-brand-navy"
+          "background": "added-brand-navy",
+          "small-background": "added-brand-navy",
+          "small-radius": "round",
+          "small-shadow": "medium",
+          "small-padding": "24"
         },
         "mobile": {
           "column-gap": "12"
@@ -32,6 +40,10 @@
           "settings": {
             "desktop": {
               "padding": "0",
+              "direction": "row",
+              "align": "center",
+              "wrap": "no-wrap",
+              "column-gap": "8",
               "background": "added-brand-navy",
               "flex-size": "none"
             },
@@ -43,20 +55,84 @@
             {
               "id": "el-vwhapak25w6rbqx2",
               "type": "image",
-              "label": "Logo",
+              "label": "Box logo",
               "settings": {
+                "all": {
+                  "image-source": "business-logo"
+                },
                 "desktop": {
-                  "image-width": "272px",
+                  "image-width": "62px",
                   "image-height": "56px",
                   "fit": "contain",
                   "flex-size": "none"
                 },
                 "mobile": {
-                  "image-width": "160px",
+                  "image-width": "53px",
                   "image-height": "48px"
                 }
               },
               "children": []
+            },
+            {
+              "id": "el-mnmcm4zwsq42sga7",
+              "type": "div",
+              "label": "Name",
+              "settings": {
+                "desktop": {
+                  "padding": "0",
+                  "direction": "row",
+                  "align": "center",
+                  "wrap": "no-wrap",
+                  "column-gap": "12",
+                  "background": "added-brand-navy",
+                  "flex-size": "none"
+                },
+                "all": {
+                  "small-show": "off"
+                },
+                "mobile": {
+                  "visibility": "hide"
+                }
+              },
+              "children": [
+                {
+                  "id": "el-alstza2s5ctqdu4r",
+                  "type": "text",
+                  "label": "Short name",
+                  "content": {
+                    "kind": "static",
+                    "text": "QSDC"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "heading-small",
+                      "size": "32",
+                      "weight": "semibold",
+                      "line-height": "40",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-4kd7cio6bw3lkbnz",
+                  "type": "text",
+                  "label": "Full name",
+                  "content": {
+                    "kind": "static",
+                    "text": "QUEENSLAND\nSCUBA DIVE\nCOMPANY"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "navigation-small",
+                      "size": "12",
+                      "line-height": "16",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                }
+              ]
             }
           ]
         },
@@ -74,25 +150,36 @@
               "wrap": "no-wrap",
               "row-gap": "24",
               "background": "added-brand-navy",
-              "order": "last"
+              "order": "first"
             },
             "desktop": {
               "padding": "0",
               "icon-color": "white",
+              "full-color": "white",
               "direction": "row",
               "justify": "center",
               "align": "center",
               "wrap": "wrap",
               "column-gap": "32",
               "row-gap": "12"
+            },
+            "all": {
+              "menu-icon": "bars-2-plus",
+              "menu-more": "on",
+              "menu-behind": "pictures",
+              "menu-hover": "bubble"
             }
           },
           "children": [
             {
               "id": "el-ftqm5a3me4c7xoei",
               "type": "dropdown",
-              "label": "Try Scuba",
-              "settings": {},
+              "label": "Introductory Scuba",
+              "settings": {
+                "desktop": {
+                  "menu-place": "button"
+                }
+              },
               "children": [
                 {
                   "id": "el-kvt7xbpefqzqrkz5",
@@ -110,11 +197,28 @@
                   },
                   "children": [
                     {
+                      "id": "el-of5bitba7y7tkvlh",
+                      "type": "image",
+                      "content": {
+                        "kind": "static",
+                        "image": {
+                          "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/try-scuba.svg",
+                          "alt": ""
+                        }
+                      },
+                      "settings": {
+                        "desktop": {
+                          "image-width": "140px"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
                       "id": "el-ubip6i5qbsj6v6u5",
                       "type": "text",
                       "content": {
                         "kind": "static",
-                        "text": "Try Scuba"
+                        "text": "Introductory Scuba"
                       },
                       "settings": {
                         "desktop": {
@@ -214,25 +318,61 @@
               ]
             },
             {
-              "id": "el-ufpz5h3ooednpdbq",
-              "type": "text",
-              "content": {
-                "kind": "static",
-                "text": "Snorkel"
-              },
+              "id": "el-jj6np6o3ovdxbuwz",
+              "type": "div",
+              "label": "Snorkelling",
               "settings": {
                 "desktop": {
-                  "type": "navigation-small",
-                  "text-color": "white"
+                  "padding": "0",
+                  "background": "added-brand-navy",
+                  "menu-place": "button",
+                  "flex-size": "none"
                 }
               },
-              "children": []
+              "children": [
+                {
+                  "id": "el-ha5ep2c26jsuvwgs",
+                  "type": "image",
+                  "content": {
+                    "kind": "static",
+                    "image": {
+                      "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/snorkel.svg",
+                      "alt": ""
+                    }
+                  },
+                  "settings": {
+                    "desktop": {
+                      "image-width": "140px"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-ufpz5h3ooednpdbq",
+                  "type": "text",
+                  "content": {
+                    "kind": "static",
+                    "text": "Snorkelling"
+                  },
+                  "settings": {
+                    "desktop": {
+                      "type": "navigation-small",
+                      "text-color": "white"
+                    }
+                  },
+                  "children": []
+                }
+              ]
             },
             {
               "id": "el-nzjp3qk2eacptw7u",
               "type": "dropdown",
-              "label": "Certified Dive",
-              "settings": {},
+              "label": "Certified Dives",
+              "settings": {
+                "desktop": {
+                  "menu-place": "button"
+                }
+              },
               "children": [
                 {
                   "id": "el-zk2z3aif5aq5gpgf",
@@ -250,11 +390,28 @@
                   },
                   "children": [
                     {
+                      "id": "el-gxcutfcmffqtfgvi",
+                      "type": "image",
+                      "content": {
+                        "kind": "static",
+                        "image": {
+                          "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/certified-dive.svg",
+                          "alt": ""
+                        }
+                      },
+                      "settings": {
+                        "desktop": {
+                          "image-width": "140px"
+                        }
+                      },
+                      "children": []
+                    },
+                    {
                       "id": "el-gfxiwzmwadeylz25",
                       "type": "text",
                       "content": {
                         "kind": "static",
-                        "text": "Certified Dive"
+                        "text": "Certified Dives"
                       },
                       "settings": {
                         "desktop": {
@@ -357,7 +514,11 @@
               "id": "el-sr3ytz3mijb43kad",
               "type": "dropdown",
               "label": "PADI Courses",
-              "settings": {},
+              "settings": {
+                "desktop": {
+                  "menu-place": "button"
+                }
+              },
               "children": [
                 {
                   "id": "el-qtoocehudrczdmv2",
@@ -374,6 +535,23 @@
                     }
                   },
                   "children": [
+                    {
+                      "id": "el-zaf4sovztidy4xqw",
+                      "type": "image",
+                      "content": {
+                        "kind": "static",
+                        "image": {
+                          "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-courses.svg",
+                          "alt": ""
+                        }
+                      },
+                      "settings": {
+                        "desktop": {
+                          "image-width": "140px"
+                        }
+                      },
+                      "children": []
+                    },
                     {
                       "id": "el-prdr4sfgvdqhltb6",
                       "type": "text",
@@ -488,7 +666,8 @@
               "settings": {
                 "desktop": {
                   "type": "navigation-small",
-                  "text-color": "white"
+                  "text-color": "white",
+                  "menu-place": "more"
                 }
               },
               "children": []
@@ -503,7 +682,8 @@
               "settings": {
                 "desktop": {
                   "type": "navigation-small",
-                  "text-color": "white"
+                  "text-color": "white",
+                  "menu-place": "more"
                 }
               },
               "children": []
@@ -517,11 +697,12 @@
           "settings": {
             "desktop": {
               "padding": "12",
+              "padding-inline": "16",
               "direction": "row",
               "align": "center",
               "column-gap": "8",
               "background": "added-brand-pink",
-              "radius": "default-8",
+              "radius": "round",
               "flex-size": "none"
             }
           },
