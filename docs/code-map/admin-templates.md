@@ -2,10 +2,12 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-27.
+- Last visited / updated: 2026-12-29.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
+
+- 2026-12-29: Owner-authorised Studio release 532, source `e24f033f`: Round and Side padding choices, expanded two-line hamburger / X with shrunk Plus, mouse-hover opening, and saved scuba Header refinements and labels. Full type-check and test suite passed (445 runtime, 109 other package tests), retained releases/digests and pointer checked. The kit's published Header is unchanged: the refined saved Header remains a WEX draft, and QSD adoption/publication is a separate boundary.
 
 - 2026-12-29: Default Header icon is two lines / X, with Plus retained when shrunk (Owner's narrowed icon-only request, ADR 0057). Menu icon choice `bars-2-plus`, two-line system icon, `render-template.js`, `website-scroll.css`, and closed-canvas `admin-station-template-menus.js`; selected in scuba's saved Header. Chromium Preview: closed lines, open X, Escape reset, shrunk Plus and hover opening verified. `website-menu-icons.test.mjs` checks unchanged panel contents/destinations. No menu-layout or destination change, no release.
 
