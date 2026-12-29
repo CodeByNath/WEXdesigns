@@ -303,6 +303,7 @@
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-radius="small"] { border-radius: var(--wex-radius-small); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-radius="default-8"] { border-radius: var(--wex-radius-default); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-radius="large"] { border-radius: var(--wex-radius-large); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-radius="round"] { border-radius: 9999px; }
 
 /* After the radius, whose own clipping gives way to a chosen Overflow. */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-overflow="visible"] { overflow: visible; }

@@ -166,7 +166,7 @@ function smallRules(rules) {
   return WEBSITE_DEVICES.map(([device, when]) => {
     const small = rules.flatMap((rule) => {
       const [, on, property, value, drawn] = own.exec(rule) ?? [];
-      if (on !== device || (property === 'radius' && value === '="none"')) return [];
+      if (on !== device || (property === 'radius' && ['="none"', '="round"'].includes(value))) return [];
       return [`[data-wex-template][data-wex-small][data-wex-${device}-small-${property}${value}] { ${drawn.replace('-added-background', '-added-small-background').replace('--wex-template-padding:', 'padding-inline:')} }`];
     });
     return `@media ${when} {\n${[...small, `[data-wex-template][data-wex-small][data-wex-${device}-small-radius="round"] { border-radius: 9999px; }`].join('\n')}\n}`;

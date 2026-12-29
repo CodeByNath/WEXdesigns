@@ -58,7 +58,7 @@ Set in the kit's saved Header; the published one is as it was.
 - **Behind the plus:** Try Scuba, Snorkel, Certified Dive, PADI Courses and More. They are pictures side by side since [ADR 0059](0059-picture-menu.md), More is an arrow after them, and their pages are in it.
 - **In More:** Try Scuba, Certified Dive, PADI Courses, and Other with Snorkel, Private Charters and Contact. The highlight is white, as the words behind the button are, so both menus look the same (Owner, 28 December 2026).
 - **Book Now:** its link is empty until the page with all activities is there. One button, with no arrow or list: the Owner took the split off this Header on 28 December 2026. The split button itself stays in the Editor.
-- **Corners:** Book Now is Large, 12 pixels. The bar once scrolled is Round, the oval (Owner, 28 December 2026; it was Large for a short while).
+- **Corners:** Book Now is Round, the same `9999px` pill as the bar once scrolled (Owner, 29 December 2026; saved composition only, no release yet). Previously Book Now was Large, 12 pixels; the bar has been Round since 28 December 2026.
 
 ## What was tried
 

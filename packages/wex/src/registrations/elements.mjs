@@ -48,6 +48,8 @@ const icons = [
 const radii = [
   choice('none', 'None'), choice('small', '4', '--wex-radius-small'),
   choice('default-8', '8', '--wex-radius-default'), choice('large', '12', '--wex-radius-large'),
+  // Owner-approved, 29 December 2026: the Header's full pill is also an element Radius choice (ADR 0046).
+  choice('round', 'Round'),
 ];
 const shadows = [
   choice('none', 'None'), choice('light', 'Light', '--wex-shadow-light'),
@@ -149,12 +151,11 @@ const properties = [
   // What of a Dropdown's entry opens its panel: all of it, or only the icon at its end, and the rest is a link: a split button.
   { id: 'dropdown-opens', family: 'layout', name: 'Opens by', label: 'Dropdown opens by', control: 'buttons', devices: 'all',
     choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only')] },
-  // What a Header does while the page is scrolled (ADR 0057; Owner-approved, 28 December 2026), and how it looks once it has shrunk. Round
-  // is the pill, only here: it is no Foundation radius.
+  // What a Header does while the page is scrolled (ADR 0057; Owner-approved, 28 December 2026), and how it looks once it has shrunk.
   scrollSwitch('scroll-stay', 'Stay on screen'), scrollSwitch('scroll-shrink', 'Shrink', 'scroll-stay'),
   scrollSwitch('scroll-bottom', 'Move to the bottom', 'scroll-stay'), scrollSwitch('scroll-hide', 'Hide at the footer', 'scroll-stay'),
   { id: 'small-background', family: 'colour', name: 'Background', label: 'Background when shrunk', control: 'dropdown', devices: 'follow', addedColours: true, ...shrunk, choices: colours },
-  { id: 'small-radius', family: 'geometry', name: 'Radius', label: 'Radius when shrunk', control: 'buttons', devices: 'follow', ...shrunk, choices: [...radii.slice(1), choice('round', 'Round')] },
+  { id: 'small-radius', family: 'geometry', name: 'Radius', label: 'Radius when shrunk', control: 'buttons', devices: 'follow', ...shrunk, choices: radii.slice(1) },
   { id: 'small-shadow', family: 'shadow', name: 'Shadow', label: 'Shadow when shrunk', control: 'dropdown', devices: 'follow', ...shrunk, choices: shadows },
   // Only its left and right (Owner, 29 December 2026): round ends need more there. Its top and bottom stay the Header's Padding.
   { id: 'small-padding', family: 'spacing', name: 'Side padding', label: 'Side padding when shrunk', control: 'dropdown', devices: 'follow', ...shrunk, choices: spaces },

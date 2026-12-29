@@ -331,6 +331,7 @@
 :is([data-wex-template], [data-wex-element])[data-wex-desktop-radius="small"] { border-radius: var(--wex-radius-small); }
 :is([data-wex-template], [data-wex-element])[data-wex-desktop-radius="default-8"] { border-radius: var(--wex-radius-default); }
 :is([data-wex-template], [data-wex-element])[data-wex-desktop-radius="large"] { border-radius: var(--wex-radius-large); }
+:is([data-wex-template], [data-wex-element])[data-wex-desktop-radius="round"] { border-radius: 9999px; }
 :is([data-wex-template], [data-wex-element])[data-wex-desktop-overflow="visible"] { overflow: visible; }
 :is([data-wex-template], [data-wex-element])[data-wex-desktop-overflow="hidden"] { overflow: hidden; }
 :is([data-wex-template], [data-wex-element])[data-wex-desktop-overflow="scroll"] { overflow: scroll; }
@@ -424,6 +425,7 @@
 :is([data-wex-template], [data-wex-element])[data-wex-tablet-radius="small"] { border-radius: var(--wex-radius-small); }
 :is([data-wex-template], [data-wex-element])[data-wex-tablet-radius="default-8"] { border-radius: var(--wex-radius-default); }
 :is([data-wex-template], [data-wex-element])[data-wex-tablet-radius="large"] { border-radius: var(--wex-radius-large); }
+:is([data-wex-template], [data-wex-element])[data-wex-tablet-radius="round"] { border-radius: 9999px; }
 :is([data-wex-template], [data-wex-element])[data-wex-tablet-overflow="visible"] { overflow: visible; }
 :is([data-wex-template], [data-wex-element])[data-wex-tablet-overflow="hidden"] { overflow: hidden; }
 :is([data-wex-template], [data-wex-element])[data-wex-tablet-overflow="scroll"] { overflow: scroll; }
@@ -517,6 +519,7 @@
 :is([data-wex-template], [data-wex-element])[data-wex-mobile-radius="small"] { border-radius: var(--wex-radius-small); }
 :is([data-wex-template], [data-wex-element])[data-wex-mobile-radius="default-8"] { border-radius: var(--wex-radius-default); }
 :is([data-wex-template], [data-wex-element])[data-wex-mobile-radius="large"] { border-radius: var(--wex-radius-large); }
+:is([data-wex-template], [data-wex-element])[data-wex-mobile-radius="round"] { border-radius: 9999px; }
 :is([data-wex-template], [data-wex-element])[data-wex-mobile-overflow="visible"] { overflow: visible; }
 :is([data-wex-template], [data-wex-element])[data-wex-mobile-overflow="hidden"] { overflow: hidden; }
 :is([data-wex-template], [data-wex-element])[data-wex-mobile-overflow="scroll"] { overflow: scroll; }

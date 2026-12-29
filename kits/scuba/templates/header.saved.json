@@ -22,7 +22,7 @@
           "wrap": "no-wrap",
           "column-gap": "24",
           "row-gap": "16",
-          "padding": "16",
+          "padding": "12",
           "small-background": "added-brand-navy",
           "small-radius": "round",
           "small-shadow": "medium",
@@ -698,7 +698,7 @@
               "align": "center",
               "column-gap": "8",
               "background": "added-brand-pink",
-              "radius": "large",
+              "radius": "round",
               "flex-size": "none"
             }
           },

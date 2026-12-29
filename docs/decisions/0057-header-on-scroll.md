@@ -21,7 +21,7 @@ entries stay in the bar and the rest are behind a plus. All of it is chosen in t
 | What a Menu holds, Advanced, **In the menu** | Place | In the row or Behind plus. By device |
 
 - A Menu in a row becomes Both by itself once its Header has shrunk. One shown as Button stays that. With no entry behind the plus there is no plus.
-- **Round** is a choice of this one setting. It is no Foundation radius, and the radius tokens are as they were.
+- **Round** is the full pill. It is no Foundation radius, and the radius tokens are as they were. The Owner extended it to the element Radius setting on 29 December 2026 (ADR 0046).
 - **It never shrinks in sight.** Changed at the Owner's request on 28 December 2026, as squeezing the wide Header into the bar was a jerk. The whole Header goes away with the page, and the bar then comes in slowly from the
   edge of the window. On the way back the bar leaves first and the whole Header comes in with the page. The bar comes in as slowly at the bottom.
 - **Distances and times are fixed**, with no settings: the bar comes in 140 pixels after the whole Header has gone and leaves at 100, goes down after 440 and comes back up at 360, so that it does not flicker between the

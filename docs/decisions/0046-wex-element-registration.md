@@ -24,6 +24,15 @@ have added another. The Owner's architecture plan asks to register once and use 
    template, storage or history; the surface using it keeps the choice. They are the controls the Editor already had.
 7. **The template Editor is the first reader.** The Main wrapper is a `div`. Text, Image and Icon have their own below.
 
+## Round radius
+
+Owner-approved, 29 December 2026: the element Radius setting also offers Round,
+using the same `9999px` pill radius as the shrunk Header (ADR 0057). This extends
+that existing named choice to elements, including scuba's Book Now composition;
+it does not add or change a Foundation token. The editor and generated website
+CSS draw the same radius. Scuba's saved Header uses it on Book Now; no release
+is authorised by this refinement.
+
 ## Business colours
 
 Background and Border colour are registered with `addedColours`: after their own choices they offer the colours the business
