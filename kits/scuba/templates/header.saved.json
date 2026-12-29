@@ -161,7 +161,7 @@
               "order": "first"
             },
             "all": {
-              "menu-icon": "plus",
+              "menu-icon": "bars-2-plus",
               "menu-more": "on",
               "menu-behind": "pictures",
               "menu-hover": "bubble"

@@ -7,6 +7,13 @@
 [data-wex-menus] { display: contents; }
 [data-wex-menu][data-wex-menu-behind] { flex: 0 0 auto; }
 [data-wex-menu]:has(> :popover-open) > button[data-wex-menu-plus] svg, [data-wex-menu] > details[open] > summary[data-wex-menu-plus] svg { rotate: 45deg; }
+/* Owner, 29 December 2026: only the expanded Header uses two lines / X. The shrunk plus keeps its existing rotation and behaviour. */
+[data-wex-menu-faces] { display: contents; }
+[data-wex-element][data-wex-menu-face] { display: none; }
+[data-wex-template]:not([data-wex-small]) [data-wex-menu-face="lines"], [data-wex-template][data-wex-small] [data-wex-menu-face="plus"] { display: block; }
+[data-wex-template]:not([data-wex-small]) :is([data-wex-menu]:has(> :popover-open) > button, [data-wex-menu] > details[open] > summary) [data-wex-menu-face="lines"] { display: none; }
+[data-wex-template]:not([data-wex-small]) :is([data-wex-menu]:has(> :popover-open) > button, [data-wex-menu] > details[open] > summary) [data-wex-menu-face="close"] { display: block; }
+[data-wex-template]:not([data-wex-small]) [data-wex-menu] :is(button, summary)[data-wex-menu-plus] [data-wex-menu-faces] svg { rotate: none; }
 /* `--wex-website-top` is the room a website keeps at the top of the window, for a bar of its own. */
 [data-wex-template][data-wex-fixed] { position: fixed; z-index: 1000; inset-block: var(--wex-website-top, 0px) auto; inset-inline: 0; }
 [data-wex-template][data-wex-fixed][data-wex-bottom] { inset-block: auto 0; }

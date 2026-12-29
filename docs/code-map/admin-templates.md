@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-29: Default Header icon is two lines / X, with Plus retained when shrunk (Owner's narrowed icon-only request, ADR 0057). Menu icon choice `bars-2-plus`, two-line system icon, `render-template.js`, `website-scroll.css`, and closed-canvas `admin-station-template-menus.js`; selected in scuba's saved Header. Chromium Preview: closed lines, open X, Escape reset, shrunk Plus and hover opening verified. `website-menu-icons.test.mjs` checks unchanged panel contents/destinations. No menu-layout or destination change, no release.
+
 - 2026-12-29: Shrunk Header plus opens on mouse hover with `(hover: hover) and (pointer: fine)` in `website-scroll.js` (`hoverHeaderMenus`, ADR 0057). Native click/touch/keyboard remain; the pointer can cross the existing panel gap. Shared by page Preview and website script. Checks: type-check, Studio build, 44 focused tests including `website-menu-hover.test.mjs`; Chromium Preview mouse entry, Escape, Enter and click verified. Real touch, Safari and Firefox not run. No release.
 
 - 2026-12-29: Div Side padding (`padding-inline`, ADR 0046) uses existing spacing choices through the registration, editor rules and generated website CSS. Scuba's saved Book Now is 12 above/below, 16 at the sides; no release.

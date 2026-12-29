@@ -72,7 +72,8 @@ export function showTemplateMenuButtons(editor, device = 'desktop') {
     const both = menu.getAttribute('data-template-menu-as') === 'both';
     // Beside a row the button leads the bar.
     if (both) button.setAttribute('data-template-order', 'first');
-    const name = menu.getAttribute('data-template-menu-icon') === 'plus' ? 'plus' : 'bars-3';
+    const chosen = menu.getAttribute('data-template-menu-icon');
+    const name = chosen === 'bars-2-plus' ? 'bars-2' : chosen === 'plus' ? 'plus' : 'bars-3';
     // An Icon like any other, in the Menu's own colour for it.
     const icon = document.createElement('div');
     icon.className = 'wex-admin-template-body-element';

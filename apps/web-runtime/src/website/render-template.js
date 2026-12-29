@@ -212,10 +212,15 @@ export function drawTemplate(configuration, { standIns = false } = {}) {
   /** @param {TemplateElement} menu */
   const iconOf = ({ settings }) => (settings.all?.['menu-icon'] === 'plus' ? 'plus' : 'bars-3');
   /** The plus turns into a cross while its panel is open. @param {TemplateElement} menu @returns {Record<string, true>} */
-  const buttonMarks = (menu) => ({ 'data-wex-menu-button': true, ...(iconOf(menu) === 'plus' ? { 'data-wex-menu-plus': true } : {}) });
+  const buttonMarks = (menu) => ({ 'data-wex-menu-button': true, ...(iconOf(menu) === 'plus' || menu.settings.all?.['menu-icon'] === 'bars-2-plus' ? { 'data-wex-menu-plus': true } : {}) });
   /** @param {TemplateElement} menu @param {Record<string, string | true>} colours */
-  const menuIcon = (menu, colours) => node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...colours },
-    [node('span', { 'data-wex-icon': true }, [systemIconNode(iconOf(menu))])]);
+  const menuIcon = (menu, colours) => {
+    /** @param {string} name @param {Record<string, string>} [marks] */
+    const icon = (name, marks = {}) => node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...colours, ...marks },
+      [node('span', { 'data-wex-icon': true }, [systemIconNode(name)])]);
+    if (menu.settings.all?.['menu-icon'] !== 'bars-2-plus') return icon(iconOf(menu));
+    return node('span', { 'data-wex-menu-faces': true }, [icon('bars-2', { 'data-wex-menu-face': 'lines' }), icon('x', { 'data-wex-menu-face': 'close' }), icon('plus', { 'data-wex-menu-face': 'plus' })]);
+  };
 
   /** What is chosen for a Menu on each device, as marks. @param {TemplateElement} menu @param {(property: string) => boolean} held */
   const marksOf = (menu, held) => Object.fromEntries(DEVICES.flatMap((device) => registeredProperties('menu').filter(({ id }) => held(id)).flatMap((property) => {

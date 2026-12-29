@@ -134,7 +134,7 @@ const properties = [
     choice('row', 'Row'), choice('button', 'Button'), choice('both', 'Both'),
   ] },
   { id: 'menu-icon', family: 'element', name: 'Icon', label: 'Menu button icon', control: 'buttons', devices: 'all',
-    choices: [choice('bars-3', 'Lines', undefined, 'bars-3'), choice('plus', 'Plus', undefined, 'plus')] },
+    choices: [choice('bars-3', 'Lines', undefined, 'bars-3'), choice('plus', 'Plus', undefined, 'plus'), choice('bars-2-plus', 'Two lines, Plus when shrunk', undefined, 'bars-2')] },
   // Where an entry stands while its Menu is shown as Both, or is in a Header that has shrunk. With nothing chosen, in the row.
   { id: 'menu-place', family: 'layout', name: 'Place', label: 'Place in the menu', control: 'buttons', devices: 'follow',
     choices: [choice('row', 'In the row'), choice('button', 'Behind plus'), choice('more', 'Only in More')] },
