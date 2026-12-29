@@ -20,7 +20,7 @@ const codes = (name) => choices(name).map(({ code }) => code);
 
 test('a div has its properties in sections', () => {
   assert.deepEqual(sections.map(({ title, properties: rows }) => [title, ...rows.map(({ name }) => name)]), [
-    ['Content', 'Element', 'Width', 'Content width', 'Padding', 'Overflow'],
+    ['Content', 'Element', 'Width', 'Content width', 'Padding', 'Side padding', 'Overflow'],
     ['Items', 'Direction', 'Justify', 'Align', 'Wrap', 'Column gap', 'Row gap'], ['Appearance', 'Background', 'Radius', 'Shadow'],
     ['Border', 'Width', 'Colour'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility'],
   ]);
@@ -49,7 +49,9 @@ test('every choice is drawn by a rule of its own from its registered token, neve
     }
   }
   assert.match(visibility, /\[data-template-visibility="hide"\]/);
-  for (const each of [css, visibility, read('admin-station-property-controls.css')]) assert.doesNotMatch(each, /#[0-9a-f]{3,8}\b|\d(?:px|rem|em)\b/i);
+  // The Owner-approved Round choice is the same 9999px pill as the shrunk Header (ADR 0046).
+  assert.match(css, /\[data-template-radius="round"\] \{ border-radius: 9999px; \}/);
+  for (const each of [css.replace('border-radius: 9999px;', ''), visibility, read('admin-station-property-controls.css')]) assert.doesNotMatch(each, /#[0-9a-f]{3,8}\b|\d(?:px|rem|em)\b/i);
   assert.doesNotMatch(source + controls, /\.style\b/);
 });
 
@@ -109,8 +111,8 @@ test('Visibility is the Editor\'s own On / Off switch for each device, its words
 
 test('Default is the Foundation\'s own spacing: page padding on the Main wrapper alone, 8 in a Div, the grid gap between, unless the business set its own', () => {
   const rule = (start) => css.split('\n').filter((line) => line.startsWith(start) && line.includes(':not([data-template-padding])'));
-  assert.match(rule('.wex-admin-template-canvas')[0], /padding: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-space-8\)\); --wex-admin-template-padding-inline: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-layout-page-padding\)\);/);
-  assert.match(rule('.wex-admin-modal:has([data-template-device="mobile"])')[0], /padding-inline: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-layout-page-padding-compact\)\);/);
+  assert.match(rule('.wex-admin-template-canvas')[0], /padding: var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-space-8\)\); --wex-admin-template-padding-inline: var\(--wex-admin-template-side-padding, var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-layout-page-padding\)\)\);/);
+  assert.match(rule('.wex-admin-modal:has([data-template-device="mobile"])')[0], /padding-inline: var\(--wex-admin-template-side-padding, var\(--wex-admin-template-foundation-main-wrapper-padding, var\(--wex-layout-page-padding-compact\)\)\);/);
   assert.match(rule('.wex-admin-template-body-element')[0], /\[data-template-element="div"\] \{ --wex-admin-template-padding: var\(--wex-admin-template-foundation-div-padding, var\(--wex-space-8\)\);/);
   assert.match(css, /flex-direction: column;\s*gap: var\(--wex-admin-template-foundation-items-row-gap, var\(--wex-layout-grid-gap\)\) var\(--wex-admin-template-foundation-items-column-gap, var\(--wex-layout-grid-gap\)\);/);
 });

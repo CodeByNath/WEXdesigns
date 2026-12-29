@@ -111,7 +111,8 @@
  * with none chosen it has its default. Its padding and most width are kept as its own, never those of a div around it. */
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element) {
   --wex-admin-template-padding: calc(0 * var(--wex-space-2));
-  --wex-admin-template-padding-inline: var(--wex-admin-template-padding);
+  --wex-admin-template-side-padding: initial;
+  --wex-admin-template-padding-inline: var(--wex-admin-template-side-padding, var(--wex-admin-template-padding));
   --wex-admin-template-width: 100%;
   --wex-admin-template-added-background: initial;
   --wex-admin-template-added-border: initial;
@@ -121,8 +122,8 @@
 /* Default is the Foundation's own value (Owner-directed, 26 December 2026; `layout.css`): the Main wrapper is the page frame, so it
  * alone has the page padding, left and right, the compact one on Mobile. Above and below it has 8, as a Div in it has on every
  * side. What the business set on the Foundation page is there in its place, on every side (ADR 0050). */
-.wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding: var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-space-8)); --wex-admin-template-padding-inline: var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-layout-page-padding)); }
-.wex-admin-modal:has([data-template-device="mobile"]) .wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding-inline: var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-layout-page-padding-compact)); }
+.wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding: var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-space-8)); --wex-admin-template-padding-inline: var(--wex-admin-template-side-padding, var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-layout-page-padding))); }
+.wex-admin-modal:has([data-template-device="mobile"]) .wex-admin-template-canvas:not([data-template-padding]) { --wex-admin-template-padding-inline: var(--wex-admin-template-side-padding, var(--wex-admin-template-foundation-main-wrapper-padding, var(--wex-layout-page-padding-compact))); }
 .wex-admin-template-body-element:not([data-template-padding])[data-template-element="div"] { --wex-admin-template-padding: var(--wex-admin-template-foundation-div-padding, var(--wex-space-8)); }
 
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-width] {
@@ -146,6 +147,19 @@
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding="40"] { --wex-admin-template-padding: var(--wex-space-40); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding="48"] { --wex-admin-template-padding: var(--wex-space-48); }
 :is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding="64"] { --wex-admin-template-padding: var(--wex-space-64); }
+
+/* Owner, 29 December 2026: side padding overrides only left and right, using the existing spacing choices. */
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="0"] { --wex-admin-template-side-padding: calc(0 * var(--wex-space-2)); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="2"] { --wex-admin-template-side-padding: var(--wex-space-2); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="4"] { --wex-admin-template-side-padding: var(--wex-space-4); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="8"] { --wex-admin-template-side-padding: var(--wex-space-8); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="12"] { --wex-admin-template-side-padding: var(--wex-space-12); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="16"] { --wex-admin-template-side-padding: var(--wex-space-16); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="24"] { --wex-admin-template-side-padding: var(--wex-space-24); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="32"] { --wex-admin-template-side-padding: var(--wex-space-32); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="40"] { --wex-admin-template-side-padding: var(--wex-space-40); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="48"] { --wex-admin-template-side-padding: var(--wex-space-48); }
+:is(.wex-admin-template-canvas, .wex-admin-template-body-element)[data-template-padding-inline="64"] { --wex-admin-template-side-padding: var(--wex-space-64); }
 
 /* What it holds is kept to a width in its middle by the room at its sides, so its background still fills it. Side by side
  * with others it has no room to give. */

@@ -694,6 +694,7 @@
           "settings": {
             "desktop": {
               "padding": "12",
+              "padding-inline": "16",
               "direction": "row",
               "align": "center",
               "column-gap": "8",

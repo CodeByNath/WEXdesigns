@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-29: Div Side padding (`padding-inline`, ADR 0046) uses existing spacing choices through the registration, editor rules and generated website CSS. Scuba's saved Book Now is 12 above/below, 16 at the sides; no release.
+
 - 2026-12-29: Owner-approved Round element Radius (`9999px`, ADR 0046), applied to scuba's saved Book Now composition. Registered in `packages/wex/src/registrations/elements.mjs`, drawn by `admin-station-template-properties.css` and generated website CSS. Header padding is now 12, shrunk sides 24. Local refinement; no release.
 
 - 2026-12-29: Picture hover (ADR 0059). Setting `menu-hover`, which needs `menu-behind`; `drawCards` marks `data-wex-cards-bubble` and `website-full-menu.css` has the bubble; it pops on a click, which `readyBubbles` in `website-full-menu.js` marks. More is the round arrow in `drawCards`.

@@ -72,6 +72,7 @@ const properties = [
   // The element keeps its width and background; only what it holds is kept to this, in the middle.
   { id: 'content-width', family: 'layout', name: 'Content width', control: 'dropdown', devices: 'follow', choices: widths },
   { id: 'padding', family: 'spacing', name: 'Padding', control: 'dropdown', devices: 'follow', choices: spaces },
+  { id: 'padding-inline', family: 'spacing', name: 'Side padding', label: 'Left and right padding', control: 'dropdown', devices: 'follow', choices: spaces },
   { id: 'overflow', family: 'layout', name: 'Overflow', control: 'dropdown', devices: 'follow',
     choices: [choice('visible', 'Visible'), choice('hidden', 'Hidden'), choice('scroll', 'Scroll'), choice('auto', 'Auto')] },
   // How the elements it holds are laid out: the browser's own flexbox. Without a Direction they stand one under the other.
@@ -199,7 +200,7 @@ const holder = [
  * opens, one level only (ADR 0055). */
 const elements = [
   { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon', 'menu', 'dropdown'], link: true, sections: [
-    { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'overflow'] },
+    { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'padding-inline', 'overflow'] },
     ...holder,
     { tab: 'advanced', title: 'On scroll', on: 'header', properties: ['scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide'] },
     { tab: 'advanced', title: 'When shrunk', on: 'header', properties: ['small-background', 'small-radius', 'small-shadow', 'small-padding'] },

@@ -24,6 +24,14 @@ have added another. The Owner's architecture plan asks to register once and use 
    template, storage or history; the surface using it keeps the choice. They are the controls the Editor already had.
 7. **The template Editor is the first reader.** The Main wrapper is a `div`. Text, Image and Icon have their own below.
 
+## Side padding
+
+Owner-directed, 29 December 2026: a Div's Content settings also offer Side
+padding (`padding-inline`), from the existing spacing choices. It overrides left
+and right only, follows devices, and inherits Padding when unset. Scuba's saved
+Book Now uses 16 at the sides and 12 above and below. The shrunk Header's own
+Side padding remains a separate state setting.
+
 ## Round radius
 
 Owner-approved, 29 December 2026: the element Radius setting also offers Round,
