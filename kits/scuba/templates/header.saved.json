@@ -171,7 +171,7 @@
             {
               "id": "el-ftqm5a3me4c7xoei",
               "type": "dropdown",
-              "label": "Try Scuba",
+              "label": "Introductory Scuba",
               "settings": {
                 "desktop": {
                   "menu-place": "button"
@@ -215,7 +215,7 @@
                       "type": "text",
                       "content": {
                         "kind": "static",
-                        "text": "Try Scuba"
+                        "text": "Introductory Scuba"
                       },
                       "settings": {
                         "desktop": {
@@ -317,7 +317,7 @@
             {
               "id": "el-jj6np6o3ovdxbuwz",
               "type": "div",
-              "label": "Snorkel",
+              "label": "Snorkelling",
               "settings": {
                 "desktop": {
                   "padding": "0",
@@ -349,7 +349,7 @@
                   "type": "text",
                   "content": {
                     "kind": "static",
-                    "text": "Snorkel"
+                    "text": "Snorkelling"
                   },
                   "settings": {
                     "desktop": {
@@ -364,7 +364,7 @@
             {
               "id": "el-nzjp3qk2eacptw7u",
               "type": "dropdown",
-              "label": "Certified Dive",
+              "label": "Certified Dives",
               "settings": {
                 "desktop": {
                   "menu-place": "button"
@@ -408,7 +408,7 @@
                       "type": "text",
                       "content": {
                         "kind": "static",
-                        "text": "Certified Dive"
+                        "text": "Certified Dives"
                       },
                       "settings": {
                         "desktop": {
