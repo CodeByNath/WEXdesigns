@@ -41,3 +41,10 @@ test('the logo is the one of the host connection', () => {
   const host = readFileSync(new URL('../src/studio-host.js', import.meta.url), 'utf8');
   assert.match(host, /options\.businessLogoBinding \?\? options\.logoImageBinding/);
 });
+
+test('the scuba Header names the business logo and holds no picture for it', () => {
+  const header = JSON.parse(readFileSync(new URL('../../../kits/scuba/templates/header.saved.json', import.meta.url), 'utf8'));
+  const [image] = header.roots.flatMap(imagesIn);
+  assert.equal(image.settings.all['image-source'], 'business-logo');
+  assert.equal(image.content, undefined);
+});

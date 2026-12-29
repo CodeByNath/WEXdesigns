@@ -57,6 +57,9 @@
               "type": "image",
               "label": "Box logo",
               "settings": {
+                "all": {
+                  "image-source": "business-logo"
+                },
                 "desktop": {
                   "image-width": "62px",
                   "image-height": "56px",
