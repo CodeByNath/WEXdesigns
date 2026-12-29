@@ -1,11 +1,21 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; released: pointer 532
+Status: WAITING — the Owner's Footer design; released: pointer 533
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Release 533, 29 December 2026
+
+The Owner's word: "Release now". `main` `5012e816` to `83192ccf`, release `wex-studio-v1-7bc95dfb1c3d8e8308bdc20998eef5e3e738710c`, pointer 533 (previous 532). [Deploy run 783](https://github.com/CodeByNath/WEXdesigns/actions/runs/52494195253); verify-live confirmed the live pointer and manifest.
+
+- `63752212`: the full screen menu stays open when its plus was hovered, not clicked (ADR 0057). Leaving the small panel closed both. Websites need the script of this release for it.
+- `d60a820a`: an Image's Source can be Business logo, the picture the host gives as `profile.logo` (ADR 0060). QSD changes nothing for it. The address is written at Publish, so a later logo needs the Header changed and published again.
+- `7bc95dfb`: scuba's saved Header uses it. `header.published.json` is unchanged, so this Header is still a WEX draft and is not sent.
+- Checks: runtime 450/450, other packages 96/96, type-check, release and pointer checks. Seen in Chromium in the local Studio with a real mouse. Not run: Safari, Firefox, the staging Studio (signed out here). QSD adoption unverified.
+- Owner's direction for later, not started: WEX's logo in the Studio's corner, the business's in its profile, and an account page for logo and business details used on the website.
 
 ## Release 532, 29 December 2026
 
