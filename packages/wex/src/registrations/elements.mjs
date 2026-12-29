@@ -114,6 +114,9 @@ const properties = [
   ] },
   { id: 'text-color', family: 'colour', name: 'Colour', label: 'Text colour', control: 'dropdown', devices: 'follow', addedColours: true, choices: colours },
   // Image and Icon (Owner-directed, 26 December 2026). An Image's width and height are typed, with none to begin with. A shape has no WEX token: it is the browser's own aspect ratio.
+  // Where its picture is from (ADR 0060): one chosen for it, or the business's own logo, which the host gives.
+  { id: 'image-source', family: 'element', name: 'Source', label: 'Image source', control: 'dropdown', devices: 'all', base: 'chosen',
+    choices: [choice('chosen', 'Chosen image'), choice('business-logo', 'Business logo')] },
   { id: 'image-width', family: 'layout', name: 'Width', label: 'Image width', control: 'size', devices: 'follow', units: ['px', 'pct'], choices: [] },
   { id: 'image-height', family: 'layout', name: 'Height', label: 'Image height', control: 'size', devices: 'follow', units: ['px'], choices: [] },
   { id: 'shape', family: 'layout', name: 'Shape', control: 'dropdown', devices: 'follow',
@@ -213,7 +216,7 @@ const elements = [
     ...entry,
   ] },
   { type: 'image', name: 'Image', children: [], content: 'image', link: true, sections: [
-    { tab: 'settings', title: 'Content', properties: ['image-width', 'image-height', 'shape', 'fit'] },
+    { tab: 'settings', title: 'Content', properties: ['image-source', 'image-width', 'image-height', 'shape', 'fit'] },
     { tab: 'settings', title: 'Appearance', properties: ['radius', 'shadow'] },
     { tab: 'settings', title: 'Border', properties: ['border', 'border-color'] },
     ...entry,

@@ -66,6 +66,11 @@ record lookup and authorisation. The bundle accepts only safe HTTPS image URLs.
 An absent, invalid, or unsafe Logo value keeps the label-only Logo fallback;
 an absent, invalid, or unsafe primary-action image keeps its built-in plus icon.
 
+The same Logo value is the picture of every template Image whose Source is
+Business logo (ADR 0060). A host changes nothing for it. When the Studio's own
+Logo is no longer the business's, the host names the business's with
+`businessLogoBinding`, shaped as `logoImageBinding`; until then that one is used.
+
 The `version` defaults to `0.0.0`, the current package release label. A
 release process may supply a different label with
 `WEX_STUDIO_ASSET_VERSION=<label>` when building; the filename hashes still

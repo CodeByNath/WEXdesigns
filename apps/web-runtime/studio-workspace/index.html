@@ -16,6 +16,9 @@
         }
       }).observe(document.documentElement, { childList: true, subtree: true });
       globalThis.wexStudioHostOptions = {
+        // The scuba profile's logo, as its own website gives it to the Studio there: for the templates only (ADR 0060).
+        businessLogoBinding: { source: 'profile.logo', target: 'imageUrl' },
+        sourceValues: { 'profile.logo': 'https://www.staging2.qldscubadive.com.au/wp-content/uploads/qsd-account/11dece992294af39c5d853523742bc8b89946f928fd328b40a4d6ea13505420c.webp' },
         templateAdapter: createKitTemplateAdapter(fetch.bind(globalThis)),
         foundationProfileAdapter: createKitFoundationAdapter(fetch.bind(globalThis)),
       };

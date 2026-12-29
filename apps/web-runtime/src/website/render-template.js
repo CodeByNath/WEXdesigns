@@ -1,5 +1,6 @@
 import { allowedPropertyChoices, parsePropertySize, unregisteredInTemplate, WEX_ADDED_COLOUR_PREFIX, WexFoundationProfileSchema, WexTemplateConfigurationSchema } from '@weerax/schemas';
 import { inkFor } from '../admin-station-colour-math.js';
+import { withBusinessLogo } from '../business-logo.js';
 import { elementRegistration, registeredProperties } from '../admin-station-element-registration.js';
 import { foundationValues } from '../admin-station-foundation-values.js';
 import { systemIconNode } from '../admin-station-system-icons.js';
@@ -111,13 +112,14 @@ export const node = (tag, attributes, children = []) => ({ tag, attributes, chil
 
 /**
  * The template as a page part. Throws for a template that is not valid, or has what is not registered.
- * @param {unknown} configuration @param {{ standIns?: boolean }} [options] `standIns`: an empty Text or Image is there too, marked, for Preview;
- *   a website has none. @returns {Part}
+ * @param {unknown} configuration @param {{ standIns?: boolean, logo?: import('../business-logo.js').Picture | null }} [options] `standIns`: an empty Text or Image is there too, marked, for Preview;
+ *   a website has none. `logo`: the business's, for the Images that show it (ADR 0060). @returns {Part}
  */
-export function drawTemplate(configuration, { standIns = false } = {}) {
-  const template = WexTemplateConfigurationSchema.parse(configuration);
-  const unknown = unregisteredInTemplate(template, elementRegistration);
+export function drawTemplate(configuration, { standIns = false, logo = null } = {}) {
+  const stored = WexTemplateConfigurationSchema.parse(configuration);
+  const unknown = unregisteredInTemplate(stored, elementRegistration);
   if (unknown.length) throw new Error(`The template has what is not registered: ${unknown.join('; ')}`);
+  const template = { ...stored, roots: stored.roots.map((root) => withBusinessLogo(root, logo)) };
   /** @type {Map<TemplateDevice, Part['values']>} */
   const values = new Map(DEVICES.map((device) => [device, []]));
   /** Made only where it is needed. @type {((id: string) => string) | null} */

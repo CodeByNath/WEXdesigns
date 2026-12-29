@@ -1,5 +1,6 @@
 import { TEMPLATE_TEXT_STAND_IN } from './admin-station-template-element-icons.js';
 import { createPlaceholderPicture } from './admin-station-template-placeholder-picture.js';
+import { businessLogo } from './business-logo.js';
 import { drawBusinessFoundation, drawTemplate, hasFullMenu, hasSplitButton, scrolls } from './website/render-template.js';
 import { fullMenus } from './website/website-full-menu.js';
 import { scrollHeaders } from './website/website-scroll.js';
@@ -80,7 +81,7 @@ export function createTemplatePage(document, main) {
     const page = frame.contentDocument;
     const view = frame.contentWindow;
     if (!page || !view) { hide(); return; }
-    const part = drawTemplate(template, { standIns: true });
+    const part = drawTemplate(template, { standIns: true, logo: businessLogo() });
     page.documentElement.setAttribute('data-wex-theme', 'light');
     const Sheet = /** @type {Window & typeof globalThis} */ (view).CSSStyleSheet;
     const sheets = [...fontsOf(document), { base: document.baseURI, css: websiteStyles },

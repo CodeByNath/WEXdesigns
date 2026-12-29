@@ -277,3 +277,9 @@
 .wex-admin-modal[data-admin-modal-owner="templates"]:has([data-template-previewing]) .wex-admin-template-main > .wex-admin-product-editor {
   pointer-events: none;
 }
+
+/* An Image that shows the business's logo is as large as it, as one with a picture of its own is (ADR 0060). */
+.wex-admin-template-body-element[data-template-element="image"]:not([data-template-image-width]):has(> .wex-admin-template-picture) {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}

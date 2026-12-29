@@ -22,6 +22,8 @@ section 2 already allows. A split button needs only `'menus'`.
 **Pictures behind the menu button** ([ADR 0059](../decisions/0059-picture-menu.md)): nothing more to write out. Scuba's four pictures are SVG files at WEX's address. Before that Header is published QSD keeps its own
 copies: take the four files into its storage, checked, and choose them in the Header's Images. WordPress refuses SVG uploads by default; allow no others for this.
 
+**The business's logo** ([ADR 0060](../decisions/0060-business-logo.md)): nothing to build. The Studio puts the `profile.logo` address it is given into the part when a template is published.
+
 QSD does not read a template's choices to decide a look, and takes no HTML or CSS text from a browser.
 
 ## 1. The adapters

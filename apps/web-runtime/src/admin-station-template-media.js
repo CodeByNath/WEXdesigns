@@ -2,6 +2,7 @@ import { parsePropertySize, WEX_TEMPLATE_ALT_MAX, WexTemplateImageSchema } from 
 import { registeredElement } from './admin-station-element-registration.js';
 import { ADMIN_MEDIA_FILES_EVENT, ADMIN_MEDIA_PICK_EVENT, createImageField, imageFieldImages } from './admin-station-image-field.js';
 import { createTextBox } from './admin-station-property-controls.js';
+import { BUSINESS_LOGO, businessLogo } from './business-logo.js';
 import { createSystemIcon, systemIconNames } from './admin-station-system-icons.js';
 import { createPlaceholderPicture } from './admin-station-template-placeholder-picture.js';
 import { templateElementType } from './admin-station-template-elements.js';
@@ -24,6 +25,9 @@ export function templateImage(field) {
   const kept = field.getAttribute(TEMPLATE_IMAGE);
   return kept === null ? null : JSON.parse(kept);
 }
+
+/** Whether it shows the business's logo and not a picture of its own (ADR 0060). @param {Element} field */
+export const showsBusinessLogo = (field) => field.getAttribute('data-template-image-source') === BUSINESS_LOGO;
 
 /** @param {Picture} picture */
 export const imageValue = ({ src, alt }) => JSON.stringify({ src, alt });
@@ -130,7 +134,7 @@ export function showTemplateMedia(editor) {
     const document = field.ownerDocument;
     if (holdsImage(field)) {
       showSizes(field);
-      const picture = templateImage(field);
+      const picture = showsBusinessLogo(field) ? businessLogo() : templateImage(field);
       let shown = field.querySelector(':scope > .wex-admin-template-picture');
       if (!picture) { shown?.remove(); continue; }
       if (!shown) {

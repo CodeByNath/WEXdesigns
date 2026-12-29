@@ -1,5 +1,6 @@
 import { createLogoRenderDescription } from '@weerax/ui';
 
+import { setBusinessLogo } from './business-logo.js';
 import { mountAdminBodyShell } from './admin-station-body.js';
 import { mountAdminDrawerShell } from './admin-station-drawer.js';
 import { setFormConfigurationAdapter } from './admin-station-form-configuration.js';
@@ -23,6 +24,7 @@ const logoFixture = { label: 'Logo' };
  * @param {HTMLElement} shell
  * @param {{
  *   logoProperties?: import('@weerax/schemas').LogoPresentationPropertiesInput,
+ *   businessLogoProperties?: import('@weerax/schemas').LogoPresentationProperties,
  *   primaryActionProperties?: import('@weerax/schemas').HeaderPrimaryActionPresentationPropertiesInput,
  *   formConfigurationAdapter?: unknown,
  *   foundationProfileAdapter?: unknown,
@@ -34,6 +36,7 @@ export function initialiseAdminStation(shell, options = {}) {
   setFormConfigurationAdapter(shell, options.formConfigurationAdapter);
   setFoundationProfileAdapter(shell, options.foundationProfileAdapter);
   setTemplateAdapter(shell, options.templateAdapter);
+  setBusinessLogo(options.businessLogoProperties);
   const documentRoot = shell.ownerDocument.documentElement;
   const view = shell.ownerDocument.defaultView;
   mountAdminBodyShell(shell);

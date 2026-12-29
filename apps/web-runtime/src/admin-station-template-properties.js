@@ -1,11 +1,12 @@
 import { registeredProperties, registeredSections } from './admin-station-element-registration.js';
+import { IMAGE_SOURCE } from './business-logo.js';
 import { createChoiceButtons, createPropertyControl, createSizeField } from './admin-station-property-controls.js';
 import { createSection, namedRow, sectionDevices } from './admin-station-property-sections.js';
 import { TEMPLATE_DEVICES } from './admin-station-template-devices.js';
 import { isMainWrapper, templateElementType } from './admin-station-template-elements.js';
 import { endTyping, trackPropertyChange, trackTyping } from './admin-station-template-history.js';
 import { createLinkField, holdsLink } from './admin-station-template-link.js';
-import { createImageContent, holdsImage } from './admin-station-template-media.js';
+import { createImageContent, holdsImage, showsBusinessLogo } from './admin-station-template-media.js';
 import { followedOnDevice, settingAttribute, valueOnDevice } from './admin-station-template-responsive.js';
 import { choicesOnDevice, createTextField, holdsText } from './admin-station-template-text.js';
 
@@ -85,7 +86,7 @@ function propertyRow(document, field, property, name, label, attribute, state, d
     row.toggleAttribute('data-template-follows', follows !== '');
     row.replaceChildren(text, createPropertyControl(document, withAdded({ ...property, choices }, added, value), { label, value, follows, onChoose: (code) => {
       trackPropertyChange(field, attribute, code);
-      if (property.choices.some(({ limits }) => limits) || registeredProperties(templateElementType(field)).some(({ needs }) => needs?.id === property.id)) drawn.forEach((each) => each());
+      if (property.id === IMAGE_SOURCE || property.choices.some(({ limits }) => limits) || registeredProperties(templateElementType(field)).some(({ needs }) => needs?.id === property.id)) drawn.forEach((each) => each());
       else draw();
       // The control is drawn again, so the focus goes on to the same place in it.
       const place = property.control === 'buttons' ? `[data-choice="${code ?? 'default'}"]` : 'button';
@@ -158,6 +159,12 @@ export function createTemplateProperties(document, field, devices, tab, added) {
   // A Text's words or an Image's picture come first, in its first section.
   const content = tab !== 'settings' ? [] : holdsText(field) ? [createTextField(document, field)]
     : holdsImage(field) ? [createImageContent(document, field)] : [];
+  // With the business's logo there is none to choose; the one chosen before is kept.
+  if (holdsImage(field)) for (const each of content) {
+    const draw = () => { each.hidden = showsBusinessLogo(field); };
+    drawn.add(draw);
+    draw();
+  }
   // Its link comes after them; after an Icon's own icon or a Div's Element, which are properties.
   const link = tab === 'settings' && holdsLink(field) ? [createLinkField(document, field)] : [];
   /** @param {Property} property */

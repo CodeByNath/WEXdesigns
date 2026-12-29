@@ -1,4 +1,5 @@
 import { WEX_WEBSITE_PART_SCHEMA, WexWebsitePartListSchema } from '@weerax/schemas';
+import { businessLogo } from './business-logo.js';
 import { hasFullMenu, scrolls } from './website/render-template.js';
 import { templateForWebsite } from './website/website-version.js';
 
@@ -60,5 +61,5 @@ export async function publishTemplate(adapter, template) {
   if (template.roots.some(hasMenu) && !adapter.websiteDraws?.includes('menus')) throw new Error(WEBSITE_LACKS_MENUS);
   if (template.roots.some((root) => scrolls(root).length) && !adapter.websiteDraws?.includes('scroll')) throw new Error(WEBSITE_LACKS_SCROLL);
   if (template.roots.some(hasFullMenu) && !adapter.websiteDraws?.includes('scroll')) throw new Error(WEBSITE_LACKS_FULL_MENU);
-  return adapter.publish(template, await templateForWebsite(template));
+  return adapter.publish(template, await templateForWebsite(template, businessLogo()));
 }

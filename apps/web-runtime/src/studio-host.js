@@ -28,6 +28,7 @@ function readStudioHostOptions() {
  * storage, or identity integration.
  * @param {{
  *   logoImageBinding?: unknown,
+ *   businessLogoBinding?: unknown,
  *   primaryActionIcon?: unknown,
  *   primaryActionImageBinding?: unknown,
  *   sourceValues?: unknown,
@@ -49,12 +50,17 @@ export function mountStudioHost(options = {}) {
       options.logoImageBinding,
       options.sourceValues,
     );
+    // The templates' logo is the same one until a host names another: the Studio's own may become WEX's (ADR 0060).
+    const businessLogoProperties = resolveLogoImagePropertyBinding(
+      options.businessLogoBinding ?? options.logoImageBinding,
+      options.sourceValues,
+    );
     const primaryActionProperties = resolveHeaderPrimaryActionProperties(
       options.primaryActionIcon,
       options.primaryActionImageBinding,
       options.sourceValues,
     );
-    mountAdminStation(mount, { logoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, servicesSnapshot: options.servicesSnapshot });
+    mountAdminStation(mount, { logoProperties, businessLogoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, servicesSnapshot: options.servicesSnapshot });
     mount.dataset.wexStudioHost = 'mounted';
     return { state: 'mounted' };
   } catch {

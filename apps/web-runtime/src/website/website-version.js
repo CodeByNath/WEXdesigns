@@ -21,10 +21,10 @@ function bounded(version) {
   return version;
 }
 
-/** @param {import('@weerax/schemas').WexTemplateConfiguration} template */
-export async function templateForWebsite(template) {
+/** @param {import('@weerax/schemas').WexTemplateConfiguration} template @param {import('../business-logo.js').Picture | null} [logo] the business's */
+export async function templateForWebsite(template, logo = null) {
   const record = JSON.stringify(template);
-  const part = WexWebsitePartSchema.parse({ schema: WEX_WEBSITE_PART_SCHEMA, template: template.id, record: await recordDigest(record), ...drawTemplate(JSON.parse(record)) });
+  const part = WexWebsitePartSchema.parse({ schema: WEX_WEBSITE_PART_SCHEMA, template: template.id, record: await recordDigest(record), ...drawTemplate(JSON.parse(record), { logo }) });
   return { record, part: bounded(part) };
 }
 

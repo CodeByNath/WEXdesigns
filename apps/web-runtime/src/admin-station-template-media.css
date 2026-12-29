@@ -10,7 +10,8 @@
   max-inline-size: 100%;
 }
 
-.wex-admin-template-body-element[data-template-element="image"][data-template-image] > .wex-admin-template-body-element__placeholder {
+/* A picture of its own, or the business's logo (ADR 0060). */
+.wex-admin-template-body-element[data-template-element="image"]:has(> .wex-admin-template-picture) > .wex-admin-template-body-element__placeholder {
   display: none;
 }
 
@@ -127,7 +128,7 @@
 .wex-admin-template-body-element[data-template-element="icon"][data-template-icon-hover-color^="added-"]:hover > .wex-admin-template-body-element__placeholder { color: var(--wex-admin-template-added-icon-hover, var(--wex-color-text-primary)); }
 
 /* In the Editor: the picture's field, its note and its description, one under the other. */
-.wex-admin-template-image-content {
+.wex-admin-template-image-content:not([hidden]) {
   display: grid;
   gap: var(--wex-space-12);
 }
