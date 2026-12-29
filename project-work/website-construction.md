@@ -1,11 +1,21 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; released: pointer 531
+Status: WAITING — the Owner's Footer design; released: pointer 532
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Release 532, 29 December 2026
+
+Owner-authorised Studio release and handover update. Published WEX main `5012e816b046dd6eb40680f0654dd1bcdad5ffa3`, source `e24f033ff4e828b3eb829fdc50d3841526d0615c`, release `wex-studio-v1-e24f033ff4e828b3eb829fdc50d3841526d0615c`, pointer 532 (previous 531).
+
+- Source refinements: Round element radius; Div Side padding; Book Now Round with 12px top/bottom and 16px sides; Header Padding 12px and shrunk sides still 24px; shrunk Plus mouse-hover opening; expanded two-line hamburger/X; labels Introductory Scuba, Snorkelling, Certified Dives, PADI Courses.
+- Owner narrowed the expanded Header request to icon replacement for now. The earlier tablet/desktop four-entry row and direct-More opener remain unimplemented; no menu destination/layout change was made.
+- Type-check and full suite passed: 445 runtime tests, 109 other package tests. Retained releases/digests, source ancestry, pointer rules and Pages build passed. [Deploy run 782](https://github.com/CodeByNath/WEXdesigns/actions/runs/52456587214) succeeded, including live verification; independent verify-live confirmed pointer and manifest. Retained releases about 771 MiB; built Pages tree about 809 MiB.
+- Delivery boundary: `header.published.json` and kit version history are unchanged. Refined composition stays in `header.saved.json`; Studio mechanics/script are released, but this saved Header was not published into the kit or QSD. QSD repository untouched; adoption of 532 and public appearance unverified. Previous browser evidence covers mobile/tablet/desktop padding, expanded closed/open icons, shrunk Plus hover, keyboard and click. Safari, Firefox and real touch not run.
+- Next phase remains Footer, waiting for the Owner's design. No new work or release is authorised by this record.
 
 ## Pictures behind the plus: built 28 December 2026, not released
 
