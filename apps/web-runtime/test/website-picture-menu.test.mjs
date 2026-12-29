@@ -78,7 +78,7 @@ test('more than four are in rows of four, without those only in More', () => {
 test("scuba's pictures are in WEX, draw nothing from elsewhere, run nothing, and are still where less motion is asked for", () => {
   const html = renderTemplate(JSON.parse(read('../../../kits/scuba/templates/header.saved.json'))).html;
   const rooms = [...cardsOf(html).matchAll(/<span data-wex-card-rooms>(.*?)<\/span><\/span>/g)].map(([, held]) => [...held.matchAll(/>([^<]+)/g)].map(([, words]) => words));
-  assert.ok(rooms.length >= 4 && rooms.every((held) => held.join() === 'Try Scuba,Snorkel,Certified Dive,PADI Courses'), JSON.stringify(rooms));
+  assert.ok(rooms.length >= 4 && rooms.every((held) => held.join() === 'Introductory Scuba,Snorkelling,Certified Dives,PADI Courses'), JSON.stringify(rooms));
   const pictures = [...cardsOf(html).matchAll(/src="([^"]+)"/g)].map(([, src]) => src);
   assert.equal(pictures.length, 4);
   for (const src of pictures) {
