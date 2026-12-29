@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-29: Shrunk Header plus opens on mouse hover with `(hover: hover) and (pointer: fine)` in `website-scroll.js` (`hoverHeaderMenus`, ADR 0057). Native click/touch/keyboard remain; the pointer can cross the existing panel gap. Shared by page Preview and website script. Checks: type-check, Studio build, 44 focused tests including `website-menu-hover.test.mjs`; Chromium Preview mouse entry, Escape, Enter and click verified. Real touch, Safari and Firefox not run. No release.
+
 - 2026-12-29: Div Side padding (`padding-inline`, ADR 0046) uses existing spacing choices through the registration, editor rules and generated website CSS. Scuba's saved Book Now is 12 above/below, 16 at the sides; no release.
 
 - 2026-12-29: Owner-approved Round element Radius (`9999px`, ADR 0046), applied to scuba's saved Book Now composition. Registered in `packages/wex/src/registrations/elements.mjs`, drawn by `admin-station-template-properties.css` and generated website CSS. Header padding is now 12, shrunk sides 24. Local refinement; no release.

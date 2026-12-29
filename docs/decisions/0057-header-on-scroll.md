@@ -21,6 +21,7 @@ entries stay in the bar and the rest are behind a plus. All of it is chosen in t
 | What a Menu holds, Advanced, **In the menu** | Place | In the row or Behind plus. By device |
 
 - A Menu in a row becomes Both by itself once its Header has shrunk. One shown as Button stays that. With no entry behind the plus there is no plus.
+- Owner-directed, 29 December 2026: on a device with hover and a fine pointer, a mouse entering the shrunk Header's plus also opens its native menu. It stays open across the gap and over its panel, and closes when the pointer leaves both unless keyboard focus is inside. Clicking, tapping, Enter/Space, Escape and outside dismissal keep their native behaviour. No hover opening for touch events or while the Header is expanded. This is in `website-scroll.js`, shared by Preview and the website's existing script; no release yet.
 - **Round** is the full pill. It is no Foundation radius, and the radius tokens are as they were. The Owner extended it to the element Radius setting on 29 December 2026 (ADR 0046).
 - **It never shrinks in sight.** Changed at the Owner's request on 28 December 2026, as squeezing the wide Header into the bar was a jerk. The whole Header goes away with the page, and the bar then comes in slowly from the
   edge of the window. On the way back the bar leaves first and the whole Header comes in with the page. The bar comes in as slowly at the bottom.

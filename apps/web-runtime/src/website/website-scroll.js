@@ -25,6 +25,7 @@ export function scrollHeaders(view) {
 /** @param {Window} view @param {HTMLElement} bar the Main wrapper @returns {() => void} */
 function followHeader(view, bar) {
   const { document } = view;
+  const stopHover = hoverHeaderMenus(view, bar);
   /** @param {string} name */
   const does = (name) => bar.hasAttribute(`data-wex-scroll-${name}`);
   /** @param {string} name */
@@ -136,9 +137,84 @@ function followHeader(view, bar) {
   view.addEventListener('resize', resized);
   update(false);
   return () => {
+    stopHover();
     view.removeEventListener('scroll', ask);
     view.removeEventListener('resize', resized);
     if (asked) view.cancelAnimationFrame(asked);
     settle();
   };
+}
+
+/** The shrunk Header's plus opens on a mouse hover too (Owner, 29 December 2026). Native click/tap and keyboard opening stay in charge.
+ * The space between the button and its panel stays traversable, with no new delay or visual values.
+ * @param {Window} view @param {HTMLElement} bar @returns {() => void} */
+export function hoverHeaderMenus(view, bar) {
+  const stops = [...bar.querySelectorAll('[data-wex-menu-behind] > button[data-wex-menu-plus], [data-wex-menu-behind] > details > summary[data-wex-menu-plus]')].map((element) => {
+    const opener = /** @type {HTMLElement} */ (element);
+    const details = opener.tagName === 'SUMMARY' ? /** @type {HTMLDetailsElement} */ (opener.parentElement) : null;
+    const menu = details?.parentElement ?? opener.parentElement;
+    const panel = /** @type {HTMLElement | null} */ (menu?.querySelector(':scope > [popover]:not([data-wex-full])'));
+    if (!panel || (!details && !panel.showPopover)) return () => {};
+    const media = view.matchMedia('(hover: hover) and (pointer: fine)');
+    let owned = false;
+    let outside = false;
+    const expanded = opener.getAttribute('aria-expanded');
+    const open = () => details ? details.open : panel.matches(':popover-open');
+    /** @param {Node | null} target */
+    const holds = (target) => Boolean(target && (opener.contains(target) || panel.contains(target)));
+    const focused = () => Boolean(opener.matches(':focus-visible') || panel.querySelector(':focus-visible'));
+    const close = () => {
+      if (!owned) return;
+      owned = false;
+      if (!open()) return;
+      if (details) details.open = false; else panel.hidePopover();
+    };
+    /** @param {Event} event */
+    const enter = (event) => {
+      if (/** @type {PointerEvent} */ (event).pointerType !== 'mouse' || !media.matches || !bar.hasAttribute('data-wex-small') || open()) return;
+      [owned, outside] = [true, false];
+      // Pass the native invoker so Escape restores its focus as on a click; no focus is moved on hover.
+      if (details) details.open = true; else panel.showPopover({ source: opener });
+    };
+    /** Mouse movement is followed across the actual gap, whether the panel is above or below the Header. @param {Event} event */
+    const moved = (event) => {
+      if (!owned || /** @type {PointerEvent} */ (event).pointerType !== 'mouse') return;
+      if (!media.matches || !bar.hasAttribute('data-wex-small')) { close(); return; }
+      const { clientX: x, clientY: y } = /** @type {PointerEvent} */ (event);
+      const a = opener.getBoundingClientRect();
+      const b = panel.getBoundingClientRect();
+      outside = !holds(/** @type {Node | null} */ (event.target)) && !(x >= Math.min(a.left, b.left) && x <= Math.max(a.right, b.right) && y >= Math.min(a.top, b.top) && y <= Math.max(a.bottom, b.bottom));
+      if (outside && !focused()) close();
+    };
+    const left = () => { outside = true; if (!focused()) close(); };
+    /** Click and keyboard activation hand the lifetime back to the browser. */
+    const clicked = () => { owned = false; };
+    /** @param {Event} event */
+    const blurred = (event) => { if (outside && !holds(/** @type {Node | null} */ (/** @type {FocusEvent} */ (event).relatedTarget))) close(); };
+    const changed = () => { if (!media.matches) close(); };
+    const toggled = () => {
+      if (!details) opener.setAttribute('aria-expanded', String(open()));
+      if (!open()) owned = false;
+    };
+    const toggleTarget = details ?? panel;
+    opener.addEventListener('pointerenter', enter);
+    opener.addEventListener('click', clicked);
+    toggleTarget.addEventListener('toggle', toggled);
+    view.document.addEventListener('pointermove', moved);
+    view.document.addEventListener('pointerleave', left);
+    view.document.addEventListener('focusout', blurred);
+    media.addEventListener('change', changed);
+    return () => {
+      close();
+      opener.removeEventListener('pointerenter', enter);
+      opener.removeEventListener('click', clicked);
+      toggleTarget.removeEventListener('toggle', toggled);
+      view.document.removeEventListener('pointermove', moved);
+      view.document.removeEventListener('pointerleave', left);
+      view.document.removeEventListener('focusout', blurred);
+      media.removeEventListener('change', changed);
+      if (expanded === null) opener.removeAttribute('aria-expanded'); else opener.setAttribute('aria-expanded', expanded);
+    };
+  });
+  return () => stops.forEach((stop) => stop());
 }
