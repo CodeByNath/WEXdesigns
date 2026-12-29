@@ -29,7 +29,9 @@ function fixture({ hover = true, small = true, fallback = false } = {}) {
   panel.open = false;
   panel.showPopover = ({ source }) => { assert.equal(source, opener); panel.open = true; panel.dispatchEvent(new Event('toggle')); };
   panel.hidePopover = () => { panel.open = false; panel.dispatchEvent(new Event('toggle')); };
-  const menu = { querySelector: () => panel };
+  const full = new Target();
+  full.open = false;
+  const menu = { querySelector: (selector) => (selector === ':scope > [data-wex-full]' ? full : panel) };
   const details = new Target();
   details.open = false;
   details.parentElement = menu;
@@ -41,7 +43,7 @@ function fixture({ hover = true, small = true, fallback = false } = {}) {
   const send = (target, type, fields = {}) => target.dispatchEvent(Object.assign(new Event(type), fields));
   const enter = (pointerType = 'mouse') => send(opener, 'pointerenter', { pointerType });
   const move = (clientX, clientY, pointerType = 'mouse') => send(document, 'pointermove', { clientX, clientY, pointerType });
-  return { opener, panel, document, media, bar, details, send, enter, move, stop };
+  return { opener, panel, full, document, media, bar, details, send, enter, move, stop };
 }
 
 test('hover opens only the shrunk plus for a mouse on a hover-capable fine pointer device', () => {
@@ -108,6 +110,21 @@ test('leaving the document, losing hover capability and cleanup close only a hov
   assert.equal(f.panel.open, false);
   assert.equal(f.opener.getAttribute('aria-expanded'), null);
   f.enter(); assert.equal(f.panel.open, false);
+});
+
+test('the full screen menu opened from a hovered panel stays while the pointer moves over it, and the panel goes after it', () => {
+  const f = fixture();
+  f.enter();
+  // More is in the panel, so closing the panel would close the full screen menu with it.
+  f.full.open = true;
+  f.move(500, 600);
+  f.send(f.document, 'pointerleave');
+  f.send(f.document, 'focusout', { relatedTarget: null });
+  assert.equal(f.panel.open, true);
+  f.full.open = false;
+  f.move(500, 600);
+  assert.equal(f.panel.open, false);
+  f.stop();
 });
 
 test('the older browser details fallback also opens on mouse hover and closes outside', () => {

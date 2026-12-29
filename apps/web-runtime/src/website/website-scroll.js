@@ -155,10 +155,13 @@ export function hoverHeaderMenus(view, bar) {
     const menu = details?.parentElement ?? opener.parentElement;
     const panel = /** @type {HTMLElement | null} */ (menu?.querySelector(':scope > [popover]:not([data-wex-full])'));
     if (!panel || (!details && !panel.showPopover)) return () => {};
+    // More opens it from inside the panel, so the browser closes it with the panel.
+    const full = /** @type {HTMLElement | null} */ (menu?.querySelector(':scope > [data-wex-full]'));
     const media = view.matchMedia('(hover: hover) and (pointer: fine)');
     let owned = false;
     let outside = false;
     const expanded = opener.getAttribute('aria-expanded');
+    const covered = () => Boolean(!details && full?.matches(':popover-open'));
     const open = () => details ? details.open : panel.matches(':popover-open');
     /** @param {Node | null} target */
     const holds = (target) => Boolean(target && (opener.contains(target) || panel.contains(target)));
@@ -178,7 +181,7 @@ export function hoverHeaderMenus(view, bar) {
     };
     /** Mouse movement is followed across the actual gap, whether the panel is above or below the Header. @param {Event} event */
     const moved = (event) => {
-      if (!owned || /** @type {PointerEvent} */ (event).pointerType !== 'mouse') return;
+      if (!owned || covered() || /** @type {PointerEvent} */ (event).pointerType !== 'mouse') return;
       if (!media.matches || !bar.hasAttribute('data-wex-small')) { close(); return; }
       const { clientX: x, clientY: y } = /** @type {PointerEvent} */ (event);
       const a = opener.getBoundingClientRect();
@@ -186,11 +189,11 @@ export function hoverHeaderMenus(view, bar) {
       outside = !holds(/** @type {Node | null} */ (event.target)) && !(x >= Math.min(a.left, b.left) && x <= Math.max(a.right, b.right) && y >= Math.min(a.top, b.top) && y <= Math.max(a.bottom, b.bottom));
       if (outside && !focused()) close();
     };
-    const left = () => { outside = true; if (!focused()) close(); };
+    const left = () => { outside = true; if (!focused() && !covered()) close(); };
     /** Click and keyboard activation hand the lifetime back to the browser. */
     const clicked = () => { owned = false; };
     /** @param {Event} event */
-    const blurred = (event) => { if (outside && !holds(/** @type {Node | null} */ (/** @type {FocusEvent} */ (event).relatedTarget))) close(); };
+    const blurred = (event) => { if (outside && !covered() && !holds(/** @type {Node | null} */ (/** @type {FocusEvent} */ (event).relatedTarget))) close(); };
     const changed = () => { if (!media.matches) close(); };
     const toggled = () => {
       if (!details) opener.setAttribute('aria-expanded', String(open()));
