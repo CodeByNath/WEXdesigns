@@ -1,11 +1,19 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; released: pointer 533
+Status: WAITING — the Owner's Footer design; released: pointer 534
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Release 534, 29 December 2026
+
+The Owner's word: "Publish and release". `main` `83192ccf` to `b39e2881`, release `wex-studio-v1-ea3ab01a26c68f184ca52daa317f307cae8395f1`, pointer 534 (previous 533). [Deploy run 784](https://github.com/CodeByNath/WEXdesigns/actions/runs/52495127543); verify-live confirmed the live pointer and manifest.
+
+- `ea3ab01a`: scuba's refined Header is published in the kit with the WEX Studio's own Publish, same content as the saved one, its version added to `versions/header.json`. The release sends it to QSD as a draft. It names the business logo and holds no address for it.
+- Before it is published at QSD: QSD's own copies of the four SVG pictures chosen in the Header's Images, and the website's copy moved to release 533 or later for the full screen menu fix. Links of the four and of Book Now are still empty.
+- Checks as for 533, all passed. Not opened in the staging Studio (signed out here); QSD adoption and the public website unverified.
 
 ## Release 533, 29 December 2026
 
