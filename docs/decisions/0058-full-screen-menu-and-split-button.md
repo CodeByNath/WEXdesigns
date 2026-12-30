@@ -18,14 +18,14 @@ whole screen. A button can also have two parts: the button is a link, and the ar
 | The same, shown while it is on | Button opens | What is behind it, as at first, or Full screen menu, for all devices (Owner, 31 December 2026) |
 | The same | Highlight | A colour, by device: the chosen tab and the headings |
 | What a Menu holds, Advanced, **In the menu** | Place | In the row, Behind plus or, new, **Only in More**. By device |
-| Dropdown, Settings, Content | Opens by | Whole entry, Arrow only or Only in More (30 December 2026), for all devices |
+| Dropdown, Settings, Content | Opens by | Whole entry, Arrow only, Only in More (30 December 2026) or Below the Header ([ADR 0063](0063-pages-below-the-header.md)), for all devices |
 | What a Header that shrinks holds, but not in a Menu, Advanced, **When shrunk** | Show | On or Off, for all devices; On at first |
 
 - **A Dropdown may stand in a Div too**, not only in a Menu. Still never in another Dropdown or Menu, at any depth.
 - **Arrow only** needs an icon at the end of the entry. It becomes the button that opens the panel, and the rest of the entry is the Dropdown's link. With Whole entry, or with no such icon, a link chosen
   on the Dropdown is not used, and the Editor says so beside it. Until a link is chosen the main part is plain words.
 - **Only in More** (Owner, 30 December 2026): in the row the entry is plain words, or a link once one is chosen, with no icon at its end and nothing that opens. Its pages are its group in the full screen menu as before.
-  Scuba's saved Header has it on Certified Dives and PADI Courses; Introductory Scuba is one experience, so it has no pages under it (Owner, 30 December 2026). With Full screen menu off it opens as Whole entry does, so that no page is lost.
+  Scuba's saved Header had it on Certified Dives and PADI Courses until 31 December 2026; Introductory Scuba is one experience, so it has no pages under it (Owner, 30 December 2026). With Full screen menu off it opens as Whole entry does, so that no page is lost.
 - **Button opens, Full screen menu**: the menu button opens it at once, on every device. Once the Header has shrunk its button still opens what is behind it, and so does every one without the website's script. Scuba's saved Header has it.
 - With Full screen menu off, an entry set to Only in More is behind the plus. No entry is ever lost.
 - More looks as the first Dropdown of the list does, and is not made or chosen by hand. The canvas does not draw it while editing; Preview does.

@@ -101,6 +101,8 @@ const isSplitButton = ({ type, settings, children }) => type === 'dropdown' && s
   && (children[0]?.children.length ?? 0) > 1 && children[0]?.children.at(-1)?.type === 'icon';
 /** Whether a Dropdown opens only in the full screen menu. @param {TemplateElement} element */
 const opensInMore = ({ type, settings }) => type === 'dropdown' && settings.all?.['dropdown-opens'] === 'more';
+/** Whether its pages are cards right below the Header, where it is in a row (ADR 0063). @param {TemplateElement} element */
+const opensBelow = ({ type, settings }) => type === 'dropdown' && settings.all?.['dropdown-opens'] === 'below';
 /** Its entry without the icon at its end. @param {TemplateElement[]} parts */
 const withoutArrow = (parts) => parts.slice(0, 1).map((entry) => ({ ...entry, children: entry.children.filter(({ type }, at, all) => type !== 'icon' || at === 0 || at < all.length - 1) }));
 /** Whether a Dropdown of it is such a split button. @param {TemplateElement} element @returns {boolean} */
@@ -179,8 +181,9 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
     const menuOf = isEntry.get(element);
     // In a row it is only a link then: its panel is in More, which there must be.
     const plain = Boolean(view.row && menuOf && isFull(menuOf) && opensInMore(element));
+    const below = Boolean(view.row && opensBelow(element));
     // A page cannot have one link in another, so the outer one counts.
-    const href = linked || (type !== 'dropdown' && hasMenu(element)) || (type === 'dropdown' && !isSplitButton(element) && !plain) ? undefined : link;
+    const href = linked || (type !== 'dropdown' && hasMenu(element)) || (type === 'dropdown' && !isSplitButton(element) && !plain && !below) ? undefined : link;
     const tag = settings.all?.tag;
     const name = href !== undefined && type !== 'dropdown' ? 'a' : phrase ? 'span' : !tag || tag === 'a' ? 'div' : tag;
     /** @type {Record<string, string | true>} */
@@ -214,7 +217,7 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
       : content ? [node('img', { 'data-wex-picture': true, src: content.image.src, alt: content.image.alt })]
         : isEmpty(element) ? [node('span', { [type === 'text' ? 'data-wex-words' : 'data-wex-picture']: true, 'data-wex-stand-in': true })]
         : type === 'icon' ? [drawIcon(element)]
-          : (plain ? withoutArrow(children) : children).flatMap((child) => draw(child, linked || (href !== undefined && type !== 'dropdown') || type === 'dropdown-entry', type === 'dropdown-entry', view));
+          : (plain ? withoutArrow(children) : below ? [...withoutArrow(children), ...children.slice(1)] : children).flatMap((child) => draw(child, linked || (href !== undefined && type !== 'dropdown') || type === 'dropdown-entry', type === 'dropdown-entry', view));
     if (type === 'dropdown') {
       // Its entry opens its panel.
       const panel = `wex-${view.id(children[1]?.id ?? '')}`;
@@ -223,6 +226,12 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
         return [node(href === undefined ? 'div' : 'a', { ...attributes, ...(href === undefined ? {} : { href }) }, [node('span', entry.attributes, entry.children)])];
       }
       if (!entry || !held) return [];
+      if (below) {
+        return [node('div', { ...attributes, 'data-wex-below': true }, [
+          ...(href === undefined ? opener(panel, entry.attributes, entry.children) : [node('a', { ...entry.attributes, href }, entry.children)]),
+          node('div', { popover: true, id: panel, ...held.attributes, 'data-wex-below-panel': true, 'data-wex-full-pages': 'side' }, held.children),
+        ])];
+      }
       dropdowns.set(element, [entry, held]);
       if (isSplitButton(element)) {
         return [node(name, { ...attributes, 'data-wex-split': true }, [drawSplitButton(entry, href, (marks, icon, label) => opener(panel, marks, icon, { 'aria-label': label })), node('div', { popover: true, id: panel, ...held.attributes }, held.children)])];

@@ -19,7 +19,7 @@ export const holdsLink = (field) => registeredElement(templateElementType(field)
 const isCard = (field) => Boolean(field.parentElement?.matches?.('[data-template-element="menu"][data-template-menu-more="on"][data-template-menu-behind="pictures"]'));
 
 /** Whether it is a Dropdown that its whole entry opens, so that nothing of it is a link. @param {Element} field */
-const opensWhole = (field) => templateElementType(field) === 'dropdown' && !['arrow', 'more'].includes(field.getAttribute('data-template-dropdown-opens') ?? '') && !isCard(field);
+const opensWhole = (field) => templateElementType(field) === 'dropdown' && !['arrow', 'more', 'below'].includes(field.getAttribute('data-template-dropdown-opens') ?? '') && !isCard(field);
 
 /** Whether its link has no use: what is in a Dropdown's entry opens the Dropdown, and what holds a Menu cannot be one link (ADR 0055).
  * @param {Element} field */

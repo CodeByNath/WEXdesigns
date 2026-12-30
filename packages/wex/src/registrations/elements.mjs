@@ -172,8 +172,9 @@ const properties = [
     choices: [choice('none', 'None'), choice('bubble', 'Bubble')] },
   // What of a Dropdown's entry opens its panel: all of it, or only the icon at its end, and the rest is a link: a split button.
   // Only in More: in a row it is just a link, without that icon, and its panel is in the full screen menu alone (ADR 0058; Owner, 30 December 2026).
+  // Below the Header: the same, but its pages are also cards over the whole width right below the Header (ADR 0063; Owner, 31 December 2026).
   { id: 'dropdown-opens', family: 'layout', name: 'Opens by', label: 'Dropdown opens by', control: 'buttons', devices: 'all',
-    choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only'), choice('more', 'Only in More')] },
+    choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only'), choice('more', 'Only in More'), choice('below', 'Below the Header')] },
   // How a Dropdown's pages stand in the full screen menu (ADR 0062; Owner-approved, 30 December 2026): under one another, or each as its picture and words,
   // four small ones beside one another, two large ones, or two with the words beside the picture. Elsewhere they stand as before.
   { id: 'panel-pages', family: 'layout', name: 'Pages', label: 'Pages in the full screen menu', control: 'buttons', devices: 'all',

@@ -21,7 +21,8 @@ test('only the group in the full screen menu is marked, and as a list it is writ
   assert.deepEqual(unregisteredInTemplate(template, elementRegistration), []);
   const { html } = renderTemplate(template);
   assert.deepEqual([...html.matchAll(/data-wex-full-links data-wex-full-pages="(\w+)"/g)].map(([, size]) => size), ['large', 'large', 'small', 'side']);
-  assert.equal(html.match(/data-wex-full-pages/g).length, 4);
+  // Two more are the cards below the Header (ADR 0063).
+  assert.equal(html.match(/data-wex-full-pages/g).length, 6);
   assert.equal(WexWebsitePartSchema.safeParse((await templateForWebsite(template)).part).success, true);
   const listed = saved();
   for (const panel of panels(listed)) panel.settings.all['panel-pages'] = 'list';

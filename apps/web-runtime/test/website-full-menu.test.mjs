@@ -16,7 +16,7 @@ const css = readFileSync(new URL('../src/website/wex-website.generated.css', imp
 test('the settings: a full screen menu is off at first and its highlight needs it, and a Dropdown may stand in a Div, never in another', () => {
   const full = registeredSections('menu', 'settings').find(({ title }) => title === 'Full screen');
   assert.deepEqual(full.properties.map(({ name, base, needs }) => [name, base, needs?.id]), [['Full screen menu', 'off', undefined], ['Button opens', 'behind', 'menu-more'], ['Highlight', undefined, 'menu-more'], ['Intro pages', undefined, 'menu-more'], ['Other pages', undefined, 'menu-more'], ['Other is called', 'other', 'menu-more'], ['Behind button', undefined, 'menu-more'], ['Picture hover', 'none', 'menu-behind']]);
-  assert.deepEqual(registeredSections('dropdown', 'settings').flatMap(({ properties }) => properties).map(({ choices }) => choices.map(({ name }) => name)), [['Whole entry', 'Arrow only', 'Only in More']]);
+  assert.deepEqual(registeredSections('dropdown', 'settings').flatMap(({ properties }) => properties).map(({ choices }) => choices.map(({ name }) => name)), [['Whole entry', 'Arrow only', 'Only in More', 'Below the Header']]);
   assert.ok(registeredElement('div').children.includes('dropdown'));
   const template = fullMenuTemplateTestSnapshot();
   assert.deepEqual(unregisteredInTemplate(template, elementRegistration), []);

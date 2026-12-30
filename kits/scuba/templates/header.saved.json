@@ -309,7 +309,7 @@
               "label": "Certified Dives",
               "settings": {
                 "all": {
-                  "dropdown-opens": "more"
+                  "dropdown-opens": "below"
                 },
                 "desktop": {
                   "menu-place": "both"
@@ -387,8 +387,8 @@
                       "panel-pages": "large"
                     },
                     "desktop": {
-                      "background": "white",
-                      "padding": "16",
+                      "background": "added-brand-navy",
+                      "padding": "24",
                       "row-gap": "16"
                     },
                     "tablet": {
@@ -523,7 +523,7 @@
               "label": "PADI Courses",
               "settings": {
                 "all": {
-                  "dropdown-opens": "more"
+                  "dropdown-opens": "below"
                 },
                 "desktop": {
                   "menu-place": "both"
@@ -601,8 +601,8 @@
                       "panel-pages": "small"
                     },
                     "desktop": {
-                      "background": "white",
-                      "padding": "16",
+                      "background": "added-brand-navy",
+                      "padding": "24",
                       "row-gap": "16"
                     },
                     "tablet": {

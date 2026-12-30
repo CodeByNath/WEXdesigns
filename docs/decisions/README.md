@@ -57,6 +57,7 @@ presentation authority and explicit domain ownership.
 - [0060: The Business's Logo in Templates](0060-business-logo.md)
 - [0061: An Icon and Words That Turn, and a Button That Fills, When Pointed At](0061-icon-hover.md)
 - [0062: Pages With Pictures in the Full Screen Menu](0062-pages-with-pictures.md)
+- [0063: Pages in Cards Right Below the Header](0063-pages-below-the-header.md)
 
 ## Superseded
 
