@@ -50,6 +50,7 @@ function createRow(menu, device) {
     for (const name of ['data-field-name', 'data-form-builder-selected', 'aria-label', OPEN]) copy.removeAttribute(name);
     copy.setAttribute(TEMPLATE_COPY, '');
   });
+  row.removeAttribute('data-template-order');
   row.classList.add(ROW);
   return row;
 }
@@ -70,8 +71,8 @@ export function showTemplateMenuButtons(editor, device = 'desktop') {
       if (value !== null) button.setAttribute(`data-template-${property}`, value);
     }
     const both = menu.getAttribute('data-template-menu-as') === 'both';
-    // Beside a row the button leads the bar.
-    if (both) button.setAttribute('data-template-order', 'first');
+    // Beside a row the button leads the bar, or ends it with Order Last; the row stays where the Menu is.
+    if (both && button.getAttribute('data-template-order') !== 'last') button.setAttribute('data-template-order', 'first');
     const chosen = menu.getAttribute('data-template-menu-icon');
     const name = chosen === 'bars-2-plus' ? 'bars-2' : chosen === 'plus' ? 'plus' : 'bars-3';
     // An Icon like any other, in the Menu's own colour for it.
@@ -91,6 +92,12 @@ export function showTemplateMenuButtons(editor, device = 'desktop') {
     const holder = createTemplateStandIn(document, 'icon');
     holder.setAttribute('data-icon', name);
     holder.replaceChildren(createSystemIcon(document, name));
+    if (menu.getAttribute('data-template-menu-label') === 'on') {
+      const word = document.createElement('span');
+      word.className = 'wex-admin-template-menu-button__word wex-type-navigation-small-semibold';
+      word.textContent = 'Menu';
+      holder.prepend(word);
+    }
     icon.append(holder);
     button.append(icon);
     menu.before(button, ...(both ? [createRow(menu, device)] : []));

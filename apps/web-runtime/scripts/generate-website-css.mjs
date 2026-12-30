@@ -201,16 +201,17 @@ export function websiteCss() {
   const menus = menuRules();
   const [scroll, scrollByDevice] = partsOf('website-scroll.css', 2);
   const [full, fullByDevice] = partsOf('website-full-menu.css', 2);
+  const [rowHover] = partsOf('website-row-hover.css', 1);
   return [
     '/* Generated from the template editor\'s own rules by scripts/generate-website-css.mjs (ADR 0048). Do not edit. */',
-    ...tokensFor([...rules, full, SMALL_WORDS].join('\n')),
+    ...tokensFor([...rules, full, SMALL_WORDS, rowHover].join('\n')),
     // What the Studio's own page gives every element (`layout.css`); a link looks as the element it is.
     ':where([data-wex-part], [data-wex-part] *) { box-sizing: border-box; min-width: 0; }',
     ':where([data-wex-template], [data-wex-element]) { display: block; text-decoration: none; }',
     // The editor holds the Main wrapper in a grid, which gives it a height its elements can wrap in.
     ':where([data-wex-part]) { display: grid; grid-template-columns: minmax(0, 1fr); }',
     ':where([data-wex-template]) { font-family: var(--wex-type-family-sans); }',
-    menus.before, ...rules, ...menus.after, scroll, ...forEachDevice(scrollByDevice), ...smallRules(rules), full, ...fullRules(rules), ...forEachDevice(fullByDevice), '',
+    menus.before, ...rules, ...menus.after, scroll, ...forEachDevice(scrollByDevice), ...smallRules(rules), full, ...fullRules(rules), ...forEachDevice(fullByDevice), ...forEachDevice(rowHover), '',
   ].join('\n');
 }
 

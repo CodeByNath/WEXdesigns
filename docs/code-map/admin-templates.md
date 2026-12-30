@@ -2,11 +2,19 @@
 
 ## Current operating status
 
-- Last visited / updated: 2026-12-29.
+- Last visited / updated: 2026-12-30.
 - Registration: application/runtime page, not a Shared UI component.
 
 ### Recent work (newest first)
 
+- 2026-12-31: Entries before a Menu's first Dropdown are the group Intro of the full screen menu, the others Other (ADR 0058). Menu setting `menu-other-name` (Other or Contact); `drawFullMenu` in `src/website/render-menus.js`. Test: `test/website-full-menu.test.mjs`. No release.
+- 2026-12-31: The menu button can open the full screen menu at once (ADR 0058). Menu setting `menu-opens`; `data-wex-menu-direct`, `direct` in `src/website/website-full-menu.js`. On in scuba's saved Header; not once shrunk. Test: `test/website-full-menu.test.mjs`. No release.
+- 2026-12-30: The word Menu before the menu button's icon (ADR 0057). Menu setting `menu-label`, Off at first; `menuIcon` in `src/website/render-template.js`, `website-scroll.css`, and on the canvas `admin-station-template-menus.js`. On in scuba's saved Header; not there once shrunk. Test: `test/website-menu-icons.test.mjs`. No release.
+- 2026-12-30: Scuba's saved Header has its hamburger last, after Book Now, on Tablet and Mobile (the Menu's `order`). Once shrunk the Plus stays first on every device: a rule in `website-scroll.css` (ADR 0057). Test: `test/website-scroll.test.mjs`. No release.
+- 2026-12-30: A Menu's row underlines the entry pointed at, and fades the others (ADR 0055): `menu-row-hover`, `src/website/website-row-hover.css`, `underlines` in `src/website/render-template.js`.
+- 2026-12-30: A Dropdown that opens Only in More is plain words or a link in the row (ADR 0058): `dropdown-opens`, `opensInMore` in `src/website/render-template.js`.
+- 2026-12-30: An entry's Place may be Both, in the row and behind the button, and Order places the button of a Menu shown as Both (ADR 0057): `menu-place`,
+  `src/website/website-scroll.css`, `showTemplateMenuButtons`. Scuba's Desktop Header has the hamburger after Book Now.
 - 2026-12-29: Scuba's refined Header is published in the kit (scroll, More, pictures, Book Now, the business's logo), so a Studio release sends it to the business as a draft (ADR 0052). Its version is added to `kits/scuba/versions/header.json`.
 
 - 2026-12-29: The full screen menu stays when it is opened from a plus that was hovered, not clicked (ADR 0057). `hoverHeaderMenus` in `website-scroll.js` leaves its panel open while `data-wex-full` covers the page: More is in that panel, so closing it closed both. Test: `website-menu-hover.test.mjs`. No release.

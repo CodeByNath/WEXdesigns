@@ -66,3 +66,13 @@ WebKit trial could not move a pointer. **Firefox was not run**, and no real phon
 ## Not in this
 
 - A Header that stays at the top while scrolling, menus made from the site's pages, a second level, and marking the page one is on.
+
+## The row when it is pointed at (Owner, 30 December 2026)
+
+Menu, Settings, Content, **Row hover**: None or **Underline, others fade**, for all devices. With nothing chosen, None.
+
+- Pointing at an entry in the row draws a line under its words from left to right in 0.6 seconds. Once 80% of the line is drawn, 0.41 seconds in as it eases, the other entries start to go to 40%, as the groups of the full screen menu do. Leaving it takes the line back and the others return.
+- The line is 1 pixel, 4 below the words, in the words' own colour, and takes no room, so nothing moves.
+- Nothing more happens once the line is whole. A line that moved as waves or water, and words that then turned over one time, were both tried the same day and removed (Owner).
+- The keyboard does the same once the entries are links. Where less motion is asked for the line and the fade are there at once. What is behind the button does not do it.
+- CSS only: `website-row-hover.css`, marked `data-wex-row-underline`. Scuba's saved Header has it on.

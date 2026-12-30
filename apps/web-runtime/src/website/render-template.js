@@ -69,7 +69,7 @@ const ENTRY_PLACE = 'menu-place';
 
 /** How an element is drawn where its Menu is drawn twice: under which identity, and with which device's choices on each device.
  * `pictures`: with the pictures that only its entries' cards have (ADR 0059).
- * @typedef {{ id: (id: string) => string, from: (device: TemplateDevice) => TemplateDevice, pictures?: boolean }} View */
+ * @typedef {{ id: (id: string) => string, from: (device: TemplateDevice) => TemplateDevice, pictures?: boolean, row?: boolean }} View `row`: the one whose entries are beside one another */
 /** @type {View} */
 const AS_IT_IS = { id: (id) => id, from: (device) => device };
 
@@ -99,8 +99,17 @@ export const hasFullMenu = (element) => isFull(element) || element.children.some
 /** Whether only the icon at the end of its entry opens a Dropdown, and the rest is a link. @param {TemplateElement} element */
 const isSplitButton = ({ type, settings, children }) => type === 'dropdown' && settings.all?.['dropdown-opens'] === 'arrow'
   && (children[0]?.children.length ?? 0) > 1 && children[0]?.children.at(-1)?.type === 'icon';
+/** Whether a Dropdown opens only in the full screen menu. @param {TemplateElement} element */
+const opensInMore = ({ type, settings }) => type === 'dropdown' && settings.all?.['dropdown-opens'] === 'more';
+/** Its entry without the icon at its end. @param {TemplateElement[]} parts */
+const withoutArrow = (parts) => parts.slice(0, 1).map((entry) => ({ ...entry, children: entry.children.filter(({ type }, at, all) => type !== 'icon' || at === 0 || at < all.length - 1) }));
 /** Whether a Dropdown of it is such a split button. @param {TemplateElement} element @returns {boolean} */
 export const hasSplitButton = (element) => isSplitButton(element) || element.children.some(hasSplitButton);
+
+/** Whether a Menu's row draws a line under the entry that is pointed at. @param {TemplateElement} element */
+const underlines = (element) => element.type === 'menu' && isOn(element, { id: 'menu-row-hover', code: 'underline' });
+/** Whether something in it answers when it is pointed at. @param {TemplateElement} element @returns {boolean} */
+export const hasHover = (element) => underlines(element) || element.children.some(hasHover);
 
 /** @param {TemplateElement} element */
 const isImage = ({ type }) => type === 'image';
@@ -149,8 +158,11 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
     if (element.type === 'menu' && view === AS_IT_IS && isSplit(element)) return drawTwice(element);
     const { type, content, link, settings, children } = element;
     const id = view.id(element.id);
+    const menuOf = isEntry.get(element);
+    // In a row it is only a link then: its panel is in More, which there must be.
+    const plain = Boolean(view.row && menuOf && isFull(menuOf) && opensInMore(element));
     // A page cannot have one link in another, so the outer one counts.
-    const href = linked || (type !== 'dropdown' && hasMenu(element)) || (type === 'dropdown' && !isSplitButton(element)) ? undefined : link;
+    const href = linked || (type !== 'dropdown' && hasMenu(element)) || (type === 'dropdown' && !isSplitButton(element) && !plain) ? undefined : link;
     const tag = settings.all?.tag;
     const name = href !== undefined && type !== 'dropdown' ? 'a' : phrase ? 'span' : !tag || tag === 'a' ? 'div' : tag;
     /** @type {Record<string, string | true>} */
@@ -184,11 +196,14 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
       : content ? [node('img', { 'data-wex-picture': true, src: content.image.src, alt: content.image.alt })]
         : isEmpty(element) ? [node('span', { [type === 'text' ? 'data-wex-words' : 'data-wex-picture']: true, 'data-wex-stand-in': true })]
         : type === 'icon' ? [node('span', { 'data-wex-icon': true }, [systemIconNode(settings.all?.icon ?? 'star')])]
-          : children.flatMap((child) => draw(child, linked || (href !== undefined && type !== 'dropdown') || type === 'dropdown-entry', type === 'dropdown-entry', view));
+          : (plain ? withoutArrow(children) : children).flatMap((child) => draw(child, linked || (href !== undefined && type !== 'dropdown') || type === 'dropdown-entry', type === 'dropdown-entry', view));
     if (type === 'dropdown') {
       // Its entry opens its panel.
       const panel = `wex-${view.id(children[1]?.id ?? '')}`;
       const [entry, held] = /** @type {Array<Exclude<Node, string>>} */ (inside);
+      if (entry && plain) {
+        return [node(href === undefined ? 'div' : 'a', { ...attributes, ...(href === undefined ? {} : { href }) }, [node('span', entry.attributes, entry.children)])];
+      }
       if (!entry || !held) return [];
       dropdowns.set(element, [entry, held]);
       if (isSplitButton(element)) {
@@ -205,7 +220,7 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
       const panel = `wex-${id}`;
       return [node('nav', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-id': id, ...Object.fromEntries(all.filter(([each]) => placed(each) || shownAs(each))) }, [
         ...opener(panel, buttonMarks(element), [icon], { 'aria-label': 'Menu' }),
-        node('div', { popover: true, id: panel, ...Object.fromEntries(all.filter(([each]) => !placed(each) && !button(each))) }, inside),
+        node('div', { popover: true, id: panel, ...Object.fromEntries(all.filter(([each]) => !placed(each) && !button(each))), ...(underlines(element) ? { 'data-wex-row-underline': true } : {}) }, inside),
       ])];
     }
     return [node(name, attributes, inside)];
@@ -214,9 +229,19 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
   /** @param {TemplateElement} menu */
   const iconOf = ({ settings }) => (settings.all?.['menu-icon'] === 'plus' ? 'plus' : 'bars-3');
   /** The plus turns into a cross while its panel is open. @param {TemplateElement} menu @returns {Record<string, true>} */
-  const buttonMarks = (menu) => ({ 'data-wex-menu-button': true, ...(iconOf(menu) === 'plus' || menu.settings.all?.['menu-icon'] === 'bars-2-plus' ? { 'data-wex-menu-plus': true } : {}) });
+  const buttonMarks = (menu) => ({ 'data-wex-menu-button': true, ...(iconOf(menu) === 'plus' || menu.settings.all?.['menu-icon'] === 'bars-2-plus' ? { 'data-wex-menu-plus': true } : {}),
+    ...(isFull(menu) && isOn(menu, { id: 'menu-opens', code: 'full' }) ? { 'data-wex-menu-direct': true } : {}) });
   /** @param {TemplateElement} menu @param {Record<string, string | true>} colours */
   const menuIcon = (menu, colours) => {
+    const drawn = menuFaces(menu, colours);
+    if (!isOn(menu, { id: 'menu-label', code: 'on' })) return drawn;
+    // The word is in the icon's colour, in the type a Menu's entries begin with.
+    const word = node('span', { 'data-wex-element': true, 'data-wex-type': 'text', ...Object.fromEntries(DEVICES.map((device) => [websiteAttribute(device, 'type'), 'navigation-small'])) }, [node('span', { 'data-wex-words': true }, ['Menu'])]);
+    return node('span', { 'data-wex-menu-labelled': true }, [
+      node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...colours, 'data-wex-menu-word': true }, [node('span', { 'data-wex-icon': true }, [word])]), drawn]);
+  };
+  /** @param {TemplateElement} menu @param {Record<string, string | true>} colours */
+  const menuFaces = (menu, colours) => {
     /** @param {string} name @param {Record<string, string>} [marks] */
     const icon = (name, marks = {}) => node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...colours, ...marks },
       [node('span', { 'data-wex-icon': true }, [systemIconNode(name)])]);
@@ -262,11 +287,11 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
     const narrower = (device) => DEVICES.slice(DEVICES.indexOf(device) + 1).find((each) => shownAs(each) !== 'row');
     second ??= secondIdentities(template.roots);
     /** @type {View} */
-    const row = { id: second, from: (device) => wider(device) ?? device };
+    const row = { id: second, from: (device) => wider(device) ?? device, row: true };
     /** @type {View} */
     const behind = { id: (id) => id, from: (device) => (shownAs(device) !== 'row' && (shownAs(device) === 'button' || wider(device)) ? device : narrower(device) ?? device) };
     const place = marksOf(menu, (id) => MENU_PLACE.has(id));
-    /** One of the two without its place, its button and how it is shown, which are said beside it. @param {View} view @param {Record<string, string>} as */
+    /** One of the two without its place, its button and how it is shown, which are said beside it. @param {View} view @param {Record<string, string | true>} as */
     const list = (view, as) => draw(menu, false, false, view).flatMap((drawn) => (typeof drawn === 'string' ? [] : [{ ...drawn, attributes: { ...Object.fromEntries(
       Object.entries(drawn.attributes).filter(([name]) => !DEVICES.some((device) => ['menu-as', 'icon-color', 'full-color', ...MENU_PLACE].some((each) => name === websiteAttribute(device, each))))), ...as } }]));
     const button = Object.fromEntries(DEVICES.map((device) => [websiteAttribute(device, 'menu-as'), 'button']));
@@ -290,7 +315,7 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
       const fullId = `wex-${second(menu.id)}`;
       /** @param {string} name */
       const icon = (name) => node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...marksOf(menu, (each) => each === 'icon-color') }, [node('span', { 'data-wex-icon': true }, [systemIconNode(name)])]);
-      full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, icon('x'))];
+      full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, icon('x'), isOn(menu, { id: 'menu-other-name', code: 'contact' }) ? 'Contact' : 'Other')];
       const more = asPictures ? drawCards(menu.children.map((child) => drawCard(child, behind)).filter(({ children }) => children.length), fullId, icon('arrow-right'), isOn(menu, { id: 'menu-hover', code: 'bubble' })) : drawMore(entries, fullId);
       panel.children = [...panel.children, more];
     }
@@ -300,7 +325,7 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
         node('div', { popover: true, id, ...panel.attributes }, panel.children),
         ...full,
       ]),
-      node('div', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-menu-row': true, ...place }, list(row, {})),
+      node('div', { 'data-wex-element': true, 'data-wex-menu': true, 'data-wex-menu-row': true, ...place }, list(row, underlines(menu) ? { 'data-wex-row-underline': true } : {})),
     ])];
   };
 

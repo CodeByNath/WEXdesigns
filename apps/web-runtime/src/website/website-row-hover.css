@@ -1,0 +1,19 @@
+/* What a Menu's row does while one of its entries is pointed at, or has the keyboard (ADR 0055; Owner, 30 December 2026), in the page's own names: a line is
+ * drawn under its words from their start to their end, slowly, and the other entries are as faint as the groups that are not lit in the full screen
+ * menu. The line is in the words' colour and takes no room. Only the row does it, not the list behind the button.
+ * The others wait until 80% of the line is drawn, 414 of its 600 milliseconds as it eases, before they fade, and come back at once.
+ * What `:has` looks for is named: Chromium does not see a bare state in it change. */
+
+/* by device */
+[data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline] :is([data-wex-row-underline] > [data-wex-type="text"], [data-wex-row-underline] > [data-wex-type="div"] > [data-wex-type="text"], [data-wex-type="dropdown-entry"] > [data-wex-type="text"]) { position: relative; }
+[data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline] :is([data-wex-row-underline] > [data-wex-type="text"], [data-wex-row-underline] > [data-wex-type="div"] > [data-wex-type="text"], [data-wex-type="dropdown-entry"] > [data-wex-type="text"])::after { content: ""; position: absolute; inset-block-start: calc(100% + var(--wex-space-4)); inset-inline: 0; block-size: var(--wex-border-width-default); background: currentColor; scale: 0 1; transform-origin: left; pointer-events: none; }
+[data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline] > [data-wex-element]:is(:focus-visible, :has(:focus-visible)) [data-wex-type="text"]::after, [data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline] > [data-wex-type="text"]:focus-visible::after { scale: 1; }
+[data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline]:has(> [data-wex-element]:focus-visible, > [data-wex-element] [data-wex-element]:focus-visible) > [data-wex-element]:not(:focus-visible, :has(:focus-visible)) { opacity: 0.4; --wex-template-row-wait: 414ms; }
+@media (hover: hover) and (pointer: fine) {
+  [data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline] > [data-wex-type="text"]:hover::after, [data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline] > [data-wex-element]:hover [data-wex-type="text"]::after { scale: 1; }
+  [data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline]:has(> [data-wex-element]:hover) > [data-wex-element]:not(:hover) { opacity: 0.4; --wex-template-row-wait: 414ms; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline] > [data-wex-element] { transition: opacity 300ms var(--wex-template-row-wait, 0ms); }
+  [data-wex-menu]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-row-underline] [data-wex-type="text"]::after { transition: scale 600ms ease-in-out; }
+}

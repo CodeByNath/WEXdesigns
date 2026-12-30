@@ -45,7 +45,7 @@ test('the shown device is what every div is drawn from, and nothing chosen is lo
 
 test('every setting is per device but Element, Icon, what a Menu and a Dropdown open, what a Header does on scroll, what its bar shows and Visibility', () => {
   assert.equal(DEVICE_PROPERTIES.follow.length, 42);
-  assert.deepEqual(propertiesByDevice('all'), ['tag', 'image-source', 'icon', 'menu-icon', 'menu-more', 'menu-behind', 'menu-hover', 'dropdown-opens', 'scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide', 'small-show']);
+  assert.deepEqual(propertiesByDevice('all'), ['tag', 'image-source', 'icon', 'menu-row-hover', 'menu-icon', 'menu-label', 'menu-more', 'menu-opens', 'menu-behind', 'menu-hover', 'dropdown-opens', 'menu-other-name', 'scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide', 'small-show']);
   assert.equal(attributeDevice(deviceAttribute('tablet', 'column-gap')), 'tablet');
   assert.equal(attributeDevice('data-template-tag'), null);
 });

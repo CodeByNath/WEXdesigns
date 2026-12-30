@@ -161,6 +161,14 @@ function readyFullMenu(view, full) {
     (event.shiftKey ? last : first)?.focus();
   };
 
+  /** The menu button opens it at once where that is chosen, but not once its Header has shrunk. @param {Event} event */
+  const direct = (event) => {
+    const opener = /** @type {Element} */ (event.target).closest('[data-wex-menu-direct]');
+    if (!opener || opener.closest('[data-wex-small]')) return;
+    event.preventDefault();
+    full.showPopover();
+  };
+
   bar.append(...tabs);
   cross.append(close);
   full.setAttribute('role', 'dialog');
@@ -172,10 +180,12 @@ function readyFullMenu(view, full) {
   holder.addEventListener('pointerover', pointed);
   holder.addEventListener('pointerleave', left);
   holder.addEventListener('focusin', focused);
+  menus.addEventListener('click', direct);
   menus.setAttribute('data-wex-full-ready', '');
   const stopBubbles = readyBubbles(menus);
   return () => {
     stopBubbles();
+    menus.removeEventListener('click', direct);
     menus.removeAttribute('data-wex-full-ready');
     full.removeEventListener('toggle', toggled);
     full.removeEventListener('keydown', kept);

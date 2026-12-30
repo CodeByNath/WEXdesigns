@@ -104,20 +104,26 @@ const listed = (drawn) => drawn.flatMap((each) => {
 });
 
 /**
- * Every entry over the whole screen: a group for each Dropdown, and one for the others together. The website's script gives it its tabs and its button
+ * Every entry over the whole screen: a group for each Dropdown, one before them for what the Menu has before the first, Intro, and one after them for the others, Other. The website's script gives it its tabs and its button
  * to close it, and opens the groups; without the script there is no More, so it is never open.
  * @param {Entry[]} entries @param {Record<string, string | true>} attributes @param {Element} close the icon to close it with
+ * @param {string} [last] what the last group is called
  */
-export function drawFullMenu(entries, attributes, close) {
+export function drawFullMenu(entries, attributes, close, last = 'Other') {
   /** @param {Node[]} heading @param {Node[]} links @param {Record<string, string | true>} [marks] */
   const group = (heading, links, marks = {}) => node('details', { ...marks, 'data-wex-full-group': true }, [
     node('summary', { 'data-wex-full-head': true }, heading), node('div', { 'data-wex-full-links': true }, listed(links)),
   ]);
   const dropdowns = entries.flatMap(({ drawn, parts }) => (parts ? [group(parts[0].children, parts[1].children, { 'data-wex-element': true, ...marksFor(drawn, ['visibility']).held })] : []));
-  const others = entries.filter(({ parts }) => !parts).map(({ drawn }) => drawn);
+  const from = Math.max(entries.findIndex(({ parts }) => parts), 0);
+  const first = entries.slice(0, from).map(({ drawn }) => drawn);
+  const others = entries.slice(from).filter(({ parts }) => !parts).map(({ drawn }) => drawn);
   const like = entries.find(({ parts }) => parts)?.parts?.[0].children ?? others.slice(0, 1).map(phrase);
   return node('div', attributes, [
     node('div', { 'data-wex-full-bar': true }, [node('div', { 'data-wex-full-tabs': true }), node('div', { 'data-wex-full-close': true }, [close])]),
-    node('div', { 'data-wex-full-groups': true }, [...dropdowns, ...(others.length ? [group(renamed(like, dropdowns.length ? 'Other' : 'Menu'), others)] : [])]),
+    node('div', { 'data-wex-full-groups': true }, [
+      ...(first.length ? [group(renamed(like, 'Intro'), first)] : []), ...dropdowns,
+      ...(others.length ? [group(renamed(like, dropdowns.length ? last : 'Menu'), others)] : []),
+    ]),
   ]);
 }

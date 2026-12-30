@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { WexWebsitePartSchema } from '@weerax/schemas';
@@ -23,4 +24,18 @@ test('the expanded hamburger / X variant preserves the existing Plus opener, men
   const icon = systemIconNode('bars-2');
   assert.equal(icon.attributes['stroke-width'], systemIconNode('bars-3').attributes['stroke-width']);
   assert.equal(icon.children[0].attributes.d, 'M3.75 6.75h16.5M3.75 17.25h16.5');
+});
+
+test('the word Menu is in the button before its icon where it is chosen, and not once the Header has shrunk', async () => {
+  const template = fullMenuTemplateTestSnapshot();
+  const menu = template.roots[0].children.find(({ type }) => type === 'menu');
+  menu.settings.all['menu-icon'] = 'bars-2-plus';
+  assert.doesNotMatch(renderTemplate(template).html, /data-wex-menu-word|data-wex-menu-labelled/);
+  menu.settings.all['menu-label'] = 'on';
+  const { html } = renderTemplate(template);
+  const [, button] = /<button [^>]*data-wex-menu-button[^>]*>([\s\S]*?)<\/button>/.exec(html);
+  assert.match(button, /data-wex-menu-word[\s\S]*<span data-wex-words>Menu<\/span>[\s\S]*data-wex-menu-faces/);
+  assert.equal(WexWebsitePartSchema.safeParse((await templateForWebsite(template)).part).success, true);
+  const css = readFileSync(new URL('../src/website/wex-website.generated.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-wex-small\] \[data-wex-element\]\[data-wex-menu-word\] \{ display: none; \}/);
 });

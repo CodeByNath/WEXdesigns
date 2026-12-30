@@ -6,9 +6,15 @@
 /* after */
 [data-wex-menus] { display: contents; }
 [data-wex-menu][data-wex-menu-behind] { flex: 0 0 auto; }
+/* A shrunk Header has its button first on every device, wherever the Menu's Order puts it at the top of the page (Owner, 30 December 2026). */
+[data-wex-template][data-wex-small] [data-wex-menus] > [data-wex-menu][data-wex-menu-behind] { order: -1; }
 [data-wex-menu]:has(> :popover-open) > button[data-wex-menu-plus] svg, [data-wex-menu] > details[open] > summary[data-wex-menu-plus] svg { rotate: 45deg; }
 /* Owner, 29 December 2026: only the expanded Header uses two lines / X. The shrunk plus keeps its existing rotation and behaviour. */
 [data-wex-menu-faces] { display: contents; }
+/* The word Menu before the icon (Owner, 30 December 2026), as far from it as Book Now's words are from theirs. A shrunk Header has no room for it. */
+[data-wex-menu-labelled] { display: flex; align-items: center; gap: var(--wex-space-8); }
+[data-wex-element] [data-wex-menu-word] [data-wex-element][data-wex-type="text"] { color: inherit; white-space: nowrap; }
+[data-wex-template][data-wex-small] [data-wex-element][data-wex-menu-word] { display: none; }
 [data-wex-element][data-wex-menu-face] { display: none; }
 [data-wex-template]:not([data-wex-small]) [data-wex-menu-face="lines"], [data-wex-template][data-wex-small] [data-wex-menu-face="plus"] { display: block; }
 [data-wex-template]:not([data-wex-small]) :is([data-wex-menu]:has(> :popover-open) > button, [data-wex-menu] > details[open] > summary) [data-wex-menu-face="lines"] { display: none; }
@@ -34,11 +40,13 @@
 /* by device */
 [data-wex-menus][data-wex-DEVICE-menu-as="button"] > [data-wex-menu-row] { display: none; }
 [data-wex-template]:not([data-wex-small]) [data-wex-menus]:not([data-wex-DEVICE-menu-as="button"], [data-wex-DEVICE-menu-as="both"]) > [data-wex-menu-behind] { display: none; }
-[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu][data-wex-menu-behind] { order: -1; }
-[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-behind]:not(:has([data-wex-DEVICE-menu-place="button"], [data-wex-DEVICE-menu-place="more"])) { display: none; }
-[data-wex-small] [data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-row]:not(:has(> [data-wex-element] > [data-wex-element]:not([data-wex-DEVICE-menu-place="button"], [data-wex-DEVICE-menu-place="more"]))) { display: none; }
+[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu][data-wex-menu-behind]:not([data-wex-DEVICE-order="last"]) { order: -1; }
+[data-wex-menus][data-wex-DEVICE-menu-as="both"] > [data-wex-menu][data-wex-menu-row] { order: 0; }
+[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-behind]:not(:has([data-wex-DEVICE-menu-place="button"], [data-wex-DEVICE-menu-place="both"], [data-wex-DEVICE-menu-place="more"])) { display: none; }
+[data-wex-small] [data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-row]:not(:has(> [data-wex-element] > [data-wex-element]:not([data-wex-DEVICE-menu-place="button"], [data-wex-DEVICE-menu-place="both"], [data-wex-DEVICE-menu-place="more"]))) { display: none; }
 :is([data-wex-small] [data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]), [data-wex-menus][data-wex-DEVICE-menu-as="both"]) > [data-wex-menu-row] > [data-wex-element] > [data-wex-element]:is([data-wex-DEVICE-menu-place="button"], [data-wex-DEVICE-menu-place="more"]) { display: none; }
-[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-behind] > [data-wex-element]:not([data-wex-full]) > [data-wex-element]:not([data-wex-DEVICE-menu-place="button"], [data-wex-DEVICE-menu-place="more"]) { display: none; }
+[data-wex-small] [data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-row] > [data-wex-element] > [data-wex-element][data-wex-DEVICE-menu-place="both"] { display: none; }
+[data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-behind] > [data-wex-element]:not([data-wex-full]) > [data-wex-element]:not([data-wex-DEVICE-menu-place="button"], [data-wex-DEVICE-menu-place="both"], [data-wex-DEVICE-menu-place="more"]) { display: none; }
 [data-wex-template][data-wex-small] [data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"] { inset: 100% auto auto 0; inline-size: max-content; max-inline-size: 100%; margin-block: var(--wex-space-8); border-radius: var(--wex-radius-large); }
 [data-wex-template][data-wex-bottom] [data-wex-element][data-wex-type="menu"][data-wex-DEVICE-menu-as="button"] { inset-block: auto 100%; }
 @supports (anchor-name: --wex-bar) {

@@ -15,8 +15,8 @@ const css = readFileSync(new URL('../src/website/wex-website.generated.css', imp
 
 test('the settings: a full screen menu is off at first and its highlight needs it, and a Dropdown may stand in a Div, never in another', () => {
   const full = registeredSections('menu', 'settings').find(({ title }) => title === 'Full screen');
-  assert.deepEqual(full.properties.map(({ name, base, needs }) => [name, base, needs?.id]), [['Full screen menu', 'off', undefined], ['Highlight', undefined, 'menu-more'], ['Behind button', undefined, 'menu-more'], ['Picture hover', 'none', 'menu-behind']]);
-  assert.deepEqual(registeredSections('dropdown', 'settings').flatMap(({ properties }) => properties).map(({ choices }) => choices.map(({ name }) => name)), [['Whole entry', 'Arrow only']]);
+  assert.deepEqual(full.properties.map(({ name, base, needs }) => [name, base, needs?.id]), [['Full screen menu', 'off', undefined], ['Button opens', 'behind', 'menu-more'], ['Highlight', undefined, 'menu-more'], ['Other is called', 'other', 'menu-more'], ['Behind button', undefined, 'menu-more'], ['Picture hover', 'none', 'menu-behind']]);
+  assert.deepEqual(registeredSections('dropdown', 'settings').flatMap(({ properties }) => properties).map(({ choices }) => choices.map(({ name }) => name)), [['Whole entry', 'Arrow only', 'Only in More']]);
   assert.ok(registeredElement('div').children.includes('dropdown'));
   const template = fullMenuTemplateTestSnapshot();
   assert.deepEqual(unregisteredInTemplate(template, elementRegistration), []);
@@ -142,6 +142,54 @@ test('on a small device a tab brings its group to the top and opens only it; scr
   assert.deepEqual([order(), chosen()], ['One+ Two Three', 0]);
   stop();
   assert.deepEqual([tabs.length, menus.hasAttribute('data-wex-full-ready'), Object.keys(full.on), holder.children.length], [0, false, [], 3]);
+});
+
+test('a group has its line below it only while it is folded, the last one too, and nothing moves for it', () => {
+  assert.match(css, /\[data-wex-full-group\] \{[^}]*border-block-end: var\(--wex-border-width-default\) solid var\(--wex-template-full-line\)/);
+  assert.match(css, /\[data-wex-full-group\]\[open\] \{ border-block-end-color: transparent; \}/);
+  assert.doesNotMatch(css, /\[data-wex-full-group\]:last-child/);
+});
+
+/** The groups of the full screen menu, each from its heading on. */
+const groupsOf = (html) => html.split('<div data-wex-full-groups>')[1].split('data-wex-full-group>').slice(1);
+const wordsIn = (part) => [...part.matchAll(/data-wex-words>([^<]+)</g)].map(([, word]) => word);
+
+test('what is before the first Dropdown is in Intro, and what is after it is in the last group, Other or Contact', () => {
+  const groups = groupsOf(renderTemplate(JSON.parse(readFileSync(new URL('../../../kits/scuba/templates/header.saved.json', import.meta.url), 'utf8'))).html).map(wordsIn);
+  assert.deepEqual(groups.map(([heading]) => heading), ['Intro', 'Certified Dives', 'PADI Courses', 'Contact']);
+  assert.deepEqual(groups[0], ['Intro', 'Introductory Scuba', 'Snorkelling']);
+  assert.deepEqual(groups[3].slice(0, 3), ['Contact', 'Private Charters', 'Contact']);
+  // A Dropdown first: all that is not one is in the last, called Other when nothing is chosen.
+  const other = JSON.parse(readFileSync(new URL('../../../kits/scuba/templates/header.saved.json', import.meta.url), 'utf8'));
+  const menu = other.roots[0].children.find(({ type }) => type === 'menu');
+  menu.children.push(...menu.children.splice(0, 2));
+  delete menu.settings.all['menu-other-name'];
+  assert.deepEqual(groupsOf(renderTemplate(other).html).map((part) => wordsIn(part)[0]), ['Certified Dives', 'PADI Courses', 'Other']);
+});
+
+test('the menu button opens it at once where that is chosen, but not once the Header has shrunk', () => {
+  const { full, menus, stop } = menu(false);
+  let opened = 0;
+  full.showPopover = () => { opened += 1; };
+  const press = (marks) => {
+    let held = false;
+    const target = { closest: (selector) => (marks.includes(selector) ? target : null) };
+    menus.on.click({ target, preventDefault: () => { held = true; } });
+    return [held, opened];
+  };
+  assert.deepEqual(press([]), [false, 0]);
+  assert.deepEqual(press(['[data-wex-menu-direct]', '[data-wex-small]']), [false, 0]);
+  assert.deepEqual(press(['[data-wex-menu-direct]']), [true, 1]);
+  stop();
+  assert.equal(menus.on.click, undefined);
+  // Only a Menu that has a full screen one, with that chosen, says so.
+  const template = JSON.parse(readFileSync(new URL('../../../kits/scuba/templates/header.saved.json', import.meta.url), 'utf8'));
+  const { all } = template.roots[0].children.find(({ type }) => type === 'menu').settings;
+  assert.match(renderTemplate(template).html, /<button[^>]* data-wex-menu-direct/);
+  all['menu-opens'] = 'behind';
+  assert.doesNotMatch(renderTemplate(template).html, /data-wex-menu-direct/);
+  Object.assign(all, { 'menu-opens': 'full', 'menu-more': 'off' });
+  assert.doesNotMatch(renderTemplate(template).html, /data-wex-menu-direct/);
 });
 
 test('on a wide one all are open and stay in their order, and a tab goes to its group', () => {

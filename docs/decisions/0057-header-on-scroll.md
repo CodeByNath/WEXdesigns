@@ -18,7 +18,7 @@ entries stay in the bar and the rest are behind a plus. All of it is chosen in t
 | The same, **When shrunk**, shown while Shrink is on | Background, Radius, Shadow, Side padding | By device. Radius is 4, 8, 12 or Round. Side padding is left and right only (Owner, 29 December 2026); top and bottom stay the Header's Padding |
 | Menu, Settings, Content | Shown as | Row, Button or, new, **Both**. By device |
 | Menu, Settings, Menu button | Icon | Lines or Plus. The plus turns into a cross while its panel is open |
-| What a Menu holds, Advanced, **In the menu** | Place | In the row or Behind plus. By device |
+| What a Menu holds, Advanced, **In the menu** | Place | In the row, Behind plus, Both or Only in More ([ADR 0058](0058-full-screen-menu-and-split-button.md)). By device |
 
 - A Menu in a row becomes Both by itself once its Header has shrunk. One shown as Button stays that. With no entry behind the plus there is no plus.
 - Owner-directed, 29 December 2026: the Menu icon choice **Two lines, Plus when shrunk** shows the existing hamburger's two outer strokes while expanded and the existing X while its menu is open. Once shrunk it shows the original Plus and its original open rotation. Scuba's saved Header chooses this variant. The closed canvas uses the same two-line icon; page Preview and the website use the same state rules. The latest bounded direction is icon replacement only: no change to menu destinations, entry layout or the full-screen More menu; no release.
@@ -67,3 +67,21 @@ phone. They are for the proof on staging.
 ## Not in this
 
 - Distances or timings of one's own, other animations, and any of this for a template that is not a Header.
+
+## The button at the end (Owner, 30 December 2026)
+
+Scuba's saved Header has its hamburger last, after Book Now, on Tablet and Mobile: the Menu's own **Order**, Last. Once the Header has shrunk its plus is still first, before the logo, on every device, whatever Order is chosen.
+
+## The word Menu (Owner, 30 December 2026)
+
+Menu, Settings, Menu button, **Label**: On or Off, for all devices, Off at first. On puts the word **Menu** to the left of the button's icon, in the icon's colour and in Navigation Small, 8 pixels from it. It is part of the
+button, so pressing the word opens the menu too. Once the Header has shrunk only the icon is there. Scuba's saved Header has it on.
+
+## The hamburger on Desktop too (Owner, 30 December 2026)
+
+Scuba's saved Header has, on Desktop at the top of the page: the logo, the four section menus in the middle, Book Now, then Menu and the hamburger. Private Charters and Contact are no longer in the row; they are in More. The button opens the
+same four pictures as on Tablet. Tablet, Mobile and the shrunk bar are as they were.
+
+- An entry's **Place** has a new choice, **Both**: in the row at the top of the page and behind the button as well, and only behind the button once the Header has shrunk.
+- With a Menu shown as Both, its **Order** places its button, and the row stays where the Menu is. With no Order the button is first, as before.
+- The Menu's **Size beside others** is Grow, so its row takes the room between the logo and Book Now, with the entries in the middle of that.

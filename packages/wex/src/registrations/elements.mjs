@@ -136,15 +136,24 @@ const properties = [
   { id: 'menu-as', family: 'layout', name: 'Shown as', label: 'Menu shown as', control: 'buttons', devices: 'follow', choices: [
     choice('row', 'Row'), choice('button', 'Button'), choice('both', 'Both'),
   ] },
+  // What the row does while an entry of it is pointed at (Owner, 30 December 2026): a line is drawn under it, and the others are faint.
+  { id: 'menu-row-hover', family: 'layout', name: 'Row hover', label: 'What the row does when pointed at', control: 'dropdown', devices: 'all', base: 'none',
+    choices: [choice('none', 'None'), choice('underline', 'Underline, others fade')] },
   { id: 'menu-icon', family: 'element', name: 'Icon', label: 'Menu button icon', control: 'buttons', devices: 'all',
     choices: [choice('bars-3', 'Lines', undefined, 'bars-3'), choice('plus', 'Plus', undefined, 'plus'), choice('bars-2-plus', 'Two lines, Plus when shrunk', undefined, 'bars-2')] },
+  // The word Menu before the button's icon, but not once its Header has shrunk (ADR 0057; Owner, 30 December 2026).
+  { id: 'menu-label', family: 'element', name: 'Label', label: 'The word Menu beside the button', control: 'switch', devices: 'all', base: 'off', choices: [choice('on', 'On'), choice('off', 'Off')] },
   // Where an entry stands while its Menu is shown as Both, or is in a Header that has shrunk. With nothing chosen, in the row.
+  // Both is in the row at the top of the page and behind the button, and only behind it once shrunk (Owner, 30 December 2026).
   { id: 'menu-place', family: 'layout', name: 'Place', label: 'Place in the menu', control: 'buttons', devices: 'follow',
-    choices: [choice('row', 'In the row'), choice('button', 'Behind plus'), choice('more', 'Only in More')] },
+    choices: [choice('row', 'In the row'), choice('button', 'Behind plus'), choice('both', 'Both'), choice('more', 'Only in More')] },
   // The entries over the whole screen, in groups, opened by More at the end of what is behind the button (ADR 0058; Owner-approved, 28
   // December 2026). Highlight is its headings and its chosen tab.
   { id: 'menu-more', family: 'layout', name: 'Full screen menu', control: 'switch', devices: 'all', base: 'off', choices: [choice('on', 'On'), choice('off', 'Off')] },
   { id: 'full-color', family: 'colour', name: 'Highlight', label: 'Highlight in the full screen menu', control: 'dropdown', devices: 'follow', addedColours: true, needs: { id: 'menu-more', code: 'on' }, choices: colours },
+  // Whether the menu button opens that at once, at the top of the page (ADR 0058; Owner, 31 December 2026). Once its Header has shrunk it opens what is behind it.
+  { id: 'menu-opens', family: 'layout', name: 'Button opens', label: 'What the menu button opens', control: 'buttons', devices: 'all', needs: { id: 'menu-more', code: 'on' }, base: 'behind',
+    choices: [choice('behind', 'What is behind it'), choice('full', 'Full screen menu')] },
   // What the button opens (ADR 0059; Owner-approved, 28 December 2026): the entries under one another, or each entry's picture over its words, side
   // by side, as a link. A Dropdown's panel is then only in the full screen menu, so it needs that.
   { id: 'menu-behind', family: 'layout', name: 'Behind button', label: 'What is behind the button', control: 'buttons', devices: 'all', needs: { id: 'menu-more', code: 'on' },
@@ -153,8 +162,12 @@ const properties = [
   { id: 'menu-hover', family: 'layout', name: 'Picture hover', label: 'What a picture does when pointed at', control: 'buttons', devices: 'all', needs: { id: 'menu-behind', code: 'pictures' }, base: 'none',
     choices: [choice('none', 'None'), choice('bubble', 'Bubble')] },
   // What of a Dropdown's entry opens its panel: all of it, or only the icon at its end, and the rest is a link: a split button.
+  // Only in More: in a row it is just a link, without that icon, and its panel is in the full screen menu alone (ADR 0058; Owner, 30 December 2026).
   { id: 'dropdown-opens', family: 'layout', name: 'Opens by', label: 'Dropdown opens by', control: 'buttons', devices: 'all',
-    choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only')] },
+    choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only'), choice('more', 'Only in More')] },
+  // What the last group is called, on its tab and its heading (ADR 0058; Owner, 31 December 2026).
+  { id: 'menu-other-name', family: 'element', name: 'Other is called', label: 'What the last group is called', control: 'buttons', devices: 'all', needs: { id: 'menu-more', code: 'on' }, base: 'other',
+    choices: [choice('other', 'Other'), choice('contact', 'Contact')] },
   // What a Header does while the page is scrolled (ADR 0057; Owner-approved, 28 December 2026), and how it looks once it has shrunk.
   scrollSwitch('scroll-stay', 'Stay on screen'), scrollSwitch('scroll-shrink', 'Shrink', 'scroll-stay'),
   scrollSwitch('scroll-bottom', 'Move to the bottom', 'scroll-stay'), scrollSwitch('scroll-hide', 'Hide at the footer', 'scroll-stay'),
@@ -232,9 +245,9 @@ const elements = [
       tablet: { 'menu-as': 'button', direction: 'column', align: 'stretch', padding: '16', background: 'white' },
     } },
     sections: [
-      { tab: 'settings', title: 'Content', properties: ['menu-as', 'padding'] },
-      { tab: 'settings', title: 'Menu button', properties: ['menu-icon', 'icon-color'] },
-      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'full-color', 'menu-behind', 'menu-hover'] },
+      { tab: 'settings', title: 'Content', properties: ['menu-as', 'menu-row-hover', 'padding'] },
+      { tab: 'settings', title: 'Menu button', properties: ['menu-icon', 'menu-label', 'icon-color'] },
+      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'menu-opens', 'full-color', 'menu-other-name', 'menu-behind', 'menu-hover'] },
       ...holder,
       ...shared,
     ] },

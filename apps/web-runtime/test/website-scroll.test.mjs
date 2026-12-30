@@ -163,3 +163,48 @@ test('what a Header holds can be left out of the bar: a mark that only the shrun
     assert.equal(registeredSections(type, 'advanced').some(({ on }) => on === 'shrunk'), has, type);
   }
 });
+
+test('scuba\'s menu button is after Book Now at the top of the page, and first once the Header has shrunk', () => {
+  const template = JSON.parse(readFileSync(new URL('../../../kits/scuba/templates/header.saved.json', import.meta.url), 'utf8'));
+  const { children } = template.roots[0];
+  assert.deepEqual(children.map(({ settings }) => settings.desktop?.order ?? settings.tablet?.order ?? settings.mobile?.order ?? null), [null, 'last', null]);
+  const css = readFileSync(new URL('../src/website/wex-website.generated.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-wex-small\] \[data-wex-menus\] > \[data-wex-menu\]\[data-wex-menu-behind\] \{ order: -1; \}/);
+});
+
+test('an entry may be in the row and behind the button; Order places the button beside a row and the row stays', () => {
+  const template = JSON.parse(readFileSync(new URL('../../../kits/scuba/templates/header.saved.json', import.meta.url), 'utf8'));
+  const menu = template.roots[0].children.find(({ type }) => type === 'menu');
+  assert.deepEqual([menu.settings.desktop['menu-as'], menu.settings.tablet['menu-as']], ['both', 'button']);
+  assert.deepEqual(menu.children.map(({ settings }) => settings.desktop['menu-place']), ['both', 'both', 'both', 'both', 'more', 'more']);
+  assert.deepEqual(unregisteredInTemplate(template, elementRegistration), []);
+  const css = readFileSync(new URL('../src/website/wex-website.generated.css', import.meta.url), 'utf8');
+  for (const device of ['desktop', 'tablet', 'mobile']) {
+    const has = (rule) => assert.ok(css.includes(rule.replaceAll('DEVICE', device)), `${device}: ${rule}`);
+    // In the row at the top of the page, and only behind the button once shrunk.
+    has('> [data-wex-element]:is([data-wex-DEVICE-menu-place="button"], [data-wex-DEVICE-menu-place="more"]) { display: none; }');
+    has('[data-wex-small] [data-wex-menus]:not([data-wex-DEVICE-menu-as="button"]) > [data-wex-menu-row] > [data-wex-element] > [data-wex-element][data-wex-DEVICE-menu-place="both"] { display: none; }');
+    has('[data-wex-menu-behind]:not([data-wex-DEVICE-order="last"]) { order: -1; }');
+    has('[data-wex-menus][data-wex-DEVICE-menu-as="both"] > [data-wex-menu][data-wex-menu-row] { order: 0; }');
+  }
+});
+
+test('a section menu that opens only in More is plain words in the row, and its pages are still in More', async () => {
+  const template = JSON.parse(readFileSync(new URL('../../../kits/scuba/templates/header.saved.json', import.meta.url), 'utf8'));
+  const menu = template.roots[0].children.find(({ type }) => type === 'menu');
+  for (const each of menu.children) if (each.type === 'dropdown') each.settings.all['dropdown-opens'] = 'more';
+  const halves = () => renderTemplate(template).html.split('data-wex-menu-row');
+  const [behind, row] = halves();
+  assert.doesNotMatch(row, /popover|<details|Wonder Reef/);
+  assert.match(row, />Certified Dives<\/span><\/span><\/span><\/div>/);
+  // Introductory Scuba is one experience: nothing is under it.
+  assert.deepEqual(menu.children.filter(({ type }) => type === 'dropdown').map(({ label }) => label), ['Certified Dives', 'PADI Courses']);
+  assert.equal(behind.match(/data-wex-full-group(?!s)/g)?.length, 4);
+  assert.match(behind.split('data-wex-full-groups')[1], />Wonder Reef</);
+  assert.equal(WexWebsitePartSchema.safeParse((await templateForWebsite(template)).part).success, true);
+  menu.children[2].link = '/certified';
+  assert.match(halves()[1], /<a data-wex-element data-wex-type="dropdown"[^>]* href="\/certified"/);
+  // Without More they open as before, so that no page is lost.
+  delete menu.settings.all['menu-more'];
+  assert.match(halves()[1], /popovertarget/);
+});
