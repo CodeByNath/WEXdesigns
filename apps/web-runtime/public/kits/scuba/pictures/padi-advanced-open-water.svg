@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140">
+<style>@media (prefers-reduced-motion:no-preference){.turn{animation:turn 24s linear infinite;transform-origin:70px 70px}@keyframes turn{to{transform:rotate(360deg)}}.needle{animation:needle 3s ease-in-out infinite alternate;transform-origin:70px 70px}@keyframes needle{from{transform:rotate(-14deg)}to{transform:rotate(22deg)}}}</style>
+<defs><g id="ring" fill="none" stroke-linecap="round"><circle cx="70" cy="70" r="59" stroke-width="3" stroke-dasharray="150 30 90 24 50 27"/><circle cx="70" cy="70" r="65" stroke-width="1.5" stroke-dasharray="70 60 110 168"/></g></defs>
+<g class="turn"><use href="#ring" stroke="#19b3bf"/></g><circle cx="70" cy="70" r="52" fill="#038793"/>
+<path d="M56 16H84L88 44H52ZM52 96H88L84 124H56Z" fill="#03154b"/><circle cx="70" cy="70" r="38" fill="#ffc30f"/><circle cx="70" cy="70" r="32" fill="#03154b"/><circle cx="70" cy="70" r="27" fill="#fff"/><path d="M70 46V52M70 88V94M46 70H52M88 70H94" stroke="#03154b" stroke-width="3" stroke-linecap="round"/><path d="M53 53 56 56M87 53 84 56M53 87 56 84M87 87 84 84" stroke="#8d8d8d" stroke-width="2" stroke-linecap="round"/><g class="needle"><path d="M70 48 77 70H63Z" fill="#ff2781"/><path d="M70 92 77 70H63Z" fill="#03154b"/><circle cx="70" cy="70" r="3.5" fill="#ffc30f"/></g>
+</svg>

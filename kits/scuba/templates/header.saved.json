@@ -173,6 +173,8 @@
               "menu-behind": "pictures",
               "menu-hover": "bubble",
               "menu-opens": "full",
+              "menu-intro-pages": "large",
+              "menu-other-pages": "side",
               "menu-other-name": "contact"
             }
           },
@@ -203,6 +205,21 @@
                   "settings": {
                     "desktop": {
                       "image-width": "140px"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-6snq6toqavjvaho4",
+                  "type": "image",
+                  "settings": {
+                    "desktop": {
+                      "shape": "16-9",
+                      "fit": "cover"
+                    },
+                    "mobile": {
+                      "image-width": "96px",
+                      "shape": "1-1"
                     }
                   },
                   "children": []
@@ -250,6 +267,21 @@
                   "settings": {
                     "desktop": {
                       "image-width": "140px"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "el-u7kwenggz36ymivv",
+                  "type": "image",
+                  "settings": {
+                    "desktop": {
+                      "shape": "16-9",
+                      "fit": "cover"
+                    },
+                    "mobile": {
+                      "image-width": "96px",
+                      "shape": "1-1"
                     }
                   },
                   "children": []
@@ -351,6 +383,9 @@
                   "id": "el-arxhbcsos3tdnfis",
                   "type": "dropdown-panel",
                   "settings": {
+                    "all": {
+                      "panel-pages": "large"
+                    },
                     "desktop": {
                       "background": "white",
                       "padding": "16",
@@ -373,6 +408,21 @@
                         }
                       },
                       "children": [
+                        {
+                          "id": "el-llukie2stgv4ahoc",
+                          "type": "image",
+                          "settings": {
+                            "desktop": {
+                              "shape": "16-9",
+                              "fit": "cover"
+                            },
+                            "mobile": {
+                              "image-width": "96px",
+                              "shape": "1-1"
+                            }
+                          },
+                          "children": []
+                        },
                         {
                           "id": "el-txccruzne3ewglbi",
                           "type": "text",
@@ -416,6 +466,21 @@
                         }
                       },
                       "children": [
+                        {
+                          "id": "el-ir547yiqnltneagb",
+                          "type": "image",
+                          "settings": {
+                            "desktop": {
+                              "shape": "16-9",
+                              "fit": "cover"
+                            },
+                            "mobile": {
+                              "image-width": "96px",
+                              "shape": "1-1"
+                            }
+                          },
+                          "children": []
+                        },
                         {
                           "id": "el-42tldlpp7g36fxtp",
                           "type": "text",
@@ -532,6 +597,9 @@
                   "id": "el-ev7wxccobpq5yljf",
                   "type": "dropdown-panel",
                   "settings": {
+                    "all": {
+                      "panel-pages": "small"
+                    },
                     "desktop": {
                       "background": "white",
                       "padding": "16",
@@ -554,6 +622,26 @@
                         }
                       },
                       "children": [
+                        {
+                          "id": "el-wbrkprnbsdxoma4s",
+                          "type": "image",
+                          "content": {
+                            "kind": "static",
+                            "image": {
+                              "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-scuba-diver.svg",
+                              "alt": ""
+                            }
+                          },
+                          "settings": {
+                            "desktop": {
+                              "image-width": "120px"
+                            },
+                            "mobile": {
+                              "image-width": "64px"
+                            }
+                          },
+                          "children": []
+                        },
                         {
                           "id": "el-pigk4k76vpnrjo6q",
                           "type": "text",
@@ -598,6 +686,26 @@
                       },
                       "children": [
                         {
+                          "id": "el-y6vkm6vehngysjvf",
+                          "type": "image",
+                          "content": {
+                            "kind": "static",
+                            "image": {
+                              "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-open-water.svg",
+                              "alt": ""
+                            }
+                          },
+                          "settings": {
+                            "desktop": {
+                              "image-width": "120px"
+                            },
+                            "mobile": {
+                              "image-width": "64px"
+                            }
+                          },
+                          "children": []
+                        },
+                        {
                           "id": "el-64oxxqcjbby2qxvi",
                           "type": "text",
                           "content": {
@@ -641,6 +749,26 @@
                       },
                       "children": [
                         {
+                          "id": "el-y33hyar4q6x4c223",
+                          "type": "image",
+                          "content": {
+                            "kind": "static",
+                            "image": {
+                              "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-advanced-open-water.svg",
+                              "alt": ""
+                            }
+                          },
+                          "settings": {
+                            "desktop": {
+                              "image-width": "120px"
+                            },
+                            "mobile": {
+                              "image-width": "64px"
+                            }
+                          },
+                          "children": []
+                        },
+                        {
                           "id": "el-cynzadlxkw4vaa5b",
                           "type": "text",
                           "content": {
@@ -668,6 +796,26 @@
                         }
                       },
                       "children": [
+                        {
+                          "id": "el-3wmqvgns2uc2qx4y",
+                          "type": "image",
+                          "content": {
+                            "kind": "static",
+                            "image": {
+                              "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-advanced-wonder-reef.svg",
+                              "alt": ""
+                            }
+                          },
+                          "settings": {
+                            "desktop": {
+                              "image-width": "120px"
+                            },
+                            "mobile": {
+                              "image-width": "64px"
+                            }
+                          },
+                          "children": []
+                        },
                         {
                           "id": "el-7mw2gxiem7kb3p3f",
                           "type": "text",
@@ -697,6 +845,26 @@
                       },
                       "children": [
                         {
+                          "id": "el-htnwiap5ko7ajkuy",
+                          "type": "image",
+                          "content": {
+                            "kind": "static",
+                            "image": {
+                              "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-rescue-diver.svg",
+                              "alt": ""
+                            }
+                          },
+                          "settings": {
+                            "desktop": {
+                              "image-width": "120px"
+                            },
+                            "mobile": {
+                              "image-width": "64px"
+                            }
+                          },
+                          "children": []
+                        },
+                        {
                           "id": "el-hwwvsiiydppl6znj",
                           "type": "text",
                           "content": {
@@ -724,6 +892,26 @@
                         }
                       },
                       "children": [
+                        {
+                          "id": "el-odk4sx6fdeifo7mh",
+                          "type": "image",
+                          "content": {
+                            "kind": "static",
+                            "image": {
+                              "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-dive-master.svg",
+                              "alt": ""
+                            }
+                          },
+                          "settings": {
+                            "desktop": {
+                              "image-width": "120px"
+                            },
+                            "mobile": {
+                              "image-width": "64px"
+                            }
+                          },
+                          "children": []
+                        },
                         {
                           "id": "el-5mhidf2yiaezv7zb",
                           "type": "text",
@@ -768,6 +956,26 @@
                       },
                       "children": [
                         {
+                          "id": "el-thyjfa3k4mccwjzn",
+                          "type": "image",
+                          "content": {
+                            "kind": "static",
+                            "image": {
+                              "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-refresher.svg",
+                              "alt": ""
+                            }
+                          },
+                          "settings": {
+                            "desktop": {
+                              "image-width": "120px"
+                            },
+                            "mobile": {
+                              "image-width": "64px"
+                            }
+                          },
+                          "children": []
+                        },
+                        {
                           "id": "el-6jltgb6xiiyhric4",
                           "type": "text",
                           "content": {
@@ -795,6 +1003,26 @@
                         }
                       },
                       "children": [
+                        {
+                          "id": "el-wwk34fv2jjm74r36",
+                          "type": "image",
+                          "content": {
+                            "kind": "static",
+                            "image": {
+                              "src": "https://codebynath.github.io/WEXdesigns/kits/scuba/pictures/padi-dive-master-intern.svg",
+                              "alt": ""
+                            }
+                          },
+                          "settings": {
+                            "desktop": {
+                              "image-width": "120px"
+                            },
+                            "mobile": {
+                              "image-width": "64px"
+                            }
+                          },
+                          "children": []
+                        },
                         {
                           "id": "el-a6ldh7sx6uny2zr4",
                           "type": "text",
@@ -830,6 +1058,18 @@
               },
               "children": [
                 {
+                  "id": "el-565usogxo2wuhvt5",
+                  "type": "image",
+                  "settings": {
+                    "desktop": {
+                      "image-width": "96px",
+                      "shape": "1-1",
+                      "fit": "cover"
+                    }
+                  },
+                  "children": []
+                },
+                {
                   "id": "el-ag6qd6ahrbrcsrzw",
                   "type": "text",
                   "content": {
@@ -859,6 +1099,18 @@
                 }
               },
               "children": [
+                {
+                  "id": "el-lu2xh2hmktbbtoos",
+                  "type": "image",
+                  "settings": {
+                    "desktop": {
+                      "image-width": "96px",
+                      "shape": "1-1",
+                      "fit": "cover"
+                    }
+                  },
+                  "children": []
+                },
                 {
                   "id": "el-tmxmdxlcav2axp4e",
                   "type": "text",

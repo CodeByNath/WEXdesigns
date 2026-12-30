@@ -1,0 +1,34 @@
+/* A group of the full screen menu whose pages have pictures (ADR 0062), in the page's own names. The generator puts the first part after the rules of
+ * that menu, and the second in the phone's media query. A page is a Div with an Image and its words. Large: the picture over its words, in a frame, and on a phone before them as Side is, two beside
+ * one another. Side: a square picture before its words, in a frame, two beside one another. Small: the picture over its words, four beside one another, and on a phone beside them, one under the other. How big a small picture is, is the Image's own Width. */
+
+/* first */
+[data-wex-full-links][data-wex-full-pages] { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: stretch; gap: var(--wex-space-24) var(--wex-space-12); padding-block-start: var(--wex-space-8); padding-block-end: var(--wex-space-24); }
+[data-wex-full-links]:is([data-wex-full-pages="large"], [data-wex-full-pages="side"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wex-space-16); }
+[data-wex-full-pages] > [data-wex-element][data-wex-type="div"][data-wex-type] { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 0; padding: 0; background: transparent; text-align: center; }
+[data-wex-full-pages] > [data-wex-element] > [data-wex-type="image"] { margin-block-end: var(--wex-space-8); }
+[data-wex-full-pages="large"] > [data-wex-element][data-wex-type="div"][data-wex-type] { justify-items: stretch; overflow: hidden; padding-block-end: var(--wex-space-12); border: var(--wex-border-width-default) solid var(--wex-template-full-line); border-radius: var(--wex-radius-large); text-align: start; }
+[data-wex-full-pages="large"] > [data-wex-element] > [data-wex-type="image"][data-wex-type] { inline-size: 100%; margin-block-end: var(--wex-space-12); }
+[data-wex-full-pages="large"] > [data-wex-element] > [data-wex-type="image"] > [data-wex-picture] { inline-size: 100%; }
+[data-wex-full-pages="large"] > [data-wex-element] > [data-wex-type="text"] { padding-inline: var(--wex-space-16); }
+[data-wex-full-pages="side"] > [data-wex-element][data-wex-type="div"][data-wex-type] { justify-items: start; align-content: center; column-gap: var(--wex-space-16); overflow: hidden; border: var(--wex-border-width-default) solid var(--wex-template-full-line); border-radius: var(--wex-radius-large); text-align: start; }
+[data-wex-full-pages="side"] > [data-wex-element][data-wex-type="div"][data-wex-type]:has(> [data-wex-type="image"]) { grid-template-columns: auto minmax(0, 1fr); }
+[data-wex-full-pages="side"] > [data-wex-element][data-wex-type="div"][data-wex-type]:not(:has(> [data-wex-type="image"])) { padding: var(--wex-space-16); }
+[data-wex-full-pages="side"] > [data-wex-element] > [data-wex-type="image"] { grid-row: 1 / span 2; margin-block-end: 0; }
+[data-wex-full-pages="side"] > [data-wex-element] > [data-wex-type="image"] ~ [data-wex-type="text"] { grid-column: 2; padding-inline-end: var(--wex-space-16); }
+[data-wex-full-pages="side"] > [data-wex-element] > [data-wex-type="image"] + [data-wex-type="text"] { align-self: end; }
+[data-wex-full-pages="side"] > [data-wex-element] > [data-wex-type="image"] + [data-wex-type="text"]:last-child { grid-row: 1 / span 2; align-self: center; }
+
+/* after */
+[data-wex-full-links][data-wex-full-pages] { grid-template-columns: minmax(0, 1fr); gap: var(--wex-space-16); }
+[data-wex-full-pages="small"] > [data-wex-element][data-wex-type="div"][data-wex-type]:has(> [data-wex-type="image"]) { grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: start; column-gap: var(--wex-space-16); text-align: start; }
+[data-wex-full-pages="small"] > [data-wex-element] > [data-wex-type="image"] { grid-row: 1 / span 2; margin-block-end: 0; }
+[data-wex-full-pages="small"] > [data-wex-element] > [data-wex-type="text"] { grid-column: 2; }
+[data-wex-full-pages="small"] > [data-wex-element] > [data-wex-type="image"] + [data-wex-type="text"] { align-self: end; }
+[data-wex-full-pages="small"] > [data-wex-element] > [data-wex-type="image"] + [data-wex-type="text"]:last-child { grid-row: 1 / span 2; align-self: center; }
+[data-wex-full-pages="large"] > [data-wex-element][data-wex-type="div"][data-wex-type]:has(> [data-wex-type="image"]) { grid-template-columns: fit-content(40%) minmax(0, 1fr); align-content: center; column-gap: var(--wex-space-16); padding-block-end: 0; }
+[data-wex-full-pages="large"] > [data-wex-element] > [data-wex-type="image"][data-wex-type] { grid-row: 1 / span 2; margin-block-end: 0; }
+[data-wex-full-pages="large"] > [data-wex-element] > [data-wex-type="image"][data-wex-type][data-wex-mobile-image-width] { inline-size: var(--wex-template-image-width); }
+[data-wex-full-pages="large"] > [data-wex-element] > [data-wex-type="image"] ~ [data-wex-type="text"] { grid-column: 2; padding-inline: 0 var(--wex-space-16); }
+[data-wex-full-pages="large"] > [data-wex-element] > [data-wex-type="image"] + [data-wex-type="text"] { align-self: end; }
+[data-wex-full-pages="large"] > [data-wex-element] > [data-wex-type="image"] + [data-wex-type="text"]:last-child { grid-row: 1 / span 2; align-self: center; }

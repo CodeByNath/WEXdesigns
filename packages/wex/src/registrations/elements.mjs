@@ -64,6 +64,9 @@ const shrunk = { needs: { id: 'scroll-shrink', code: 'on' } };
 /** @param {string} token @param {string[]} sizes */
 const scale = (token, sizes) => sizes.map((size) => choice(size, size, `--wex-type-${token}-${size}`));
 
+/** How pages stand in the full screen menu (ADR 0062). */
+const pages = [choice('list', 'List'), choice('small', 'Small pictures'), choice('large', 'Large pictures'), choice('side', 'Pictures beside words')];
+
 const properties = [
   // What the element is on the page, for browsers, search and screen readers. The tags and their order are the Owner's list.
   { id: 'tag', family: 'element', name: 'Element', control: 'dropdown', devices: 'all',
@@ -171,6 +174,13 @@ const properties = [
   // Only in More: in a row it is just a link, without that icon, and its panel is in the full screen menu alone (ADR 0058; Owner, 30 December 2026).
   { id: 'dropdown-opens', family: 'layout', name: 'Opens by', label: 'Dropdown opens by', control: 'buttons', devices: 'all',
     choices: [choice('entry', 'Whole entry'), choice('arrow', 'Arrow only'), choice('more', 'Only in More')] },
+  // How a Dropdown's pages stand in the full screen menu (ADR 0062; Owner-approved, 30 December 2026): under one another, or each as its picture and words,
+  // four small ones beside one another, two large ones, or two with the words beside the picture. Elsewhere they stand as before.
+  { id: 'panel-pages', family: 'layout', name: 'Pages', label: 'Pages in the full screen menu', control: 'buttons', devices: 'all',
+    choices: pages },
+  // The same for what is no Dropdown (ADR 0062; Owner, 31 December 2026): Intro is what a Menu has before its first Dropdown, Other is the rest.
+  { id: 'menu-intro-pages', family: 'layout', name: 'Intro pages', label: 'Pages of Intro in the full screen menu', control: 'buttons', devices: 'all', needs: { id: 'menu-more', code: 'on' }, choices: pages },
+  { id: 'menu-other-pages', family: 'layout', name: 'Other pages', label: 'Pages of Other in the full screen menu', control: 'buttons', devices: 'all', needs: { id: 'menu-more', code: 'on' }, choices: pages },
   // What the last group is called, on its tab and its heading (ADR 0058; Owner, 31 December 2026).
   { id: 'menu-other-name', family: 'element', name: 'Other is called', label: 'What the last group is called', control: 'buttons', devices: 'all', needs: { id: 'menu-more', code: 'on' }, base: 'other',
     choices: [choice('other', 'Other'), choice('contact', 'Contact')] },
@@ -254,7 +264,7 @@ const elements = [
     sections: [
       { tab: 'settings', title: 'Content', properties: ['menu-as', 'menu-row-hover', 'padding'] },
       { tab: 'settings', title: 'Menu button', properties: ['menu-icon', 'menu-label', 'icon-color'] },
-      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'menu-opens', 'full-color', 'menu-other-name', 'menu-behind', 'menu-hover'] },
+      { tab: 'settings', title: 'Full screen', properties: ['menu-more', 'menu-opens', 'full-color', 'menu-intro-pages', 'menu-other-pages', 'menu-other-name', 'menu-behind', 'menu-hover'] },
       ...holder,
       ...shared,
     ] },
@@ -268,7 +278,7 @@ const elements = [
     sections: [{ tab: 'settings', title: 'Content', properties: ['padding'] }, ...holder] },
   { type: 'dropdown-panel', name: 'Panel', children: ['div', 'text', 'image', 'icon'],
     starts: { settings: { desktop: { background: 'white', padding: '16', 'row-gap': '12' } } },
-    sections: [{ tab: 'settings', title: 'Content', properties: ['padding'] }, ...holder] },
+    sections: [{ tab: 'settings', title: 'Content', properties: ['padding'] }, { tab: 'settings', title: 'Full screen menu', properties: ['panel-pages'] }, ...holder] },
 ];
 
 /** What a business may give defaults of its own on the Foundation page (ADR 0050): each type, the space in a Main wrapper and in a

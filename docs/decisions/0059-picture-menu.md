@@ -43,6 +43,9 @@ idea only; nothing of it is used.
 - **A business keeps its own copies.** Before the Header is published, its Images are changed to files in the business's own storage, so that its website never needs WEX. WordPress refuses SVG files unless
   the host allows them, so QSD has to take these four in.
 
+**Eight more for the PADI courses** (Owner, 30 December 2026), in the same folder, style and rules, named `padi-*`: Scuba Diver, Open Water, Advanced Open Water, Advanced Open Water with Wonder Reef, Rescue Diver and Dive
+Master on teal, Refresher and Dive Master Intern on blue. They are for the PADI Courses group of the full screen menu, built the same day ([ADR 0062](0062-pages-with-pictures.md)).
+
 ## What was tried
 
 28 and 29 December 2026, in the app's browser (Chromium), with scuba's saved Header at 1440, 768, 375 and 360 pixels: the pictures, the arrow, the menu it opens, and no sideways scrolling. **Not run:** Safari,

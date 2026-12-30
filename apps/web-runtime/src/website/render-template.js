@@ -162,6 +162,8 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
   const isEntry = new Map();
   /** The pictures in the entries of a Menu that has them behind its button: they are nowhere else in it (ADR 0059). @type {Set<TemplateElement>} */
   const cardPictures = new Set();
+  /** The picture of each entry that is itself a page in the full screen menu (ADR 0062). @type {Map<TemplateElement, TemplateElement>} */
+  const pagePictures = new Map();
   /** The entry and the panel of each Dropdown behind a menu button, for the full screen menu. @type {Map<TemplateElement, [Exclude<Node, string>, Exclude<Node, string>]>} */
   const dropdowns = new Map();
   /** @param {TemplateElement} menu */
@@ -276,7 +278,7 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
   const drawCard = (entry, view) => {
     const { type, link, children } = entry;
     const held = type === 'dropdown' ? (children[0]?.children ?? []).filter((each, at, all) => each.type !== 'icon' || at < all.length - 1)
-      : type === 'div' ? children.filter((each) => !hasMenu(each)) : [entry];
+      : type === 'div' ? children.filter((each, _at, all) => !hasMenu(each) && !(pagePictures.get(entry) === each && all.filter(isImage).length > 1)) : [entry];
     const inside = [...held.filter(isImage), ...held.filter((each) => !isImage(each))].flatMap((each) => draw(each, type === 'dropdown' || link !== undefined, false, { ...view, pictures: true }));
     return node(link === undefined ? 'div' : 'a', { 'data-wex-element': true, 'data-wex-card': true, ...(link === undefined ? {} : { href: link }),
       ...Object.fromEntries(DEVICES.flatMap((device) => registeredProperties(type).filter(({ id }) => id === ENTRY_PLACE || id === 'visibility').flatMap((property) => {
@@ -296,6 +298,19 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
     for (const child of menu.children) {
       isEntry.set(child, menu);
       if (asPictures) for (const picture of picturesIn(child.type === 'dropdown' ? child.children.slice(0, 1) : child.children)) cardPictures.add(picture);
+    }
+    /** @param {string} id */
+    const pagesOf = (id) => { const chosen = menu.settings.all?.[id]; return isFull(menu) && chosen !== 'list' ? chosen : undefined; };
+    const [intro, other] = [pagesOf('menu-intro-pages'), pagesOf('menu-other-pages')];
+    const before = menu.children.findIndex(({ type }) => type === 'dropdown');
+    for (const child of menu.children.filter((_child, at) => (at < before ? intro : other))) {
+      if (child.type !== 'div') continue;
+      const pictures = child.children.filter(isImage);
+      const picture = pictures.at(-1);
+      if (!picture) continue;
+      pagePictures.set(child, picture);
+      // With two, the last is for there alone, and the one before it for behind the button.
+      if (pictures.length > 1) cardPictures.add(picture);
     }
     const shownAs = (/** @type {TemplateDevice} */ device) => shown(menu, device);
     /** @param {TemplateDevice} device */
@@ -326,13 +341,19 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
       }));
       const entries = menu.children.flatMap((child) => {
         const parts = dropdowns.get(child);
-        const drawn = panel.children.find((each) => typeof each !== 'string' && each.attributes['data-wex-id'] === child.id);
-        return !drawn || typeof drawn === 'string' ? [] : [{ drawn, parts }];
+        const found = panel.children.find((each) => typeof each !== 'string' && each.attributes['data-wex-id'] === child.id);
+        const picture = pagePictures.get(child);
+        const linked = child.link !== undefined;
+        const drawn = found && typeof found !== 'string' && picture ? { ...found, children: [
+          ...draw(picture, linked, false, { ...behind, pictures: true }), ...child.children.filter((each) => !isImage(each)).flatMap((each) => draw(each, linked, false, behind)),
+        ] } : found;
+        const pages = child.children[1]?.settings.all?.['panel-pages'];
+        return !drawn || typeof drawn === 'string' ? [] : [{ drawn, parts, ...(parts && pages && pages !== 'list' ? { pages } : {}) }];
       });
       const fullId = `wex-${second(menu.id)}`;
       /** @param {string} name */
       const icon = (name) => node('span', { 'data-wex-element': true, 'data-wex-type': 'icon', 'data-wex-id': menu.id, ...marksOf(menu, (each) => each === 'icon-color') }, [node('span', { 'data-wex-icon': true }, [systemIconNode(name)])]);
-      full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, icon('x'), isOn(menu, { id: 'menu-other-name', code: 'contact' }) ? 'Contact' : 'Other')];
+      full = [drawFullMenu(entries, { popover: true, id: fullId, 'data-wex-element': true, 'data-wex-full': true, 'data-wex-id': menu.id, ...look('background'), ...look('full-color') }, icon('x'), { intro, other, last: isOn(menu, { id: 'menu-other-name', code: 'contact' }) ? 'Contact' : 'Other' })];
       const more = asPictures ? drawCards(menu.children.map((child) => drawCard(child, behind)).filter(({ children }) => children.length), fullId, icon('arrow-right'), isOn(menu, { id: 'menu-hover', code: 'bubble' })) : drawMore(entries, fullId);
       panel.children = [...panel.children, more];
     }

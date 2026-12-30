@@ -5,7 +5,8 @@ import { WEBSITE_DEVICES, websiteAttribute } from './website-devices.js';
  * that are drawn already, so nothing here is chosen by the user or looks otherwise than what it is made of.
  * @typedef {import('@weerax/schemas').WexWebsiteNode} Node
  * @typedef {Exclude<Node, string>} Element
- * @typedef {{ drawn: Element, parts?: [entry: Element, panel: Element] }} Entry an entry behind the button; a Dropdown with its entry and its panel
+ * @typedef {{ drawn: Element, parts?: [entry: Element, panel: Element], pages?: string }} Entry an entry behind the button; a Dropdown with its entry and its panel,
+ * and with how big the pictures of its pages are in the full screen menu, if they have any there (ADR 0062)
  */
 
 /** @param {string} tag @param {Record<string, string | true>} attributes @param {Node[]} [children] @returns {Element} */
@@ -107,14 +108,14 @@ const listed = (drawn) => drawn.flatMap((each) => {
  * Every entry over the whole screen: a group for each Dropdown, one before them for what the Menu has before the first, Intro, and one after them for the others, Other. The website's script gives it its tabs and its button
  * to close it, and opens the groups; without the script there is no More, so it is never open.
  * @param {Entry[]} entries @param {Record<string, string | true>} attributes @param {Element} close the icon to close it with
- * @param {string} [last] what the last group is called
+ * @param {{ intro?: string | undefined, other?: string | undefined, last?: string }} [pagesOf] how big the pictures of those two groups are, if they have any there (ADR 0062); `last`: what the last is called
  */
-export function drawFullMenu(entries, attributes, close, last = 'Other') {
-  /** @param {Node[]} heading @param {Node[]} links @param {Record<string, string | true>} [marks] */
-  const group = (heading, links, marks = {}) => node('details', { ...marks, 'data-wex-full-group': true }, [
-    node('summary', { 'data-wex-full-head': true }, heading), node('div', { 'data-wex-full-links': true }, listed(links)),
+export function drawFullMenu(entries, attributes, close, { intro, other, last = 'Other' } = {}) {
+  /** @param {Node[]} heading @param {Node[]} links @param {Record<string, string | true>} [marks] @param {string} [pages] */
+  const group = (heading, links, marks = {}, pages) => node('details', { ...marks, 'data-wex-full-group': true }, [
+    node('summary', { 'data-wex-full-head': true }, heading), node('div', { 'data-wex-full-links': true, ...(pages ? { 'data-wex-full-pages': pages } : {}) }, listed(links)),
   ]);
-  const dropdowns = entries.flatMap(({ drawn, parts }) => (parts ? [group(parts[0].children, parts[1].children, { 'data-wex-element': true, ...marksFor(drawn, ['visibility']).held })] : []));
+  const dropdowns = entries.flatMap(({ drawn, parts, pages }) => (parts ? [group(parts[0].children, parts[1].children, { 'data-wex-element': true, ...marksFor(drawn, ['visibility']).held }, pages)] : []));
   const from = Math.max(entries.findIndex(({ parts }) => parts), 0);
   const first = entries.slice(0, from).map(({ drawn }) => drawn);
   const others = entries.slice(from).filter(({ parts }) => !parts).map(({ drawn }) => drawn);
@@ -122,8 +123,8 @@ export function drawFullMenu(entries, attributes, close, last = 'Other') {
   return node('div', attributes, [
     node('div', { 'data-wex-full-bar': true }, [node('div', { 'data-wex-full-tabs': true }), node('div', { 'data-wex-full-close': true }, [close])]),
     node('div', { 'data-wex-full-groups': true }, [
-      ...(first.length ? [group(renamed(like, 'Intro'), first)] : []), ...dropdowns,
-      ...(others.length ? [group(renamed(like, dropdowns.length ? last : 'Menu'), others)] : []),
+      ...(first.length ? [group(renamed(like, 'Intro'), first, {}, intro)] : []), ...dropdowns,
+      ...(others.length ? [group(renamed(like, dropdowns.length ? last : 'Menu'), others, {}, other)] : []),
     ]),
   ]);
 }

@@ -7,8 +7,11 @@
 
 ### Recent work (newest first)
 
-- 2026-12-31: Entries before a Menu's first Dropdown are the group Intro of the full screen menu, the others Other (ADR 0058). Menu setting `menu-other-name` (Other or Contact); `drawFullMenu` in `src/website/render-menus.js`. Test: `test/website-full-menu.test.mjs`. No release.
+- 2026-12-31: On Mobile a page with a large picture has its words beside it (ADR 0062): the phone's part of `src/website/website-full-pages.css`. No release.
+- 2026-12-31: Entries before a Menu's first Dropdown are the group Intro of the full screen menu, the others Other (ADR 0058), and both can be pages with pictures (ADR 0062). Menu settings `menu-intro-pages`, `menu-other-pages` and `menu-other-name` (Other or Contact); new choice `side`, a picture beside its words; `pagePictures` in `src/website/render-template.js`. Test: `test/website-full-pages.test.mjs`. No release.
 - 2026-12-31: The menu button can open the full screen menu at once (ADR 0058). Menu setting `menu-opens`; `data-wex-menu-direct`, `direct` in `src/website/website-full-menu.js`. On in scuba's saved Header; not once shrunk. Test: `test/website-full-menu.test.mjs`. No release.
+- 2026-12-30: A Dropdown's pages as pictures in the full screen menu (ADR 0062). Panel setting `panel-pages`; `drawFullMenu` in `src/website/render-menus.js` marks `data-wex-full-pages`; `src/website/website-full-pages.css`.
+  Scuba's Certified Dives and PADI Courses have it, with eight drawings in `public/kits/scuba/pictures`. Test: `test/website-full-pages.test.mjs`. No release.
 - 2026-12-30: The word Menu before the menu button's icon (ADR 0057). Menu setting `menu-label`, Off at first; `menuIcon` in `src/website/render-template.js`, `website-scroll.css`, and on the canvas `admin-station-template-menus.js`. On in scuba's saved Header; not there once shrunk. Test: `test/website-menu-icons.test.mjs`. No release.
 - 2026-12-30: Scuba's saved Header has its hamburger last, after Book Now, on Tablet and Mobile (the Menu's `order`). Once shrunk the Plus stays first on every device: a rule in `website-scroll.css` (ADR 0057). Test: `test/website-scroll.test.mjs`. No release.
 - 2026-12-30: In a button with a bubble the Icon and the words turn once it is full (ADR 0061): `--wex-template-turn-wait`, set in `website-button-bubble.css`, used in `website-icon-hover.css`.

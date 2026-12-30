@@ -32,7 +32,7 @@ whole screen. A button can also have two parts: the button is a link, and the ar
 
 ## The full screen menu
 
-Tabs are along the top with a cross beside them, and the groups are below. Each Dropdown of the Menu is a group with its words as the heading; all else is in the last group, **Other**, or **Contact** where the Menu's **Other is called** says so, as scuba's does (Owner, 31 December 2026), but what stands before the first Dropdown in the Menu is in the first group, **Intro** (Owner, 31 December 2026). Groups are at most 728 pixels wide. Every line in it, between the groups and around tabs and cards, is the light accent at 30%; a group has its line below it only while it is folded (Owner, 31 December 2026).
+Tabs are along the top with a cross beside them, and the groups are below. Each Dropdown of the Menu is a group with its words as the heading; all else is in the last group, **Other**, or **Contact** where the Menu's **Other is called** says so, as scuba's does (Owner, 31 December 2026), but what stands before the first Dropdown in the Menu is in the first group, **Intro** (Owner, 31 December 2026). Either can show pictures ([ADR 0062](0062-pages-with-pictures.md)). Groups are at most 728 pixels wide. Every line in it, between the groups and around tabs and cards, is the light accent at 30%; a group has its line below it only while it is folded (Owner, 31 December 2026).
 
 | | Tablet and Mobile | Desktop |
 | --- | --- | --- |
