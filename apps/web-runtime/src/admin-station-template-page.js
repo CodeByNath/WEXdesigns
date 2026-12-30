@@ -2,12 +2,12 @@ import { TEMPLATE_TEXT_STAND_IN } from './admin-station-template-element-icons.j
 import { createPlaceholderPicture } from './admin-station-template-placeholder-picture.js';
 import { businessLogo } from './business-logo.js';
 import { drawBusinessFoundation, drawTemplate, hasFullMenu, hasHover, hasSplitButton, scrolls } from './website/render-template.js';
-import { fullMenus } from './website/website-full-menu.js';
+import { buttonBubbles, fullMenus } from './website/website-full-menu.js';
 import { scrollHeaders } from './website/website-scroll.js';
 import { writeWebsiteFoundation, writeWebsitePart } from './website/write-website.js';
 
 /**
- * Preview of a Header that moves while the page is scrolled, or whose Menu is shown as Both (ADR 0057), of a split button or a full screen menu (ADR 0058), and of a row that answers when it is pointed at: the page itself, in a frame as wide as the shown
+ * Preview of a Header that moves while the page is scrolled, or whose Menu is shown as Both (ADR 0057), of a split button or a full screen menu (ADR 0058), and of what turns or fills when it is pointed at (ADR 0061): the page itself, in a frame as wide as the shown
  * device. It is the website version of what is on the canvas, drawn by the website's CSS and moved by the website's script, so nothing here
  * says how it looks or moves. Under it is a plain page to scroll, with a footer. Every other template is previewed on the canvas.
  * @typedef {import('@weerax/schemas').WexTemplateConfiguration} Template
@@ -101,7 +101,7 @@ export function createTemplatePage(document, main) {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     }, true);
     main.setAttribute('data-template-page', '');
-    const stops = [scrollHeaders(view), fullMenus(view)];
+    const stops = [scrollHeaders(view), fullMenus(view), buttonBubbles(view)];
     stop = () => stops.forEach((each) => each());
   };
   return { show, hide };

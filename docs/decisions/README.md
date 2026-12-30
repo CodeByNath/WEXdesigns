@@ -55,6 +55,7 @@ presentation authority and explicit domain ownership.
 - [0058: A Full Screen Menu and a Split Button](0058-full-screen-menu-and-split-button.md)
 - [0059: Pictures Behind the Menu Button](0059-picture-menu.md)
 - [0060: The Business's Logo in Templates](0060-business-logo.md)
+- [0061: An Icon and Words That Turn, and a Button That Fills, When Pointed At](0061-icon-hover.md)
 
 ## Superseded
 

@@ -60,6 +60,9 @@ test('a bubble rises over a picture only where it is chosen, for a pointer or th
   const [, held] = /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\n([\s\S]*?)\n\}/.exec(css) ?? [];
   assert.equal(held?.match(/animation: wex-bubble-/g)?.length, 3);
   assert.equal(css.match(/animation: wex-bubble-/g)?.length, 3);
+  // One blue for this bubble and a button's.
+  assert.match(css, /\[data-wex-cards-bubble\], \[data-wex-bubble\] \{ --wex-template-bubble: /);
+  assert.doesNotMatch(held + read('../src/website/website-button-bubble.css'), /accent-light/);
   // It stays while it is pointed at, and pops only once the script has marked a click.
   assert.match(css, /\[data-wex-card-popped\]::after \{ animation: wex-bubble-burst/);
   assert.equal(css.match(/animation: wex-bubble-burst/g)?.length, 1);

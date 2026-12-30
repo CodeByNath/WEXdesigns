@@ -14,6 +14,8 @@ import { valueOnDevice } from './admin-station-template-responsive.js';
  * @typedef {import('./admin-station-element-registration.js').Property} Property
  */
 export const TEMPLATE_TEXT = 'data-template-text';
+/** The words there while it, or the button it is in, is pointed at (ADR 0061). */
+export const TEMPLATE_TEXT_HOVER = 'data-template-text-hover';
 
 /** @param {Element} field */
 export const holdsText = (field) => registeredElement(templateElementType(field))?.content === 'text';
@@ -23,6 +25,12 @@ export const createTextField = (document, field) => createTextBox(document, {
   label: 'Text', named: false, value: field.getAttribute(TEMPLATE_TEXT) ?? '', placeholder: 'This is the heading', maxLength: WEX_TEMPLATE_TEXT_MAX, lines: 4,
   // What is typed without leaving the field is one step.
   onType: (value) => trackTyping(field, TEMPLATE_TEXT, value || null), onTyped: () => endTyping(field),
+});
+
+/** The box for the words it turns to; the canvas shows only its own words. @param {Document} document @param {Element} field */
+export const createHoverTextField = (document, field) => createTextBox(document, {
+  label: 'On hover', value: field.getAttribute(TEMPLATE_TEXT_HOVER) ?? '', placeholder: 'Same words', maxLength: WEX_TEMPLATE_TEXT_MAX,
+  onType: (value) => trackTyping(field, TEMPLATE_TEXT_HOVER, value.trim() || null), onTyped: () => endTyping(field),
 });
 
 /** What may be chosen for `property` on `device`, as the others are there. @param {Element} field @param {Property} property

@@ -1,7 +1,7 @@
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const OUTLINE_STROKE_WIDTH = '1.5';
 
-/** @typedef {'list' | 'table' | 'columns' | 'filter' | 'plus' | 'user' | 'x' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'calendar' | 'clock' | 'tag' | 'document' | 'layers' | 'sitemap' | 'tool' | 'cart' | 'user-group' | 'presentation-chart-bar' | 'pencil-square' | 'position-start' | 'position-center' | 'position-end' | 'position-stretch' | 'alignment-left' | 'alignment-center' | 'alignment-right' | 'alignment-justify' | 'row-up' | 'row-down' | 'arrow-right' | 'arrow-left' | 'row-reverse' | 'adjustments-horizontal' | 'link' | 'eye' | 'eye-dropper' | 'square-2-stack' | 'check' | 'tv' | 'computer-desktop' | 'device-tablet' | 'device-phone-mobile' | 'trash' | 'photo' | 'star' | 'move' | 'bars-3' | 'bars-2'} SystemIconName */
+/** @typedef {'list' | 'table' | 'columns' | 'filter' | 'plus' | 'user' | 'x' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'calendar' | 'calendar-check' | 'clock' | 'tag' | 'document' | 'layers' | 'sitemap' | 'tool' | 'cart' | 'user-group' | 'presentation-chart-bar' | 'pencil-square' | 'position-start' | 'position-center' | 'position-end' | 'position-stretch' | 'alignment-left' | 'alignment-center' | 'alignment-right' | 'alignment-justify' | 'row-up' | 'row-down' | 'arrow-right' | 'arrow-left' | 'row-reverse' | 'adjustments-horizontal' | 'link' | 'eye' | 'eye-dropper' | 'square-2-stack' | 'check' | 'tv' | 'computer-desktop' | 'device-tablet' | 'device-phone-mobile' | 'trash' | 'photo' | 'star' | 'move' | 'bars-3' | 'bars-2'} SystemIconName */
 
 /* Heroicons 24/outline system glyphs, MIT License, Copyright Tailwind Labs. */
 /** @type {Record<SystemIconName, ReadonlyArray<readonly [string, Readonly<Record<string, string>>]>>} */
@@ -73,6 +73,11 @@ const systemIconShapes = {
   ],
   calendar: [
     ['path', { d: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5' }],
+  ],
+  // Not of Heroicons' outline set, which has none: its calendar with a small check mark on the page (Owner, 30 December 2026).
+  'calendar-check': [
+    ['path', { d: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5' }],
+    ['path', { d: 'm8.75 15 2.25 2.25 4.25-4.5' }],
   ],
   clock: [
     ['path', { d: 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z' }],

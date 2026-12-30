@@ -7,11 +7,11 @@
 /** How long a tab's own scrolling is not taken for the reader's, in milliseconds. */
 const SETTLE = 700;
 
-/** The bubble over a picture pops when it is pressed (ADR 0059), and may rise again once the pointer and the keyboard have left it. A link is not
- * held back for it. The website CSS draws the bubble. @param {Element} menus @returns {() => void} */
-function readyBubbles(menus) {
-  const POPPED = 'data-wex-card-popped';
-  const cards = [...menus.querySelectorAll('[data-wex-cards-bubble] [data-wex-card]')];
+/** The bubble over a picture (ADR 0059) or in a button (ADR 0061) pops when it is pressed, and may rise again once the pointer and the keyboard have left it. A link is not
+ * held back for it. The website CSS draws the bubble. @param {ParentNode} within @param {string} selector those with a bubble
+ * @param {string} POPPED their mark once it has popped @returns {() => void} */
+function readyBubbles(within, selector, POPPED) {
+  const cards = [...within.querySelectorAll(selector)];
   /** Those the pointer is on, by its own coming and going: in the Studio's Preview, a frame, `:hover` does not say it to a script. @type {Set<Element>} */
   const over = new Set();
   /** @param {Event} event */
@@ -22,7 +22,7 @@ function readyBubbles(menus) {
   const leave = ({ currentTarget, type }) => {
     const card = /** @type {Element} */ (currentTarget);
     if (type === 'pointerleave') over.delete(card);
-    const flying = card.getAnimations({ subtree: true }).some((each) => /** @type {CSSAnimation} */ (each).animationName === 'wex-bubble-burst');
+    const flying = card.getAnimations({ subtree: true }).some((each) => /** @type {CSSAnimation} */ (each).animationName?.endsWith('-burst'));
     if (!flying && !over.has(card) && !card.matches(':focus-visible')) card.removeAttribute(POPPED);
   };
   const LEAVES = ['pointerleave', 'blur', 'animationend'];
@@ -34,6 +34,9 @@ function readyBubbles(menus) {
     card.removeAttribute(POPPED);
   });
 }
+
+/** Readies every button that fills with a bubble, until what it returns is called. @param {Window} view */
+export const buttonBubbles = (view) => readyBubbles(view.document, '[data-wex-bubble]', 'data-wex-bubble-popped');
 
 /** Readies every full screen menu of a page, until what it returns is called. @param {Window} view */
 export function fullMenus(view) {
@@ -182,7 +185,7 @@ function readyFullMenu(view, full) {
   holder.addEventListener('focusin', focused);
   menus.addEventListener('click', direct);
   menus.setAttribute('data-wex-full-ready', '');
-  const stopBubbles = readyBubbles(menus);
+  const stopBubbles = readyBubbles(menus, '[data-wex-cards-bubble] [data-wex-card]', 'data-wex-card-popped');
   return () => {
     stopBubbles();
     menus.removeEventListener('click', direct);

@@ -126,6 +126,12 @@ const properties = [
   { id: 'icon', family: 'element', name: 'Choose icon', label: 'Icon', control: 'preview', devices: 'all', base: 'star', choices: icons },
   { id: 'icon-size', family: 'geometry', name: 'Size', label: 'Icon size', control: 'size', devices: 'follow', base: '24px', units: ['px'], slideTo: 300, choices: [] },
   { id: 'icon-rotate', family: 'geometry', name: 'Rotate', label: 'Icon rotation', control: 'size', devices: 'follow', units: ['deg'], choices: [] },
+  // What it does while it, or the button it is in, is pointed at (ADR 0061; Owner, 30 December 2026): it turns up like a cube to a calendar with a check
+  // mark.
+  { id: 'icon-hover', family: 'element', name: 'On hover', label: 'What an icon does when pointed at', control: 'dropdown', devices: 'all', base: 'none',
+    choices: [choice('none', 'None'), choice('cube-check', 'Cube to checked calendar')] },
+  // A Div, as a button, fills with a bubble while it is pointed at, which bursts when it is clicked (ADR 0061; Owner, 30 December 2026).
+  { id: 'hover-bubble', family: 'element', name: 'Bubble', label: 'Fills with a bubble when pointed at', control: 'switch', devices: 'all', base: 'off', choices: [choice('on', 'On'), choice('off', 'Off')] },
   { id: 'icon-align', family: 'layout', name: 'Align', label: 'Icon align', control: 'buttons', devices: 'follow', choices: [
     choice('start', 'Left', undefined, 'alignment-left'), choice('center', 'Centre', undefined, 'alignment-center'),
     choice('end', 'Right', undefined, 'alignment-right'),
@@ -218,6 +224,7 @@ const elements = [
   { type: 'div', name: 'Div', children: ['div', 'text', 'image', 'icon', 'menu', 'dropdown'], link: true, sections: [
     { tab: 'settings', title: 'Content', properties: ['tag', 'width', 'content-width', 'padding', 'padding-inline', 'overflow'] },
     ...holder,
+    { tab: 'settings', title: 'On hover', on: 'held', properties: ['hover-bubble'] },
     { tab: 'advanced', title: 'On scroll', on: 'header', properties: ['scroll-stay', 'scroll-shrink', 'scroll-bottom', 'scroll-hide'] },
     { tab: 'advanced', title: 'When shrunk', on: 'header', properties: ['small-background', 'small-radius', 'small-shadow', 'small-padding'] },
     ...entry,
@@ -235,7 +242,7 @@ const elements = [
     ...entry,
   ] },
   { type: 'icon', name: 'Icon', children: [], link: true, sections: [
-    { tab: 'settings', title: 'Content', properties: ['icon', 'icon-align', 'icon-size', 'icon-rotate'] },
+    { tab: 'settings', title: 'Content', properties: ['icon', 'icon-align', 'icon-size', 'icon-rotate', 'icon-hover'] },
     { tab: 'settings', title: 'Appearance', properties: ['icon-color', 'icon-hover-color', 'background', 'padding', 'radius'] },
     ...entry,
   ] },

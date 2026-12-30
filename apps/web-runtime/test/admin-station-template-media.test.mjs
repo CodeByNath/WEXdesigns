@@ -22,7 +22,7 @@ function node(values = {}) {
 
 test('Image and Icon have their settings, each choice with a rule of its own', () => {
   assert.deepEqual(sections('image'), [['Content', 'Source', 'Width', 'Height', 'Shape', 'Fit'], ['Appearance', 'Radius', 'Shadow'], ['Border', 'Width', 'Colour'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
-  assert.deepEqual(sections('icon'), [['Content', 'Choose icon', 'Align', 'Size', 'Rotate'], ['Appearance', 'Colour', 'Colour', 'Background', 'Padding', 'Radius'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
+  assert.deepEqual(sections('icon'), [['Content', 'Choose icon', 'Align', 'Size', 'Rotate', 'On hover'], ['Appearance', 'Colour', 'Colour', 'Background', 'Padding', 'Radius'], ['Layout', 'Align self', 'Size', 'Order'], ['Visibility', 'Visibility']]);
   assert.equal(registeredElement('image').content, 'image');
   for (const { id, choices } of ['image', 'icon'].flatMap(registeredProperties).filter(({ id, devices }) => devices === 'follow' && id !== 'menu-place')) {
     for (const { code, token } of choices) {

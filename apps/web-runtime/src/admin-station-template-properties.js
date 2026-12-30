@@ -8,7 +8,7 @@ import { endTyping, trackPropertyChange, trackTyping } from './admin-station-tem
 import { createLinkField, holdsLink } from './admin-station-template-link.js';
 import { createImageContent, holdsImage, showsBusinessLogo } from './admin-station-template-media.js';
 import { followedOnDevice, settingAttribute, valueOnDevice } from './admin-station-template-responsive.js';
-import { choicesOnDevice, createTextField, holdsText } from './admin-station-template-text.js';
+import { choicesOnDevice, createHoverTextField, createTextField, holdsText } from './admin-station-template-text.js';
 
 /**
  * An element's settings (Owner-directed, 25 December 2026). Which it has, their sections and their choices are the WEX
@@ -69,8 +69,8 @@ function isInShrinking(field) {
 /** @param {Element} field */
 const isHeader = (field) => isMainWrapper(field) && field.parentElement?.getAttribute('data-template-kind') === 'header';
 
-/** Whether a section has a meaning for this element. @param {Element} field @param {'header' | 'shrunk' | 'menu-entry' | undefined} on */
-const isMeant = (field, on) => !on || (on === 'header' ? isHeader(field) : on === 'shrunk' ? isInShrinking(field)
+/** Whether a section has a meaning for this element. @param {Element} field @param {'header' | 'shrunk' | 'menu-entry' | 'held' | undefined} on */
+const isMeant = (field, on) => !on || (on === 'header' ? isHeader(field) : on === 'shrunk' ? isInShrinking(field) : on === 'held' ? !isMainWrapper(field)
   : field.parentElement?.getAttribute('data-template-element') === 'menu');
 
 /** A row, drawn again after each choice, and with it the others in `drawn` when the choice limits theirs. `state` gives the
@@ -157,7 +157,7 @@ export function createTemplateProperties(document, field, devices, tab, added) {
   /** @type {Set<() => void>} */
   const drawn = new Set();
   // A Text's words or an Image's picture come first, in its first section.
-  const content = tab !== 'settings' ? [] : holdsText(field) ? [createTextField(document, field)]
+  const content = tab !== 'settings' ? [] : holdsText(field) ? [createTextField(document, field), createHoverTextField(document, field)]
     : holdsImage(field) ? [createImageContent(document, field)] : [];
   // With the business's logo there is none to choose; the one chosen before is kept.
   if (holdsImage(field)) for (const each of content) {

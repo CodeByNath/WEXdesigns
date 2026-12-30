@@ -8,5 +8,5 @@ export function websiteScript() {
     if (/^import /m.test(source)) throw new Error(`${file} has an import; the website gets one file.`);
     return source.replace(/^export /gm, '');
   });
-  return `(() => {\n'use strict';\n${sources.join('\n')}\nscrollHeaders(window);\nfullMenus(window);\n})();\n`;
+  return `(() => {\n'use strict';\n${sources.join('\n')}\nscrollHeaders(window);\nfullMenus(window);\nbuttonBubbles(window);\n})();\n`;
 }

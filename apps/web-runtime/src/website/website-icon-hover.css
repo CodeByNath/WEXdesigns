@@ -1,0 +1,24 @@
+/* An Icon that falls like a cube to a calendar with a check mark while the button it is in is pointed at
+ * (ADR 0061), in the page's own names. The generator puts it after all other rules. The cube is as deep as the icon is wide: the icon is its front, the calendar its top.
+ * A Text with other words to turn to is such a cube too, a line deep, but turns up: those words are its underside.
+ * In a button that fills with a bubble both wait until it is full (`website-button-bubble.css`), and turn back at once. */
+
+/* after */
+[data-wex-icon][data-wex-cube] { display: grid; rotate: var(--wex-template-icon-rotate); transform: perspective(calc(var(--wex-template-icon-size) * 6)) translateZ(calc(var(--wex-template-icon-size) / -2)); transform-style: preserve-3d; }
+[data-wex-element][data-wex-type="icon"] > [data-wex-icon][data-wex-cube] > svg { grid-area: 1 / 1; rotate: none; transform: translateZ(calc(var(--wex-template-icon-size) / 2)); backface-visibility: hidden; }
+[data-wex-element][data-wex-type="icon"] > [data-wex-icon][data-wex-cube] > svg + svg { transform: rotateX(90deg) translateZ(calc(var(--wex-template-icon-size) / 2)); }
+[data-wex-element]:focus-visible > [data-wex-element] > [data-wex-cube] { transform: perspective(calc(var(--wex-template-icon-size) * 6)) translateZ(calc(var(--wex-template-icon-size) / -2)) rotateX(-90deg); }
+[data-wex-words][data-wex-words-cube] { display: grid; text-align: center; transform: perspective(6lh) translateZ(-0.5lh); transform-style: preserve-3d; }
+[data-wex-words-cube] > [data-wex-words-side] { grid-area: 1 / 1; transform: translateZ(0.5lh); backface-visibility: hidden; }
+[data-wex-words-cube] > [data-wex-words-side] + [data-wex-words-side] { visibility: hidden; transform: rotateX(-90deg) translateZ(0.5lh); }
+[data-wex-element]:focus-visible > [data-wex-element] > [data-wex-words-cube], [data-wex-element]:focus-visible > [data-wex-words-cube] { transform: perspective(6lh) translateZ(-0.5lh) rotateX(90deg); }
+[data-wex-element]:focus-visible > [data-wex-element] > [data-wex-words-cube] > [data-wex-words-side] + [data-wex-words-side], [data-wex-element]:focus-visible > [data-wex-words-cube] > [data-wex-words-side] + [data-wex-words-side] { visibility: visible; }
+@media (hover: hover) and (pointer: fine) {
+  [data-wex-element]:hover > [data-wex-element] > [data-wex-words-cube], [data-wex-element]:hover > [data-wex-words-cube] { transform: perspective(6lh) translateZ(-0.5lh) rotateX(90deg); }
+  [data-wex-element]:hover > [data-wex-element] > [data-wex-words-cube] > [data-wex-words-side] + [data-wex-words-side], [data-wex-element]:hover > [data-wex-words-cube] > [data-wex-words-side] + [data-wex-words-side] { visibility: visible; }
+  [data-wex-element]:hover > [data-wex-element] > [data-wex-cube], [data-wex-element]:hover > [data-wex-cube] { transform: perspective(calc(var(--wex-template-icon-size) * 6)) translateZ(calc(var(--wex-template-icon-size) / -2)) rotateX(-90deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-wex-cube], [data-wex-words-cube] { transition: transform 450ms ease-in-out var(--wex-template-turn-wait, 0ms); }
+  [data-wex-words-cube] > [data-wex-words-side] + [data-wex-words-side] { transition: visibility 450ms var(--wex-template-turn-wait, 0ms); }
+}

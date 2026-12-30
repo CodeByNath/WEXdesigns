@@ -12,7 +12,7 @@ import { templateChangeCount, undoAllTemplateChanges } from './admin-station-tem
 import { settingAttribute } from './admin-station-template-responsive.js';
 import { holdsImage, imageValue, storableImage, TEMPLATE_IMAGE } from './admin-station-template-media.js';
 import { holdsLink, storableLink, TEMPLATE_LINK } from './admin-station-template-link.js';
-import { countsOnDevice, holdsText, TEMPLATE_TEXT } from './admin-station-template-text.js';
+import { countsOnDevice, holdsText, TEMPLATE_TEXT, TEMPLATE_TEXT_HOVER } from './admin-station-template-text.js';
 import { KIT_TEMPLATES, KIT_VERSIONS } from './admin-station-template-kit.js';
 import { keepSentColours } from './admin-station-template-sent-colours.js';
 import { isEarlierVersion, sameTemplate } from './admin-station-template-versions.js';
@@ -40,7 +40,8 @@ const settingsOf = (field) => registeredProperties(templateElementType(field)).f
 /** Its words, or its picture once the host has it. @param {Element} field @returns {TemplateElement['content']} */
 function readContent(field) {
   const text = holdsText(field) ? field.getAttribute(TEMPLATE_TEXT) : null;
-  if (text !== null) return { kind: 'static', text };
+  const hover = field.getAttribute(TEMPLATE_TEXT_HOVER);
+  if (text !== null) return { kind: 'static', text, ...(hover ? { hover } : {}) };
   const image = holdsImage(field) ? storableImage(field) : null;
   return image ? { kind: 'static', image } : undefined;
 }
@@ -79,6 +80,8 @@ export function buildElement(field, { id, label, content, link, settings, childr
   else field.setAttribute(TEMPLATE_LABEL, label);
   if (content && 'text' in content) field.setAttribute(TEMPLATE_TEXT, content.text);
   else field.removeAttribute(TEMPLATE_TEXT);
+  if (content && 'text' in content && content.hover) field.setAttribute(TEMPLATE_TEXT_HOVER, content.hover);
+  else field.removeAttribute(TEMPLATE_TEXT_HOVER);
   if (content && 'image' in content) field.setAttribute(TEMPLATE_IMAGE, imageValue(content.image));
   else field.removeAttribute(TEMPLATE_IMAGE);
   if (link === undefined) field.removeAttribute(TEMPLATE_LINK);

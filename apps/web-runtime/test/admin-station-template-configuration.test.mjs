@@ -72,14 +72,16 @@ test('a Text is kept with its words, and without a weight its type does not have
   const { editor, root } = header();
   const field = addTemplateElement(root, 'text', 'Text');
   field.setAttribute('data-template-text', 'One\nTwo');
+  field.setAttribute('data-template-text-hover', 'Three');
   field.setAttribute(deviceAttribute('desktop', 'type'), 'body-large');
   field.setAttribute(deviceAttribute('desktop', 'weight'), 'semibold');
   const [kept] = readTemplate(editor).roots[0].children;
-  assert.deepEqual([kept.content, kept.settings], [{ kind: 'static', text: 'One\nTwo' }, { desktop: { type: 'body-large' } }]);
+  assert.deepEqual([kept.content, kept.settings], [{ kind: 'static', text: 'One\nTwo', hover: 'Three' }, { desktop: { type: 'body-large' } }]);
   const other = header();
   applyTemplate(other.editor, readTemplate(editor));
   assert.deepEqual(readTemplate(other.editor), readTemplate(editor));
   assert.equal(other.root.children.at(-1).getAttribute('data-template-text'), 'One\nTwo');
+  assert.equal(other.root.children.at(-1).getAttribute('data-template-text-hover'), 'Three');
 });
 
 test('Save and Publish keep a template that opens again, and are offered only when there is something to write', async () => {

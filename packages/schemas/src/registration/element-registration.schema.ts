@@ -101,7 +101,7 @@ export const WexElementDefinitionSchema = z.object({
     tab: WexElementTabSchema,
     title: z.string().trim().min(1),
     /** Only where it has a meaning: a Header's Main wrapper, or what a Menu holds. Everywhere without it. */
-    on: z.enum(['header', 'shrunk', 'menu-entry']).optional(),
+    on: z.enum(['header', 'shrunk', 'menu-entry', 'held']).optional(),
     properties: z.array(CodeSchema).min(1),
   }).strict()),
 }).strict();

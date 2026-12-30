@@ -883,6 +883,9 @@
           "type": "div",
           "label": "Book now",
           "settings": {
+            "all": {
+              "hover-bubble": "on"
+            },
             "desktop": {
               "padding": "12",
               "padding-inline": "16",
@@ -900,7 +903,8 @@
               "type": "icon",
               "settings": {
                 "all": {
-                  "icon": "calendar"
+                  "icon": "calendar",
+                  "icon-hover": "cube-check"
                 },
                 "desktop": {
                   "icon-size": "20px",
@@ -914,7 +918,8 @@
               "type": "text",
               "content": {
                 "kind": "static",
-                "text": "BOOK NOW"
+                "text": "BOOK NOW",
+                "hover": "DIVE IN!"
               },
               "settings": {
                 "desktop": {

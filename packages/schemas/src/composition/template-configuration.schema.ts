@@ -46,9 +46,9 @@ export const WEX_TEMPLATE_LINK_MAX = 2048;
 export const WexTemplateLinkSchema = z.string().max(WEX_TEMPLATE_LINK_MAX)
   .regex(/^(?:https?:\/\/[^\s\\/?#]+[^\s\\]*|mailto:[^\s\\@]+@[^\s\\@]+|tel:\+?[\d().-]+|\/(?!\/)[^\s\\]*|#[^\s\\]+)$/i, 'A link is a web, email or telephone address, a page or a place on one.');
 
-/** What an element holds of its own, apart from how it looks: words or a picture. `static` is given in WEX. */
+/** What an element holds of its own, apart from how it looks: words or a picture. `static` is given in WEX. `hover`: the words there while it is pointed at (ADR 0061). */
 export const WexTemplateContentSchema = z.union([
-  z.object({ kind: z.literal('static'), text: z.string().min(1).max(WEX_TEMPLATE_TEXT_MAX) }).strict(),
+  z.object({ kind: z.literal('static'), text: z.string().min(1).max(WEX_TEMPLATE_TEXT_MAX), hover: z.string().min(1).max(WEX_TEMPLATE_TEXT_MAX).optional() }).strict(),
   z.object({ kind: z.literal('static'), image: WexTemplateImageSchema }).strict(),
 ]);
 

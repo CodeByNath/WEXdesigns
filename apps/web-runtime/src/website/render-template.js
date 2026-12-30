@@ -106,10 +106,26 @@ const withoutArrow = (parts) => parts.slice(0, 1).map((entry) => ({ ...entry, ch
 /** Whether a Dropdown of it is such a split button. @param {TemplateElement} element @returns {boolean} */
 export const hasSplitButton = (element) => isSplitButton(element) || element.children.some(hasSplitButton);
 
+/** An Icon's icon; one that turns like a cube has what it turns to behind it (ADR 0061). @param {TemplateElement} element */
+const drawIcon = (element) => {
+  const icon = systemIconNode(element.settings.all?.icon ?? 'star');
+  return isOn(element, { id: 'icon-hover', code: 'cube-check' })
+    ? node('span', { 'data-wex-icon': true, 'data-wex-cube': true }, [icon, systemIconNode('calendar-check')])
+    : node('span', { 'data-wex-icon': true }, [icon]);
+};
+
+/** Whether an element fills with a bubble while it is pointed at (ADR 0061). @param {TemplateElement} element */
+const hasBubble = (element) => element.type === 'div' && isOn(element, { id: 'hover-bubble', code: 'on' });
 /** Whether a Menu's row draws a line under the entry that is pointed at. @param {TemplateElement} element */
 const underlines = (element) => element.type === 'menu' && isOn(element, { id: 'menu-row-hover', code: 'underline' });
-/** Whether something in it answers when it is pointed at. @param {TemplateElement} element @returns {boolean} */
-export const hasHover = (element) => underlines(element) || element.children.some(hasHover);
+/** Whether something in it turns or fills when it is pointed at. @param {TemplateElement} element @returns {boolean} */
+export const hasHover = (element) => hasBubble(element) || underlines(element) || isOn(element, { id: 'icon-hover', code: 'cube-check' })
+  || Boolean(element.content && 'text' in element.content && element.content.hover) || element.children.some(hasHover);
+
+/** A Text's words; with others to turn to, both are there, as two sides of a cube (ADR 0061). @param {{ text: string, hover?: string | undefined }} content */
+const drawWords = ({ text, hover }) => (hover
+  ? node('span', { 'data-wex-words': true, 'data-wex-words-cube': true }, [node('span', { 'data-wex-words-side': true }, [text]), node('span', { 'data-wex-words-side': true }, [hover])])
+  : node('span', { 'data-wex-words': true }, [text]));
 
 /** @param {TemplateElement} element */
 const isImage = ({ type }) => type === 'image';
@@ -192,10 +208,10 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
       // What is drawn again under the same identity has the same values.
       if (Object.keys(set).length && !given?.some((each) => each.element === id)) given?.push({ device, element: id, set });
     }
-    const inside = content && 'text' in content ? [node('span', { 'data-wex-words': true }, [content.text])]
+    const inside = content && 'text' in content ? [drawWords(content)]
       : content ? [node('img', { 'data-wex-picture': true, src: content.image.src, alt: content.image.alt })]
         : isEmpty(element) ? [node('span', { [type === 'text' ? 'data-wex-words' : 'data-wex-picture']: true, 'data-wex-stand-in': true })]
-        : type === 'icon' ? [node('span', { 'data-wex-icon': true }, [systemIconNode(settings.all?.icon ?? 'star')])]
+        : type === 'icon' ? [drawIcon(element)]
           : (plain ? withoutArrow(children) : children).flatMap((child) => draw(child, linked || (href !== undefined && type !== 'dropdown') || type === 'dropdown-entry', type === 'dropdown-entry', view));
     if (type === 'dropdown') {
       // Its entry opens its panel.
@@ -223,6 +239,7 @@ export function drawTemplate(configuration, { standIns = false, logo = null } = 
         node('div', { popover: true, id: panel, ...Object.fromEntries(all.filter(([each]) => !placed(each) && !button(each))), ...(underlines(element) ? { 'data-wex-row-underline': true } : {}) }, inside),
       ])];
     }
+    if (hasBubble(element) && !template.roots.includes(element)) return [node(name, { ...attributes, 'data-wex-bubble': true }, [node('span', { 'data-wex-bubble-fill': true }), ...inside])];
     return [node(name, attributes, inside)];
   };
 
