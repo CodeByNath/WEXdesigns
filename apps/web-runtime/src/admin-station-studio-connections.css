@@ -1,0 +1,74 @@
+/* Tools, Connections (`admin-station-studio-connections.js`, ADR 0064): Foundation's page, with one module of the shared rows, and the Body of its
+ * Modal. Only registered values; the module, the rows, the pill and the buttons have their own styles. */
+.wex-admin-connections {
+  display: grid;
+  align-content: start;
+  min-block-size: 100%;
+  padding-block-start: var(--wex-space-8);
+  padding-inline: var(--wex-space-8);
+  background: var(--wex-color-background-primary);
+}
+
+.wex-admin-connections__row {
+  gap: var(--wex-space-16);
+}
+
+.wex-admin-connections__name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.wex-admin-connections__end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--wex-space-8);
+}
+
+.wex-admin-connections__again {
+  justify-self: start;
+}
+
+.wex-admin-connections__again[hidden] {
+  display: none;
+}
+
+.wex-admin-connection {
+  display: grid;
+  align-content: start;
+  gap: var(--wex-space-16);
+  padding: var(--wex-space-16);
+}
+
+.wex-admin-connection__facts,
+.wex-admin-connection__parts {
+  display: grid;
+  gap: var(--wex-space-16);
+  margin: 0;
+}
+
+.wex-admin-connection__part {
+  display: grid;
+  gap: var(--wex-space-4);
+}
+
+.wex-admin-connection__part > dd,
+.wex-admin-connection__words {
+  margin: 0;
+  color: var(--wex-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* What just happened stays in sight above the parts. */
+.wex-admin-connection > [role="status"] {
+  position: sticky;
+  inset-block-start: 0;
+  margin: calc(-1 * var(--wex-space-16));
+  padding: var(--wex-space-16);
+  background: var(--wex-color-layer-02);
+  color: var(--wex-color-text-primary);
+}
+
+.wex-admin-connection > [role="status"]:empty {
+  display: none;
+}

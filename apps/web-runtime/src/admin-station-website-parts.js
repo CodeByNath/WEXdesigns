@@ -1,5 +1,6 @@
 import { WEX_WEBSITE_PART_SCHEMA, WexWebsitePartListSchema } from '@weerax/schemas';
 import { businessLogo } from './business-logo.js';
+import { needsApproval } from './admin-station-studio-connections-state.js';
 import { hasFullMenu, scrolls } from './website/render-template.js';
 import { templateForWebsite } from './website/website-version.js';
 
@@ -54,6 +55,14 @@ export const WEBSITE_LACKS = Object.freeze({
   [WEBSITE_LACKS_SCROLL]: 'Saved, but not published. This website cannot show a Header that stays on screen yet. It has to be updated first.',
   [WEBSITE_LACKS_FULL_MENU]: 'Saved, but not published. This website cannot show a full screen menu yet. It has to be updated first.',
 });
+
+/** The same, where an administrator's approval is all that is missing (ADR 0064). */
+const NEEDS_APPROVAL = Object.freeze({
+  [WEBSITE_LACKS_SCROLL]: 'Saved, but not published. A Header that stays on screen first needs an administrator\'s approval, under Tools, Connections.',
+  [WEBSITE_LACKS_FULL_MENU]: 'Saved, but not published. A full screen menu first needs an administrator\'s approval, under Tools, Connections.',
+});
+/** @param {string} error @param {Element | null} shell @returns {string | undefined} nothing for any other error */
+export const websiteLacks = (error, shell) => (needsApproval(shell, 'scroll') ? Reflect.get(NEEDS_APPROVAL, error) : undefined) ?? WEBSITE_LACKS[error];
 
 /** Publishes the template, with its website version where the host takes one. @param {TemplateAdapter} adapter @param {Template} template */
 export async function publishTemplate(adapter, template) {

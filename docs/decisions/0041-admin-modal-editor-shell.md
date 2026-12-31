@@ -68,3 +68,5 @@ main navigation, so closing would leave an empty page. The
 service Drawer is locked and has no such option.
 A requester may also add its own content to its options menu (`options`); Templates
 adds Add New there.
+A requester that takes a decision and saves nothing may bring its own footer buttons
+(`choices`, ADR 0064); Cancel then reads Close. Connections does.

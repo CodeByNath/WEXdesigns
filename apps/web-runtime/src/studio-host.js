@@ -2,6 +2,7 @@ import './admin-station.css';
 import websiteStyles from './website/wex-website.generated.css?inline';
 
 import { mountAdminStation } from './admin-station-shell.js';
+import { isConnectionAdapter } from './admin-station-studio-connections-state.js';
 import { setTemplatePageStyles } from './admin-station-template-page.js';
 import { resolveHeaderPrimaryActionProperties } from './header-primary-action-property-binding.js';
 import { resolveLogoImagePropertyBinding } from './logo-property-binding.js';
@@ -35,6 +36,7 @@ function readStudioHostOptions() {
  *   formConfigurationAdapter?: unknown,
  *   foundationProfileAdapter?: unknown,
  *   templateAdapter?: unknown,
+ *   connectionAdapter?: unknown,
  *   servicesSnapshot?: import('./admin-station-services.js').ServiceStationSnapshot,
  * }} [options]
  */
@@ -60,7 +62,9 @@ export function mountStudioHost(options = {}) {
       options.primaryActionImageBinding,
       options.sourceValues,
     );
-    mountAdminStation(mount, { logoProperties, businessLogoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, servicesSnapshot: options.servicesSnapshot });
+    mountAdminStation(mount, { logoProperties, businessLogoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, connectionAdapter: options.connectionAdapter, servicesSnapshot: options.servicesSnapshot });
+    // Tells a host with a screen of its own for them that the Studio now has one (ADR 0064).
+    if (isConnectionAdapter(options.connectionAdapter)) mount.dataset.wexStudioConnections = 'ready';
     mount.dataset.wexStudioHost = 'mounted';
     return { state: 'mounted' };
   } catch {

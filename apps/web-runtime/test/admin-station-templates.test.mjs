@@ -90,7 +90,7 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // The body shell has no padding, in one column and in two.
   assert.match(cards, /\n\.wex-admin-modal[^{]*\.wex-admin-drawer-main\.wex-admin-template-main \{\s*padding: 0;\s*\}/);
   // Close is left out of this modal only: the option belongs to the requester, the default keeps it.
-  assert.match(modal, /footer: withFooter = true, dismiss: withDismiss = true, action: headerAction \}\) \{/);
+  assert.match(modal, /footer: withFooter = true, dismiss: withDismiss = true, action: headerAction, choices \}\) \{/);
   assert.match(modal, /headerActions\.append\(headerAction \?\? optionsRoot, \.\.\.\(withDismiss \? \[dismiss\] : \[\]\)\);/);
   // Without Close, Escape, an outside click and the handle do not close it; choosing another page in the Sidebar does.
   assert.match(modal, /if \(!withDismiss && !target\?\.closest\('\[data-admin-station-region="sidebar"\]'\)\) return;\s*close\(false\);/);

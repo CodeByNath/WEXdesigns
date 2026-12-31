@@ -186,6 +186,18 @@ Fixture proof: `fixture.html` stores templates for the browser session through `
 `?templateStorage=fail` rejects the writes, `=off` supplies no adapter and `=old` takes no website versions. `?conditions=off` is a host without
 `conditions` and `overview()`.
 
+## Connections
+
+`connectionAdapter` in the Studio host options lets an administrator approve or stop what the Studio may do on the website, under Tools, Connections (ADR 0064).
+The host has the list, its words, the permission check and the decisions; WEX only shows them. Without the adapter there are no Connections.
+
+- `load()` resolves with `{ mayDecide, connections }`; `decide(id, decision, offer)` stores and applies `approved` or `declined`, and resolves with the same, read again.
+  Reject with an `Error` whose message is for the person. Shapes: `WexConnectionsSchema` and `WexConnectionAdapter` in `@weerax/schemas`.
+- The mount gets `data-wex-studio-connections="ready"` once the Studio is mounted with a usable adapter.
+- `fixture.html?connections=` shows a state with a stand-in host: `ask`, `approved`, `declined`, `waiting`, `unavailable`, `reader`, `changed`, `fail`, `empty` or `off`.
+
+QSD's contract: `docs/integration/qsd-studio-connections.md`.
+
 ## Website versions
 
 An adapter for templates or the Foundation profile with the optional `website()` is sent, with every Publish, the record's exact text and its

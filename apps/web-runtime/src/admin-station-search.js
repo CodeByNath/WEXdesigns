@@ -1,6 +1,6 @@
 import { closeHeaderResultsShell, requestHeaderResultsShell } from './admin-station-header-results.js';
 import { createHeaderActionIcon } from './admin-station-nav-actions.js';
-import { sidebarTabInputs } from './admin-station-navigation.js';
+import { isOffered, sidebarTabInputs } from './admin-station-navigation.js';
 
 const SEARCH_OWNER = 'search';
 
@@ -170,7 +170,7 @@ export function mountHeaderSearch(shell, input) {
   const render = () => {
     const query = input.value.trim().toLocaleLowerCase();
     const queryMatches = query
-      ? searchEntries.filter((entry) => `${entry.label} ${entry.detail}`.toLocaleLowerCase().includes(query))
+      ? searchEntries.filter((entry) => isOffered(shell, entry) && `${entry.label} ${entry.detail}`.toLocaleLowerCase().includes(query))
       : [];
     const availableFilters = filterInputs.filter(([value]) => value === 'all'
       || queryMatches.some((entry) => entry.filter === value));

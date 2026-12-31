@@ -114,7 +114,7 @@ test('a website that cannot show menus is sent none: the template is saved, not 
   assert.equal(held.has('wex-fixture-template-header-published'), false);
   older.websiteDraws = websiteDraws;
   assert.equal((await store.persist('publish')).ok, true);
-  assert.match(read('admin-station-template-form-editor.js'), /WEBSITE_LACKS\[result\.error\]/);
+  assert.match(read('admin-station-template-form-editor.js'), /websiteLacks\(result\.error, /);
   assert.match(WEBSITE_LACKS['website-lacks-menus'], /This website cannot show menus yet/);
 });
 

@@ -19,7 +19,7 @@ import { createTemplateOutside } from './admin-station-template-outside.js';
 import { createTemplatePage } from './admin-station-template-page.js';
 import { createTemplatePagePicker } from './admin-station-template-page-picker.js';
 import { createTemplateForm, createTemplateShelf } from './admin-station-template-shelf.js';
-import { WEBSITE_LACKS } from './admin-station-website-parts.js';
+import { websiteLacks } from './admin-station-website-parts.js';
 import { endTyping, latestPropertyChange, noteLayoutChange, undoTemplateChange } from './admin-station-template-history.js';
 
 /**
@@ -525,7 +525,7 @@ export function createTemplateFormEditor(document, host, main, leave, colours, s
       ? [action === 'save' ? ADMIN_TEMPLATE_SAVE_EVENT : ADMIN_TEMPLATE_PUBLISH_EVENT, { template: result.template, receipt: result.receipt }]
       : [ADMIN_TEMPLATE_PERSIST_FAILED_EVENT, { action, error: result.error }];
     bar.element.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
-    const lacks = result.ok ? undefined : WEBSITE_LACKS[result.error];
+    const lacks = result.ok ? undefined : websiteLacks(result.error, host.closest('[data-admin-station-layout]'));
     if (lacks) {
       notice = lacks;
       showTab('layers');

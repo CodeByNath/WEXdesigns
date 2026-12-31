@@ -46,6 +46,10 @@
       import { createTestTemplateAdapter } from './template-test-adapter.js';
       const templateStorage = new URLSearchParams(location.search).get('templateStorage');
       if (templateStorage !== 'off') globalThis.wexStudioHostOptions.templateAdapter = createTestTemplateAdapter(sessionStorage, { fail: templateStorage === 'fail', website: templateStorage !== 'old' });
+      // Connections: approved at first. ?connections=ask, declined, waiting, unavailable, reader, changed, fail or empty shows that state; =off supplies none.
+      import { createTestConnectionAdapter } from './connection-test-adapter.js';
+      const connections = new URLSearchParams(location.search).get('connections') ?? 'approved';
+      if (connections !== 'off') globalThis.wexStudioHostOptions.connectionAdapter = createTestConnectionAdapter(sessionStorage, { state: connections, draws: globalThis.wexStudioHostOptions.templateAdapter?.websiteDraws });
       // ?conditions=off is a host that keeps no Display Conditions and tells nothing of what is published.
       if (new URLSearchParams(location.search).get('conditions') === 'off') for (const name of ['conditions', 'overview']) delete globalThis.wexStudioHostOptions.templateAdapter?.[name];
     </script>

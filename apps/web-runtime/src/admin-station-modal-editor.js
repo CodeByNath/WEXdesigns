@@ -17,7 +17,7 @@ import { createMoreActionIcon, createSystemIcon } from './admin-station-system-i
 /**
  * @typedef {{ owner: string, label: string, icon: import('./admin-station-system-icons.js').SystemIconName, body: Element | DocumentFragment,
  *   trigger?: HTMLElement, layout?: 'sections', mode?: AdminModalMode, footer?: boolean, dismiss?: boolean,
- *   action?: HTMLElement,
+ *   action?: HTMLElement, choices?: HTMLElement,
  *   actions: { state: () => AdminModalState, undo: () => void, menu: () => Array<{ action: AdminModalMenuAction, disabled: boolean }>,
  *     run: (action: AdminModalAction | AdminModalMenuAction) => unknown },
  *   onClose?: () => void }} AdminModalRequest
@@ -123,7 +123,7 @@ function menuItem(document, text) {
  * the same owner keeps the open one.
  * @param {HTMLElement} shell @param {AdminModalRequest} request
  */
-export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true, dismiss: withDismiss = true, action: headerAction }) {
+export function openAdminModalEditor(shell, { owner, label, icon, body, actions, onClose, trigger, layout, mode = 'default', footer: withFooter = true, dismiss: withDismiss = true, action: headerAction, choices }) {
   const current = openModals.get(shell);
   if (current?.owner === owner) return null;
   current?.close(false);
@@ -189,7 +189,9 @@ export function openAdminModalEditor(shell, { owner, label, icon, body, actions,
   const commands = dropdown(actionToggle, actionList);
   actionRoot.append(actionToggle, actionList);
   footerActions.append(undo, actionRoot);
-  footer.append(cancel, footerActions);
+  // One that takes a decision, and has nothing to save, brings its own buttons (`choices`, ADR 0064); leaving it then cancels nothing.
+  if (choices) cancel.textContent = 'Close';
+  footer.append(cancel, choices ?? footerActions);
 
   // A requester that only presents (nothing to save) may leave the footer out.
   frame.append(header, content, ...(withFooter ? [footer] : []));

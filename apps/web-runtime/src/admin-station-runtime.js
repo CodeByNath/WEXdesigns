@@ -5,6 +5,8 @@ import { mountAdminBodyShell } from './admin-station-body.js';
 import { mountAdminDrawerShell } from './admin-station-drawer.js';
 import { setFormConfigurationAdapter } from './admin-station-form-configuration.js';
 import { setFoundationProfileAdapter } from './admin-station-foundation-profile.js';
+import { askAboutConnections } from './admin-station-studio-connections.js';
+import { setConnectionAdapter } from './admin-station-studio-connections-state.js';
 import { setTemplateAdapter } from './admin-station-template-configuration.js';
 import { mountHeaderResultsShell } from './admin-station-header-results.js';
 import { mountHeaderLocation } from './admin-station-location.js';
@@ -29,6 +31,7 @@ const logoFixture = { label: 'Logo' };
  *   formConfigurationAdapter?: unknown,
  *   foundationProfileAdapter?: unknown,
  *   templateAdapter?: unknown,
+ *   connectionAdapter?: unknown,
  *   servicesSnapshot?: import('./admin-station-services.js').ServiceStationSnapshot,
  * }} [options]
  */
@@ -36,6 +39,7 @@ export function initialiseAdminStation(shell, options = {}) {
   setFormConfigurationAdapter(shell, options.formConfigurationAdapter);
   setFoundationProfileAdapter(shell, options.foundationProfileAdapter);
   setTemplateAdapter(shell, options.templateAdapter);
+  setConnectionAdapter(shell, options.connectionAdapter);
   setBusinessLogo(options.businessLogoProperties);
   const documentRoot = shell.ownerDocument.documentElement;
   const view = shell.ownerDocument.defaultView;
@@ -89,4 +93,5 @@ export function initialiseAdminStation(shell, options = {}) {
   mountSidebarNavigation(shell, options.servicesSnapshot);
   mountHeaderLocation(shell);
   initSidebar(shell);
+  void askAboutConnections(shell);
 }

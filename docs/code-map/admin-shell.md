@@ -11,6 +11,10 @@
   [Drawer product preview Code Map](admin-drawer-product-preview.md).
 
 ### Recent work (newest first)
+- 2027-01-01: Tools, Connections (ADR 0064). `admin-station-studio-connections-state.js` has the adapter's answer, the pills and what can be decided;
+  `admin-station-studio-connections.js`/`.css` the page, the Modal and asking once at the start. `isOffered` in `admin-station-navigation.js` hides it
+  from the Sidebar and Search without a host adapter. Contract: `packages/schemas/src/connections/`. Stand-in host: `studio-host/connection-test-adapter.js`
+  (`fixture.html?connections=ask`). Test: `admin-station-studio-connections.test.mjs`.
 - 2026-11-30: Dashboard View and its requests removed; list View/Edit and blank Add New now use explicit record inputs.
   Host input: [product preview map](admin-drawer-product-preview.md); Sidebar checks: `admin-station-sidebar.test.mjs` (split from catalogue for file limits).
 - 2026-11-27: Off fields stay visible, disabled in content editor; presentation stays muted and replaces the value with (inactive);

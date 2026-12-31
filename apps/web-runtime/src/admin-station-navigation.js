@@ -3,6 +3,8 @@ import { mountDashboardBody } from './admin-station-dashboard.js';
 import { FOUNDATION_OWNER, mountFoundationBody } from './admin-station-foundation.js';
 import { bindSidebarAddNew, mountProductsBody } from './admin-station-products.js';
 import { ALL_SERVICES_OWNER } from './admin-station-services.js';
+import { CONNECTIONS_OWNER, mountConnectionsBody } from './admin-station-studio-connections.js';
+import { connectionStoreFor } from './admin-station-studio-connections-state.js';
 import { TEMPLATES_OWNER, openTemplatesWorkspace } from './admin-station-templates.js';
 
 const ICON_STROKE_WIDTH = '1.75';
@@ -39,8 +41,11 @@ export const sidebarTabInputs = Object.freeze([
       Object.freeze({ id: 'product-keywords', label: 'Keywords' }),
     ]),
   }),
-  Object.freeze({ id: 'tools', label: 'Tools', icon: 'tools', children: Object.freeze([]) }),
+  Object.freeze({ id: 'tools', label: 'Tools', icon: 'tools', children: Object.freeze([Object.freeze({ id: CONNECTIONS_OWNER, label: 'Connections' })]) }),
 ]);
+
+/** Connections is only there with a host that has them (ADR 0064). @param {Element} shell @param {{ id: string }} item */
+export const isOffered = (shell, { id }) => id !== CONNECTIONS_OWNER || connectionStoreFor(shell) !== null;
 
 /** @type {Record<SidebarIconName, ReadonlyArray<readonly [string, Readonly<Record<string, string>>]>>} */
 const iconShapes = {
@@ -164,7 +169,7 @@ export function mountSidebarNavigation(shell, servicesSnapshot) {
     const children = document.createElement('ul');
     children.id = groupId;
     children.className = 'wex-admin-shell__sidebar-tab-children';
-    (item.children ?? []).forEach((child) => {
+    (item.children ?? []).filter((child) => isOffered(shell, child)).forEach((child) => {
       const childItem = document.createElement('li');
       childItem.append(createLeafTab(document, child));
       children.append(childItem);
@@ -205,6 +210,9 @@ export function mountSidebarNavigation(shell, servicesSnapshot) {
     }
     if (selected.dataset.sidebarTab === TEMPLATES_OWNER) {
       openTemplatesWorkspace(shell, selected);
+    }
+    if (selected.dataset.sidebarTab === CONNECTIONS_OWNER) {
+      mountConnectionsBody(shell);
     }
     announceLocationChange(shell);
   });

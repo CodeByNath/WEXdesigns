@@ -22,6 +22,12 @@
         templateAdapter: createKitTemplateAdapter(fetch.bind(globalThis)),
         foundationProfileAdapter: createKitFoundationAdapter(fetch.bind(globalThis)),
       };
+      // Only to look at Connections here: ?connections=ask, or another state of the stand-in host. This Studio has none of its own.
+      const connections = new URLSearchParams(location.search).get('connections');
+      if (connections) {
+        const { createTestConnectionAdapter } = await import('../studio-host/connection-test-adapter.js');
+        globalThis.wexStudioHostOptions.connectionAdapter = createTestConnectionAdapter(sessionStorage, { state: connections });
+      }
     </script>
     <script type="module" src="../src/studio-host.js"></script>
   </body>
