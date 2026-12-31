@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-31: Owner authorised publishing the latest saved scuba Header and releasing it. `kits/scuba/templates/header.published.json` now equals the saved record; the existing kit publisher appended its digest to `kits/scuba/versions/header.json`. This includes the full-screen groups/cards, Header row and Book Now hover refinements; the rejected button-wiring trial remains reverted. Scuba runtime verification requires sign-in.
+
 - 2026-12-31: Owner renamed the full screen menu's Intro tab and heading to Diving and Snorkelling, in `drawFullMenu` (`src/website/render-menus.js`). Checks: `test/website-full-pages.test.mjs`. The subsequent plus / Book Now wiring trial was reverted; their earlier behaviour is retained.
 
 - 2026-12-31: A Dropdown's pages as cards right below the Header (ADR 0063). `dropdown-opens` `below`; `opensBelow` in `src/website/render-template.js`, `src/website/website-below.css`. On scuba's Certified Dives and PADI Courses. Test: `test/website-below.test.mjs`. No release.
