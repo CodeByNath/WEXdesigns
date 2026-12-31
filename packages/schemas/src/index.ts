@@ -201,3 +201,16 @@ export {
   type WexWebsitePart,
   type WexWebsiteRelease,
 } from './website/website-version.schema.js';
+export {
+  WexConnectionAboutSchema,
+  WexConnectionDecisionSchema,
+  WexConnectionSchema,
+  WexConnectionsSchema,
+  WexConnectionStatusSchema,
+  type WexConnection,
+  type WexConnectionAbout,
+  type WexConnectionAdapter,
+  type WexConnectionDecision,
+  type WexConnections,
+  type WexConnectionStatus,
+} from './connections/studio-connections.schema.js';
