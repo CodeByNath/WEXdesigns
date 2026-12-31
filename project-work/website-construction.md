@@ -1,11 +1,21 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; pointer 538 released and live; its adoption in Scuba unverified
+Status: WAITING — the Owner's Footer design; pointer 539 released and live; its adoption in Scuba unverified; QSD's side of Connections not started
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the next design; no new implementation now
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Release 539, 1 January 2027
+
+The Owner's word: "Release it". `main` `cd127ef0` to `545e97c6`, source `9da9e8bda716ec235f7903d3ddb34fc219dbca8c`, release `wex-studio-v1-9da9e8bda716ec235f7903d3ddb34fc219dbca8c`, pointer 539 (previous 538). [Deploy run 789](https://github.com/CodeByNath/WEXdesigns/actions/runs/53009291318); verify-live confirmed the live pointer and manifest.
+
+- `64f403a1`: the contract for Studio connections and their approval, and [the brief for QSD](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/integration/qsd-studio-connections.md) (ADR 0064).
+- `9da9e8bd`: Tools, Connections and its approval Modal, over the host's optional `connectionAdapter`. **Without that adapter nothing of it shows**, so Scuba keeps QSD's own dialog until QSD does its part.
+- Checks: 593 tests (482 runtime, 111 other packages), type-check, release retention and digests, pointer and Pages build. Seen in Chromium with a stand-in host, light and dark, desktop and phone size. Not run: a real host, Safari, Firefox, a real phone.
+- `audit:foundation` fails with "Button radius token is missing", the same on 538.
+- Next for Connections, each on the Owner's word: QSD's adapter from the brief, in a session of its own, then the staging check in section 4 of the brief. No QSD change was made.
 
 ## Release 538, 31 December 2026
 
