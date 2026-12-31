@@ -1,13 +1,23 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; pointer 537 released and verified in Scuba
+Status: WAITING — the Owner's Footer design; pointer 538 released and live; its adoption in Scuba unverified
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: BUILDER, once the Owner supplies/approves the next design; no new implementation now
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
 
-## Current direct Owner request, 31 December 2026
+## Release 538, 31 December 2026
+
+The Owner's word: "release the work and update the handover". `main` `3fff96d9` to `cd127ef0`, source `62e07246bf1d86955628d49dbff9adae13aed096`, release `wex-studio-v1-62e07246bf1d86955628d49dbff9adae13aed096`, pointer 538 (previous 537). [Deploy run 788](https://github.com/CodeByNath/WEXdesigns/actions/runs/52946399411); verify-live confirmed the live pointer and manifest.
+
+- `62e07246`: a group opened in the full screen menu comes into sight, by its heading on every device and by its tab on Desktop (ADR 0058). Wholly in sight, it stays; cut off below, its last item comes to the bottom; cut off above, its heading comes under the tabs; too high for the screen, its first content begins 40% down, unless it is higher already. Tabs on Tablet and Mobile are as before.
+- Only the website's script changed. The kit's Header and its version history are unchanged. Websites need the script of this release for it.
+- Checks: 584 tests (475 runtime, 109 other packages), type-check, release retention and digests, pointer and Pages build. Seen in Chromium in the local Studio's Preview at all three device sizes. Not run: Safari, Firefox, a real phone.
+- Scuba's Studio was not opened: the staging site asked for a robot check. QSD adoption of 538 and the public website are unverified. No QSD change.
+- Next is still the Footer, waiting for the Owner's design.
+
+## Previous direct Owner request, 31 December 2026 (release 537)
 
 Publish the latest saved Header, release Studio, verify in Scuba, update handover and these instructions. WEX source `7f86632fb32be366dbe2b5959215344f4a5194c5`; release/publication main `3fff96d948f012b3bd79e0731055b6bde87cd5d0`; pointer 537 (previous 536), release `wex-studio-v1-7f86632fb32be366dbe2b5959215344f4a5194c5`.
 
