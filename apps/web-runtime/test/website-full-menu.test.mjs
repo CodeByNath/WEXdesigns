@@ -78,7 +78,7 @@ test('the website CSS shows More only once the script is ready, and says where g
 
 /** The least of an element that the script asks for. */
 class Fake {
-  constructor(name = '', attributes = {}) { this.name = name; this.marks = new Map(Object.entries(attributes)); this.children = []; this.on = {}; this.open = false; this.scrollTop = 0; this.clientHeight = 100; this.scrollHeight = 900; this.top = 0; }
+  constructor(name = '', attributes = {}) { this.name = name; this.marks = new Map(Object.entries(attributes)); this.children = []; this.on = {}; this.open = false; this.scrollTop = 0; this.clientHeight = 100; this.scrollHeight = 900; this.height = 20; this.top = 0; }
   get childNodes() { return this.children; }
   getAttribute(name) { return this.marks.get(name) ?? null; }
   setAttribute(name, value) { this.marks.set(name, value); }
@@ -91,9 +91,10 @@ class Fake {
   removeEventListener(name) { delete this.on[name]; }
   cloneNode() { return new Fake(this.name); }
   getClientRects() { return [1]; }
-  getBoundingClientRect() { return { top: this.top, bottom: this.top + 20 }; }
+  getBoundingClientRect() { return { top: this.top, bottom: this.top + this.height, height: this.height }; }
   scrollTo({ top }) { if (top !== undefined) this.scrollTop = top; }
-  scrollIntoView() { this.wentTo = true; }
+  scrollBy({ top }) { this.wentBy = top; }
+  contains(other) { return other === this || this.children.some((each) => each.contains(other)); }
   focus() {}
   showPopover() {}
   hidePopover() { this.hidden = true; }
@@ -176,10 +177,45 @@ test('the menu button opens it at once where that is chosen, but not once the He
 });
 
 test('on a wide one all are open and stay in their order, and a tab goes to its group', () => {
-  const { groups, tabs, order, chosen } = menu(false);
+  const { full, groups, tabs, order, chosen } = menu(false);
   assert.equal(order(), 'One+ Two+ Three+');
+  full.height = 500;
+  Object.assign(groups[1], { top: 450, height: 200 });
   tabs[1].on.click();
-  assert.deepEqual([order(), chosen(), groups[1].wentTo], ['One+ Two+ Three+', 1, true]);
+  assert.deepEqual([order(), chosen(), full.wentBy], ['One+ Two+ Three+', 1, 150]);
+});
+
+test('an opened group comes into sight: its end to the bottom, its heading under the tabs, or the first content of a high one to the middle', () => {
+  const { full, holder, groups } = menu(true);
+  // The tabs end at 20, and 60% of the screen from its bottom begins at 200.
+  full.height = 500;
+  const [, group] = groups;
+  const head = group.querySelector();
+  const content = new Fake('content');
+  head.nextElementSibling = content;
+  const press = (top, height) => {
+    full.wentBy = 0;
+    group.open = false;
+    Object.assign(group, { top, height });
+    content.top = top + 40;
+    let held = false;
+    holder.on.click({ target: head.children[0], preventDefault: () => { held = true; } });
+    assert.deepEqual([held, group.open], [true, true]);
+    return full.wentBy;
+  };
+  assert.equal(press(100, 300), 0);
+  assert.equal(press(400, 300), 200);
+  assert.equal(press(10, 300), -10);
+  assert.equal(press(400, 900), 240);
+  assert.equal(press(-100, 900), -260);
+  assert.equal(press(60, 900), 0);
+  // Folding it moves nothing, and neither does a press on what is in it.
+  full.wentBy = 0;
+  Object.assign(group, { top: 400 });
+  holder.on.click({ target: head, preventDefault() {} });
+  assert.deepEqual([group.open, full.wentBy], [false, 0]);
+  holder.on.click({ target: content, preventDefault() { throw new Error('a link is held back'); } });
+  assert.equal(group.open, false);
 });
 
 test('the first group is lit until the pointer moves, then the one it is on, and none once it leaves', () => {

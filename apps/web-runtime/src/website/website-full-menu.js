@@ -7,6 +7,9 @@
 /** How long a tab's own scrolling is not taken for the reader's, in milliseconds. */
 const SETTLE = 700;
 
+/** The part of the screen's height, from its bottom, that a group too high for the screen is given from its first content on (Owner, 31 December 2026). */
+const TALL = 0.6;
+
 /** The bubble over a picture (ADR 0059) or in a button (ADR 0061) pops when it is pressed, and may rise again once the pointer and the keyboard have left it. A link is not
  * held back for it. The website CSS draws the bubble. @param {ParentNode} within @param {string} selector those with a bubble
  * @param {string} POPPED their mark once it has popped @returns {() => void} */
@@ -90,6 +93,30 @@ function readyFullMenu(view, full) {
     if (!over) follow(group);
   };
 
+  /** An opened group comes into sight, and one that is wholly in sight stays. Cut off below, its last item comes to the bottom; cut off above, its heading comes under
+   * the tabs. One too high for the screen has its first content brought to the middle, unless that is higher already. @param {Element} group */
+  const bring = (group) => {
+    const { bottom, height } = full.getBoundingClientRect();
+    const top = (bar.parentElement ?? bar).getBoundingClientRect().bottom;
+    const box = group.getBoundingClientRect();
+    let by = 0;
+    if (box.height > bottom - top) {
+      const from = (head(group).nextElementSibling ?? group).getBoundingClientRect().top - (bottom - height * TALL);
+      if (from > 0 || box.top < top) by = from;
+    } else if (box.top < top) by = box.top - top;
+    else if (box.bottom > bottom) by = box.bottom - bottom;
+    if (by) full.scrollBy({ top: by, behavior: how() });
+  };
+
+  /** A heading opens or folds its group where it is. Done here and not by the browser, so that the opened group can be measured. @param {Event} event */
+  const pressed = (event) => {
+    const group = groups.find((each) => head(each).contains(/** @type {Node} */ (event.target)));
+    if (!group) return;
+    event.preventDefault();
+    group.open = !group.open;
+    if (group.open) bring(group);
+  };
+
   /** A tab: its group is shown, wherever it was. @param {HTMLDetailsElement} group */
   const choose = (group) => {
     settled = view.performance.now() + SETTLE;
@@ -99,7 +126,7 @@ function readyFullMenu(view, full) {
       full.scrollTo({ top: 0 });
     } else {
       group.open = true;
-      group.scrollIntoView({ block: 'start', behavior: how() });
+      bring(group);
     }
     mark(group);
   };
@@ -179,6 +206,7 @@ function readyFullMenu(view, full) {
   full.addEventListener('toggle', toggled);
   full.addEventListener('keydown', kept);
   full.addEventListener('scroll', read, { passive: true });
+  holder.addEventListener('click', pressed);
   holder.addEventListener('pointermove', pointed);
   holder.addEventListener('pointerover', pointed);
   holder.addEventListener('pointerleave', left);
@@ -193,6 +221,7 @@ function readyFullMenu(view, full) {
     full.removeEventListener('toggle', toggled);
     full.removeEventListener('keydown', kept);
     full.removeEventListener('scroll', read);
+    holder.removeEventListener('click', pressed);
     holder.removeEventListener('pointermove', pointed);
     holder.removeEventListener('pointerover', pointed);
     holder.removeEventListener('pointerleave', left);

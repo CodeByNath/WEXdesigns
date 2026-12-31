@@ -37,9 +37,12 @@ Tabs are along the top with a cross beside them, and the groups are below. Each 
 | | Tablet and Mobile | Desktop |
 | --- | --- | --- |
 | When it opens | The first group is open | All are open |
-| Pressing a tab | Its group goes to the top and opens, the others fold | It scrolls to its group; the order stays |
-| Pressing a heading | It opens or folds where it is; several may be open | The same |
+| Pressing a tab | Its group goes to the top and opens, the others fold | Its group comes into sight, as below; the order stays |
+| Pressing a heading | It opens or folds where it is, and an opened one comes into sight, as below; several may be open | The same |
 | Scrolling | Tabs and cross stay. The highlighted tab is the group being read. The order stays | The same |
+
+**An opened group comes into sight** (Owner, 31 December 2026). One wholly in sight stays. Cut off below, it moves up until its last item is at the bottom of the screen; cut off above, its heading comes right under the tabs.
+One too high for the screen has the start of its first content brought near the middle, so that it has the lower 60% of the screen, unless it is higher already. The movement is smooth, or at once where less motion is asked for.
 
 **With a mouse one group is lit and the others are at 40%** (Owner, 28 December 2026, as on the Quack'R'Duck menu): the first when it opens, then the one under the pointer; off the list all are full again. A tab and the keyboard
 take the light along. Never on a touch screen. The change takes 0.3 seconds, or none where less motion is asked for.
