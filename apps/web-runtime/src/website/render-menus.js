@@ -123,7 +123,7 @@ export function drawFullMenu(entries, attributes, close, { intro, other, last = 
   return node('div', attributes, [
     node('div', { 'data-wex-full-bar': true }, [node('div', { 'data-wex-full-tabs': true }), node('div', { 'data-wex-full-close': true }, [close])]),
     node('div', { 'data-wex-full-groups': true }, [
-      ...(first.length ? [group(renamed(like, 'Intro'), first, {}, intro)] : []), ...dropdowns,
+      ...(first.length ? [group(renamed(like, 'Diving and Snorkelling'), first, {}, intro)] : []), ...dropdowns,
       ...(others.length ? [group(renamed(like, dropdowns.length ? last : 'Menu'), others, {}, other)] : []),
     ]),
   ]);

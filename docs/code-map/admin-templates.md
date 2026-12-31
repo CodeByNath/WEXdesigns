@@ -7,6 +7,8 @@
 
 ### Recent work (newest first)
 
+- 2026-12-31: Owner renamed the full screen menu's Intro tab and heading to Diving and Snorkelling, in `drawFullMenu` (`src/website/render-menus.js`). Checks: `test/website-full-pages.test.mjs`. The subsequent plus / Book Now wiring trial was reverted; their earlier behaviour is retained.
+
 - 2026-12-31: A Dropdown's pages as cards right below the Header (ADR 0063). `dropdown-opens` `below`; `opensBelow` in `src/website/render-template.js`, `src/website/website-below.css`. On scuba's Certified Dives and PADI Courses. Test: `test/website-below.test.mjs`. No release.
 - 2026-12-31: On Mobile a page with a large picture has its words beside it (ADR 0062): the phone's part of `src/website/website-full-pages.css`. No release.
 - 2026-12-31: Entries before a Menu's first Dropdown are the group Intro of the full screen menu, the others Other (ADR 0058), and both can be pages with pictures (ADR 0062). Menu settings `menu-intro-pages`, `menu-other-pages` and `menu-other-name` (Other or Contact); new choice `side`, a picture beside its words; `pagePictures` in `src/website/render-template.js`. Test: `test/website-full-pages.test.mjs`. No release.

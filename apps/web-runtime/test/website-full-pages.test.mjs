@@ -54,8 +54,8 @@ const wordsIn = (part) => [...part.matchAll(/data-wex-words>([^<]+)</g)].map(([,
 
 test('what is before the first Dropdown is in Intro, and what is after it is in the last group, Other or Contact', () => {
   const groups = groupsOf(renderTemplate(saved()).html).map(wordsIn);
-  assert.deepEqual(groups.map(([heading]) => heading), ['Intro', 'Certified Dives', 'PADI Courses', 'Contact']);
-  assert.deepEqual(groups[0], ['Intro', 'Introductory Scuba', 'Snorkelling']);
+  assert.deepEqual(groups.map(([heading]) => heading), ['Diving and Snorkelling', 'Certified Dives', 'PADI Courses', 'Contact']);
+  assert.deepEqual(groups[0], ['Diving and Snorkelling', 'Introductory Scuba', 'Snorkelling']);
   assert.deepEqual(groups[3].slice(0, 3), ['Contact', 'Private Charters', 'Contact']);
   // A Dropdown first: all that is not one is in the last, called Other when nothing is chosen.
   const other = saved();

@@ -71,3 +71,7 @@ Set in the kit's saved Header; the published one is as it was.
 ## Not in this
 
 - Waves, pictures or other decoration in the full screen menu, and words of one's own for More and Other.
+
+## Group label (Owner, 31 December 2026)
+
+The first group's fixed label, formerly Intro, is Diving and Snorkelling in both its tab and heading. No new setting is added. The later trial connecting the shrunk plus directly to More and Book Now to the four-picture panel was reverted at the Owner's request; the previous button behaviour remains.
