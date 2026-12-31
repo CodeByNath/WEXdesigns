@@ -1,8 +1,8 @@
 # Website construction
 
-Status: WAITING — signed-in Scuba verification of pointer 537; Footer design still pending
+Status: WAITING — the Owner's Footer design; pointer 537 released and verified in Scuba
 Phase: 2 — Footer, independent of QSD Header delivery
-Actor: Owner to sign in to Scuba Studio, then BUILDER to verify release 537; no new implementation
+Actor: BUILDER, once the Owner supplies/approves the next design; no new implementation now
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
@@ -14,7 +14,7 @@ Publish the latest saved Header, release Studio, verify in Scuba, update handove
 - The published kit Header equals the saved Header; its digest is appended to `kits/scuba/versions/header.json`. The existing kit publisher performed the write after the local Studio Publish click failed to persist. No UI workaround was built. The rejected plus / Book Now wiring remains reverted.
 - All workspace type-checks and 583 tests passed (474 runtime, 109 other packages). Runtime tests also passed after the kit publication. Release digests/retention, pointer ancestry and Pages build passed. Retained releases about 784 MiB; built Pages about 822 MiB.
 - [Deploy run 787](https://github.com/CodeByNath/WEXdesigns/actions/runs/52913231057) succeeded; independent verify-live confirmed pointer 537 and its manifest. WEX publication is complete. Runtime adoption is the separate pending check below.
-- Scuba `/studio/` currently shows "Studio access requires sign-in". Runtime adoption and arrival of the new Header are unverified. Owner signs in; Builder then checks the exact release assets and Header in Scuba Preview. Do not overwrite business changes or publish the Header on Scuba's public website as part of verification. No QSD source change or deployment is assigned.
+- Signed-in Scuba verification completed: `/studio/` loads the JS and CSS of `wex-studio-v1-7f86632fb32be366dbe2b5959215344f4a5194c5`. The delivered Header is in Preview with its four Desktop entries, full-screen groups, Diving and Snorkelling tab/heading, Mobile preset layout and eight PADI drawings. Escape and group tabs worked; browser error log was empty. No Save, Publish or Delete was pressed in Scuba; no business template was overwritten. The public website remains on its previously published Header; public cutover is a separate Owner action. No QSD source change or deployment was made.
 - Booking / WEX Plugins discussion is reference-only: the Owner has a flow plan and explicitly said not to build yet. No booking implementation, plugin manager, new backend or change to the accepted delivery sequence is authorised by this closeout.
 
 ## Release 534, 29 December 2026
