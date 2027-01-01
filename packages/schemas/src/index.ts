@@ -223,3 +223,14 @@ export {
   type WexWebsiteSettings,
   type WexWebsiteSettingsAdapter,
 } from './settings/website-settings.schema.js';
+export {
+  WEX_DEPLOYMENT_HOST_CONTRACTS,
+  WEX_DEPLOYMENT_ORDER_SCHEMA,
+  WEX_DEPLOYMENT_SCHEMA,
+  WEX_NEW_WEBSITE_SETTINGS,
+  WEX_SHELL_CONTRACT,
+  WexDeploymentOrderSchema,
+  WexDeploymentSchema,
+  type WexDeployment,
+  type WexDeploymentOrder,
+} from './deployment/deployment.schema.js';

@@ -18,8 +18,10 @@ uses it yet. Awaiting independent review. Contract for the host: [QSD website se
 - **They belong to the website**, not to a person: one value for everyone.
 - **WEX has the settings there are, their words and the screen. The host has the values, who may change them, and what they do**, through the optional
   `websiteSettingsAdapter`. WEX never reads or writes the platform's storage. The host names its platform; WEX's settings code names none.
-- **Connecting changes nothing.** A host with nothing stored answers what is true on the website that day. "Meant to be" is what an administrator is expected to choose, in the Studio; no
-  code applies it.
+- **Connecting changes nothing** on a website that exists. Its host, with nothing stored, answers what is true there that day. "Meant to be" is then what an administrator is expected to
+  choose in the Studio; no code applies it, and no update of WEX does.
+- **A new website starts as it is meant to be** (Owner, 1 January 2027): when WEX is put on an empty website its host stores the third column, once, before anyone sees the website
+  ([ADR 0066](0066-wex-shell-and-deployment.md)). In code it is `WEX_NEW_WEBSITE_SETTINGS`. From then on they are switched in the Studio as anywhere.
 - A switch shows what the website has stored, is saved when pressed, and moves only once the website says so. Each change carries the `revision` it was made on; on an older one the host refuses.
   A refusal is shown in the host's words with what is true now. While that is not known, nothing can be changed.
 - **A setting the website says it cannot do, or leaves out, has no switch** and reads "Not available on this website", with the host's reason. One that WEX does not know is not shown,

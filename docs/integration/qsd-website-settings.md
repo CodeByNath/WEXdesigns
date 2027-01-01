@@ -42,7 +42,7 @@ Reject with an `Error` whose message is that sentence. The Studio shows it, and 
 
 ## 2. What each does at QSD
 
-**Nothing stored yet**: answer, and do, what the website does today: all three `true`. Installing or updating QSD stores nothing. The Owner then switches the bar and the title off in the Studio.
+**Nothing stored yet**: answer, and do, what the website does today: all three `true`. QSD exists, so the values a new website starts with ([ADR 0066](../decisions/0066-wex-shell-and-deployment.md)) are not for it. Installing or updating QSD stores nothing. The Owner then switches the bar and the title off in the Studio.
 
 - **`admin-bar` off**: `show_admin_bar` is `false` on every public request, for everyone, at the latest priority, so that neither a person's profile nor a plugin turns it on again. No CSS to hide it.
   `/wp-admin/` keeps its own bar; `/studio/` and `/station/` have none, as now. With no bar, `WebsiteSite::belowTheToolbar()` adds nothing and there is no space left at the top.
