@@ -1,12 +1,27 @@
 # Website construction
 
 Status: AWAITING REVIEWER REVIEW
-Candidates: `website-delivery` — website settings at `6322b239`, then the WEX Shell and deployment at `3c386699` (both below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
+Candidates: `website-delivery` — website settings at `6322b239`, then the WEX Shell and deployment, corrected after review, at `661bfc13` (both below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: REVIEWER, for the candidate; then BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Corrections for review: the WEX Shell and deployment, 1 January 2027
+
+Owner-approved package "WEX — Deployment Foundation Review Corrections", on the Reviewer's three findings on `3c386699`. `website-delivery`, SHA `661bfc13775c2e3673b42c2d1c24dfc3e0263da1`, one commit, as the three share the installer's steps. **Next: REVIEWER. Not released, not on `main`; QSD not touched, on hold.** [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0066-wex-shell-and-deployment.md) and [the runbook](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/wex-deployment.md) are changed with it. Where the section after this one differs, this one holds.
+
+1. **Existing websites.** The cause: a package that was there already skipped the rules of the action, so `new` with the same package put the shell in the place of a connected website's theme. Now only the very order that was done is a repeat. New means every sign says so (theme and its options, accounts, posts, comments, categories, plugins, tables, WordPress's own mark, the host); not known is existing. After an unfinished first try only what that try stored is no reason. Also found and corrected: `rollback` of a package beside the theme could change a theme chosen since.
+2. **Three outcomes.** `successful`, `failed` (theme and Studio put back), `unverified` (in use, noted as waiting, never as done; exit 2). The shell writes a one-time code into the page, so a page from a cache is not taken for a new one. An existing business does not get an empty page. New orders: `confirm`, and `recover` on the server, which works with a broken or lost shell and without the host.
+3. **Package integrity.** `packages/deployment/server/wex-deploy.php` is not in the package. It checks the approved digest, then every file, and runs only the bytes it checked, from memory. The package has no way in of its own.
+
+- **Tests:** 646 (490 runtime, 156 in other packages, 40 of them for deployment, 25 new in `deployment-safety.test.mjs`, by finding) and type-check, 24/24 tasks. `audit:foundation` still fails with "Button radius token is missing", as on `main`.
+- **Real WordPress:** 19 checks each on 7.2 and on 6.1, all passed (WP-CLI 3.0.1, PHP 8.5.8, MariaDB 11.8; thrown away since): install, connect, update, rollback, repeated, failed, killed and two at once; a business's database compared row by row; empty, wrong, closed and unreachable pages; recovery; a changed package. List: section 7 of the runbook. It found that WordPress "6.1" was refused as earlier than 6.1.0: corrected.
+- **Supported versions narrowed:** WordPress 6.1 and PHP 8.5 or later. PHP 8.0 to 8.4 were not run and are refused. QSD's own tests run on PHP 8.2; what its server has is not known here. This has to be settled before its migration.
+- **Limits:** WordPress between 6.1 and 7.2, a real host, a real cache in front, MySQL, Safari and Firefox were not run. A WordPress installed in another language is never taken for new. One step back.
+- **To judge in particular:** an unverified website stays in use until someone looks, as one behind a sign-in could never get WEX otherwise; the checked code is run with `eval`, so that no file is read twice.
+- `Host::whyNotNew()` has a parameter now, and a host names its own tables with the filter `wex_deployment_host_tables`. No host has this contract yet; the Studio's adapters are unchanged.
 
 ## Candidate for review: the WEX Shell and deployment, 1 January 2027
 
