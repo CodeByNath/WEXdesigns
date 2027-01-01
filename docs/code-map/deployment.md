@@ -9,6 +9,7 @@
 
 ### Recent work (newest first)
 
+- 2027-01-01: corrected after the second review: an error beside the theme, empty pages, how long one may stay unverified (`Window`), PHP 8.2.
 - 2027-01-01: corrected after review: the package is checked from outside it, each action is allowed by itself, three outcomes, `confirm` and `recover`.
 - 2027-01-01: first version (ADR 0066), with what a new website starts with (ADR 0065).
 
@@ -23,7 +24,7 @@
 | Path | Has |
 | --- | --- |
 | `packages/deployment/shell/` | The theme. No look, business or setting of its own |
-| `packages/deployment/host/` | `Host` the interface, `Package` its checked files, `WordPressSite` theme, signs of use, note and lock, `HomePage` what a visitor gets, `Deployment` the steps |
+| `packages/deployment/host/` | `Host` the interface, `Package` its checked files, `WordPressSite` theme, signs of use, note and lock, `HomePage` what a visitor gets, `Window` who watches a live one and until when, `Deployment` the steps |
 | `packages/deployment/server/wex-deploy.php` | The command. Checks a package before any of it runs; never in a package |
 | `packages/deployment/scripts/deployment-package.mjs` | Makes the package |
 | `packages/deployment/shell-versions.json` | Digest of each released shell. None yet; never shortened |
@@ -41,5 +42,7 @@
 - A new place needs a later `wex-shell` contract, as hosts read `places`.
 - No file in `host/` may load another: `wex-deploy.php` runs them all, from memory. Its own checks stay before the first of them.
 - A new way to change the theme in use needs its own rule in `refuse()`; only the order that was done is a repeat.
+- Only `whyNotWait()` lets one stay unverified, and only `settle()` with `confirm` ends that as done. A new kind of `unseen` goes through both.
+- PHP 8.2 is the earliest: run the tests with it as well as with a current one.
 - Nothing here may name a business; a test looks for it.
 - The installer writes only the theme folder, the theme in use and its own note. Everything else is asked of `Host`.

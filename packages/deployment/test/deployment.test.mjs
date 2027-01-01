@@ -21,7 +21,7 @@ test('a package is the same each time, whole, and holds nothing of a business', 
   assert.equal(WexDeploymentSchema.safeParse(one.manifest).success, true);
   assert.equal(one.manifest.studio.manifestDigest, pointer.manifestDigest);
   assert.deepEqual(one.manifest.starts.settings, { 'admin-bar': false, 'page-title': false, 'exit-link': true });
-  assert.deepEqual([one.manifest.needs.php, one.manifest.needs.wordpress], ['8.5.0', '6.1.0']);
+  assert.deepEqual([one.manifest.needs.php, one.manifest.needs.wordpress], ['8.2.0', '6.1.0']);
   assert.equal(one.files['foundation/record.json'], '{"schema":"wex-foundation-profile@1","colours":{}}');
   for (const [path, text] of Object.entries(one.files)) assert.doesNotMatch(text, /qsd|scuba|queensland/i, path);
   assert.equal(one.files['shell/index.php'].includes(`data-wex-shell="${one.manifest.shell.version}"`), true);

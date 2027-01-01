@@ -8,6 +8,9 @@ if ($is('broken') || (get_option('test_studio_breaks') && get_option('host_studi
     http_response_code(500);
     exit('The website has an error.');
 }
+if ($is('printed')) {
+    exit("<!DOCTYPE html><html><body>Diving<br />\n<b>Fatal error</b>:  Uncaught Error: boom in functions.php:1");
+}
 if ($is('wall')) {
     http_response_code(401);
     exit('Sign in.');
@@ -34,6 +37,10 @@ if (is_file(get_template_directory() . '/functions.php')) {
     require get_template_directory() . '/functions.php';
 }
 do_action('after_setup_theme');
+// As WordPress 6.1 does on every page.
+add_action('wp_body_open', static function (): void {
+    echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 0 0" width="0" height="0" style="visibility: hidden;"><defs><filter id="a"><feColorMatrix values="0" /></filter></defs></svg>';
+});
 $file  = get_template_directory() . '/index.php';
 $shell = get_theme_support('wex-shell')[0] ?? null;
 if ($shell !== null && $shell['contract'] === 'wex-shell@1' && $shell['file'] === $file) {

@@ -69,7 +69,11 @@ export const WexDeploymentOrderSchema = z.object({
   package: DigestSchema,
   /** Only for `connect`: the theme that the shell may take the place of. Null puts the shell beside it and leaves the website as it looks. */
   replaces: z.string().min(1).max(200).nullable(),
-}).strict().refine(({ action, replaces }) => replaces === null || action === 'connect', 'Only connecting names a theme to replace.');
+  /** Only for a live website: who watches while it is unverified, and until when, at most two hours from the run. Without one it is taken back at once. */
+  window: z.object({ supervisor: z.string().max(200).regex(/\S/), until: z.iso.datetime({ precision: 0 }) }).strict().nullable(),
+}).strict()
+  .refine(({ action, replaces }) => replaces === null || action === 'connect', 'Only connecting names a theme to replace.')
+  .refine(({ action, target, window }) => window === null || (target.environment === 'production' && ['new', 'connect', 'update'].includes(action)), 'A window is for putting WEX on a live website.');
 
 export type WexDeployment = z.infer<typeof WexDeploymentSchema>;
 export type WexDeploymentOrder = z.infer<typeof WexDeploymentOrderSchema>;

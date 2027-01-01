@@ -64,7 +64,15 @@ $wpdb = new class {
         if (str_contains($query, 'GET_LOCK')) {
             $this->lock = fopen(ABSPATH . 'lock', 'c');
 
-            return flock($this->lock, LOCK_EX | LOCK_NB) ? '1' : '0';
+            // As the database does: for so many seconds.
+            for ($wait = (int) substr($query, strrpos($query, ',') + 1); !flock($this->lock, LOCK_EX | LOCK_NB); $wait--) {
+                if ($wait <= 0) {
+                    return '0';
+                }
+                sleep(1);
+            }
+
+            return '1';
         }
         if (str_contains($query, 'RELEASE_LOCK')) {
             fclose($this->lock);
@@ -198,11 +206,12 @@ function wp_remote_get(string $address, array $how): array|WP_Error
     if (getenv('WEX_TEST_OFFLINE')) {
         return new WP_Error('no connection');
     }
-    $body = @file_get_contents($address, false, stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0, 'timeout' => $how['timeout']]]));
-    if ($body === false) {
+    $from = @fopen($address, 'r', false, stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0, 'timeout' => $how['timeout']]]));
+    if ($from === false) {
         return new WP_Error('no answer');
     }
-    $lines = http_get_last_response_headers();
+    $body  = stream_get_contents($from);
+    $lines = stream_get_meta_data($from)['wrapper_data'];
     preg_match('/ (\d{3})/', $lines[0], $status);
 
     return ['status' => (int) $status[1], 'body' => $body, 'lines' => $lines];

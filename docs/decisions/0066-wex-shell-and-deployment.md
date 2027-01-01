@@ -3,7 +3,7 @@
 ## Status
 
 Accepted — Owner-approved, 1 January 2027 ("WEX — Reusable Website Shell and Deployment Foundation"). Built, and tested with a stand-in and on a throwaway WordPress 7.2; not
-released, and no website has it. Corrected on 1 January 2027 after the first independent review (below). Awaiting review again. Contract and runbook: [putting WEX on a website](../integration/wex-deployment.md).
+released, and no website has it. Corrected twice on 1 January 2027, after the first and the second independent review. Awaiting review again. Contract and runbook: [putting WEX on a website](../integration/wex-deployment.md).
 
 ## Context
 
@@ -48,9 +48,18 @@ manifest with it before reading a word of it, then every file with the manifest,
 
 | It ends | When | The website then |
 | --- | --- | --- |
-| `successful` | The page was made for this request by this version of the shell, whole, and not empty where there was something | Has it, noted as done |
-| `failed` | It was seen to be anything else: an error, nothing, another page, another version, cut short, or closed when it was open before | Has the theme and Studio from before |
-| `unverified` | It could not be seen: a sign-in, a cache or no connection, as before the change | Has it in use, noted as waiting and **not** as done, until it is seen, confirmed by a person, or rolled back |
+| `successful` | The page was made for this request by this version of the shell, whole, and not empty where there was something. Beside the theme: it answers without an error, whole, and not from a cache. Or a person confirmed one that was unverified | Has it, noted as done |
+| `failed` | It was seen to be anything else: an error, nothing, another page, another version, cut short, or closed when it was open before. An error is a failure also when it was there before, and with the business's own theme | Has the theme and Studio from before |
+| `unverified` | It could not be seen: a sign-in, a cache or no connection, as before the change. Or it is empty, and whether it was before could not be seen | Has it in use, noted as waiting and **not** as done, until a person confirms it or it is taken back |
+
+**An unverified website stays in use only for a time, and only where this holds.** Otherwise it ends as `failed`, and what was there is back.
+
+1. Its environment is `local`, `development` or `staging`; or it is live, and the order has a **window**: who watches, and until when, at most two hours from the run. WordPress calls a website live that does not say otherwise.
+2. The theme and the Studio from before are there to go back to, and the website was not seen to be broken with them.
+3. A person ends it, with `confirm` or `rollback`. Running the order again only looks again, also when the page can be seen by then.
+
+**On a live website the command stays while it is unverified.** It ends when an order from elsewhere confirms it or takes it back. When the time is over, when the command is stopped or when its connection closes, it takes the
+deployment back itself. If the server itself stops in between, the next run after the time takes it back before anything else, whatever that run is for. The time is noted with the deployment, and no later order makes it longer.
 
 - **The shell writes the installer's one-time code into the page** when the address has one, and nothing else from the address. That tells a page made now from one out of a cache.
 - **Nothing is deleted**, and no template, record, user, permission or `/wp-admin/` address is touched. An administrator can always sign in to WordPress and choose another theme, but
@@ -73,21 +82,26 @@ WEX brings no generic storage plugin with this. A new business therefore still n
 | One theme folder, written over at each update | Visitors could meet half of each, and going back needs a copy |
 | Put the Studio's files in the package | A release is checked by digest already, and has one place |
 | Let the package check itself | Then the code that is not yet trusted says whether it can be |
-| Put an unverified website back at once | A website behind a sign-in could never get WEX |
+| Put an unverified website back at once, everywhere | A staging website behind a sign-in could never get WEX |
+| Have the shell or WordPress's own timer take it back | The shell would read the note and change themes, and the timer runs only when someone visits. A theme that does not load could not do either |
 | Call an unverified website done | Nobody would have seen it |
 | Run it from a button or an address on the web | It would be a way in. Whoever can sign in to the server can run it |
 
 ## Limits
 
-- **Supported: what was run.** WordPress 6.1 or later and PHP 8.5 or later: 6.1 and 7.2 were run, both on PHP 8.5. PHP 8.0 to 8.4 were not, so the package refuses them until they have been.
+- **Supported: PHP 8.2 or later and WordPress 6.1 or later.** Run: PHP 8.2.0, 8.2.37 and 8.5.8, with WordPress 6.1 and 7.2. PHP 8.3 and 8.4 and the WordPress versions in between were not run.
+- A live website needs PHP's `pcntl` for a window, as only with it a command notices that it was stopped. Without it the window is refused before a change; a deployment that can be seen needs neither.
+- If the server itself stops while a live deployment is unverified, something has to run the command again: the runbook has the same order on the server's own timer.
 - A WordPress installed in another language than English is never taken for new, as its first posts have other addresses: it is connected.
 - One step back. Several websites in one WordPress are refused.
 - Connections are part of what the host must do; approving one stays an administrator's act in the Studio ([ADR 0064](0064-studio-connections.md)). Tools and plugins join the package when they exist, in a later version of its format.
 - **The first real package needs a Studio release with the website settings (ADR 0065).** Until then only one marked as a trial can be made, and it is refused on staging and production.
 - Where packages are published is not decided. They are small; the Studio releases already take most of the room on GitHub Pages.
 
-## Seen on WordPress 7.2
+## Seen on WordPress 7.2 and 6.1
 
 - WordPress prints styles of its own on every page. They take the browser's 8px edge away from around the page, so the Header reaches the sides; WEX's own website CSS does not do that. An earlier
   WordPress or another platform may show a white edge. If that matters, the rule belongs in the website CSS of a release, on the Owner's word, and not in the shell.
 - The shell keeps pages out of search engines. WordPress's feed, its `wp-json` addresses and its sitemap still answer with what is published in WordPress; whether they may is the host's, as for every page.
+- WordPress 6.1 puts SVG filters on every page that draw nothing. An SVG therefore counts as something on a page only for what it draws.
+- Where PHP prints its errors, a broken page answers 200. The installer knows PHP's own words for it and calls that wrong.

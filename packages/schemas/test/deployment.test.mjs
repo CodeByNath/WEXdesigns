@@ -14,7 +14,7 @@ const deployment = () => ({
   files: { 'shell/index.php': digest },
 });
 const order = () => ({
-  schema: 'wex-deployment-order@1', action: 'connect', package: digest, replaces: 'a-theme',
+  schema: 'wex-deployment-order@1', action: 'connect', package: digest, replaces: 'a-theme', window: null,
   target: { installation: 'a'.repeat(32), address: 'https://example.com', environment: 'staging' },
 });
 const takes = (schema, value) => schema.safeParse(value).success;
@@ -45,4 +45,16 @@ test('an order names one website, and a theme to replace only when connecting', 
   }
   assert.ok(!takes(WexDeploymentOrderSchema, { ...order(), target: { ...order().target, environment: 'live' } }));
   assert.ok(!takes(WexDeploymentOrderSchema, { ...order(), target: undefined }));
+});
+
+test('a window is for putting WEX on a live website, and names who watches and until when', () => {
+  const live = { ...order(), target: { ...order().target, environment: 'production' } };
+  const window = { supervisor: 'The Owner', until: '2027-02-01T10:30:00Z' };
+  assert.ok(takes(WexDeploymentOrderSchema, { ...live, window }));
+  assert.ok(takes(WexDeploymentOrderSchema, live));
+  assert.ok(!takes(WexDeploymentOrderSchema, { ...order(), window }));
+  for (const action of ['rollback', 'confirm', 'recover']) assert.ok(!takes(WexDeploymentOrderSchema, { ...live, action, replaces: null, window }), action);
+  for (const wrong of [undefined, {}, { ...window, supervisor: ' ' }, { ...window, until: '2027-02-01' }, { ...window, until: '2027-02-01T10:30:00+10:00' }, { ...window, more: 1 }]) {
+    assert.ok(!takes(WexDeploymentOrderSchema, { ...live, window: wrong }), JSON.stringify(wrong));
+  }
 });

@@ -20,11 +20,12 @@ const freePort = () => new Promise((resolve, reject) => {
 });
 
 /** A new website in a folder of its own, with a server of its own, both gone after the test. */
-export async function openSite(t, { theme = 'twentytwentyfive', options = {} } = {}) {
+export async function openSite(t, { theme = 'twentytwentyfive', options = {}, environment = 'local' } = {}) {
   const folder = await mkdtemp(join(tmpdir(), 'wex-site-'));
   const address = `http://127.0.0.1:${await freePort()}`;
-  const env = { ...process.env, WEX_TEST_SITE: folder, WEX_TEST_ADDRESS: address, WEX_TEST_ENVIRONMENT: 'local' };
-  const server = spawn('php', ['-S', address.slice(7), at('site.php')], { env, stdio: 'ignore' });
+  const env = { ...process.env, WEX_TEST_SITE: folder, WEX_TEST_ADDRESS: address, WEX_TEST_ENVIRONMENT: environment };
+  // Without its memory of files, as tests change a theme's.
+  const server = spawn('php', ['-d', 'opcache.enable=0', '-S', address.slice(7), at('site.php')], { env, stdio: 'ignore' });
   t.after(async () => { server.kill(); await rm(folder, { recursive: true, force: true }); });
 
   await mkdir(join(folder, 'themes', theme), { recursive: true });
@@ -39,7 +40,9 @@ export async function openSite(t, { theme = 'twentytwentyfive', options = {} } =
     /** What the installer of a package says. Rejects with its words. */
     async ask(pack, [does, more = pack.digest], env2 = {}) {
       try {
-        const { stdout } = await run('php', [at('run.php'), deploy, does, pack.folder, more], { env: { ...env, ...env2 } });
+        const running = run('php', [at('run.php'), deploy, does, pack.folder, more], { env: { ...env, ...env2 } });
+        if (does === 'run') site.command = running.child;
+        const { stdout } = await running;
         return JSON.parse(stdout);
       } catch (error) {
         // 2 is an answer: unverified.
@@ -50,7 +53,7 @@ export async function openSite(t, { theme = 'twentytwentyfive', options = {} } =
     async order(pack, action, change = {}) {
       // The same for every package, as it is the website's.
       target ??= (await site.ask(pack, ['describe'])).target;
-      return { schema: 'wex-deployment-order@1', action, target, package: pack.digest, replaces: null, ...change };
+      return { schema: 'wex-deployment-order@1', action, target, package: pack.digest, replaces: null, window: null, ...change };
     },
     async run(pack, action, { change, ...env2 } = {}) {
       const file = join(folder, 'order.json');

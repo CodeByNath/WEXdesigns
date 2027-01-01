@@ -33,6 +33,12 @@ final class WordPressSite
         ];
     }
 
+    /** Whether the public is there, as far as is known: what is not said to be for trying out is live. */
+    public function isLive(): bool
+    {
+        return !in_array(wp_get_environment_type(), ['local', 'development', 'staging'], true);
+    }
+
     /** @return array{php: string, wordpress: string} */
     public function versions(): array
     {
@@ -194,6 +200,16 @@ final class WordPressSite
         }
     }
 
+    /** The note as another run may have left it since. @return array<string, mixed> */
+    public function noteNow(): array
+    {
+        foreach (['alloptions', 'notoptions', self::NOTE] as $name) {
+            wp_cache_delete($name, 'options');
+        }
+
+        return $this->note();
+    }
+
     /** What was deployed. @return array<string, mixed> */
     public function note(): array
     {
@@ -212,19 +228,17 @@ final class WordPressSite
         }
     }
 
-    /** Only one deployment at a time. The database lets go by itself when this process ends, however it ends. */
-    public function alone(callable $work): mixed
+    /** Only one deployment at a time. The database lets go by itself when this process ends, however it ends. @param int $wait seconds for another to finish */
+    public function alone(callable $work, int $wait = 0): mixed
     {
         global $wpdb;
         $name = self::LOCK . '_' . substr($this->target()['installation'], 0, 16);
-        if ((string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', $name)) !== '1') {
+        if ((string) $wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s, {$wait})", $name)) !== '1') {
             throw new \RuntimeException('Another deployment is running on this website.');
         }
         try {
             // What was read before the lock may be from before another run.
-            wp_cache_delete('alloptions', 'options');
-            wp_cache_delete('notoptions', 'options');
-            wp_cache_delete(self::NOTE, 'options');
+            $this->noteNow();
 
             return $work();
         } finally {

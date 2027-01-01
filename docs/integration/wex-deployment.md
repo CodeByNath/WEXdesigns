@@ -15,7 +15,7 @@ Prepared 1 January 2027. Decision: [ADR 0066](../decisions/0066-wex-shell-and-de
 **Not in it:** `packages/deployment/server/wex-deploy.php`, the one way in. It checks a package before any of it runs, so it may not come with one. Whoever manages the server takes it from the approved commit of this repository, compares
 it with `git show <commit>:packages/deployment/server/wex-deploy.php`, and keeps it outside the public files and outside any package. It changes only when the format of a package does.
 
-Needs PHP 8.5 or later and WordPress 6.1 or later (run on 6.1 and 7.2, both with PHP 8.5; earlier PHP is refused until it has been run), MySQL or MariaDB, WP-CLI, and one website per WordPress. The Studio's own files are fetched and checked by the host, as now.
+Needs PHP 8.2 or later and WordPress 6.1 or later (run: PHP 8.2 and 8.5, each with 6.1 and 7.2), MySQL or MariaDB, WP-CLI, and one website per WordPress. The Studio's own files are fetched and checked by the host, as now.
 
 ```bash
 pnpm --filter @weerax/deployment package --release wex-studio-v1-<sha>
@@ -69,7 +69,8 @@ wp eval-file wex-deploy.php describe <package> <approved digest>
   "action": "new",
   "target": { "installation": "…", "address": "https://example.com", "environment": "staging" },
   "package": "sha384-…",
-  "replaces": null
+  "replaces": null,
+  "window": null
 }
 ```
 
@@ -81,15 +82,32 @@ It checks, puts the shell there, connects the Studio, stores the Foundation and 
 
 | `outcome` | | Then |
 | --- | --- | --- |
-| `successful` | 0 | Done. The same order again says "nothing to do", and brings back a lost shell folder |
+| `successful` | 0 | Done. The same order again says "nothing to do", and brings back a lost shell folder. With a window that is over, it is refused and nothing changes |
 | `failed` | 1 | `because` says why. The theme and Studio are as before, or nothing was changed at all. Put it right and run the same order again |
 | `unverified` | 2 | In use, but **not done**: `homePage.because` says what is in front of it. Look at the website yourself, then one of these |
 
 For one that is unverified, and `describe` shows it as `waiting`:
 
-- Open the way (let the server reach its own address, empty the cache) and run the same order again.
-- Right, and it cannot be opened: an order with `confirm`. It looks once more, and still takes it back if it sees that it is wrong.
-- Wrong: an order with `rollback`. Nothing else is taken until one of these is done.
+- Right: an order with `confirm`. It looks once more, and still takes it back if it sees that it is wrong.
+- Wrong: an order with `rollback`. Nothing else is taken until one of these two is done.
+- Not sure: open the way (let the server reach its own address, empty the cache) and run the same order again. It looks again, and takes it back if it is wrong; `homePage.is` is `right` when it was seen. It still has to be confirmed.
+
+It is never left unverified where the website was seen to be broken before: there would be nothing to go back to.
+
+### On a live website
+
+Live is every website that does not say `local`, `development` or `staging`. What cannot be verified there is taken back at once, unless the order has a window:
+
+```json
+"window": { "supervisor": "Name of who watches", "until": "2027-02-01T10:30:00Z" }
+```
+
+1. The Owner allows the deployment and the window. `until` is in UTC, at most two hours after the order is run. Only `new`, `connect` and `update` take one.
+2. Have the orders `confirm`, `rollback` and `recover` ready, each with `"window": null`, and a second connection to the server.
+3. Put the same command with the same order on the server's own timer (`at` or `cron`), once, a few minutes after `until`. It is for a server that stops in between: it takes back what was left, and after a
+   deployment that was ended it is refused and changes nothing.
+4. Run it. If it is unverified it says so and **stays running**. Look at the website, then confirm or roll back from the second connection; the first command then ends by itself.
+5. At `until`, or when that command is stopped or loses its connection, it takes the deployment back and ends with `failed`. `describe` shows `until` and `isOverdue`.
 
 ## 4. An update
 
@@ -117,7 +135,7 @@ After a rollback of `new` the first Foundation and settings stay, so the website
 ## 6. A website that exists, and QSD
 
 1. Back up the files and the database, and try it on a copy first. A copy is another website and needs its own order.
-2. `connect` with `"replaces": null`. The website looks as before; the Studio is connected.
+2. `connect` with `"replaces": null`. The website looks as before; the Studio is connected. Its home page has to work already: with an error, `connect` is taken back.
 3. Compare the pages: the shell shows published templates only. Whatever the present theme prints besides them will be gone.
 4. With the Owner's word for that website, `connect` with `replaces` naming the theme in use. Look at the home page, a page, a post, search, a wrong address, and as someone signed out.
 5. Not right: `rollback`.
@@ -132,17 +150,22 @@ After a rollback of `new` the first Foundation and settings stay, so the website
 
 ## 7. What was tried
 
-**Automatic:** the command, the installer and the shell against a stand-in, `packages/deployment/test/reference-host`; `deployment-safety.test.mjs` has the three findings of the review.
+**Automatic:** the command, the installer and the shell against a stand-in, `packages/deployment/test/reference-host`; `deployment-safety.test.mjs` has the findings of the first review,
+`deployment-unverified.test.mjs` those of the second.
 
-**On a throwaway WordPress, 1 January 2027,** 7.2 and 6.1, each with WP-CLI 3.0.1, PHP 8.5.8, MariaDB 11.8 and a small host made for it:
+**On a throwaway WordPress, 1 January 2027,** 7.2 and 6.1, each with PHP 8.5.8, 8.2.37 and 8.2.0, WP-CLI 3.0.1, MariaDB 11.8 and a small host made for it:
 
 1. `describe`, `new`, the same again, `update`, `rollback`. A failure, and the process killed, at each of the host's three steps and after the theme was changed; then the same order. Two at the same moment: one is refused.
 2. Nine states of a WordPress: a draft, a post, an edited first post, a second account, a category, a page in front, a table of its own and another theme each make it one that exists; a deleted first post does not.
 3. A business with a theme, sidebar, menu, pages, settings, Foundation and a credential: `connect` beside and in place, `rollback`, `recover` and a refused package. Its database was compared row by row before and after: only WEX's note, the Studio in
    use and WordPress's own notes of the theme differ. Widgets and menus are where they were.
-4. A home page that is empty, has an error, asks to sign in or sends elsewhere, each only with the shell: taken back. A sign-in, a cache and no connection from before: unverified, then seen, confirmed or rolled back.
+4. A home page that is empty, has an error, asks to sign in or sends elsewhere, each only with the shell: taken back. A sign-in, a cache and no connection from before: unverified, then confirmed or rolled back.
 5. `recover` with an error in the shell, with its folder gone, and without the host. A package with changed code: nothing of it ran. Files that may not change: refused.
+6. Beside the theme: an error, an empty answer and an error that PHP prints in the page, with and without them before: taken back, and the database as it was. A sign-in from before: unverified.
+7. An update to an empty page: unverified where the page before could not be seen, and taken back where that was broken.
+8. As staging, and as a live website: without a window taken back at once; with one confirmed, rolled back, left until the time was over, and stopped three ways, as a closed connection does. Killed, and the same order after the time: taken back,
+   and refused when run once more.
 
 **By hand, before the corrections:** scuba's published Header in Chromium at 1280, 768 and 375, signed in and out.
 
-**Not tried:** PHP before 8.5 (refused), the WordPress versions between 6.1 and 7.2, a real host such as QSD with its own checks and Connections, a real cache in front of a website, MySQL, Safari, Firefox.
+**Not tried:** PHP 8.3 and 8.4, PHP without `pcntl`, a server that restarts while one is watched (only the command was killed), the WordPress versions between 6.1 and 7.2, a real host such as QSD with its own checks and Connections, a real cache in front of a website, MySQL, Safari, Firefox.

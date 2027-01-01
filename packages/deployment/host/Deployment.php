@@ -14,17 +14,20 @@ if (!defined('ABSPATH')) {
  *
  * - `successful`: seen to be right, and noted as done.
  * - `failed`: the theme and the Studio from before are back.
- * - `unverified`: it could not be seen. It is in use but noted as waiting, never as done, until it is seen, confirmed by a person, or taken back.
+ * - `unverified`: it could not be seen. It is in use but noted as waiting, never as done, until a person confirms it or it is taken back. That is only
+ *   for a website that is not live, or while someone watches (`Window`), and only where what was there before is known not to be broken.
  *
  * What is under way is noted first, so the next run also cleans up after one that was cut off. It deletes nothing, and writes no record but the
  * first Foundation and settings of a new website.
  *
  * The note: `done` is the deployment in place, `before` what was there ahead of it, `running` what one under way found, `waiting` one that is
- * unverified, with its own `done` and `before`; `starting` is true from the first try at a new website until it is done.
+ * unverified, with its own `done` and `before`, and on a live website `until`; `starting` is true from the first try at a new website until it is done.
  */
 final class Deployment
 {
     private const ORDER   = 'wex-deployment-order@1';
+    /** To take back one that nobody confirmed, when another run is in the way. */
+    private const TRIES   = 20;
     private const ACTIONS = ['new', 'connect', 'update', 'rollback', 'confirm', 'recover'];
 
     public function __construct(private Package $package, private WordPressSite $site, private HomePage $page, private ?Host $host)
@@ -44,6 +47,8 @@ final class Deployment
             'theme'     => $this->site->theme(),
             'deployed'  => $note['done'] ?? null,
             'waiting'   => $note['waiting']['done'] ?? null,
+            'until'     => isset($note['waiting']['until']) ? gmdate('Y-m-d\TH:i:s\Z', $note['waiting']['until']) : null,
+            'isOverdue' => $this->isOverdue($note),
             'cutOff'    => isset($note['running']),
             'studio'    => $this->host?->studio(),
             'isNew'     => $why === null,
@@ -61,7 +66,8 @@ final class Deployment
             throw new \RuntimeException(implode(' ', $refusals) . ' Nothing was changed.');
         }
 
-        return $this->site->alone(function () use ($order): array {
+        $window = $waiting = null;
+        $answer = $this->site->alone(function () use ($order, &$window, &$waiting): array {
             if ($order['action'] === 'recover') {
                 return $this->recover();
             }
@@ -70,8 +76,72 @@ final class Deployment
                 return $this->rollBack();
             }
 
-            return isset($this->site->note()['waiting']) ? $this->settle($order) : $this->deploy($order);
+            if ($this->isOverdue($this->site->note())) {
+                throw $this->takenBack('The last one here was unverified, and nobody confirmed it in time.');
+            }
+            $window = $order['window'] === null ? null : Window::open($order['window']);
+
+            $answer  = isset($this->site->note()['waiting']) ? $this->settle($order) : $this->deploy($order, $window);
+            $waiting = $this->site->note()['waiting'] ?? null;
+
+            return $answer;
         });
+
+        return $window !== null && $waiting !== null ? $this->watch($window, $waiting) : $answer;
+    }
+
+    /**
+     * Stays with one that is unverified on a live website, until an order from elsewhere ends it or the time does.
+     *
+     * @param array<string, mixed> $waiting @return array<string, mixed>
+     */
+    private function watch(Window $window, array $waiting): array
+    {
+        ['done' => ['id' => $id, 'version' => $version], 'until' => $until] = $waiting;
+        fwrite(STDERR, "Version {$version} is in use but UNVERIFIED. Look at the website now, and run an order to confirm it or to roll it back from another connection.\n"
+            . 'If this command is stopped, or at ' . gmdate('H:i:s', $until) . " UTC, it is taken back.\n");
+        for ($tries = 1; ; sleep(1)) {
+            if (($why = $window->whyOver($until)) !== null) {
+                $ended = null;
+                try {
+                    // An order that is under way goes first; it may be the one that confirms.
+                    $this->site->alone(function () use ($id, $why, &$ended): void {
+                        if (($this->site->note()['waiting']['done']['id'] ?? null) === $id) {
+                            $ended = $this->takenBack("It is unverified. {$why}");
+                        }
+                    }, 30);
+                } catch (\RuntimeException $problem) {
+                    $ended = $tries++ < self::TRIES ? null : new \RuntimeException("{$problem->getMessage()} IT IS STILL IN USE, UNVERIFIED. Run recover.", 0, $problem);
+                }
+                if ($ended !== null) {
+                    throw $ended;
+                }
+            }
+            $note = $this->site->noteNow();
+            if (($note['done']['id'] ?? null) === $id) {
+                return $this->report('done', 'successful', $note['done'], ['is' => 'unseen', 'because' => 'A person confirmed it.']);
+            }
+            if (($note['waiting']['done']['id'] ?? null) !== $id) {
+                throw new \RuntimeException('It was taken back by another order.');
+            }
+        }
+    }
+
+    /** On a live website nothing stays unverified for longer than was allowed. @param array<string, mixed> $note */
+    private function isOverdue(array $note): bool
+    {
+        return isset($note['waiting']) && $this->site->isLive() && ($note['waiting']['until'] ?? 0) <= time();
+    }
+
+    /** Why one that cannot be seen may not stay in use, or null. @param array<string, mixed> $seen before the change */
+    private function whyNotWait(array $seen, string $theme, ?Window $window): ?string
+    {
+        return match (true) {
+            $seen['is'] === 'wrong' && !$seen['cut'] => 'The website did not work before either, so there would be nothing to go back to.',
+            !$this->site->hasTheme($theme) => "The theme from before, {$theme}, is gone, so there would be nothing to go back to.",
+            $this->site->isLive() && $window === null => 'On a live website it may only stay unverified while someone watches: that needs an order with a window.',
+            default => null,
+        };
     }
 
     /** @param array<string, mixed> $order */
@@ -79,7 +149,7 @@ final class Deployment
     {
         $keys = array_keys($order);
         sort($keys);
-        if ($keys !== ['action', 'package', 'replaces', 'schema', 'target'] || $order['schema'] !== self::ORDER || !in_array($order['action'], self::ACTIONS, true)
+        if ($keys !== ['action', 'package', 'replaces', 'schema', 'target', 'window'] || $order['schema'] !== self::ORDER || !in_array($order['action'], self::ACTIONS, true)
             || ($order['replaces'] !== null && ($order['action'] !== 'connect' || !is_string($order['replaces']) || $order['replaces'] === ''))
         ) {
             throw new \RuntimeException('This order is not one that this installer knows.');
@@ -89,6 +159,9 @@ final class Deployment
         }
         if ($order['package'] !== $this->package->digest) {
             throw new \RuntimeException('This order is for another package. Nothing was changed.');
+        }
+        if ($order['window'] !== null && (!Window::isOne($order['window']) || !$this->site->isLive() || !in_array($order['action'], ['new', 'connect', 'update'], true))) {
+            throw new \RuntimeException('A window is for putting WEX on a live website, and names who watches and until when. Nothing was changed.');
         }
     }
 
@@ -135,7 +208,7 @@ final class Deployment
     }
 
     /** @param array<string, mixed> $order @return array<string, mixed> */
-    private function deploy(array $order): array
+    private function deploy(array $order, ?Window $window): array
     {
         $note   = $this->site->note();
         $done   = $note['done'] ?? null;
@@ -169,20 +242,27 @@ final class Deployment
             if ($shows) {
                 $this->site->useTheme($shell['folder']);
             }
+            // An update is not to blame for a page that was seen to be empty before it.
+            $ifEmpty = match (true) {
+                $action === 'new' => 'right',
+                $action === 'connect' && $shows => 'wrong',
+                default => HomePage::ifEmpty($seen),
+            };
             $done = [
-                'package' => $this->package->digest, 'version' => $this->package->manifest['version'], 'shell' => $shell['folder'], 'studio' => $release,
+                'id' => bin2hex(random_bytes(8)), 'package' => $this->package->digest, 'version' => $this->package->manifest['version'], 'shell' => $shell['folder'], 'studio' => $release,
                 'shows' => $shows, 'action' => $action, 'replaces' => $order['replaces'],
+                'ifEmpty' => $ifEmpty, 'mayBeCut' => $seen['cut'],
             ];
-            // An update is not to blame for a page that was empty before it, or may have been.
-            $mayBeEmpty = $action === 'new' || ($action === 'update' && !($seen['is'] === 'right' && $seen['draws']));
-            $page       = $shows ? $this->page->lookForShell($shell['version'], $seen, $mayBeEmpty) : $this->page->look();
-            $state      = ['done' => $done, 'before' => $before + ['done' => $note['done'] ?? null]];
-            if ($shows ? $page['is'] === 'wrong' : ($seen['is'] === 'right' && $page['is'] !== 'right')) {
+            $page  = $this->seeDone($done, $seen);
+            $state = ['done' => $done, 'before' => $before + ['done' => $note['done'] ?? null]];
+            if ($page['is'] === 'wrong') {
                 throw new \RuntimeException($page['because']);
             }
-            if ($shows && $page['is'] === 'unseen') {
-                unset($note['running']);
-                $this->site->write(['waiting' => $state + ['mayBeEmpty' => $mayBeEmpty], 'starting' => $action === 'new'] + $note);
+            if ($page['is'] === 'unseen') {
+                if (($why = $this->whyNotWait($seen, $theme, $window)) !== null) {
+                    throw new \RuntimeException("{$page['because']} {$why}");
+                }
+                $this->site->write(['waiting' => $state + ($window === null ? [] : ['until' => $window->until()]), 'starting' => $action === 'new'] + $note);
 
                 return $this->waiting($done, $page);
             }
@@ -192,6 +272,13 @@ final class Deployment
         } catch (\Throwable $problem) {
             throw $this->undone($problem);
         }
+    }
+
+    /** The home page with what was done. @param array<string, mixed> $done @param array<string, mixed>|null $before @return array<string, mixed> */
+    private function seeDone(array $done, ?array $before = null): array
+    {
+        return $done['shows'] ? $this->page->lookForShell($this->package->manifest['shell']['version'], $before, $done['ifEmpty'])
+            : $this->page->lookBeside($before, $done['ifEmpty'], $done['mayBeCut']);
     }
 
     /** Why this action may not be done in this state. @param array<string, mixed> $order @param array<string, mixed> $note */
@@ -228,7 +315,8 @@ final class Deployment
             throw new \RuntimeException("The theme was changed to {$theme} since. Nothing was changed: to have the shell again, choose its theme in WordPress.");
         }
         $this->site->placeTheme($done['shell'], $this->package->shell());
-        $page = $done['shows'] ? $this->page->lookForShell($this->package->manifest['shell']['version'], null, true) : $this->page->look();
+        // What is published since may be less, so an empty page is no longer wrong by itself.
+        $page = $this->seeDone(['ifEmpty' => $done['ifEmpty'] === 'right' ? 'right' : 'unseen'] + $done);
         if ($page['is'] === 'wrong') {
             throw new \RuntimeException("{$page['because']} This package was done here before and nothing was changed now. Use rollback or recover to go back.");
         }
@@ -236,7 +324,7 @@ final class Deployment
         return $this->report('nothing to do', $page['is'] === 'right' ? 'successful' : 'unverified', $done, $page);
     }
 
-    /** One that is unverified: look again, or take a person's word for it. @param array<string, mixed> $order @return array<string, mixed> */
+    /** One that is unverified: look again, or take a person's word for it. Only that word ends the wait, also when the page can be seen by now. @param array<string, mixed> $order @return array<string, mixed> */
     private function settle(array $order): array
     {
         $note = $this->site->note();
@@ -245,24 +333,35 @@ final class Deployment
         if (!($isConfirmed ? $done['package'] === $this->package->digest : self::isOf($done, $this->package->digest, $order))) {
             throw new \RuntimeException("Version {$done['version']} is waiting here, unverified. Run its order again, confirm it, or roll it back first. Nothing was changed.");
         }
+        if (!$isConfirmed && $this->site->isLive() && $order['window'] === null) {
+            throw new \RuntimeException("Version {$done['version']} is waiting here, unverified, on a live website. Confirm it or roll it back. Nothing was changed.");
+        }
         $theme = $this->site->theme();
-        if ($theme !== $done['shell']) {
+        if ($done['shows'] && $theme !== $done['shell']) {
             throw new \RuntimeException("The theme was changed to {$theme} since. Roll this package back: the theme stays. Nothing was changed.");
         }
         $this->site->placeTheme($done['shell'], $this->package->shell());
-        $page = $this->page->lookForShell($this->package->manifest['shell']['version'], null, $note['waiting']['mayBeEmpty']);
+        $page = $this->seeDone($done);
         if ($page['is'] === 'wrong') {
-            // No longer waiting, but under way: what was there comes back, now or with the next run.
-            unset($note['waiting']);
-            $this->site->write(['running' => ['theme' => $before['theme'], 'studio' => $before['studio'], 'to' => $done['shell']]] + $note);
-            throw $this->undone(new \RuntimeException($page['because']));
+            throw $this->takenBack($page['because']);
         }
-        if ($page['is'] === 'unseen' && !$isConfirmed) {
+        if (!$isConfirmed) {
             return $this->waiting($done, $page);
         }
         $this->site->write(['done' => $done + ['seenBy' => $page['is'] === 'right' ? 'installer' : 'person'], 'before' => $before]);
 
         return $this->report('done', 'successful', $done, $page);
+    }
+
+    /** No longer waiting, but under way: what was there comes back, now or with the next run. */
+    private function takenBack(string $why): \RuntimeException
+    {
+        $note = $this->site->note();
+        ['done' => $done, 'before' => $before] = $note['waiting'];
+        unset($note['waiting']);
+        $this->site->write(['running' => ['theme' => $before['theme'], 'studio' => $before['studio'], 'to' => $done['shows'] ? $done['shell'] : '']] + $note);
+
+        return $this->undone(new \RuntimeException($why));
     }
 
     /** What a new website starts with. What is there already stays. */
@@ -426,7 +525,7 @@ final class Deployment
     private function waiting(array $done, array $page): array
     {
         return $this->report('waiting', 'unverified', $done, $page)
-            + ['next' => 'It is in use but not done. Look at the website. Run the same order again to have it looked at again, or an order to confirm it, or one to roll it back.'];
+            + ['next' => 'It is in use but not done. Look at the website. Then an order to confirm it, or one to roll it back. The same order again only looks at it again.'];
     }
 
     /** @param array<string, mixed> $done @param array<string, mixed> $page @return array<string, mixed> */
@@ -442,7 +541,7 @@ final class Deployment
     private function wentBack(string $result, array $page, ?array $done, ?string $left = null): array
     {
         return [
-            'outcome' => $page['is'] === 'right' && $left === null ? 'successful' : 'unverified', 'result' => $result, 'version' => $done['version'] ?? null,
+            'outcome' => $page['is'] === 'right' && !$page['cached'] && $left === null ? 'successful' : 'unverified', 'result' => $result, 'version' => $done['version'] ?? null,
             'theme' => $this->site->theme(), 'studio' => $this->host?->studio()['releaseId'] ?? null, 'homePage' => ['is' => $page['is'], 'because' => $page['because']],
         ] + ($left === null ? [] : ['left' => $left]);
     }

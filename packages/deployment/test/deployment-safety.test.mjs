@@ -167,11 +167,13 @@ describe('the home page after a change', { concurrency: 4 }, () => {
     }
   });
 
-  test('one that waits is done once it is seen, and taken back once it is seen to be wrong', async (t) => {
+  test('one that waits is done only when a person confirms it, and taken back once it is seen to be wrong', async (t) => {
     const site = await openSite(t, { options: { test_wall: true } });
     await site.run(one, 'new');
     await site.set({ test_wall: false });
-    assert.equal((await site.run(one, 'new')).outcome, 'successful');
+    const said = await site.run(one, 'new');
+    assert.deepEqual([said.outcome, said.result, said.homePage.is], ['unverified', 'waiting', 'right']);
+    assert.equal((await site.run(one, 'confirm')).outcome, 'successful');
     assert.equal((await site.ask(one, ['describe'])).deployed.seenBy, 'installer');
 
     const other = await openSite(t, diving({ test_wall: true }));
@@ -201,7 +203,7 @@ describe('the home page after a change', { concurrency: 4 }, () => {
     const said = await site.run(two, 'update');
     assert.deepEqual([said.outcome, said.homePage.is], ['unverified', 'unseen']);
     await site.set({ test_cache: '' });
-    assert.equal((await site.run(two, 'update')).outcome, 'successful');
+    assert.equal((await site.run(two, 'confirm')).outcome, 'successful');
     assert.equal((await site.ask(two, ['describe'])).deployed.version, '1.1.0');
     // The right version, and still not made for this request.
     await site.set({ test_cache: (await site.page()).text });
@@ -335,7 +337,7 @@ describe('a package that was changed', { concurrency: 4 }, () => {
     await writeFile(file, JSON.stringify(await site.order(one, 'new', { package: bad.digest })));
     await refused(site, site.ask(bad, ['run', file]), /The order is in the package/);
     await assert.rejects(site.ask(bad, ['describe', 'sha384-short']), /Say which package is approved/);
-    assert.deepEqual(Object.keys(one.files).filter((path) => path.startsWith('host/')), ['host/Deployment.php', 'host/HomePage.php', 'host/Host.php', 'host/Package.php', 'host/WordPressSite.php']);
+    assert.deepEqual(Object.keys(one.files).filter((path) => path.startsWith('host/')), ['host/Deployment.php', 'host/HomePage.php', 'host/Host.php', 'host/Package.php', 'host/Window.php', 'host/WordPressSite.php']);
     for (const [path, text] of Object.entries(one.files)) if (path.startsWith('host/')) assert.doesNotMatch(text, /\b(?:require|include)(?:_once)?\b/, path);
   });
 
