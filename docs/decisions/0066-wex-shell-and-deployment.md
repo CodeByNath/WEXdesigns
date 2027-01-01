@@ -61,3 +61,8 @@ WEX brings no generic storage plugin with this. A new business therefore still n
 - Connections are part of what the host must do; approving one stays an administrator's act in the Studio ([ADR 0064](0064-studio-connections.md)). Tools and plugins join the package when they exist, in a later version of its format.
 - **The first real package needs a Studio release with the website settings (ADR 0065).** Until then only one marked as a trial can be made, and it is refused on staging and production.
 - Where packages are published is not decided. They are small; the Studio releases already take most of the room on GitHub Pages.
+
+## Open, for the Owner
+
+- **The white edge around the page.** Browsers put 8px around a page, and no WEX website CSS takes it away, so a Header that should reach the edges stops 8px short on every side (seen in Chromium with the shell
+  and scuba's published Header). WEX's own comparison page sets it to none. The rule belongs in the website CSS of a release, where every website gets it, not in the shell.
