@@ -1,16 +1,39 @@
 # Website construction
 
-Status: AWAITING REVIEWER REVIEW
-Candidates: `website-delivery` — website settings at `6322b239`, then the WEX Shell and deployment, corrected after the second review, at `768af747` (both below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
+Status: ACCEPTED (website settings, WEX Shell, deployment foundation). Closed out on 1 January 2027; no package is open
+QSD integration: ON HOLD — OWNER APPROVAL REQUIRED
+Candidates: none. Pointer 539 is still the one staging follows; the next Studio release is published but not chosen. Otherwise waiting for the Owner's Footer design
 Phase: 2 — Footer, independent of QSD Header delivery
-Actor: REVIEWER, for the candidate; then BUILDER, once the Owner supplies/approves the Footer design
+Actor: OWNER, for the decisions under "Accepted and released"; then BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
 
+## Accepted and released: website settings, the WEX Shell and deployment, 1 January 2027
+
+Owner-approved package "WEX — Deployment Foundation Acceptance and Release"; Reviewer verdict: Proceed with safeguards. **ACCEPTED** at `768af7473d5c42bc0c5eaf82c39c0622afc1a490`, fast-forwarded into `main` with the same tree (`f8263e1d`). **QSD integration: ON HOLD — OWNER APPROVAL REQUIRED.**
+
+| | |
+| --- | --- |
+| `main` | `545e97c6` to `768af747` (accepted), `68e85499d30904f1149b3635b40700dde40e8db9` (release), `6d26bb17c0aca82826850ff9256e0763a037f914` (documents only; final) |
+| Studio release | `wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490`, 78 files, manifest `sha384-4hCTcbh8fgdi+qVtQbyTBzXU1mc2f0RyPyZhfFuqmgh7L7V1eg/jz8rABwzap1Oq` |
+| Staging pointer | **539, not moved**: `wex-studio-v1-9da9e8bda716ec235f7903d3ddb34fc219dbca8c`. It stays the fallback |
+| Deployment package | 1.0.0, made from `68e85499`, `sha384-Fy9/JGtb/fuitG9HSDn2W7KIvCmsrlrn+L+Y4dSwVCVTy1E6BzbmtR3M6P0DaYax`, 11 files and the manifest. **Not published** |
+| WEX Shell | 1.0.0, `sha384-cdmSzGeLWUAEbAD7REf4H+cV80qJmt4loSFmfUKE02hKjSFg1MdtTqJY0HYy0/K4`, recorded in `shell-versions.json` |
+| Needs | PHP 8.2, WordPress 6.1 |
+| Deploy runs | [790](https://github.com/CodeByNath/WEXdesigns/actions/runs/53128108674) (`768af747`) and [791](https://github.com/CodeByNath/WEXdesigns/actions/runs/53128622030) (`68e85499`), both passed |
+
+- **Checks:** 668 tests and type-check, 24/24 tasks, on `768af747` and on `68e85499`; retention, digests and pointer against the earlier `main`; Pages build. The Studio release and the package were made a second time in a separate clone: the same bytes.
+- **Live:** all 78 files of the new release and all 78 of 539 match their manifests on Pages. The new release was opened from Pages in Chromium with a stand-in host: it starts, and shows Settings.
+- **The real package** on the stand-in host: `new`, `rollback`, a changed copy refused before any of it ran, and another theme not replaced. It was not run on a real WordPress again; the 180 checks there were of the same installer and shell, with other packages.
+- **Safeguards, required for every live website,** are in [the runbook](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/integration/wex-deployment.md). The installer does not check that the recovery timer exists or was tested.
+- **Limits:** as in the next section. No recovery timer has been tested on a real server, as there is none yet. `audit:foundation` still fails with "Button radius token is missing".
+- The topic branch `website-delivery` is removed, as `main` contains it.
+- **Owner's decisions:** (1) moving the staging pointer to the new release, which QSD staging then takes by itself; (2) where packages are published; (3) QSD's integration.
+
 ## Final corrections for review: the WEX Shell and deployment, 1 January 2027
 
-Owner-approved package "WEX — Final Deployment Foundation Corrections", on the Reviewer's remaining findings on `661bfc13`. `website-delivery`, SHA `768af7473d5c42bc0c5eaf82c39c0622afc1a490`, one commit. **Next: REVIEWER. Not released, not on `main`, pointer 539 unchanged, no package published; QSD not touched, on hold.** [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0066-wex-shell-and-deployment.md), [the runbook](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/wex-deployment.md) and the code map are changed with it. Where a section after this one differs, this one holds.
+Owner-approved package "WEX — Final Deployment Foundation Corrections", on the Reviewer's remaining findings on `661bfc13`. `website-delivery`, SHA `768af7473d5c42bc0c5eaf82c39c0622afc1a490`, one commit. **Next: REVIEWER. Not released, not on `main`, pointer 539 unchanged, no package published; QSD not touched, on hold.** [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0066-wex-shell-and-deployment.md), [the runbook](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/integration/wex-deployment.md) and the code map are changed with it. Where a section after this one differs, this one holds.
 
 1. **Validation.** An error is a failure also beside the theme, and also when it was there before. Beside the theme a page that cannot be seen is unverified now, not successful. An update to an empty page is successful only where the page was seen to be empty before; where it could not be seen it is unverified, and where it was broken it is taken back.
 2. **Unverified.** Stays in use only on `local`, `development` or `staging`, or on a live website with a `window` in the order (who watches, until when, two hours at most), and only where the website was not seen to be broken before. On a live website the command stays, and takes the deployment back when the time is over, when it is stopped or when its connection closes. Only `confirm` or `rollback` ends the wait, also when the page can be seen by then. `recover` is as it was.
@@ -25,7 +48,7 @@ Owner-approved package "WEX — Final Deployment Foundation Corrections", on the
 
 ## Corrections for review: the WEX Shell and deployment, 1 January 2027
 
-Owner-approved package "WEX — Deployment Foundation Review Corrections", on the Reviewer's three findings on `3c386699`. `website-delivery`, SHA `661bfc13775c2e3673b42c2d1c24dfc3e0263da1`, one commit, as the three share the installer's steps. **Next: REVIEWER. Not released, not on `main`; QSD not touched, on hold.** [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0066-wex-shell-and-deployment.md) and [the runbook](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/wex-deployment.md) are changed with it. Where the section after this one differs, this one holds.
+Owner-approved package "WEX — Deployment Foundation Review Corrections", on the Reviewer's three findings on `3c386699`. `website-delivery`, SHA `661bfc13775c2e3673b42c2d1c24dfc3e0263da1`, one commit, as the three share the installer's steps. **Next: REVIEWER. Not released, not on `main`; QSD not touched, on hold.** [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0066-wex-shell-and-deployment.md) and [the runbook](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/integration/wex-deployment.md) are changed with it. Where the section after this one differs, this one holds.
 
 1. **Existing websites.** The cause: a package that was there already skipped the rules of the action, so `new` with the same package put the shell in the place of a connected website's theme. Now only the very order that was done is a repeat. New means every sign says so (theme and its options, accounts, posts, comments, categories, plugins, tables, WordPress's own mark, the host); not known is existing. After an unfinished first try only what that try stored is no reason. Also found and corrected: `rollback` of a package beside the theme could change a theme chosen since.
 2. **Three outcomes.** `successful`, `failed` (theme and Studio put back), `unverified` (in use, noted as waiting, never as done; exit 2). The shell writes a one-time code into the page, so a page from a cache is not taken for a new one. An existing business does not get an empty page. New orders: `confirm`, and `recover` on the server, which works with a broken or lost shell and without the host.
@@ -42,7 +65,7 @@ Owner-approved package "WEX — Deployment Foundation Review Corrections", on th
 
 Owner-approved package "WEX — Reusable Website Shell and Deployment Foundation". `website-delivery`, SHA `3c386699e9e76babef1608f8d291aa5f9a550612`, four commits on the website settings candidate `6322b239`, which can be judged by itself. **Not released, not on `main`; QSD read only, nothing installed anywhere.**
 
-- `8e546e47`: [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0066-wex-shell-and-deployment.md), [the contract and runbook](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/wex-deployment.md) (new website, update, rollback, migration, what QSD will need), the schemas, and ADR 0065 reconciled: a new website starts with bar off, title off, exit link on; one that exists keeps what it has.
+- `8e546e47`: [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0066-wex-shell-and-deployment.md), [the contract and runbook](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/integration/wex-deployment.md) (new website, update, rollback, migration, what QSD will need), the schemas, and ADR 0065 reconciled: a new website starts with bar off, title off, exit link on; one that exists keeps what it has.
 - `aa40fa83`: `packages/deployment`: the theme, the package builder, the installer in PHP, and its tests. `1ceeed64`, `3c386699`: what was found afterwards.
 - Evidence: 622 tests (490 runtime, 132 in other packages, 16 of them new for deployment) and type-check, 24/24 tasks. The tests run the installer and serve the shell over HTTP with PHP 8.5 and a stand-in for WordPress.
 - **Tried on a throwaway WordPress 7.2** (WP-CLI 3.0.1, MariaDB 11.8), on the Owner's word: all four actions, two at once, a killed process, failures, a broken page, files that may not change, every kind of page signed in and out, Chromium at 1280, 768 and 375. It found that every new website was refused, as WordPress's own theme is now `ipsum`, and two messages with wrong advice: corrected. What was tried is section 7 of the contract.
@@ -55,7 +78,7 @@ Owner-approved package "WEX — Reusable Website Shell and Deployment Foundation
 
 Owner-approved package "WEX Studio — Website Settings and Host Adapter Contract". Remote branch `website-delivery`, SHA `6322b23994e84925d1d83551657243d05169196b`, two commits on `main` `545e97c6`. **Not released, not on `main`; QSD not touched.**
 
-- `cbff48b2`: [ADR 0065](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0065-website-settings.md), the schema, and [the brief for QSD](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/qsd-website-settings.md): adapter, supported settings, ownership, defaults, refusals and test cases.
+- `cbff48b2`: [ADR 0065](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0065-website-settings.md), the schema, and [the brief for QSD](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/integration/qsd-website-settings.md): adapter, supported settings, ownership, defaults, refusals and test cases.
 - `6322b239`: Account, Settings, Website over the host's optional `websiteSettingsAdapter`. Connections (released in 539) now holds the host's answer through the same `admin-station-host-state.js`; its behaviour and tests are unchanged.
 - Evidence: 603 tests (490 runtime, 113 other packages) and type-check. Seen in Chromium with a stand-in host: all three switches, slow saving, refused, out of date and lost answers, settings not available, a non-administrator, no adapter, keyboard focus, light, dark, desktop and phone size.
 - To look at it: the Vite server, `studio-host/fixture.html?settings=ready` (also `reader`, `partly`, `changed`, `refuse`, `ignore`, `later`, `fail`, `off`).
