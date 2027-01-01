@@ -50,6 +50,11 @@
       import { createTestConnectionAdapter } from './connection-test-adapter.js';
       const connections = new URLSearchParams(location.search).get('connections') ?? 'approved';
       if (connections !== 'off') globalThis.wexStudioHostOptions.connectionAdapter = createTestConnectionAdapter(sessionStorage, { state: connections, draws: globalThis.wexStudioHostOptions.templateAdapter?.websiteDraws });
+      // Website settings: all on at first. ?settings=reader, partly, changed, refuse, ignore, later or fail shows that state; =off supplies none. &wait=900 answers slowly.
+      import { createTestWebsiteSettingsAdapter } from './website-settings-test-adapter.js';
+      const settings = new URLSearchParams(location.search).get('settings') ?? 'ready';
+      const wait = Number(new URLSearchParams(location.search).get('wait') ?? 0);
+      if (settings !== 'off') globalThis.wexStudioHostOptions.websiteSettingsAdapter = createTestWebsiteSettingsAdapter(sessionStorage, { state: settings, wait });
       // ?conditions=off is a host that keeps no Display Conditions and tells nothing of what is published.
       if (new URLSearchParams(location.search).get('conditions') === 'off') for (const name of ['conditions', 'overview']) delete globalThis.wexStudioHostOptions.templateAdapter?.[name];
     </script>

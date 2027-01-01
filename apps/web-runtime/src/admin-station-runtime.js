@@ -7,6 +7,7 @@ import { setFormConfigurationAdapter } from './admin-station-form-configuration.
 import { setFoundationProfileAdapter } from './admin-station-foundation-profile.js';
 import { askAboutConnections } from './admin-station-studio-connections.js';
 import { setConnectionAdapter } from './admin-station-studio-connections-state.js';
+import { setWebsiteSettingsAdapter, websiteSettingsFor } from './admin-station-website-settings-state.js';
 import { setTemplateAdapter } from './admin-station-template-configuration.js';
 import { mountHeaderResultsShell } from './admin-station-header-results.js';
 import { mountHeaderLocation } from './admin-station-location.js';
@@ -32,6 +33,7 @@ const logoFixture = { label: 'Logo' };
  *   foundationProfileAdapter?: unknown,
  *   templateAdapter?: unknown,
  *   connectionAdapter?: unknown,
+ *   websiteSettingsAdapter?: unknown,
  *   servicesSnapshot?: import('./admin-station-services.js').ServiceStationSnapshot,
  * }} [options]
  */
@@ -40,6 +42,7 @@ export function initialiseAdminStation(shell, options = {}) {
   setFoundationProfileAdapter(shell, options.foundationProfileAdapter);
   setTemplateAdapter(shell, options.templateAdapter);
   setConnectionAdapter(shell, options.connectionAdapter);
+  setWebsiteSettingsAdapter(shell, options.websiteSettingsAdapter);
   setBusinessLogo(options.businessLogoProperties);
   const documentRoot = shell.ownerDocument.documentElement;
   const view = shell.ownerDocument.defaultView;
@@ -94,4 +97,6 @@ export function initialiseAdminStation(shell, options = {}) {
   mountHeaderLocation(shell);
   initSidebar(shell);
   void askAboutConnections(shell);
+  // The account menu follows them.
+  void websiteSettingsFor(shell)?.load();
 }

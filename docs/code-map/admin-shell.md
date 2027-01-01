@@ -11,6 +11,9 @@
   [Drawer product preview Code Map](admin-drawer-product-preview.md).
 
 ### Recent work (newest first)
+- 2027-01-01: Account, Settings, Website (ADR 0065). `admin-station-website-settings-state.js` has the settings' words and the adapter's answer,
+  `admin-station-website-settings.js`/`.css` the Modal; `admin-station-profile.js` follows `exit-link`. `admin-station-host-state.js` is shared with Connections.
+  Contract: `packages/schemas/src/settings/`. Stand-in host: `studio-host/website-settings-test-adapter.js` (`fixture.html?settings=ready`). Test: `admin-station-website-settings.test.mjs`.
 - 2027-01-01: Tools, Connections (ADR 0064). `admin-station-studio-connections-state.js` has the adapter's answer, the pills and what can be decided;
   `admin-station-studio-connections.js`/`.css` the page, the Modal and asking once at the start. `isOffered` in `admin-station-navigation.js` hides it
   from the Sidebar and Search without a host adapter. Contract: `packages/schemas/src/connections/`. Stand-in host: `studio-host/connection-test-adapter.js`

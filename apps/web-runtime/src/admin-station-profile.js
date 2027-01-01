@@ -1,4 +1,6 @@
 import { closeHeaderResultsShell, requestHeaderResultsShell } from './admin-station-header-results.js';
+import { openWebsiteSettings } from './admin-station-website-settings.js';
+import { websiteSettingsFor } from './admin-station-website-settings-state.js';
 
 const PROFILE_OWNER = 'profile';
 
@@ -134,12 +136,29 @@ export function mountHeaderProfile(shell, trigger) {
   const actions = document.createElement('div');
   actions.className = 'wex-admin-profile__actions';
   actions.setAttribute('aria-label', 'Profile actions');
+  const settings = createUnavailableAction(document, 'settings', 'Settings');
+  const exit = createExitToWordPressLink(document);
   actions.append(
     createUnavailableAction(document, 'account', 'Edit profile'),
-    createUnavailableAction(document, 'settings', 'Account settings'),
+    settings,
     createUnavailableAction(document, 'support', 'Support'),
-    createExitToWordPressLink(document),
+    exit,
   );
+  /** Settings and the way out are as the website has them (ADR 0065); a website without settings has the way out and no Settings. */
+  const followWebsite = () => {
+    const website = websiteSettingsFor(shell);
+    const { now, known } = website?.state() ?? { now: null, known: false };
+    // Open while nothing is known, so that the Modal can say what is wrong; the host refuses who may not change them.
+    settings.disabled = !website || (known && !now?.mayChange);
+    if (website?.valueOf('exit-link') === false) exit.remove(); else if (!exit.parentElement) actions.append(exit);
+  };
+  websiteSettingsFor(shell)?.onChange(followWebsite);
+  settings.addEventListener('click', (event) => {
+    // The Modal would take this same click for one outside it, and close.
+    event.stopPropagation();
+    closeProfile();
+    openWebsiteSettings(shell, trigger);
+  });
   content.append(actions);
 
   const footer = document.createElement('footer');
@@ -174,6 +193,7 @@ export function mountHeaderProfile(shell, trigger) {
   close.addEventListener('click', () => { closeProfile(); });
 
   trigger.addEventListener('click', () => {
+    followWebsite();
     if (!isOpen()) results.replaceChildren(wrapper);
     requestHeaderResultsShell(shell, {
       owner: PROFILE_OWNER,

@@ -198,6 +198,18 @@ The host has the list, its words, the permission check and the decisions; WEX on
 
 QSD's contract: `docs/integration/qsd-studio-connections.md`.
 
+## Website settings
+
+`websiteSettingsAdapter` in the Studio host options gives administrators Account, Settings, Website (ADR 0065): the platform's admin bar, its page title and the way out to it.
+The host has the values, the permission check and what they do. Without the adapter, Settings stays off and the way out stays in the menu.
+
+- `load()` resolves with `{ platform, mayChange, revision, settings }`; `save(id, value, revision)` stores one and resolves with the same, read again. Reject with an `Error` whose
+  message is for the person. Shapes: `WexWebsiteSettingsSchema` and `WexWebsiteSettingsAdapter` in `@weerax/schemas`.
+- A setting with `value: null`, or left out, reads "Not available on this website".
+- `fixture.html?settings=` shows a state with a stand-in host: `ready`, `reader`, `partly`, `changed`, `refuse`, `ignore`, `later`, `fail` or `off`; `&wait=900` answers slowly.
+
+QSD's contract: `docs/integration/qsd-website-settings.md`.
+
 ## Website versions
 
 An adapter for templates or the Foundation profile with the optional `website()` is sent, with every Publish, the record's exact text and its

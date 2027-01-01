@@ -1,0 +1,53 @@
+/* Account, Settings (`admin-station-website-settings.js`, ADR 0065): the Body of its Modal. Only registered values; the Modal, the switch and the
+ * button have their own styles. */
+.wex-admin-website-settings {
+  display: grid;
+  align-content: start;
+  gap: var(--wex-space-16);
+  padding: var(--wex-space-16);
+}
+
+.wex-admin-website-settings__again {
+  justify-self: start;
+}
+
+.wex-admin-website-settings__again[hidden] {
+  display: none;
+}
+
+.wex-admin-website-settings__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wex-admin-website-settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wex-space-16);
+  padding-block: var(--wex-space-16);
+  border-block-start: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+}
+
+.wex-admin-website-settings__copy {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--wex-space-4);
+  overflow-wrap: anywhere;
+}
+
+.wex-admin-website-settings__copy > p,
+.wex-admin-website-settings__words {
+  margin: 0;
+}
+
+.wex-admin-website-settings__words {
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-website-settings [role="switch"][aria-disabled="true"] {
+  opacity: var(--wex-opacity-disabled);
+  cursor: default;
+}

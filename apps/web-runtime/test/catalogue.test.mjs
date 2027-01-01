@@ -289,7 +289,7 @@ test('keeps the Admin Shell as a standalone Admin Station runtime layout', () =>
   assert.match(adminStationProfile, /requestHeaderResultsShell\(shell,/);
   assert.match(adminStationProfile, /This host has not supplied profile information or account actions\./);
   assert.match(adminStationProfile, /createUnavailableAction\(document, 'account', 'Edit profile'\)/);
-  assert.match(adminStationProfile, /createUnavailableAction\(document, 'settings', 'Account settings'\)/);
+  assert.match(adminStationProfile, /createUnavailableAction\(document, 'settings', 'Settings'\)/);
   assert.match(adminStationProfile, /createUnavailableAction\(document, 'support', 'Support'\)/);
   assert.match(adminStationProfile, /function createExitToWordPressLink\(document\)/);
   assert.match(adminStationProfile, /link\.href = '\/wp-admin\/'/);

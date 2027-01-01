@@ -19,7 +19,7 @@ const DEFAULT = Object.freeze({ code: 'default', name: 'Default' });
 /**
  * The control of `property`. `value` is the chosen code, null for none; `onChoose` gets the new one, null for none.
  * `label` names it for screen readers. `follows` is what a value that is not its own is said to be, as `, as on Desktop`.
- * @param {Document} document @param {Property} property
+ * @param {Document} document @param {Pick<Property, 'control' | 'choices' | 'base'>} property
  * @param {{ label: string, value: string | null, follows?: string, onChoose: (code: string | null) => void }} state
  * @returns {HTMLElement}
  */

@@ -1,14 +1,12 @@
 import { WexConnectionsSchema } from '@weerax/schemas';
+import { createHostState, hasMethods } from './admin-station-host-state.js';
 
 /**
  * What the Studio may do on the host's website, and the decisions about it (ADR 0064). The host's adapter has all of it: WEX keeps only the last
  * answer, to show it, and passes on yes or no with the `offer` that was shown. Without an adapter there are no Connections.
  * @typedef {import('@weerax/schemas').WexConnection} Connection
- * @typedef {import('@weerax/schemas').WexConnections} Connections
  * @typedef {import('@weerax/schemas').WexConnectionAdapter} ConnectionAdapter
  * @typedef {import('@weerax/schemas').WexConnectionDecision} Decision
- * @typedef {{ now: Connections | null, known: boolean, problem: string }} ConnectionState `known` is false once the last answer may no longer be
- *   true, and nothing can be decided then
  */
 
 export const CONNECTIONS_OWNER = 'connections';
@@ -40,51 +38,16 @@ export const connectionChoices = (connection, mayDecide) => (mayDecide ? CHOICES
 
 /** @param {ConnectionAdapter} adapter */
 export function createConnectionStore(adapter) {
-  /** @type {ConnectionState} */
-  let state = { now: null, known: false, problem: '' };
-  /** Only the answer to what was asked last counts. */
-  let asked = 0;
-  /** @type {Set<() => void>} */
-  const listeners = new Set();
-  /** @param {ConnectionState} next */
-  const set = (next) => { state = next; listeners.forEach((listener) => listener()); };
-  /** The host's own words, where it gave any. @param {unknown} cause @param {string} otherwise */
-  const wordsOf = (cause, otherwise) => (cause instanceof Error && cause.name !== 'ZodError' && cause.message ? cause.message : otherwise);
-
-  /** Reads what is true now; false when that could not be known. */
-  async function load() {
-    const turn = asked += 1;
-    try {
-      const now = WexConnectionsSchema.parse(await adapter.load());
-      if (turn === asked) set({ now, known: true, problem: '' });
-      return true;
-    } catch (cause) {
-      if (turn === asked) set({ ...state, known: false, problem: wordsOf(cause, UNREADABLE) });
-      return false;
-    }
-  }
-
+  const { state, load, change, onChange } = createHostState({
+    parse: (answer) => WexConnectionsSchema.parse(answer), load: () => adapter.load(), unreadable: UNREADABLE,
+  });
   return {
-    state: () => state,
-    load,
+    state, load, onChange,
     /** The connection with this id, or null. @param {string} id */
-    find: (id) => state.now?.connections.find((each) => each.id === id) ?? null,
-    /** Passes on a decision about exactly what was shown. Gives back why it was not taken, in the host's words, after reading what is true now.
-     * @param {Connection} shown @param {Decision} decision @returns {Promise<string | null>} */
-    async decide({ id, offer }, decision) {
-      if (id === null || offer === null) return UNREADABLE;
-      const turn = asked += 1;
-      try {
-        const now = WexConnectionsSchema.parse(await adapter.decide(id, decision, offer));
-        if (turn === asked) set({ now, known: true, problem: '' });
-        return null;
-      } catch (cause) {
-        await load();
-        return wordsOf(cause, 'It is not known whether this was saved.');
-      }
-    },
-    /** @param {() => void} listener @returns {() => void} stops it */
-    onChange(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    find: (id) => state().now?.connections.find((each) => each.id === id) ?? null,
+    /** Passes on a decision about exactly what was shown, and gives back why it was not taken, or null. @param {Connection} shown @param {Decision} decision
+     * @returns {Promise<string | null>} */
+    decide: async ({ id, offer }, decision) => (id === null || offer === null ? UNREADABLE : change(() => adapter.decide(id, decision, offer))),
   };
 }
 /** @typedef {ReturnType<typeof createConnectionStore>} ConnectionStore */
@@ -93,8 +56,7 @@ export function createConnectionStore(adapter) {
 const stores = new WeakMap();
 
 /** @param {unknown} value @returns {value is ConnectionAdapter} */
-export const isConnectionAdapter = (value) => typeof value === 'object' && value !== null
-  && ['load', 'decide'].every((name) => typeof Reflect.get(value, name) === 'function');
+export const isConnectionAdapter = (value) => hasMethods(value, ['load', 'decide']);
 
 /** Registers the host's adapter for one mounted Admin shell; anything else is ignored. @param {Element} shell @param {unknown} adapter */
 export function setConnectionAdapter(shell, adapter) {
