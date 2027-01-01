@@ -9,6 +9,7 @@
 
 ### Recent work (newest first)
 
+- 2027-01-01: corrected after review: the package is checked from outside it, each action is allowed by itself, three outcomes, `confirm` and `recover`.
 - 2027-01-01: first version (ADR 0066), with what a new website starts with (ADR 0065).
 
 ## Authority
@@ -22,7 +23,8 @@
 | Path | Has |
 | --- | --- |
 | `packages/deployment/shell/` | The theme. No look, business or setting of its own |
-| `packages/deployment/host/` | `Host` the interface, `Package` digests, `WordPressSite` theme, note and lock, `Deployment` the steps, `deploy.php` the command |
+| `packages/deployment/host/` | `Host` the interface, `Package` its checked files, `WordPressSite` theme, signs of use, note and lock, `HomePage` what a visitor gets, `Deployment` the steps |
+| `packages/deployment/server/wex-deploy.php` | The command. Checks a package before any of it runs; never in a package |
 | `packages/deployment/scripts/deployment-package.mjs` | Makes the package |
 | `packages/deployment/shell-versions.json` | Digest of each released shell. None yet; never shortened |
 | `packages/schemas/src/deployment/deployment.schema.ts` | Package and order, and `WEX_NEW_WEBSITE_SETTINGS` |
@@ -37,5 +39,7 @@
 - A changed shell file gets a new version: in `style.css`, and in the mark in `index.php`. A test compares them.
 - The order and the package are checked twice: in the schema, and in PHP on the website. Change both.
 - A new place needs a later `wex-shell` contract, as hosts read `places`.
+- No file in `host/` may load another: `wex-deploy.php` runs them all, from memory. Its own checks stay before the first of them.
+- A new way to change the theme in use needs its own rule in `refuse()`; only the order that was done is a repeat.
 - Nothing here may name a business; a test looks for it.
 - The installer writes only the theme folder, the theme in use and its own note. Everything else is asked of `Host`.

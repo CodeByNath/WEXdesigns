@@ -11,10 +11,12 @@ final class ReferenceHost implements Host
         return array_values(array_diff($all, [getenv('WEX_TEST_LACKS')]));
     }
 
-    public function whyNotNew(): ?string
+    public function whyNotNew(bool $afterFirstTry): ?string
     {
         foreach (['studio', 'foundation', 'settings', 'header'] as $name) {
-            if (get_option("host_{$name}", null) !== null) {
+            // What `storeFirst…` left, still as it was.
+            $isFirst = $afterFirstTry && get_option("host_first_{$name}", null) === get_option("host_{$name}", null);
+            if (get_option("host_{$name}", null) !== null && !$isFirst) {
                 return "it has a {$name}";
             }
         }
@@ -46,6 +48,7 @@ final class ReferenceHost implements Host
             throw new RuntimeException('This Foundation cannot be stored.');
         }
         update_option('host_foundation', ['record' => $record, 'website' => $website]);
+        update_option('host_first_foundation', ['record' => $record, 'website' => $website]);
     }
 
     public function hasSettings(): bool
@@ -57,6 +60,7 @@ final class ReferenceHost implements Host
     {
         $this->failAt('settings');
         update_option('host_settings', $settings);
+        update_option('host_first_settings', $settings);
     }
 
     /** WEX_TEST_FAILS names a step that fails; `<step>!` ends the process there, as a server that stops does. */

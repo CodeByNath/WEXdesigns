@@ -14,6 +14,10 @@ final class WordPressSite
 {
     private const NOTE = 'wex_deployment';
     private const LOCK = 'wex_deployment';
+    /** What WordPress writes when it is installed: type and address. */
+    private const FIRST = ['post hello-world', 'page sample-page', 'page privacy-policy'];
+    /** Seconds between the first account and the first content, at most. */
+    private const INSTALLING = 300;
 
     /** @return array{installation: string, address: string, environment: string} */
     public function target(): array
@@ -32,7 +36,10 @@ final class WordPressSite
     /** @return array{php: string, wordpress: string} */
     public function versions(): array
     {
-        return ['php' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION, 'wordpress' => (string) get_bloginfo('version')];
+        // The first of a line is called 7.2, and PHP takes 7.2 for earlier than 7.2.0.
+        $wordpress = preg_replace('/^\d+\.\d+\z/', '$0.0', (string) get_bloginfo('version'));
+
+        return ['php' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION, 'wordpress' => $wordpress];
     }
 
     /** Why the work cannot be done here at all, or null. */
@@ -41,20 +48,87 @@ final class WordPressSite
         return is_multisite() ? 'This is one of several websites in one WordPress, which is not supported yet.' : null;
     }
 
-    /** Why this is not a new WordPress, or null. */
-    public function whyNotNew(): ?string
+    /**
+     * Why this is not a new WordPress, or null. Every sign has to say that it is as WordPress made it; what cannot be read or is not known is a
+     * reason too, and the website is then connected instead. A WordPress installed in another language than English is one of those.
+     */
+    public function whyNotNew(Host $host): ?string
     {
         global $wpdb;
         $theme = $this->theme();
-        // WordPress knows its own by name, the latest of them best: that one need not be called Twenty something.
-        $own = \WP_Theme::get_core_default_theme();
-        if (preg_match('/^twenty[a-z]+\z/', $theme) !== 1 && ($own === false || $own->get_stylesheet() !== $theme)) {
-            return "its theme is {$theme}";
+        // WordPress itself keeps these two there when the theme was changed and changed back.
+        $changes = array_diff_key((array) get_theme_mods(), ['custom_css_post_id' => 0, 'sidebars_widgets' => 0]);
+        if ($theme !== $this->ownTheme() || array_filter($changes) !== []) {
+            return "its theme, {$theme}, is not the one that WordPress comes with, or was changed";
         }
-        // WordPress itself makes the first three: a post, a page and a privacy page. Changed templates are kept in the same table.
-        $made = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE ID > 3 AND post_type IN ('post', 'page', 'wp_template', 'wp_template_part') AND post_status <> 'auto-draft'");
+        // WordPress clears this by itself at the first thing that someone publishes.
+        if ((string) get_option('fresh_site') !== '1' || get_option('show_on_front') !== 'posts') {
+            return 'it was worked on';
+        }
+        $users = $wpdb->get_col("SELECT user_registered FROM {$wpdb->users} LIMIT 2");
+        if (count((array) $users) !== 1) {
+            return 'it has more than one account, or its accounts could not be read';
+        }
+        $installed = (int) strtotime("{$users[0]} UTC");
+        $isOfThen  = static fn(string $date): bool => $installed > 0 && abs((int) strtotime("{$date} UTC") - $installed) <= self::INSTALLING;
 
-        return (string) $made === '0' ? null : 'it has posts, pages or changed templates';
+        $posts = $wpdb->get_results("SELECT post_type, post_name, post_content, post_date_gmt, post_modified_gmt FROM {$wpdb->posts} WHERE post_status <> 'auto-draft' AND post_type <> 'oembed_cache' LIMIT 20", ARRAY_A);
+        if (!is_array($posts) || $wpdb->last_error !== '') {
+            return 'its posts could not be read';
+        }
+        foreach ($posts as $post) {
+            $isMade = match ($post['post_type']) {
+                // What WordPress makes by itself when a page is shown or its editor is opened.
+                'wp_navigation'    => trim($post['post_content']) === '<!-- wp:page-list /-->',
+                'wp_global_styles' => array_intersect_key((array) json_decode($post['post_content'], true), ['styles' => 0, 'settings' => 0]) === [],
+                default            => in_array("{$post['post_type']} {$post['post_name']}", self::FIRST, true)
+                    && $post['post_date_gmt'] === $post['post_modified_gmt'] && $isOfThen($post['post_date_gmt']),
+            };
+            if (!$isMade) {
+                return "it has content of its own ({$post['post_type']})";
+            }
+        }
+        $comments = $wpdb->get_col("SELECT comment_date_gmt FROM {$wpdb->comments} LIMIT 2");
+        if (count((array) $comments) > 1 || ($comments !== [] && !$isOfThen((string) $comments[0]))) {
+            return 'it has comments';
+        }
+        if ((int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->term_taxonomy} WHERE taxonomy <> 'wp_theme'") !== 1) {
+            return 'it has categories, menus or tags';
+        }
+        $others = array_diff((array) get_option('active_plugins', []), [$this->pluginOf($host)]);
+        if ($others !== []) {
+            return 'another plugin is in use (' . implode(', ', $others) . ')';
+        }
+        // Of a plugin that was here before, for one. The host names its own, and answers for what is in them.
+        $tables = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->prefix) . '%'));
+        $known  = array_merge(array_values($wpdb->tables('all')), (array) apply_filters('wex_deployment_host_tables', []));
+        $more   = array_diff((array) $tables, $known);
+        if ($tables === [] || $more !== []) {
+            return $tables === [] ? 'its tables could not be read' : 'its database has tables that are not known (' . implode(', ', $more) . ')';
+        }
+
+        return null;
+    }
+
+    /** The plugin that the host is a part of, as WordPress names it, or an empty text. */
+    private function pluginOf(Host $host): string
+    {
+        $folder = strtok(plugin_basename((string) (new \ReflectionObject($host))->getFileName()), '/');
+        foreach ((array) get_option('active_plugins', []) as $plugin) {
+            if (strtok($plugin, '/') === $folder) {
+                return $plugin;
+            }
+        }
+
+        return '';
+    }
+
+    /** The theme that WordPress comes with, when it is there, or null. */
+    public function ownTheme(): ?string
+    {
+        $own = \WP_Theme::get_core_default_theme();
+
+        return $own === false ? null : $own->get_stylesheet();
     }
 
     /** The folder of the theme in use. */
@@ -120,29 +194,6 @@ final class WordPressSite
         }
     }
 
-    /**
-     * Asks for the home page as a visitor would.
-     *
-     * @return array{is: 'right'|'broken'|'unknown', because: string}
-     */
-    public function homePage(string $shellVersion): array
-    {
-        $answer = wp_remote_get(add_query_arg('wex-check', bin2hex(random_bytes(6)), home_url('/')), ['timeout' => 15]);
-        if (is_wp_error($answer)) {
-            return ['is' => 'unknown', 'because' => 'The website could not ask for its own home page: ' . $answer->get_error_message()];
-        }
-        $status = (int) wp_remote_retrieve_response_code($answer);
-        $body   = (string) wp_remote_retrieve_body($answer);
-        if ($status >= 500) {
-            return ['is' => 'broken', 'because' => "The home page answers with error {$status}."];
-        }
-        if ($status === 200 && str_contains($body, "data-wex-shell=\"{$shellVersion}\"") && str_contains($body, '</html>')) {
-            return ['is' => 'right', 'because' => 'The home page is drawn by the WEX Shell.'];
-        }
-
-        return ['is' => 'unknown', 'because' => "The home page answers {$status}, not seen to be drawn by this WEX Shell. A cache or a sign-in may be in front of it: look at it."];
-    }
-
     /** What was deployed. @return array<string, mixed> */
     public function note(): array
     {
@@ -170,6 +221,11 @@ final class WordPressSite
             throw new \RuntimeException('Another deployment is running on this website.');
         }
         try {
+            // What was read before the lock may be from before another run.
+            wp_cache_delete('alloptions', 'options');
+            wp_cache_delete('notoptions', 'options');
+            wp_cache_delete(self::NOTE, 'options');
+
             return $work();
         } finally {
             $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $name));

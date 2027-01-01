@@ -39,7 +39,7 @@ test('a package names its files, its shell and its Studio exactly', () => {
 test('an order names one website, and a theme to replace only when connecting', () => {
   assert.ok(takes(WexDeploymentOrderSchema, order()));
   assert.ok(takes(WexDeploymentOrderSchema, { ...order(), replaces: null }));
-  for (const action of ['new', 'update', 'rollback']) {
+  for (const action of ['new', 'update', 'rollback', 'confirm', 'recover']) {
     assert.ok(!takes(WexDeploymentOrderSchema, { ...order(), action }), action);
     assert.ok(takes(WexDeploymentOrderSchema, { ...order(), action, replaces: null }), action);
   }

@@ -57,8 +57,9 @@ export const WexDeploymentSchema = z.object({
 /** Written by who may put WEX on that one website, and good for no other. `describe` on the website gives its `target`. */
 export const WexDeploymentOrderSchema = z.object({
   schema: z.literal(WEX_DEPLOYMENT_ORDER_SCHEMA),
-  /** `new`: an empty website. `connect`: one that exists. `update`: one that has WEX. `rollback`: back to what it had before the last of these. */
-  action: z.enum(['new', 'connect', 'update', 'rollback']),
+  /** `new`: an empty website. `connect`: one that exists. `update`: one that has WEX. `rollback`: back to what it had before the last of these.
+   * `confirm`: a person looked at one that could not be verified. `recover`: a theme that works, for a website that does not. */
+  action: z.enum(['new', 'connect', 'update', 'rollback', 'confirm', 'recover']),
   target: z.object({
     installation: z.string().regex(/^[0-9a-f]{32}$/),
     address: z.url({ protocol: /^https?$/ }),

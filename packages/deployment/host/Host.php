@@ -17,8 +17,14 @@ interface Host
     /** What it does already, such as `wex-shell@1`. Name one only once all of it works. @return string[] */
     public function contracts(): array;
 
-    /** Why this is not a new website, in words for a person: any record, published template or Studio is a reason. Null when there is nothing. */
-    public function whyNotNew(): ?string;
+    /**
+     * Why this is not a new website, in words for a person: any record, credential, connection, published template or Studio is a reason, and so is
+     * not being sure. Null only when there is nothing.
+     *
+     * `$afterFirstTry` is true when an earlier `new` did not finish. The first Foundation and settings that it stored are then no reason, as long as
+     * they are exactly as `storeFirst…` left them. Everything else still is.
+     */
+    public function whyNotNew(bool $afterFirstTry): ?string;
 
     /** The Studio release in use, or null. @return array{releaseId: string, manifestUrl: string, manifestDigest: string, contract: string}|null */
     public function studio(): ?array;

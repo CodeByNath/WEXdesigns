@@ -79,7 +79,7 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
     },
     shell: { contract: WEX_SHELL_CONTRACT, version: shellVersion, folder: `wex-shell-${shellVersion.replaceAll('.', '-')}` },
     starts: { foundation: { record: 'foundation/record.json', website: 'foundation/website.json' }, settings: WEX_NEW_WEBSITE_SETTINGS },
-    needs: { php: '8.0.0', wordpress: '6.1.0', contracts: [...WEX_DEPLOYMENT_HOST_CONTRACTS] },
+    needs: { php: '8.5.0', wordpress: '6.1.0', contracts: [...WEX_DEPLOYMENT_HOST_CONTRACTS] },
     files: Object.fromEntries(Object.keys(files).sort().map((path) => [path, sha384(files[path])])),
   });
   return { ...files, 'manifest.json': `${JSON.stringify(manifest, null, 2)}\n` };

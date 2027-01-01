@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
@@ -8,6 +9,9 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 const at = (name) => fileURLToPath(new URL(`reference-host/${name}`, import.meta.url));
+
+/** What is on the server, and not in the package. */
+const deploy = fileURLToPath(new URL('../server/wex-deploy.php', import.meta.url));
 
 const freePort = () => new Promise((resolve, reject) => {
   const server = createServer();
@@ -25,34 +29,46 @@ export async function openSite(t, { theme = 'twentytwentyfive', options = {} } =
 
   await mkdir(join(folder, 'themes', theme), { recursive: true });
   await writeFile(join(folder, 'themes', theme, 'style.css'), `/* Theme Name: ${theme} */`);
-  await writeFile(join(folder, 'themes', theme, 'index.php'), `<!DOCTYPE html><title>The ${theme} theme</title>`);
+  await writeFile(join(folder, 'themes', theme, 'index.php'), `<!DOCTYPE html><html><head><title>x</title></head><body>The ${theme} theme</body></html>`);
+  let target;
   const site = {
     folder, address,
     options: async () => JSON.parse(await readFile(join(folder, 'options.json'), 'utf8')),
     set: async (more) => writeFile(join(folder, 'options.json'), JSON.stringify({ ...await site.options(), ...more })),
     page: async () => { const answer = await fetch(address); return { status: answer.status, text: await answer.text() }; },
     /** What the installer of a package says. Rejects with its words. */
-    async ask(pack, words, more = {}) {
+    async ask(pack, [does, more = pack.digest], env2 = {}) {
       try {
-        const { stdout } = await run('php', [at('run.php'), join(pack.folder, 'host/deploy.php'), ...words], { env: { ...env, ...more } });
+        const { stdout } = await run('php', [at('run.php'), deploy, does, pack.folder, more], { env: { ...env, ...env2 } });
         return JSON.parse(stdout);
       } catch (error) {
+        // 2 is an answer: unverified.
+        if (error.code === 2) return JSON.parse(error.stdout);
         throw new Error(error.signal ?? error.stderr.trim(), { cause: error });
       }
     },
     async order(pack, action, change = {}) {
-      const { target } = await site.ask(pack, ['describe']);
+      // The same for every package, as it is the website's.
+      target ??= (await site.ask(pack, ['describe'])).target;
       return { schema: 'wex-deployment-order@1', action, target, package: pack.digest, replaces: null, ...change };
     },
-    async run(pack, action, { change, ...more } = {}) {
+    async run(pack, action, { change, ...env2 } = {}) {
       const file = join(folder, 'order.json');
       await writeFile(file, JSON.stringify(await site.order(pack, action, change)));
-      return site.ask(pack, ['run', file], more);
+      return site.ask(pack, ['run', file], env2);
     },
   };
   await writeFile(join(folder, 'options.json'), JSON.stringify({ stylesheet: theme, ...options }));
   for (let tries = 0; ; tries += 1) {
-    try { await fetch(address); break; } catch (error) { if (tries > 100) throw error; await new Promise((done) => { setTimeout(done, 50); }); }
+    try { await fetch(address, { redirect: 'manual' }); break; } catch (error) { if (tries > 100) throw error; await new Promise((done) => { setTimeout(done, 50); }); }
   }
   return site;
+}
+
+export const ofHost = ({ stylesheet, host_studio, host_foundation, host_settings }) => ({ stylesheet, host_studio, host_foundation, host_settings });
+/** It is refused in these words, and the website is as it was. */
+export async function refused(site, work, words) {
+  const was = ofHost(await site.options());
+  await assert.rejects(work, words);
+  assert.deepEqual(ofHost(await site.options()), was);
 }

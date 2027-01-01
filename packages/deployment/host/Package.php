@@ -6,50 +6,26 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/** Package — the folder this file came in, used only when every file in it is exactly what its manifest says. */
+/** Package — what `wex-deploy.php` checked against the approved digest, held in memory. Nothing of it is read from its folder again. */
 final class Package
 {
-    private const SCHEMA = 'wex-deployment@1';
-    private const FILE   = 'manifest.json';
-
-    public string $digest;
-    /** @var array<string, mixed> */
-    public array $manifest;
-    private string $folder;
-
-    public function __construct(string $folder)
+    /** @param array<string, mixed> $manifest @param array<string, string> $files contents by path, each one named in the manifest */
+    public function __construct(public readonly string $digest, public readonly array $manifest, private readonly array $files)
     {
-        $this->folder = rtrim($folder, '/');
-        $text         = self::read("{$this->folder}/" . self::FILE);
-        $manifest     = json_decode($text, true);
-        $this->digest = self::digest($text);
-        if (!is_array($manifest) || ($manifest['schema'] ?? null) !== self::SCHEMA || !is_array($manifest['files'] ?? null)) {
-            throw new \RuntimeException('This package is not one that this installer knows.');
-        }
-        $this->manifest = $manifest;
-        $there          = self::filesIn($this->folder);
-        unset($there[self::FILE]);
-        if (!self::isSame($there, $manifest['files'])) {
-            throw new \RuntimeException('The files of this package are not what its manifest says. Get it again.');
-        }
     }
 
     public function text(string $path): string
     {
-        if (!isset($this->manifest['files'][$path])) {
-            throw new \RuntimeException("This package has no {$path}.");
-        }
-
-        return self::read("{$this->folder}/{$path}");
+        return $this->files[$path] ?? throw new \RuntimeException("This package has no {$path}.");
     }
 
     /** The shell's files. @return array<string, string> contents by path */
     public function shell(): array
     {
         $files = [];
-        foreach (array_keys($this->manifest['files']) as $path) {
+        foreach ($this->files as $path => $contents) {
             if (str_starts_with($path, 'shell/')) {
-                $files[substr($path, 6)] = $this->text($path);
+                $files[substr($path, 6)] = $contents;
             }
         }
 
@@ -62,10 +38,11 @@ final class Package
         $files = [];
         $items = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($folder, \FilesystemIterator::SKIP_DOTS));
         foreach ($items as $item) {
-            if ($item->isLink()) {
-                throw new \RuntimeException("{$folder} has a link in it.");
+            $contents = $item->isLink() ? false : file_get_contents($item->getPathname());
+            if ($contents === false) {
+                throw new \RuntimeException("{$folder} has a link in it, or a file that could not be read.");
             }
-            $files[str_replace('\\', '/', substr($item->getPathname(), strlen($folder) + 1))] = self::digest(self::read($item->getPathname()));
+            $files[str_replace('\\', '/', substr($item->getPathname(), strlen($folder) + 1))] = self::digest($contents);
         }
 
         return $files;
@@ -83,12 +60,5 @@ final class Package
     public static function digest(string $contents): string
     {
         return 'sha384-' . base64_encode(hash('sha384', $contents, true));
-    }
-
-    private static function read(string $path): string
-    {
-        $contents = is_file($path) ? file_get_contents($path) : false;
-
-        return $contents === false ? throw new \RuntimeException("{$path} could not be read.") : $contents;
     }
 }

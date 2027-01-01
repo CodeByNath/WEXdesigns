@@ -6,6 +6,7 @@
 define('ABSPATH', getenv('WEX_TEST_SITE') . '/');
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'reference');
+define('ARRAY_A', 'ARRAY_A');
 
 final class WP_Error
 {
@@ -24,18 +25,32 @@ final class WP_Theme
     /** WordPress 7.2's own theme, which is not called Twenty something. */
     public static function get_core_default_theme(): self|false
     {
-        return wp_get_theme('ipsum')->exists() ? new self() : false;
+        foreach (['ipsum', 'twentytwentyfive'] as $name) {
+            if (wp_get_theme($name)->exists()) {
+                return new self($name);
+            }
+        }
+
+        return false;
+    }
+
+    public function __construct(private string $name)
+    {
     }
 
     public function get_stylesheet(): string
     {
-        return 'ipsum';
+        return $this->name;
     }
 }
 
 $wpdb = new class {
     public string $prefix = 'wp_';
     public string $posts = 'wp_posts';
+    public string $users = 'wp_users';
+    public string $comments = 'wp_comments';
+    public string $term_taxonomy = 'wp_term_taxonomy';
+    public string $last_error = '';
     /** @var resource|null */
     private $lock = null;
 
@@ -57,8 +72,29 @@ $wpdb = new class {
             return '1';
         }
 
-        return (string) get_option('test_posts', '0');
+        return (string) get_option('test_terms', 1);
     }
+
+    public function get_col(string $query): array
+    {
+        return match (true) {
+            str_contains($query, 'wp_users')    => get_option('test_users', ['2027-01-01 00:00:00']),
+            str_contains($query, 'wp_comments') => get_option('test_comments', ['2027-01-01 00:00:02']),
+            default                             => array_merge(['wp_posts', 'wp_users'], get_option('test_tables', [])),
+        };
+    }
+
+    /** As a new WordPress has them, and what a test adds. */
+    public function get_results(string $query, string $as): ?array
+    {
+        $row = static fn(array $post): array => $post + ['post_type' => 'page', 'post_name' => '', 'post_content' => '', 'post_date_gmt' => '2027-01-01 00:00:02', 'post_modified_gmt' => '2027-01-01 00:00:02'];
+        $own = [['post_type' => 'post', 'post_name' => 'hello-world'], ['post_name' => 'sample-page'], ['post_name' => 'privacy-policy']];
+
+        return array_map($row, array_merge(get_option('test_first_posts', $own), get_option('test_posts', [])));
+    }
+
+    public function esc_like(string $text): string { return $text; }
+    public function tables(string $which): array { return ['wp_posts', 'wp_users']; }
 };
 
 function test_options(?array $options = null): array
@@ -72,7 +108,7 @@ function test_options(?array $options = null): array
 }
 function get_option(string $name, mixed $without = false): mixed
 {
-    return test_options()[$name] ?? $without;
+    return test_options()[$name] ?? ['fresh_site' => '1', 'show_on_front' => 'posts'][$name] ?? $without;
 }
 function update_option(string $name, mixed $value, ?bool $autoload = null): bool
 {
@@ -80,6 +116,10 @@ function update_option(string $name, mixed $value, ?bool $autoload = null): bool
 
     return true;
 }
+
+function wp_cache_delete(string $name, string $group): bool { return true; }
+function get_theme_mods(): array { return get_option('test_mods', []); }
+function plugin_basename(string $file): string { return basename(dirname($file)) . '/' . basename($file); }
 
 $test_hooks = [];
 function add_filter(string $name, callable $does, int $priority = 10): bool
@@ -155,13 +195,27 @@ function wp_head(): void
 function is_wp_error(mixed $answer): bool { return $answer instanceof WP_Error; }
 function wp_remote_get(string $address, array $how): array|WP_Error
 {
-    $body = @file_get_contents($address, false, stream_context_create(['http' => ['ignore_errors' => true, 'timeout' => $how['timeout']]]));
+    if (getenv('WEX_TEST_OFFLINE')) {
+        return new WP_Error('no connection');
+    }
+    $body = @file_get_contents($address, false, stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0, 'timeout' => $how['timeout']]]));
     if ($body === false) {
         return new WP_Error('no answer');
     }
-    preg_match('/ (\d{3})/', http_get_last_response_headers()[0], $status);
+    $lines = http_get_last_response_headers();
+    preg_match('/ (\d{3})/', $lines[0], $status);
 
-    return ['status' => (int) $status[1], 'body' => $body];
+    return ['status' => (int) $status[1], 'body' => $body, 'lines' => $lines];
 }
 function wp_remote_retrieve_response_code(array $answer): int { return $answer['status']; }
 function wp_remote_retrieve_body(array $answer): string { return $answer['body']; }
+function wp_remote_retrieve_header(array $answer, string $name): string
+{
+    foreach ($answer['lines'] as $line) {
+        if (stripos($line, "{$name}:") === 0) {
+            return trim(substr($line, strlen($name) + 1));
+        }
+    }
+
+    return '';
+}
