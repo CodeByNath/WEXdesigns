@@ -1,7 +1,8 @@
 # Contract for QSD: website settings in the Studio
 
 Prepared 1 January 2027. Decision: [ADR 0065](../decisions/0065-website-settings.md). Records: `packages/schemas/src/settings/website-settings.schema.ts`.
-Written against QSD at `28e25aa`. **Do not start before a WEX release has this**; this file will then name it. It takes the place of any request to hide the bar or remove the
+Written against QSD at `28e25aa`. It is in `wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490`, published 1 January 2027. **On hold:** do not start without the Owner's word; the
+staging pointer does not select that release yet. It takes the place of any request to hide the bar or remove the
 title outright: both follow these settings.
 
 ## 1. The adapter

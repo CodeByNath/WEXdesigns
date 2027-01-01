@@ -1,7 +1,16 @@
 # Putting WEX on a website
 
 Prepared 1 January 2027. Decision: [ADR 0066](../decisions/0066-wex-shell-and-deployment.md). Source: `packages/deployment`. Records: `packages/schemas/src/deployment/deployment.schema.ts`.
-**Nothing here is released.** QSD's part, in section 6, is on hold until the Owner says otherwise.
+Accepted at `768af747`, 1 January 2027. QSD's part, in section 6, is **on hold: Owner approval required**.
+
+**Package 1.0.0**, made from `68e85499d30904f1149b3635b40700dde40e8db9`, is published nowhere: where packages are published is not decided, and no website has it. Anyone with the repository gets the same bytes from that commit:
+
+| | |
+| --- | --- |
+| Package digest | `sha384-Fy9/JGtb/fuitG9HSDn2W7KIvCmsrlrn+L+Y4dSwVCVTy1E6BzbmtR3M6P0DaYax` |
+| Studio release | `wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490` |
+| Its manifest | `sha384-4hCTcbh8fgdi+qVtQbyTBzXU1mc2f0RyPyZhfFuqmgh7L7V1eg/jz8rABwzap1Oq` |
+| Shell 1.0.0 | `sha384-cdmSzGeLWUAEbAD7REf4H+cV80qJmt4loSFmfUKE02hKjSFg1MdtTqJY0HYy0/K4` |
 
 ## 1. What a package holds
 
@@ -101,6 +110,9 @@ Live is every website that does not say `local`, `development` or `staging`. Wha
 ```json
 "window": { "supervisor": "Name of who watches", "until": "2027-02-01T10:30:00Z" }
 ```
+
+Required by the Owner for every live website, 1 January 2027: no unattended, unverified deployment; a theme in use is replaced only with the Owner's word for it; going back and `recover` are tested on the server; and the timer of
+step 3 is independently tested before the first live run. The installer does not check that the timer is there.
 
 1. The Owner allows the deployment and the window. `until` is in UTC, at most two hours after the order is run. Only `new`, `connect` and `update` take one.
 2. Have the orders `confirm`, `rollback` and `recover` ready, each with `"window": null`, and a second connection to the server.

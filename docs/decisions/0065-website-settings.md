@@ -2,8 +2,8 @@
 
 ## Status
 
-Accepted — Owner-approved, 1 January 2027 ("WEX Studio — Website Settings and Host Adapter Contract"). Built and tested with a stand-in host; not released, and no website
-uses it yet. Awaiting independent review. Contract for the host: [QSD website settings](../integration/qsd-website-settings.md).
+Accepted — Owner-approved, 1 January 2027 ("WEX Studio — Website Settings and Host Adapter Contract"). Built and tested with a stand-in host, and accepted after
+independent review. Published in `wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490`, which staging has not been given yet; no website uses it. Contract for the host: [QSD website settings](../integration/qsd-website-settings.md).
 
 ## Decision
 

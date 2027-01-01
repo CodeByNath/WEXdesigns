@@ -4,11 +4,12 @@
 
 - Last visited: 2027-01-01
 - Last updated: 2027-01-01
-- Verified against: `website-delivery`, on top of `6322b239`. Not released.
+- Verified against: `main` at `68e85499`. Accepted at `768af747`. Package 1.0.0 is made and checked, not published anywhere; no website has it.
 - Scope: the theme that draws a website made in WEX, and the package and installer that put WEX on a website.
 
 ### Recent work (newest first)
 
+- 2027-01-01: accepted, on `main`; package 1.0.0 made from `68e85499` with the Studio release of `768af747`, and the shell 1.0.0 recorded.
 - 2027-01-01: corrected after the second review: an error beside the theme, empty pages, how long one may stay unverified (`Window`), PHP 8.2.
 - 2027-01-01: corrected after review: the package is checked from outside it, each action is allowed by itself, three outcomes, `confirm` and `recover`.
 - 2027-01-01: first version (ADR 0066), with what a new website starts with (ADR 0065).
@@ -27,7 +28,7 @@
 | `packages/deployment/host/` | `Host` the interface, `Package` its checked files, `WordPressSite` theme, signs of use, note and lock, `HomePage` what a visitor gets, `Window` who watches a live one and until when, `Deployment` the steps |
 | `packages/deployment/server/wex-deploy.php` | The command. Checks a package before any of it runs; never in a package |
 | `packages/deployment/scripts/deployment-package.mjs` | Makes the package |
-| `packages/deployment/shell-versions.json` | Digest of each released shell. None yet; never shortened |
+| `packages/deployment/shell-versions.json` | Digest of each released shell: 1.0.0. Never shortened |
 | `packages/schemas/src/deployment/deployment.schema.ts` | Package and order, and `WEX_NEW_WEBSITE_SETTINGS` |
 | `packages/deployment/test/reference-host/` | A stand-in for WordPress and a host, for tests only |
 

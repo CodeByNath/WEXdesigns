@@ -2,8 +2,8 @@
 
 ## Status
 
-Accepted — Owner-approved, 1 January 2027 ("WEX — Reusable Website Shell and Deployment Foundation"). Built, and tested with a stand-in and on a throwaway WordPress 7.2; not
-released, and no website has it. Corrected twice on 1 January 2027, after the first and the second independent review. Awaiting review again. Contract and runbook: [putting WEX on a website](../integration/wex-deployment.md).
+Accepted — Owner-approved, 1 January 2027 ("WEX — Reusable Website Shell and Deployment Foundation"). Built, and tested with a stand-in and on throwaway WordPress 6.1
+and 7.2. Corrected twice after independent review, and accepted at `768af747` the same day. Package 1.0.0 is made, but published nowhere, and no website has it. Contract and runbook: [putting WEX on a website](../integration/wex-deployment.md).
 
 ## Context
 
