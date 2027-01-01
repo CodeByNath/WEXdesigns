@@ -1,11 +1,25 @@
 # Website construction
 
-Status: WAITING — the Owner's Footer design; pointer 539 released and live; its adoption in Scuba unverified; QSD's side of Connections not started
+Status: AWAITING REVIEWER REVIEW
+Candidate: `website-delivery` at `6322b239` — website settings (below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
 Phase: 2 — Footer, independent of QSD Header delivery
-Actor: BUILDER, once the Owner supplies/approves the next design; no new implementation now
+Actor: REVIEWER, for the candidate; then BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Candidate for review: website settings, 1 January 2027
+
+Owner-approved package "WEX Studio — Website Settings and Host Adapter Contract". Remote branch `website-delivery`, SHA `6322b23994e84925d1d83551657243d05169196b`, two commits on `main` `545e97c6`. **Not released, not on `main`; QSD not touched.**
+
+- `cbff48b2`: [ADR 0065](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0065-website-settings.md), the schema, and [the brief for QSD](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/qsd-website-settings.md): adapter, supported settings, ownership, defaults, refusals and test cases.
+- `6322b239`: Account, Settings, Website over the host's optional `websiteSettingsAdapter`. Connections (released in 539) now holds the host's answer through the same `admin-station-host-state.js`; its behaviour and tests are unchanged.
+- Evidence: 603 tests (490 runtime, 113 other packages) and type-check. Seen in Chromium with a stand-in host: all three switches, slow saving, refused, out of date and lost answers, settings not available, a non-administrator, no adapter, keyboard focus, light, dark, desktop and phone size.
+- To look at it: the Vite server, `studio-host/fixture.html?settings=ready` (also `reader`, `partly`, `changed`, `refuse`, `ignore`, `later`, `fail`, `off`).
+- Not run: a real host, Safari, Firefox, a real phone. `audit:foundation` fails with "Button radius token is missing", as on `main`.
+- To judge in particular: nothing stored answers what the website does today, so "Off" is the Owner's own choice in the Studio; each switch saves at once; "Exit to WordPress" and its `/wp-admin/` address were in `admin-station-profile.js` before and are still written there.
+- The merged remote branch `foundation-settings` (`7cad8bf4`, in `main`) was deleted on the Owner's word, for the limit of three remote branches.
+- The release, and QSD's work after it, need the Owner's word.
 
 ## Release 539, 1 January 2027
 
