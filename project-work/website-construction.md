@@ -1,12 +1,27 @@
 # Website construction
 
 Status: AWAITING REVIEWER REVIEW
-Candidates: `website-delivery` — website settings at `6322b239`, then the WEX Shell and deployment, corrected after review, at `661bfc13` (both below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
+Candidates: `website-delivery` — website settings at `6322b239`, then the WEX Shell and deployment, corrected after the second review, at `768af747` (both below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: REVIEWER, for the candidate; then BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Final corrections for review: the WEX Shell and deployment, 1 January 2027
+
+Owner-approved package "WEX — Final Deployment Foundation Corrections", on the Reviewer's remaining findings on `661bfc13`. `website-delivery`, SHA `768af7473d5c42bc0c5eaf82c39c0622afc1a490`, one commit. **Next: REVIEWER. Not released, not on `main`, pointer 539 unchanged, no package published; QSD not touched, on hold.** [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0066-wex-shell-and-deployment.md), [the runbook](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/wex-deployment.md) and the code map are changed with it. Where a section after this one differs, this one holds.
+
+1. **Validation.** An error is a failure also beside the theme, and also when it was there before. Beside the theme a page that cannot be seen is unverified now, not successful. An update to an empty page is successful only where the page was seen to be empty before; where it could not be seen it is unverified, and where it was broken it is taken back.
+2. **Unverified.** Stays in use only on `local`, `development` or `staging`, or on a live website with a `window` in the order (who watches, until when, two hours at most), and only where the website was not seen to be broken before. On a live website the command stays, and takes the deployment back when the time is over, when it is stopped or when its connection closes. Only `confirm` or `rollback` ends the wait, also when the page can be seen by then. `recover` is as it was.
+3. **PHP 8.2** is the earliest version, in the manifest, the shell's header, the checks and the documents. WordPress 6.1 as before.
+
+- **Tests:** 668 (490 runtime, 178 in other packages) and type-check, 24/24 tasks. The deployment suite, 61 tests, passes on PHP 8.2.0, 8.2.37 and 8.5.8; 21 are new, in `deployment-unverified.test.mjs`, by finding. `audit:foundation` still fails with "Button radius token is missing", as on `main`.
+- **Real WordPress:** 30 checks on each of 6.1 and 7.2 with each of those three PHP versions, 180 of 180 passed on the final code (WP-CLI 3.0.1, MariaDB 11.8.9; thrown away since). List: section 7 of the runbook.
+- **Found by it and corrected:** WordPress 6.1 puts hidden SVG filters on every page, so an empty page looked filled there; and where PHP prints its errors, a broken page answers 200.
+- **Limits:** PHP 8.3 and 8.4, WordPress between 6.1 and 7.2, a real host, a real cache in front, MySQL, Safari and Firefox were not run. A window needs PHP's `pcntl`; without it the window is refused before a change.
+- **To judge in particular:** if the server itself stops while a live deployment is unverified, the command cannot take it back. The next run after the time does; the runbook puts the same order on the server's own timer for that, and nothing enforces that step.
+- The order has one more key, `window`, null for all but those. No order or package of this format was ever released, so it is still `wex-deployment-order@1`.
 
 ## Corrections for review: the WEX Shell and deployment, 1 January 2027
 
