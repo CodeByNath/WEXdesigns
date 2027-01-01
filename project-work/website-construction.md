@@ -1,7 +1,7 @@
 # Website construction
 
 Status: AWAITING REVIEWER REVIEW
-Candidates: `website-delivery` — website settings at `6322b239`, then the WEX Shell and deployment at `1ceeed64` (both below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
+Candidates: `website-delivery` — website settings at `6322b239`, then the WEX Shell and deployment at `3c386699` (both below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: REVIEWER, for the candidate; then BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
@@ -10,14 +10,15 @@ Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://gi
 
 ## Candidate for review: the WEX Shell and deployment, 1 January 2027
 
-Owner-approved package "WEX — Reusable Website Shell and Deployment Foundation". `website-delivery`, SHA `1ceeed64581c61e5539f0a2605a83c9437ee878e`, three commits on the website settings candidate `6322b239`, which can be judged by itself. **Not released, not on `main`; QSD read only, nothing installed anywhere.**
+Owner-approved package "WEX — Reusable Website Shell and Deployment Foundation". `website-delivery`, SHA `3c386699e9e76babef1608f8d291aa5f9a550612`, four commits on the website settings candidate `6322b239`, which can be judged by itself. **Not released, not on `main`; QSD read only, nothing installed anywhere.**
 
 - `8e546e47`: [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0066-wex-shell-and-deployment.md), [the contract and runbook](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/wex-deployment.md) (new website, update, rollback, migration, what QSD will need), the schemas, and ADR 0065 reconciled: a new website starts with bar off, title off, exit link on; one that exists keeps what it has.
-- `aa40fa83`: `packages/deployment`: the theme, the package builder, the installer in PHP, and its tests. `1ceeed64`: the finding below.
-- Evidence: 621 tests (490 runtime, 131 in other packages, 15 of them new for deployment) and type-check, 24/24 tasks. The tests run the installer and serve the shell over HTTP with PHP 8.5 and **a stand-in for WordPress, not WordPress itself**. Seen in Chromium: the shell with scuba's published Header, 1280 and 375 wide.
-- Not run: a real WordPress, WP-CLI, MySQL's lock, PHP below 8.5, Safari, Firefox. What to see first there is in section 7 of the contract.
+- `aa40fa83`: `packages/deployment`: the theme, the package builder, the installer in PHP, and its tests. `1ceeed64`, `3c386699`: what was found afterwards.
+- Evidence: 622 tests (490 runtime, 132 in other packages, 16 of them new for deployment) and type-check, 24/24 tasks. The tests run the installer and serve the shell over HTTP with PHP 8.5 and a stand-in for WordPress.
+- **Tried on a throwaway WordPress 7.2** (WP-CLI 3.0.1, MariaDB 11.8), on the Owner's word: all four actions, two at once, a killed process, failures, a broken page, files that may not change, every kind of page signed in and out, Chromium at 1280, 768 and 375. It found that every new website was refused, as WordPress's own theme is now `ipsum`, and two messages with wrong advice: corrected. What was tried is section 7 of the contract.
+- Not run: a real host such as QSD, a server on the web with a cache, MySQL, earlier WordPress or PHP, Safari, Firefox.
 - The first real package needs a Studio release with the website settings; on 539 the builder refuses all but a trial.
-- **Open for the Owner:** browsers leave a white 8px edge around the page, as no WEX website CSS removes it. Not changed: it is a visual value.
+- The white 8px edge reported earlier is only in the stand-in: WordPress 7.2's own styles remove it. WEX's website CSS does not, noted in ADR 0066.
 - To judge in particular: refusals before any change; what is put back after a failure or a cut-off run; that `connect` and `update` write no Foundation or setting; that it stays within step 9 of ADR 0052 (no generic storage plugin).
 
 ## Candidate for review: website settings, 1 January 2027
