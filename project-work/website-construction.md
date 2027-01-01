@@ -1,12 +1,24 @@
 # Website construction
 
 Status: AWAITING REVIEWER REVIEW
-Candidate: `website-delivery` at `6322b239` — website settings (below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
+Candidates: `website-delivery` — website settings at `6322b239`, then the WEX Shell and deployment at `1ceeed64` (both below). Otherwise waiting for the Owner's Footer design; pointer 539 released and live
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: REVIEWER, for the candidate; then BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Candidate for review: the WEX Shell and deployment, 1 January 2027
+
+Owner-approved package "WEX — Reusable Website Shell and Deployment Foundation". `website-delivery`, SHA `1ceeed64581c61e5539f0a2605a83c9437ee878e`, three commits on the website settings candidate `6322b239`, which can be judged by itself. **Not released, not on `main`; QSD read only, nothing installed anywhere.**
+
+- `8e546e47`: [ADR 0066](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/decisions/0066-wex-shell-and-deployment.md), [the contract and runbook](https://github.com/CodeByNath/WEXdesigns/blob/website-delivery/docs/integration/wex-deployment.md) (new website, update, rollback, migration, what QSD will need), the schemas, and ADR 0065 reconciled: a new website starts with bar off, title off, exit link on; one that exists keeps what it has.
+- `aa40fa83`: `packages/deployment`: the theme, the package builder, the installer in PHP, and its tests. `1ceeed64`: the finding below.
+- Evidence: 621 tests (490 runtime, 131 in other packages, 15 of them new for deployment) and type-check, 24/24 tasks. The tests run the installer and serve the shell over HTTP with PHP 8.5 and **a stand-in for WordPress, not WordPress itself**. Seen in Chromium: the shell with scuba's published Header, 1280 and 375 wide.
+- Not run: a real WordPress, WP-CLI, MySQL's lock, PHP below 8.5, Safari, Firefox. What to see first there is in section 7 of the contract.
+- The first real package needs a Studio release with the website settings; on 539 the builder refuses all but a trial.
+- **Open for the Owner:** browsers leave a white 8px edge around the page, as no WEX website CSS removes it. Not changed: it is a visual value.
+- To judge in particular: refusals before any change; what is put back after a failure or a cut-off run; that `connect` and `update` write no Foundation or setting; that it stays within step 9 of ADR 0052 (no generic storage plugin).
 
 ## Candidate for review: website settings, 1 January 2027
 
