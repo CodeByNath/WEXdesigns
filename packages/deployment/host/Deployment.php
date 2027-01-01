@@ -129,7 +129,7 @@ final class Deployment
         $shows = $action === 'new' || ($action === 'update' && $done['shows']) || ($action === 'connect' && $order['replaces'] !== null);
         if ($isDone) {
             if ($done['shows'] && $theme !== $shell['folder']) {
-                throw new \RuntimeException("The theme was changed to {$theme} since. Nothing was changed: to have the shell again, connect it.");
+                throw new \RuntimeException("The theme was changed to {$theme} since. Nothing was changed: to have the shell again, choose its theme in WordPress.");
             }
             if ($done['shows'] || !$shows) {
                 return $this->report('nothing to do', $done, $done['shows']);
@@ -168,7 +168,7 @@ final class Deployment
         $done = $note['done'] ?? null;
         $why  = null;
         if ($action === 'new' && ($reason = $this->whyNotNew($note)) !== null) {
-            $why = "This is not a new website: {$reason}. Connect it instead; that keeps what it has.";
+            $why = "This is not a new website: {$reason}. " . ($done === null ? 'Connect' : 'Update') . ' it instead; that keeps what it has.';
         } elseif ($action === 'connect' && $done !== null) {
             $why = 'WEX is on this website. Update it instead.';
         } elseif ($action === 'connect' && $replaces !== null && $replaces !== $theme) {

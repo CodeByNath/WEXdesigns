@@ -12,7 +12,7 @@ Prepared 1 January 2027. Decision: [ADR 0066](../decisions/0066-wex-shell-and-de
 | `foundation/` | The first Foundation, which changes nothing of the WEX values, and its website version |
 | `host/` | The installer and the interface the host answers |
 
-Needs PHP 8.0 and WordPress 6.1 or later (run so far on PHP 8.5 only), MySQL or MariaDB, WP-CLI, and one website per WordPress. The Studio's own files are fetched and checked by the host, as now.
+Needs PHP 8.0 and WordPress 6.1 or later (run so far on PHP 8.5 and WordPress 7.2 only), MySQL or MariaDB, WP-CLI, and one website per WordPress. The Studio's own files are fetched and checked by the host, as now.
 
 ```bash
 pnpm --filter @weerax/deployment package --release wex-studio-v1-<sha>
@@ -45,7 +45,8 @@ It answers the filter `wex_deployment_host` with an object of `WEX\Deployment\Ho
 
 ## 3. A new website
 
-1. Install WordPress and the host on it. Keep one of WordPress's own themes there: WordPress falls back to it if the shell is ever missing.
+1. Install WordPress and the host on it. Keep one of WordPress's own themes there. If the shell's folder is ever lost, visitors get an empty page until
+   an administrator opens Appearance, Themes: WordPress then changes to its own theme by itself.
 2. Set `WP_ENVIRONMENT_TYPE`; WordPress says `production` without it.
 3. Copy the package to a folder that the web cannot reach, and look:
 
@@ -105,12 +106,15 @@ After a rollback of `new` the first Foundation and settings stay, so the website
 - Its deploy writes only to the folders `qsd-platform` and `qsd-shell`. Bringing the package and its shell folder to the server needs the Owner's approval for that one more place.
 - `/studio/`, `/station/`, `/website-test/`, services and the `qsd/v1` API do not use the theme and stay as they are.
 
-## 7. To check on a real WordPress
+## 7. What was tried
 
-The tests run the installer and the shell against a stand-in, `packages/deployment/test/reference-host`. Not shown by that, and to be seen first on a throwaway WordPress:
+**Automatic:** the installer and the shell against a stand-in, `packages/deployment/test/reference-host`.
 
-1. `describe` and `run` under WP-CLI; the theme listed without an error in WordPress.
-2. `new`, the same order again, `update`, `rollback`; two runs at the same moment: one is refused.
-3. A stopped process between two steps, and the next run.
-4. The published Header in its place at three sizes; home, page, post, search and a wrong address with its 404; `noindex` on each; the bar off for an administrator; `/wp-admin/` open.
-5. A website whose files cannot be changed by WordPress, with the shell folder put there first.
+**By hand, 1 January 2027,** on a throwaway WordPress 7.2 with WP-CLI 3.0.1, PHP 8.5 and MariaDB 11.8, and a small host made for it:
+
+1. `describe`; `new`, and again; `connect` beside and in place of a theme; `update`; `rollback`. Two at the same moment: one is refused.
+2. The process killed, and a failure, at each of the host's three steps; the next run put it right. A shell page with a PHP error: the earlier theme came back.
+3. Files that WordPress may not change: refused, and done once the shell's folder was put there.
+4. Scuba's published Header on the home page, a page, a post, search, a category and a wrong address (404), signed in and out: `noindex` on each, no title, no bar, `/wp-admin/` open, no PHP notice. Chromium at 1280, 768 and 375.
+
+**Not tried:** a real host such as QSD with its own checks and Connections, a server on the web with a cache, MySQL, earlier WordPress or PHP, Safari, Firefox.

@@ -19,6 +19,20 @@ final class WP_Error
     }
 }
 
+final class WP_Theme
+{
+    /** WordPress 7.2's own theme, which is not called Twenty something. */
+    public static function get_core_default_theme(): self|false
+    {
+        return wp_get_theme('ipsum')->exists() ? new self() : false;
+    }
+
+    public function get_stylesheet(): string
+    {
+        return 'ipsum';
+    }
+}
+
 $wpdb = new class {
     public string $prefix = 'wp_';
     public string $posts = 'wp_posts';

@@ -46,13 +46,15 @@ final class WordPressSite
     {
         global $wpdb;
         $theme = $this->theme();
-        if (preg_match('/^twenty[a-z]+\z/', $theme) !== 1) {
+        // WordPress knows its own by name, the latest of them best: that one need not be called Twenty something.
+        $own = \WP_Theme::get_core_default_theme();
+        if (preg_match('/^twenty[a-z]+\z/', $theme) !== 1 && ($own === false || $own->get_stylesheet() !== $theme)) {
             return "its theme is {$theme}";
         }
-        // WordPress itself makes the first three: a post, a page and a privacy page.
-        $made = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE ID > 3 AND post_type IN ('post', 'page') AND post_status <> 'auto-draft'");
+        // WordPress itself makes the first three: a post, a page and a privacy page. Changed templates are kept in the same table.
+        $made = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE ID > 3 AND post_type IN ('post', 'page', 'wp_template', 'wp_template_part') AND post_status <> 'auto-draft'");
 
-        return (string) $made === '0' ? null : 'it has posts or pages';
+        return (string) $made === '0' ? null : 'it has posts, pages or changed templates';
     }
 
     /** The folder of the theme in use. */

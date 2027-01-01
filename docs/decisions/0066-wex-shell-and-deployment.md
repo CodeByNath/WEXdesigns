@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — Owner-approved, 1 January 2027 ("WEX — Reusable Website Shell and Deployment Foundation"). Built and tested with a stand-in for WordPress; not run on a real WordPress, not
+Accepted — Owner-approved, 1 January 2027 ("WEX — Reusable Website Shell and Deployment Foundation"). Built, and tested with a stand-in and on a throwaway WordPress 7.2; not
 released, and no website has it. Awaiting independent review. Contract and runbook: [putting WEX on a website](../integration/wex-deployment.md).
 
 ## Context
@@ -28,7 +28,7 @@ the contracts the host must do already. Each file has its digest in the manifest
 
 | Action | For | The shell | Foundation and settings | Theme in use |
 | --- | --- | --- | --- | --- |
-| `new` | An empty website with WordPress's own theme | Put there | Stored, where there are none | The shell |
+| `new` | An empty website with a theme of WordPress's own | Put there | Stored, where there are none | The shell |
 | `connect` | One that exists | Put there | Not touched | Kept, or replaced if the order names it |
 | `update` | One that has WEX | The new version beside the old | Not touched | The new shell, if the shell was in use |
 | `rollback` | Back by one | Both stay there | Not touched | The one from before |
@@ -62,7 +62,8 @@ WEX brings no generic storage plugin with this. A new business therefore still n
 - **The first real package needs a Studio release with the website settings (ADR 0065).** Until then only one marked as a trial can be made, and it is refused on staging and production.
 - Where packages are published is not decided. They are small; the Studio releases already take most of the room on GitHub Pages.
 
-## Open, for the Owner
+## Seen on WordPress 7.2
 
-- **The white edge around the page.** Browsers put 8px around a page, and no WEX website CSS takes it away, so a Header that should reach the edges stops 8px short on every side (seen in Chromium with the shell
-  and scuba's published Header). WEX's own comparison page sets it to none. The rule belongs in the website CSS of a release, where every website gets it, not in the shell.
+- WordPress prints styles of its own on every page. They take the browser's 8px edge away from around the page, so the Header reaches the sides; WEX's own website CSS does not do that. An earlier
+  WordPress or another platform may show a white edge. If that matters, the rule belongs in the website CSS of a release, on the Owner's word, and not in the shell.
+- The shell keeps pages out of search engines. WordPress's feed, its `wp-json` addresses and its sitemap still answer with what is published in WordPress; whether they may is the host's, as for every page.

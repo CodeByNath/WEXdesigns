@@ -120,9 +120,14 @@ test('a website that exists keeps its theme, settings and Foundation when it is 
   assert.match((await site.page()).text, /The diving theme/);
 });
 
+test('a WordPress with the theme it comes with is a new one, whatever that is called', async (t) => {
+  const site = await openSite(t, { theme: 'ipsum' });
+  assert.equal((await site.run(one, 'new')).theme, 'wex-shell-1-0-0');
+});
+
 test('posts, or anything the host has, make a website not a new one', async (t) => {
   const site = await openSite(t, { options: { test_posts: '4' } });
-  await refused(site, site.run(one, 'new'), /it has posts or pages/);
+  await refused(site, site.run(one, 'new'), /it has posts, pages or changed templates/);
   await site.set({ test_posts: '0', host_header: { html: '', css: '' } });
   await refused(site, site.run(one, 'new'), /it has a header/);
 });
@@ -226,6 +231,7 @@ test('a theme that someone chose since is never changed', async (t) => {
   const site = await openSite(t);
   await site.run(one, 'new');
   await site.set({ stylesheet: 'twentytwentyfive' });
+  await refused(site, site.run(two, 'new'), /WEX is on it\. Update it instead/);
   await refused(site, site.run(two, 'update'), /changed to twentytwentyfive since/);
   await refused(site, site.run(one, 'new'), /changed to twentytwentyfive since/);
   await refused(site, site.run(one, 'rollback'), /changed to twentytwentyfive since/);
