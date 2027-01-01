@@ -2,12 +2,21 @@
 
 Status: ACCEPTED (website settings, WEX Shell, deployment foundation). Closed out on 1 January 2027; no package is open
 QSD integration: ON HOLD — OWNER APPROVAL REQUIRED
-Candidates: none. Pointer 539 is still the one staging follows; the next Studio release is published but not chosen. Otherwise waiting for the Owner's Footer design
+Candidates: none. Studio 540 is released and live. Otherwise waiting for the Owner's Footer design
 Phase: 2 — Footer, independent of QSD Header delivery
 Actor: OWNER, for the decisions under "Accepted and released"; then BUILDER, once the Owner supplies/approves the Footer design
 Builder: Owner-directed WEX Builder (composition/design only as approved; coder for assigned contract/release tasks)
 
 Owner-approved direction and safeguards, 28 December 2026: [ADR 0052](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/decisions/0052-wex-template-kits.md) and [Studio operating model](https://github.com/CodeByNath/WEXdesigns/blob/main/docs/foundation/studio-operating-model.md). Order is locked: Header, Footer, Sections, 404, Search/Archives, Single, managed Pages, scuba kit, second business/library. Individual templates before full kit. No QSD dependency or Service changes.
+
+## Release 540, 1 January 2027
+
+The Owner's word: "Move the pointer". `main` `6d26bb17` to `3776956f3e71529c39ceae6298404b0b4eb83bdd`, the pointer only; then `fa87d3b40834c74d42bd99a1fd9d421c3a332856`, documents only. Release `wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490`, pointer 540 (previous 539, the fallback). [Deploy run 792](https://github.com/CodeByNath/WEXdesigns/actions/runs/53129509010); verify-live confirmed the live pointer and manifest.
+
+- Checks: 668 tests and type-check, retention, pointer, Pages build.
+- Scuba staging took it by itself: its signed-in Studio loaded this release, with no console error. Only looked at, on the first page; nothing saved. It gives no adapter for Connections or website settings yet, so neither works there.
+- QSD's code, theme and settings are unchanged. **QSD integration stays ON HOLD — OWNER APPROVAL REQUIRED.** Where deployment packages are published is still open.
+- This section holds where the next one says 539, or names the pointer as a decision to make.
 
 ## Accepted and released: website settings, the WEX Shell and deployment, 1 January 2027
 
