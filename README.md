@@ -34,6 +34,7 @@ DESIGN MASTER COMPOSES; IT DOES NOT INVENT VISUAL VALUES.
 | `packages/catalogue` | File-backed Elements, Guidelines, and Components structure |
 | `packages/schemas` | Framework-neutral Zod and TypeScript contracts |
 | `packages/adapters` | Reserved framework-neutral domain adapter boundary |
+| `packages/deployment` | The WEX Shell theme, and the package and installer that put WEX on a website |
 | `packages/ui` | Reserved shared UI boundary; intentionally contains no components |
 | `apps/identity-station` | WEX UI Identity Authority / Station runtime and durable allocation ledger |
 | `apps/studio-agent-runner` | Node contract-validation shell |

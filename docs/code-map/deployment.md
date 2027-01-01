@@ -1,0 +1,41 @@
+# Deployment
+
+## Current operating status
+
+- Last visited: 2027-01-01
+- Last updated: 2027-01-01
+- Verified against: `website-delivery`, on top of `6322b239`. Not released.
+- Scope: the theme that draws a website made in WEX, and the package and installer that put WEX on a website.
+
+### Recent work (newest first)
+
+- 2027-01-01: first version (ADR 0066), with what a new website starts with (ADR 0065).
+
+## Authority
+
+- [ADR 0066](../decisions/0066-wex-shell-and-deployment.md), [0065](../decisions/0065-website-settings.md), [0051](../decisions/0051-wex-website-delivery.md),
+  [0024](../decisions/0024-versioned-studio-release-delivery.md); order of work: [0052](../decisions/0052-wex-template-kits.md)
+- [Contract and runbook](../integration/wex-deployment.md)
+
+## Source
+
+| Path | Has |
+| --- | --- |
+| `packages/deployment/shell/` | The theme. No look, business or setting of its own |
+| `packages/deployment/host/` | `Host` the interface, `Package` digests, `WordPressSite` theme, note and lock, `Deployment` the steps, `deploy.php` the command |
+| `packages/deployment/scripts/deployment-package.mjs` | Makes the package |
+| `packages/deployment/shell-versions.json` | Digest of each released shell. None yet; never shortened |
+| `packages/schemas/src/deployment/deployment.schema.ts` | Package and order, and `WEX_NEW_WEBSITE_SETTINGS` |
+| `packages/deployment/test/reference-host/` | A stand-in for WordPress and a host, for tests only |
+
+## Checks
+
+`pnpm --filter @weerax/deployment type-check` and `test` (needs `php`), and `@weerax/schemas` `test`.
+
+## Safe changes
+
+- A changed shell file gets a new version: in `style.css`, and in the mark in `index.php`. A test compares them.
+- The order and the package are checked twice: in the schema, and in PHP on the website. Change both.
+- A new place needs a later `wex-shell` contract, as hosts read `places`.
+- Nothing here may name a business; a test looks for it.
+- The installer writes only the theme folder, the theme in use and its own note. Everything else is asked of `Host`.

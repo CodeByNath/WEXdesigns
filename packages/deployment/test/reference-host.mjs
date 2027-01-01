@@ -1,0 +1,58 @@
+import { execFile, spawn } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+const at = (name) => fileURLToPath(new URL(`reference-host/${name}`, import.meta.url));
+
+const freePort = () => new Promise((resolve, reject) => {
+  const server = createServer();
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); });
+});
+
+/** A new website in a folder of its own, with a server of its own, both gone after the test. */
+export async function openSite(t, { theme = 'twentytwentyfive', options = {} } = {}) {
+  const folder = await mkdtemp(join(tmpdir(), 'wex-site-'));
+  const address = `http://127.0.0.1:${await freePort()}`;
+  const env = { ...process.env, WEX_TEST_SITE: folder, WEX_TEST_ADDRESS: address, WEX_TEST_ENVIRONMENT: 'local' };
+  const server = spawn('php', ['-S', address.slice(7), at('site.php')], { env, stdio: 'ignore' });
+  t.after(async () => { server.kill(); await rm(folder, { recursive: true, force: true }); });
+
+  await mkdir(join(folder, 'themes', theme), { recursive: true });
+  await writeFile(join(folder, 'themes', theme, 'style.css'), `/* Theme Name: ${theme} */`);
+  await writeFile(join(folder, 'themes', theme, 'index.php'), `<!DOCTYPE html><title>The ${theme} theme</title>`);
+  const site = {
+    folder, address,
+    options: async () => JSON.parse(await readFile(join(folder, 'options.json'), 'utf8')),
+    set: async (more) => writeFile(join(folder, 'options.json'), JSON.stringify({ ...await site.options(), ...more })),
+    page: async () => { const answer = await fetch(address); return { status: answer.status, text: await answer.text() }; },
+    /** What the installer of a package says. Rejects with its words. */
+    async ask(pack, words, more = {}) {
+      try {
+        const { stdout } = await run('php', [at('run.php'), join(pack.folder, 'host/deploy.php'), ...words], { env: { ...env, ...more } });
+        return JSON.parse(stdout);
+      } catch (error) {
+        throw new Error(error.signal ?? error.stderr.trim(), { cause: error });
+      }
+    },
+    async order(pack, action, change = {}) {
+      const { target } = await site.ask(pack, ['describe']);
+      return { schema: 'wex-deployment-order@1', action, target, package: pack.digest, replaces: null, ...change };
+    },
+    async run(pack, action, { change, ...more } = {}) {
+      const file = join(folder, 'order.json');
+      await writeFile(file, JSON.stringify(await site.order(pack, action, change)));
+      return site.ask(pack, ['run', file], more);
+    },
+  };
+  await writeFile(join(folder, 'options.json'), JSON.stringify({ stylesheet: theme, ...options }));
+  for (let tries = 0; ; tries += 1) {
+    try { await fetch(address); break; } catch (error) { if (tries > 100) throw error; await new Promise((done) => { setTimeout(done, 50); }); }
+  }
+  return site;
+}

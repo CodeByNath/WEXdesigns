@@ -1,0 +1,17 @@
+{
+  "name": "@weerax/deployment",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "type-check": "pnpm --filter @weerax/schemas build && tsc -p tsconfig.json",
+    "package": "pnpm --filter @weerax/schemas build && node scripts/deployment-package.mjs",
+    "test": "pnpm --filter @weerax/schemas build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@weerax/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.1"
+  }
+}

@@ -53,6 +53,8 @@ If source moves or a map becomes stale, source and governing authority win. Corr
   configuration schema and host storage adapter contract.
 - [Drawer product preview](admin-drawer-product-preview.md) — current combo and
   Single sections, content provenance, styling audit and released preview evidence.
+- [Deployment](deployment.md) — the WEX Shell, the package that puts WEX on a
+  website, its installer and the reference host.
 - [Identity Station](identity-station.md) — navigation to the WEX UI
   allocation Authority runtime and durable ledger boundary.
 - [Actions and interaction](interaction-focus.md)
