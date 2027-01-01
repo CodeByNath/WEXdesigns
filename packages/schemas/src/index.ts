@@ -214,3 +214,12 @@ export {
   type WexConnections,
   type WexConnectionStatus,
 } from './connections/studio-connections.schema.js';
+export {
+  WEX_WEBSITE_SETTINGS,
+  WexWebsiteSettingSchema,
+  WexWebsiteSettingsSchema,
+  type WexWebsiteSetting,
+  type WexWebsiteSettingId,
+  type WexWebsiteSettings,
+  type WexWebsiteSettingsAdapter,
+} from './settings/website-settings.schema.js';

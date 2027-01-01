@@ -59,6 +59,7 @@ presentation authority and explicit domain ownership.
 - [0062: Pages With Pictures in the Full Screen Menu](0062-pages-with-pictures.md)
 - [0063: Pages in Cards Right Below the Header](0063-pages-below-the-header.md)
 - [0064: Connections, and approving them in the Studio](0064-studio-connections.md)
+- [0065: Website settings in the Studio](0065-website-settings.md)
 
 ## Superseded
 

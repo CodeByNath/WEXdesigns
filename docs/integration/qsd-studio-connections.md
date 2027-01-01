@@ -1,7 +1,7 @@
 # Contract for QSD: Connections in the Studio
 
 Prepared 1 January 2027. Decision: [ADR 0064](../decisions/0064-studio-connections.md). Records: `packages/schemas/src/connections/studio-connections.schema.ts`.
-Written against QSD's `docs/code-map/studio-connections.md` at `28e25aa`. **Do not start before a WEX release has this**; this file will then name it.
+Written against QSD's `docs/code-map/studio-connections.md` at `28e25aa`. It is in Studio 539, `wex-studio-v1-9da9e8bda716ec235f7903d3ddb34fc219dbca8c`, released 1 January 2027, and in every later one.
 
 The Studio gets its own screen for approvals, in place of QSD's plain dialog. QSD keeps its rules, routes, storage, permission check and wording.
 
