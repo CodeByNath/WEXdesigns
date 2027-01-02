@@ -2,13 +2,14 @@
 
 ## Current operating status
 
-- Last visited: 2027-01-01
-- Last updated: 2027-01-01
+- Last visited: 2027-01-02
+- Last updated: 2027-01-02
 - Verified against: `main` at `68e85499`. Accepted at `768af747`. Package 1.0.0 is made and checked, not published anywhere; no website has it.
 - Scope: the theme that draws a website made in WEX, and the package and installer that put WEX on a website.
 
 ### Recent work (newest first)
 
+- 2027-01-02: the kit is chosen for each package and never taken over from its Studio release; the tests have releases of their own. Awaiting review.
 - 2027-01-02: the media library in the package, accepted at `9e439a43` ([map](media-library.md)). `MediaPlace` puts it there and back, and the files of a kit into it; `wex-deploy.php` gives it to the installer.
 
 - 2027-01-01: accepted, on `main`; package 1.0.0 made from `68e85499` with the Studio release of `768af747`, and the shell 1.0.0 recorded.
@@ -33,6 +34,8 @@
 | `apps/web-runtime/studio-workspace/kit-release.mjs` | `kit.json` of a Studio release: made, and read back with every digest checked. Records: `packages/schemas/src/deployment/kit.schema.ts` |
 | `packages/deployment/server/wex-deploy.php` | The command. Checks a package before any of it runs; never in a package |
 | `packages/deployment/scripts/deployment-package.mjs` | Makes the package |
+| `packages/deployment/scripts/kit-selection.mjs`, `kit-approvals.json` | Which kit, or none: what was said, what the Studio release really offers, and a person's word for it. `host/KitChoice.php` asks again on the website |
+| `packages/deployment/test/releases.mjs` | Studio releases for the tests, always the same. No test reads the staging pointer |
 | `packages/deployment/shell-versions.json` | Digest of each released shell: 1.0.0. Never shortened |
 | `packages/schemas/src/deployment/deployment.schema.ts` | Package and order, and `WEX_NEW_WEBSITE_SETTINGS` |
 | `packages/deployment/test/reference-host/` | A stand-in for WordPress and a host, for tests only |
@@ -51,4 +54,5 @@
 - Only `whyNotWait()` lets one stay unverified, and only `settle()` with `confirm` ends that as done. A new kind of `unseen` goes through both.
 - PHP 8.2 is the earliest: run the tests with it as well as with a current one.
 - Nothing here may name a business; a test looks for it.
+- A kit comes only from `chosenKit()`. What cannot be established there is refused, never guessed.
 - The installer writes only the theme folder, the theme in use, its own note, the kit that came, and the media library's code, empty storage and options. Everything else is asked of `Host`.

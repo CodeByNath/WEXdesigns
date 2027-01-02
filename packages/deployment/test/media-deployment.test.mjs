@@ -6,6 +6,7 @@ import { after, before, describe, test } from 'node:test';
 import { WexDeploymentSchema } from '@weerax/schemas';
 import { mediaOf, png } from './media-client.mjs';
 import { openPackages } from './packages.mjs';
+import { EARLIER } from './releases.mjs';
 import { ofHost, openSite, refused } from './reference-host.mjs';
 
 let one; let later; let make; let done;
@@ -92,7 +93,7 @@ test('taken back after a failure at any step, and cut off at any, with every fil
     assert.equal((await site.run(one, 'new')).result, 'done', step);
     await withOne(site);
     const held = await kept(site);
-    const two = await make(`two-${step.length}`, { version: '1.4.0', media: '1.1.0', releaseId: JSON.parse(await readFile(new URL('../../../apps/web-runtime/public/studio-releases/staging-pointer.json', import.meta.url), 'utf8')).previous.releaseId });
+    const two = await make(`two-${step.length}`, { version: '1.4.0', media: '1.1.0', releaseId: EARLIER });
     await assert.rejects(site.run(two, 'update', { WEX_TEST_FAILS: step }), words);
     if (step === 'studio!') await site.run(one, 'recover');
     assert.equal(await inUse(site), 'wex-media-1-0-0', step);

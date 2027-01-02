@@ -76,8 +76,19 @@ in `kits/scuba` inside the Studio itself, so it has the release's digest and nee
 template is not valid, not registered, or uses an added colour that is not published. The Foundation is sent too ([ADR 0054](0054-kit-colours.md)). A picture
 has to be a placeholder: WEX stores no files, but for drawings of its own in a kit ([ADR 0059](0059-picture-menu.md)). A business's files are in its own [media library](0067-media-library.md), and the files that a kit's templates show go to it in its private deployment package, never in a release.
 
-Every business on the Studio's release would be sent this one kit. That is right while there is one business; the library and the default kit (rules
-11 and 12) come before the second.
+Every business on the Studio's release is sent this one kit. That is right for staging, which is one business. What any other website gets is chosen for it:
+
+### Chosen for each business (correction approved by the Owner, 2 January 2027; awaiting review)
+
+A Studio has its kit built in and offers it to whoever opens it. Until this correction a deployment package took over whatever kit its Studio release had, so a second business would have been given QSDC's name and Header.
+
+- **A package is made with a kit that was named, or with the words that there is none.** Nothing is taken over, and there is no default. The kit is named by its id and version, as `kit.json` has it.
+- **The Studio release has to offer exactly that.** To leave a kit out of the package does not take it out of the Studio, so without a kit only a release without one will do. What a release offers is read from its `kit.json` and compared with its script; one that lists nothing (every release before 2 January 2027) is refused, as its Studio has a kit all the same.
+- **A kit needs a person's word,** in `packages/deployment/kit-approvals.json`, for that version and either for one website or for every business. The second says that the kit has nothing of a single business in it. A new version needs a new word. The list is empty: **no kit may go to any business yet.**
+- **The package says what was chosen** (`selection`), and the installer compares it before anything is changed: nothing said, another kit, files that nobody named, or a kit that is for another website. Going back is never refused for it.
+- A Studio without a kit is built with `WEX_STUDIO_KIT=none`, and released with `--kit none`, from a commit of its own, as a release is named by its commit. None is released yet. Without that the scuba kit is built in, as before.
+
+The scuba kit is not changed: its Header has QSDC's own name, and that is the Owner's design. For another dive business it needs a version with placeholders, which is the Owner's to decide. The library and the default kit (rules 11 and 12) are still to come.
 
 To tell an untouched copy from a changed one, `kits/scuba/versions` keeps the digest of every version ever published in the WEX Studio, and the
 Studio is built with them. A published template that is not in its list stops the build. The lists are never shortened.
@@ -96,7 +107,7 @@ WEX has the masters and their versions. A business gets its own copy of the kit 
 | A version of a part, the Foundation or the kit | The digest of its contents, as in `kits/scuba/versions`. There is no second count |
 
 - A Studio release lists its kit in `kit.json` (`wex-kit@1`): each part whole, with its digest and the files it needs, and the Foundation. It is made from what the Studio shows, and is no more public than that.
-- The deployment package takes it over, and the installer keeps it in the website's option `wex_kits` (`wex-kits-installed@1`): every version of each part that ever came, as it was. Nothing in it is changed or removed, by an update or a rollback. The first of a part is the first that came, which does not show that the business used it.
+- The deployment package takes over the one that was chosen, and the installer keeps it in the website's option `wex_kits` (`wex-kits-installed@1`): every version of each part that ever came, as it was. Nothing in it is changed or removed, by an update or a rollback. The first of a part is the first that came, which does not show that the business used it.
 - The business's library says which of its files is which of WEX's ([ADR 0067](0067-media-library.md)). So its copy can be read with WEX's addresses again, and compared.
 - **How to compare:** a copy that is the same as one of the kept versions, with WEX's addresses, began with that one and is unchanged. One that is not has changes of the business, and **which version it began with is not known**: that a version came does not show that it was used. No version may be taken for its base, not the first and not the newest. With a wrong base a later update can mistake the business's work for WEX's, or the other way round. Unknown stays unknown: such a part is not compared three ways, no conflict in it is settled by itself, and it is left as it is.
 

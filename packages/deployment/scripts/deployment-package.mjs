@@ -2,7 +2,7 @@
 /**
  * Makes the package that puts WEX on a website (ADR 0066), as a folder that is the same byte for byte from the same commit and Studio release.
  *
- *   pnpm --filter @weerax/deployment package --release wex-studio-v1-<sha> [--trial]
+ *   pnpm --filter @weerax/deployment package --release wex-studio-v1-<sha> (--no-kit | --kit <id>@<version> [--for <installation>]) [--trial]
  *
  * It is written to `dist/`, which is not in git. Making one releases nothing. With the files of a kit in it (`kit-media.mjs`) it is for the business alone: it
  * is never put where others can get it.
@@ -18,7 +18,8 @@ import {
   WexDeploymentSchema, WexFoundationProfileSchema,
 } from '@weerax/schemas';
 import { foundationForWebsite } from '../../../apps/web-runtime/src/website/website-version.js';
-import { kitIn, kitMedia } from './kit-media.mjs';
+import { kitMedia } from './kit-media.mjs';
+import { choiceFrom, chosenKit, kitApprovals } from './kit-selection.mjs';
 import { sha384, verifyReleaseDirectory } from '../../../tooling/scripts/studio-release.mjs';
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,10 +51,11 @@ async function textsIn(folder) {
 }
 
 /**
- * @param {{ releaseId: string, sourceSha: string, trial: boolean, releaseRoot?: string, version?: string, shell?: Record<string, string>, media?: string, kitFolder?: string }} from
+ * @param {{ releaseId: string, sourceSha: string, trial: boolean, releaseRoot?: string, version?: string, shell?: Record<string, string>, media?: string, kitFolder?: string,
+ *   choice: import('./kit-selection.mjs').Choice | null, approvals?: readonly import('./kit-selection.mjs').Approval[] }} from `choice`: the kit for this business, or null for none
  * @returns {Promise<Record<string, string | Uint8Array>>} every file of the package, by path
  */
-export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = releases, version, shell, media, kitFolder }) {
+export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = releases, version, shell, media, kitFolder, choice, approvals }) {
   const release = await verifyReleaseDirectory(join(releaseRoot, releaseId), { releaseId });
   assert.ok(Object.hasOwn(release.files, 'website.json'), 'that Studio release has nothing for websites');
 
@@ -66,8 +68,9 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
   const profile = WexFoundationProfileSchema.parse({ schema: WEX_FOUNDATION_PROFILE_SCHEMA, colours: {} });
   const { record, foundation } = await foundationForWebsite(profile);
 
-  const kit = await kitIn(join(releaseRoot, releaseId));
-  const taken = await kitMedia([...new Set(kit?.parts.flatMap(({ media }) => media))].sort(), kitFolder);
+  const kit = await chosenKit(join(releaseRoot, releaseId), choice, approvals ?? await kitApprovals());
+  // Of this kit's own library, and no other's.
+  const taken = await kitMedia([...new Set(kit?.parts.flatMap(({ media }) => media))].sort(), kitFolder ?? (kit ? join(root, 'kits', kit.id, '.media') : undefined));
   /** @type {Record<string, string | Uint8Array>} */
   const files = { ...taken.files, 'foundation/record.json': record, 'foundation/website.json': JSON.stringify(foundation) };
   for (const [name, text] of Object.entries(theme)) files[`shell/${name}`] = text;
@@ -78,7 +81,7 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
     files[path] = JSON.stringify(template);
     return { ...part, path };
   });
-  if (kit && parts.length) files['kit/foundation.json'] = JSON.stringify(kit.foundation.contents);
+  if (kit) files['kit/foundation.json'] = JSON.stringify(kit.foundation.contents);
 
   const manifest = WexDeploymentSchema.parse({
     schema: WEX_DEPLOYMENT_SCHEMA,
@@ -92,7 +95,8 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
     },
     shell: { contract: WEX_SHELL_CONTRACT, version: shellVersion, folder: `wex-shell-${shellVersion.replaceAll('.', '-')}` },
     media: { contract: WEX_MEDIA_CONTRACT, version: library, folder: `wex-media-${library.replaceAll('.', '-')}` },
-    ...(kit && parts.length ? { kit: { contract: kit.contract, id: kit.id, version: kit.version, parts, foundation: { digest: kit.foundation.digest, path: 'kit/foundation.json' }, files: taken.named } } : {}),
+    selection: { kit: kit && { id: kit.id, version: kit.version }, installation: choice?.installation ?? null },
+    ...(kit ? { kit: { contract: kit.contract, id: kit.id, version: kit.version, parts, foundation: { digest: kit.foundation.digest, path: 'kit/foundation.json' }, files: taken.named } } : {}),
     starts: { foundation: { record: 'foundation/record.json', website: 'foundation/website.json' }, settings: WEX_NEW_WEBSITE_SETTINGS },
     needs: { php: '8.2.0', wordpress: '6.1.0', contracts: [...WEX_DEPLOYMENT_HOST_CONTRACTS] },
     files: Object.fromEntries(Object.keys(files).sort().map((path) => [path, sha384(files[path])])),
@@ -118,6 +122,7 @@ async function main() {
   const at = process.argv.indexOf('--release');
   const releaseId = (at > 0 && process.argv[at + 1]) || '';
   assert.ok(/^wex-studio-v1-[0-9a-f]{40}$/.test(releaseId), 'name the Studio release: --release wex-studio-v1-<sha>');
+  const choice = choiceFrom(process.argv.slice(2));
   const trial = process.argv.includes('--trial');
   assert.equal(git('status', '--porcelain', '--untracked-files=all'), '', 'a package is made from a clean worktree');
   if (!trial) {
@@ -127,7 +132,7 @@ async function main() {
       throw new Error('that Studio release has no website settings (ADR 0065): a new website could not switch on again what starts off. Use a later release, or --trial');
     }
   }
-  const files = await packageFiles({ releaseId, sourceSha: git('rev-parse', 'HEAD'), trial });
+  const files = await packageFiles({ releaseId, sourceSha: git('rev-parse', 'HEAD'), trial, choice });
   const manifest = String(files['manifest.json']);
   const digest = sha384(manifest);
   const { version } = JSON.parse(manifest);

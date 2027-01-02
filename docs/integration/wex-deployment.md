@@ -20,20 +20,32 @@ Accepted at `768af747`, 1 January 2027. QSD's part, in section 6, is **on hold: 
 | `shell/` | The theme `wex-shell-<version>` |
 | `foundation/` | The first Foundation, which changes nothing of the WEX values, and its website version |
 | `host/` | The installer and the interface the host answers |
-| `kit/parts/`, `kit/foundation.json` | The kit of the Studio release as it lists it (`kit.json`, `wex-kit@1`), from releases that do. Kept on the website in the option `wex_kits`, every version of each part that came, for comparing later ([ADR 0052](../decisions/0052-wex-template-kits.md)). It puts no template in use. A record that cannot be read stops the order before anything is changed: put it back from a backup |
+| `kit/parts/`, `kit/foundation.json` | Only where a kit was chosen: that kit, as the Studio release lists it (`kit.json`, `wex-kit@1`). Kept on the website in the option `wex_kits`, every version of each part that came, for comparing later ([ADR 0052](../decisions/0052-wex-template-kits.md)). It puts no template in use. A record that cannot be read stops the order before anything is changed: put it back from a backup |
 | `kit/files/` | Only where the templates of the Studio release show files of the WEX Studio's library: [those files](wex-media.md), section 5. **Such a package is for the business alone.** It is not put in git, a release or any public place |
 | `media/`, `loader/` | From 1.1.0: the [media library](wex-media.md), `wex-media-<version>`, and what WordPress loads it with |
 
-**1.1.0 is accepted, and given to no business.** It needs the `wex-deploy.php` of its own commit: the server's copy has to be exchanged before it is run. The one of 1.0.0 fails on it before anything is changed.
+**1.1.0 is blocked and goes to no business:** it took over the kit of its Studio release without being asked, with QSDC's name in it. **1.2.0** has the choice below and waits for review. Each needs the `wex-deploy.php` of its own commit: the server's copy has to be exchanged before it is run. The one of 1.0.0 fails on it before anything is changed.
 
 **Not in it:** `packages/deployment/server/wex-deploy.php`, the one way in. It checks a package before any of it runs, so it may not come with one. Whoever manages the server takes it from the approved commit of this repository, compares
 it with `git show <commit>:packages/deployment/server/wex-deploy.php`, and keeps it outside the public files and outside any package. It changes only when the format of a package does.
 
 Needs PHP 8.2 or later and WordPress 6.1 or later (run: PHP 8.2 and 8.5, each with 6.1 and 7.2), MySQL or MariaDB, WP-CLI, and one website per WordPress. The Studio's own files are fetched and checked by the host, as now.
 
+**Which kit, or none, is said each time** ([ADR 0052](../decisions/0052-wex-template-kits.md)). There is no default, and no package without it:
+
 ```bash
-pnpm --filter @weerax/deployment package --release wex-studio-v1-<sha>
+pnpm --filter @weerax/deployment package --release wex-studio-v1-<sha> --no-kit
 ```
+
+```bash
+pnpm --filter @weerax/deployment package --release wex-studio-v1-<sha> --kit <id>@sha256-… --for <installation>
+```
+
+- The Studio of that release has to offer exactly this, as the business opens that Studio. `--no-kit` needs a release without a kit; **none is released yet**.
+- A kit needs a word in `packages/deployment/kit-approvals.json`: `kit`, `version`, `installation`, `because`, `by`, `on`. With an `installation`, as `describe` gives it on the website, it is for that website alone, and `--for` names it.
+  Without `--for` the word has to have `"installation": null`, which says that nothing in the kit is of a single business. The list is empty.
+- `describe` shows the choice as `kit`. The installer refuses a package that does not say it, that has another kit than it says, or whose kit is for another website.
+- **The host gives its own services,** `servicesSnapshot`, also when it has none (`services: []`). Without it the Studio shows its sample services, which are QSDC's courses. The host also keeps to the Studio release of its package: another may offer another kit.
 
 It needs a clean worktree, and prints the folder and the package's digest. `--trial` marks one that only a local or development website accepts. Releasing one is the Owner's word, and then the shell's version and
 digest (`shellDigest`) go into `shell-versions.json`, so that a released shell can never change under its version.

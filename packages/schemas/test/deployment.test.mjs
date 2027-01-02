@@ -58,3 +58,20 @@ test('a window is for putting WEX on a live website, and names who watches and u
     assert.ok(!takes(WexDeploymentOrderSchema, { ...live, window: wrong }), JSON.stringify(wrong));
   }
 });
+
+test('a package says which kit was chosen, and it is the one that is in it', () => {
+  const none = { kit: null, installation: null };
+  assert.ok(takes(WexDeploymentSchema, { ...deployment(), selection: none }));
+  assert.ok(!takes(WexDeploymentSchema, { ...deployment(), selection: { ...none, installation: 'a'.repeat(32) } }));
+  assert.ok(!takes(WexDeploymentSchema, { ...deployment(), selection: none, files: { ...deployment().files, 'kit/parts/header.json': digest } }));
+  const [version, other] = ['a', 'b'].map((letter) => `sha256-${letter.repeat(64)}`);
+  const kit = { contract: 'wex-kit@1', id: 'dance', version, parts: [{ id: 'header', kind: 'header', digest: version, media: [], path: 'kit/parts/header.json' }], foundation: { digest: version, path: 'kit/foundation.json' }, files: [] };
+  const files = { ...deployment().files, 'kit/parts/header.json': digest, 'kit/foundation.json': digest };
+  const chosen = { kit: { id: 'dance', version }, installation: null };
+  assert.ok(takes(WexDeploymentSchema, { ...deployment(), kit, files, selection: chosen }));
+  assert.ok(takes(WexDeploymentSchema, { ...deployment(), kit, files, selection: { ...chosen, installation: 'a'.repeat(32) } }));
+  for (const selection of [undefined, none, { ...chosen, kit: { id: 'bakery', version } }, { ...chosen, kit: { id: 'dance', version: other } }, { ...chosen, installation: 'everyone' }, { kit: chosen.kit }]) {
+    assert.ok(!takes(WexDeploymentSchema, { ...deployment(), kit, files, selection }), JSON.stringify(selection));
+  }
+  assert.ok(!takes(WexDeploymentSchema, { ...deployment(), kit, files: { ...files, 'kit/parts/footer.json': digest }, selection: chosen }));
+});

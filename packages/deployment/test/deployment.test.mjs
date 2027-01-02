@@ -1,28 +1,31 @@
 import assert from 'node:assert/strict';
-import { appendFile, readdir, writeFile } from 'node:fs/promises';
+import { appendFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import { WEX_NEW_WEBSITE_SETTINGS, WexDeploymentOrderSchema, WexDeploymentSchema } from '@weerax/schemas';
 import { renderTemplate } from '../../../apps/web-runtime/src/website/render-template.js';
 import { headerTemplateTestSnapshot } from '../../../apps/web-runtime/studio-host/header-template-test-snapshot.js';
+import { sha384 } from '../../../tooling/scripts/studio-release.mjs';
 import { packageFiles } from '../scripts/deployment-package.mjs';
-import { openPackages, pointer, sourceSha } from './packages.mjs';
+import { openPackages, sourceSha } from './packages.mjs';
 import { ofHost, openSite, refused } from './reference-host.mjs';
+import { EARLIER, RELEASE } from './releases.mjs';
 
-let one; let two; let real; let make; let done;
-before(async () => { ({ one, two, real, make, done } = await openPackages()); });
+let one; let two; let real; let make; let done; let releaseRoot;
+before(async () => { ({ one, two, real, make, done, releaseRoot } = await openPackages()); });
 after(() => done());
 
 // Each has a website of its own, so several run at a time.
 describe('deployment', { concurrency: 4 }, () => {
 test('a package is the same each time, whole, and holds nothing of a business', async () => {
-  assert.deepEqual(await packageFiles({ releaseId: pointer.releaseId, sourceSha, trial: true, version: '1.0.0' }), one.files);
+  assert.deepEqual(await packageFiles({ releaseRoot, releaseId: RELEASE, sourceSha, trial: true, version: '1.0.0', choice: null }), one.files);
   assert.equal(WexDeploymentSchema.safeParse(one.manifest).success, true);
-  assert.equal(one.manifest.studio.manifestDigest, pointer.manifestDigest);
+  assert.equal(one.manifest.studio.manifestDigest, sha384(await readFile(join(releaseRoot, RELEASE, 'manifest.json'))));
   assert.deepEqual(one.manifest.starts.settings, { 'admin-bar': false, 'page-title': false, 'exit-link': true });
   assert.deepEqual([one.manifest.needs.php, one.manifest.needs.wordpress], ['8.2.0', '6.1.0']);
   assert.equal(one.files['foundation/record.json'], '{"schema":"wex-foundation-profile@1","colours":{}}');
+  assert.deepEqual([one.manifest.selection, one.manifest.kit, Object.keys(one.files).filter((path) => path.startsWith('kit/'))], [{ kit: null, installation: null }, undefined, []]);
   for (const [path, text] of Object.entries(one.files)) assert.doesNotMatch(text, /qsd|scuba|queensland/i, path);
   assert.equal(one.files['shell/index.php'].includes(`data-wex-shell="${one.manifest.shell.version}"`), true);
   assert.doesNotMatch(one.files['shell/style.css'].replace(/\/\*[\s\S]*?\*\//g, ''), /\S/);
@@ -117,7 +120,7 @@ test('an update changes the shell and the Studio, and a rollback brings both bac
   assert.equal((await site.run(two, 'update')).homePage.is, 'right');
   const then = ofHost(await site.options());
   assert.equal(then.stylesheet, 'wex-shell-1-1-0');
-  assert.equal(then.host_studio.releaseId, pointer.previous.releaseId);
+  assert.equal(then.host_studio.releaseId, EARLIER);
   assert.deepEqual([then.host_foundation, then.host_settings], [held.host_foundation, held.host_settings]);
   await refused(site, site.run(one, 'update'), /not older than this package/);
   await refused(site, site.run(one, 'rollback'), /not the one in place/);

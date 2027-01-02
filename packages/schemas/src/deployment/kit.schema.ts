@@ -30,6 +30,12 @@ export const WexKitReleaseSchema = z.object({
   foundation: z.object({ digest: KitDigestSchema, contents: z.record(z.string(), z.unknown()) }).strict(),
 }).strict();
 
+/** Which kit was chosen for the business that a package is for, or that none was. `installation` is set where it is for that one website only. */
+export const WexKitSelectionSchema = z.object({
+  kit: z.object({ id: KitIdSchema, version: KitDigestSchema }).strict().nullable(),
+  installation: z.string().regex(/^[0-9a-f]{32}$/).nullable(),
+}).strict().refine(({ kit, installation }) => kit || installation === null, 'Without a kit it is for no website in particular.');
+
 /** The same kit in a package, its contents as files. */
 export const WexKitPackageSchema = z.object({
   contract: z.literal(WEX_KIT_CONTRACT),

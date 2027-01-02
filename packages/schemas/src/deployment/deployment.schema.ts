@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { WexKitPackageSchema } from './kit.schema.js';
+import { WexKitPackageSchema, WexKitSelectionSchema } from './kit.schema.js';
 import { WEX_MEDIA_CONTRACT } from '../media/media.schema.js';
 import { WEX_WEBSITE_SETTINGS, type WexWebsiteSettingId } from '../settings/website-settings.schema.js';
 
@@ -52,7 +52,9 @@ export const WexDeploymentSchema = z.object({
     version: VersionSchema,
     folder: z.string().regex(/^wex-media-\d+-\d+-\d+$/),
   }).strict().refine(({ version, folder }) => folder === `wex-media-${version.replaceAll('.', '-')}`, 'The folder does not name the version.').optional(),
-  /** The published kit of that Studio release. */
+  /** What was chosen for the business. Packages before 1.2.0 do not say it, and the installer since then refuses one that does not. */
+  selection: WexKitSelectionSchema.optional(),
+  /** That kit. Its Studio release offers the same one. */
   kit: WexKitPackageSchema.optional(),
   /** For a new website only: what it starts with. */
   starts: z.object({
@@ -64,6 +66,8 @@ export const WexDeploymentSchema = z.object({
   files: z.record(PathSchema, DigestSchema),
 }).strict()
   .refine(({ kit, media }) => !kit?.files.length || media, 'The files of a kit need the media library.')
+  .refine(({ kit, selection }) => (selection?.kit?.id === kit?.id) && (selection?.kit?.version === kit?.version), 'The kit is not the one that was chosen.')
+  .refine(({ kit, files }) => Object.keys(files).filter((path) => path.startsWith('kit/')).length === (kit ? kit.parts.length + 1 + kit.files.length : 0), 'There are files of a kit that it does not name.')
   .refine(({ kit, files }) => !kit || [...kit.parts, kit.foundation, ...kit.files].every(({ path }) => path in files), 'A part or file of the kit is not in the package.');
 
 /** Written by who may put WEX on that one website, and good for no other. `describe` on the website gives its `target`. */

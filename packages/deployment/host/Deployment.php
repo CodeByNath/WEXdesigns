@@ -51,6 +51,7 @@ final class Deployment
             'isOverdue' => $this->isOverdue($note),
             'cutOff'    => isset($note['running']),
             'studio'    => $this->host?->studio(),
+            'kit'       => $this->package->manifest['selection'] ?? null,
             'media'     => $this->media->inUse(),
             'isNew'     => $why === null,
             'whyNotNew' => $why,
@@ -184,6 +185,9 @@ final class Deployment
         // What the package needs is no reason to keep it.
         if ($action === 'rollback') {
             return array_values($why);
+        }
+        if (($no = KitChoice::whyNot($this->package, $this->site->target())) !== null) {
+            $why[] = $no;
         }
         $versions = $this->site->versions();
         foreach (['php' => 'PHP', 'wordpress' => 'WordPress'] as $id => $name) {

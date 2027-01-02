@@ -337,7 +337,7 @@ describe('a package that was changed', { concurrency: 4 }, () => {
     await writeFile(file, JSON.stringify(await site.order(one, 'new', { package: bad.digest })));
     await refused(site, site.ask(bad, ['run', file]), /The order is in the package/);
     await assert.rejects(site.ask(bad, ['describe', 'sha384-short']), /Say which package is approved/);
-    assert.deepEqual(Object.keys(one.files).filter((path) => path.startsWith('host/')), ['host/Deployment.php', 'host/HomePage.php', 'host/Host.php', 'host/KitRecord.php', 'host/MediaPlace.php', 'host/Package.php', 'host/Window.php', 'host/WordPressSite.php']);
+    assert.deepEqual(Object.keys(one.files).filter((path) => path.startsWith('host/')), ['host/Deployment.php', 'host/HomePage.php', 'host/Host.php', 'host/KitChoice.php', 'host/KitRecord.php', 'host/MediaPlace.php', 'host/Package.php', 'host/Window.php', 'host/WordPressSite.php']);
     for (const [path, text] of Object.entries(one.files)) if (path.startsWith('host/') || path.startsWith('media/')) assert.doesNotMatch(text, /\b(?:require|include)(?:_once)?\b/, path);
   });
 

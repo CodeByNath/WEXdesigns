@@ -110,7 +110,7 @@ pnpm --filter @weerax/deployment kit-media --release wex-studio-v1-<sha>
 pnpm --filter @weerax/deployment kit-media allow md-… --terms "Own photo, every WEX business may use it" --by "Name"
 ```
 
-2. **The package** ([putting WEX on a website](wex-deployment.md)) is made as always, on the computer that has the files. It gets `kit/files/<id>` and, in the manifest, `kit.files`: the address in the templates, type, size, SHA-256, name, description and terms of each. Each part of the kit names the files it needs, and these have to be all of them and no other. Who allowed it and WEX's notes do not go along. A file that is private, binned, changed, gone, of another library or not allowed: no package, and each is named.
+2. **The package** ([putting WEX on a website](wex-deployment.md)) is made on the computer that has the files, with [the kit named](wex-deployment.md). It gets `kit/files/<id>` and, in the manifest, `kit.files`: the address in the templates, type, size, SHA-256, name, description and terms of each. Each part of the kit names the files it needs, and these have to be all of them and no other. Who allowed it and WEX's notes do not go along. A file that is private, binned, changed, gone, of another library or not allowed: no package, and each is named.
 3. **The installer** refuses before it changes anything if the library is closed. It copies each file, checks it as any upload, and adds all of them at once: private, with an id of this business, the description kept, the terms in its note, and `from`, the address in the kit.
 4. **The Studio** reads `kit` from the library and exchanges the addresses in what WEX sent, before it is shown or stored. To tell whether a business changed a template, its own addresses are turned back first.
 
