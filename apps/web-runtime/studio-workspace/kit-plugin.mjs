@@ -1,4 +1,6 @@
 // Puts the kit's published templates into a Studio build (ADR 0052): what is only saved in the WEX Studio is not sent.
+import { basename } from 'node:path';
+
 import { unregisteredInFoundation, unregisteredInTemplate } from '@weerax/schemas';
 
 import { elementRegistration } from '../src/admin-station-element-registration.js';
@@ -6,6 +8,7 @@ import { templateDigest } from '../src/admin-station-template-versions.js';
 import { addedColoursIn } from '../src/admin-station-template-sent-colours.js';
 import { kitAddressesIn } from '../src/admin-station-template-sent-media.js';
 import { createKitFiles, hasVersion } from './kit-files.mjs';
+import { kitRelease } from './kit-release.mjs';
 
 /** The Foundation to send, with every version of each of its records (ADR 0054). A changed colour or a setting that was published before and is not now
  * keeps its versions, so that a website still on one goes back to the WEX value; a colour the kit no longer adds is just not sent, as a website
@@ -59,6 +62,11 @@ export async function kitVersions(folder, templates) {
 export const kitPlugin = (folder) => ({
   name: 'wex-kit-templates',
   enforce: 'pre',
+  /** The same kit once more, for who installs it: the Studio's script is not to be read by others. */
+  async generateBundle() {
+    const kit = await kitRelease(basename(folder), await kitTemplates(folder, () => {}), (await kitFoundation(folder)).foundation);
+    this.emitFile({ type: 'asset', fileName: 'kit.json', source: `${JSON.stringify(kit)}\n` });
+  },
   async load(id) {
     if (!id.split('?')[0].endsWith('/src/admin-station-template-kit.js')) return null;
     const templates = await kitTemplates(folder);

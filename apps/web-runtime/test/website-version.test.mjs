@@ -16,6 +16,9 @@ import { businessFoundationTestSnapshot, headerTemplateTestSnapshot } from '../s
 import { createTestTemplateAdapter, publishedTestPart } from '../studio-host/template-test-adapter.js';
 import { checkWebsiteVersion } from '../studio-host/website-version-test-check.js';
 import { document, element } from './template-test-dom.mjs';
+import { fileURLToPath } from 'node:url';
+import { kitTemplates, kitVersions } from '../studio-workspace/kit-plugin.mjs';
+import { readKitRelease } from '../studio-workspace/kit-release.mjs';
 
 const text = await readFile(new URL('../../../docs/integration/website-version-fixtures.json', import.meta.url), 'utf8');
 const fixtures = JSON.parse(text);
@@ -203,4 +206,9 @@ test('a Studio build has the website CSS exactly as generated, its fonts, and wh
   // Its one script is the source as it stands, and no part of the Studio.
   assert.deepEqual(await Promise.all(website.scripts.map((path) => readFile(new URL(path, output), 'utf8'))), [websiteScript()]);
   assert.notEqual(website.scripts[0], manifest.entry);
+  // And it lists the kit that is in it, for who installs it (ADR 0052).
+  const kit = await readKitRelease(await readFile(new URL('kit.json', output), 'utf8'));
+  const templates = await kitTemplates(fileURLToPath(new URL('../../../kits/scuba', import.meta.url)), () => {});
+  assert.deepEqual([kit.id, kit.parts.map(({ template }) => template)], ['scuba', templates]);
+  assert.ok((await kitVersions(fileURLToPath(new URL('../../../kits/scuba', import.meta.url)), templates)).header.includes(kit.parts.find(({ id }) => id === 'header')?.digest));
 });

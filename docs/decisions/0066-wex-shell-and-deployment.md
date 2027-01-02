@@ -5,7 +5,7 @@
 Accepted — Owner-approved, 1 January 2027 ("WEX — Reusable Website Shell and Deployment Foundation"). Built, and tested with a stand-in and on throwaway WordPress 6.1
 and 7.2. Corrected twice after independent review, and accepted at `768af747` the same day. Package 1.0.0 is made, but published nowhere, and no website has it. Contract and runbook: [putting WEX on a website](../integration/wex-deployment.md).
 
-**Since 2 January 2027** a package also has the media library ([ADR 0067](0067-media-library.md)): the installer writes its code, its empty storage where there is none, and two options besides. None of a business's files is changed or deleted by any order. A package can also have the files of its kit (`kit/`), which are added to that library; such a package is for the business alone.
+**Since 2 January 2027** a package also has the media library ([ADR 0067](0067-media-library.md)): the installer writes its code, its empty storage where there is none, and two options besides. None of a business's files is changed or deleted by any order. A package also has the kit of its Studio release (`kit/`): the installer keeps it as it came in one more option, `wex_kits` ([ADR 0052](0052-wex-template-kits.md)), and adds the files it shows to that library. A package with such files is for the business alone.
 
 ## Context
 

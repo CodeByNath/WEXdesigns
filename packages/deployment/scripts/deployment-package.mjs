@@ -18,7 +18,7 @@ import {
   WexDeploymentSchema, WexFoundationProfileSchema,
 } from '@weerax/schemas';
 import { foundationForWebsite } from '../../../apps/web-runtime/src/website/website-version.js';
-import { kitAddresses, kitMedia } from './kit-media.mjs';
+import { kitIn, kitMedia } from './kit-media.mjs';
 import { sha384, verifyReleaseDirectory } from '../../../tooling/scripts/studio-release.mjs';
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,12 +66,19 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
   const profile = WexFoundationProfileSchema.parse({ schema: WEX_FOUNDATION_PROFILE_SCHEMA, colours: {} });
   const { record, foundation } = await foundationForWebsite(profile);
 
-  const kit = await kitMedia(await kitAddresses(join(releaseRoot, releaseId)), kitFolder);
+  const kit = await kitIn(join(releaseRoot, releaseId));
+  const taken = await kitMedia([...new Set(kit?.parts.flatMap(({ media }) => media))].sort(), kitFolder);
   /** @type {Record<string, string | Uint8Array>} */
-  const files = { ...kit?.files, 'foundation/record.json': record, 'foundation/website.json': JSON.stringify(foundation) };
+  const files = { ...taken.files, 'foundation/record.json': record, 'foundation/website.json': JSON.stringify(foundation) };
   for (const [name, text] of Object.entries(theme)) files[`shell/${name}`] = text;
   for (const folder of ['host', 'media', 'loader']) for (const [name, text] of Object.entries(await textsIn(join(here, folder)))) files[`${folder}/${name}`] = text;
   const library = media ?? MEDIA_VERSION;
+  const parts = (kit?.parts ?? []).map(({ template, ...part }) => {
+    const path = `kit/parts/${part.id}.json`;
+    files[path] = JSON.stringify(template);
+    return { ...part, path };
+  });
+  if (kit && parts.length) files['kit/foundation.json'] = JSON.stringify(kit.foundation.contents);
 
   const manifest = WexDeploymentSchema.parse({
     schema: WEX_DEPLOYMENT_SCHEMA,
@@ -85,7 +92,7 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
     },
     shell: { contract: WEX_SHELL_CONTRACT, version: shellVersion, folder: `wex-shell-${shellVersion.replaceAll('.', '-')}` },
     media: { contract: WEX_MEDIA_CONTRACT, version: library, folder: `wex-media-${library.replaceAll('.', '-')}` },
-    ...(kit ? { kit: kit.kit } : {}),
+    ...(kit && parts.length ? { kit: { contract: kit.contract, id: kit.id, version: kit.version, parts, foundation: { digest: kit.foundation.digest, path: 'kit/foundation.json' }, files: taken.named } } : {}),
     starts: { foundation: { record: 'foundation/record.json', website: 'foundation/website.json' }, settings: WEX_NEW_WEBSITE_SETTINGS },
     needs: { php: '8.2.0', wordpress: '6.1.0', contracts: [...WEX_DEPLOYMENT_HOST_CONTRACTS] },
     files: Object.fromEntries(Object.keys(files).sort().map((path) => [path, sha384(files[path])])),

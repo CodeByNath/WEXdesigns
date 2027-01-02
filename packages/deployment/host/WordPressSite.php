@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * WordPressSite — the part of a deployment that is the same on every WordPress: which website this is, its themes, and the note of what was
- * deployed. It changes the theme in use, one folder of its own beside the other themes, and one option. Nothing else; `MediaPlace` has the media library.
+ * deployed. It changes the theme in use, one folder of its own beside the other themes, and one option. Nothing else; `MediaPlace` has the media library, `KitRecord` which kit came.
  */
 final class WordPressSite
 {

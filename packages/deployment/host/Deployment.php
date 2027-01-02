@@ -30,7 +30,7 @@ final class Deployment
     private const TRIES   = 20;
     private const ACTIONS = ['new', 'connect', 'update', 'rollback', 'confirm', 'recover'];
 
-    public function __construct(private Package $package, private WordPressSite $site, private HomePage $page, private ?Host $host, private MediaPlace $media)
+    public function __construct(private Package $package, private WordPressSite $site, private HomePage $page, private ?Host $host, private MediaPlace $media, private KitRecord $kits = new KitRecord())
     {
     }
 
@@ -54,7 +54,7 @@ final class Deployment
             'media'     => $this->media->inUse(),
             'isNew'     => $why === null,
             'whyNotNew' => $why,
-            'refusals'  => [...$this->refusals('new'), ...array_filter([$this->media->whyNotKit($this->package)])],
+            'refusals'  => [...$this->refusals('new'), ...array_filter([$this->media->whyNotKit($this->package), $this->kits->whyNot($this->package)])],
         ];
     }
 
@@ -221,7 +221,7 @@ final class Deployment
             return $this->again($done, $theme);
         }
         $this->refuse($order, $note, $theme);
-        if (($why = $this->media->whyNotKit($this->package)) !== null) {
+        if (($why = $this->media->whyNotKit($this->package) ?? $this->kits->whyNot($this->package)) !== null) {
             throw new \RuntimeException("{$why} Nothing was changed.");
         }
         // The only three ways to the theme in use, each one allowed above.
@@ -239,6 +239,7 @@ final class Deployment
             $this->media->put($this->package);
             // Before the Studio that shows the kit's templates.
             $this->media->bringKit($this->package);
+            $this->kits->keep($this->package);
             $release = $this->package->manifest['studio'];
             if (!self::isSameRelease($before['studio'], $release)) {
                 $this->connect($release);
@@ -324,6 +325,7 @@ final class Deployment
         $this->site->placeTheme($done['shell'], $this->package->folder('shell'));
         $this->media->place($this->package);
         $this->media->whyNotKit($this->package) === null && $this->media->bringKit($this->package);
+        $this->kits->whyNot($this->package) === null && $this->kits->keep($this->package);
         // What is published since may be less, so an empty page is no longer wrong by itself.
         $page = $this->seeDone(['ifEmpty' => $done['ifEmpty'] === 'right' ? 'right' : 'unseen'] + $done);
         if ($page['is'] === 'wrong') {

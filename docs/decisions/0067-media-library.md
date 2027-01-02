@@ -43,9 +43,9 @@ record is stored, the note says that a file is still to be given out, and the ne
 **A kit's files go with the deployment package, and its templates with the Studio release.** Two ways, because a release is public and the files are not for everyone.
 
 - A template in a release names a file as the WEX Studio has it, at `https://media.wex.invalid/`, which is no website. The release has the name and never the file.
-- The package for a business is made from that same release. It gets exactly the files that the release names, from the WEX Studio's library on the computer where it is made. Each has to be published there, unchanged, and have a person's word, for those very contents, that WEX may give it away. One that lacks any of this stops the package. Packages are private, and like the files never in git.
+- The package for a business is made from that same release. It gets exactly the files that the kit listed in the release needs, part by part, from the WEX Studio's library on the computer where it is made. Each has to be published there, unchanged, and have a person's word, for those very contents, that WEX may give it away. One that lacks any of this stops the package. Packages are private, and like the files never in git.
 - The installer checks each file again and puts it in the business's own library, private, under an id of the business's own. All of them or none, before the Studio is connected. Brought again nothing changes; what the business did with one since stays; going back deletes none.
-- The Studio exchanges each name for the business's own address before a template is shown or stored: pictures and links. The library says which is which. A template with a file that is not there is not offered, and the Templates page says so. It is never shown with a hole in it, and never with an address of WEX.
+- The Studio exchanges each name for the business's own address before a template is shown or stored: pictures and links. The library says which is which, for good: that is also how a later kit can be compared ([ADR 0052](0052-wex-template-kits.md)). A template with a file that is not there is not offered, and the Templates page says so. It is never shown with a hole in it, and never with an address of WEX.
 - From there it is a template like any other: publishing it makes its files public.
 
 ## Safety

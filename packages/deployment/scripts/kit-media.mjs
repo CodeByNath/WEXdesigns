@@ -12,7 +12,8 @@ import { lstat, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { WEX_KIT_MEDIA_ADDRESS, WEX_KIT_MEDIA_CONTRACT, wexMediaIn } from '@weerax/schemas';
+import { readKitRelease } from '../../../apps/web-runtime/studio-workspace/kit-release.mjs';
+import { WEX_KIT_MEDIA_ADDRESS, wexMediaIn } from '@weerax/schemas';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const KIT_MEDIA_FOLDER = join(root, 'kits/scuba/.media');
@@ -22,9 +23,18 @@ const ADDRESS = new RegExp(`${WEX_KIT_MEDIA_ADDRESS.replaceAll('.', '\\.')}/wex-
 /** @typedef {{ sha256: string, terms: string, by: string, on: string }} Permission */
 /** @typedef {{ id: string, name: string, alt: string, type: string, size: number, sha256: string, public: boolean, binned: string | null }} Asset */
 
-/** Every file that the published kit in a release names, from the very files of it. @param {string} folder @returns {Promise<string[]>} */
-export async function kitAddresses(folder) {
+/** The published kit that a release lists, or null for one that lists none. @param {string} folder */
+export async function kitIn(folder) {
   const { files } = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8'));
+  const kit = Object.hasOwn(files, 'kit.json') ? await readKitRelease(await readFile(join(folder, 'kit.json'), 'utf8')) : null;
+  // What its Studio shows and what is kept of it are one kit.
+  const named = [...new Set(kit?.parts.flatMap(({ media }) => media))].sort();
+  assert.deepEqual(named, await addressesIn(folder, files), 'the files that this release names are not those of the kit it lists');
+  return kit;
+}
+
+/** Every file of the WEX Studio's library that is named anywhere in a release. @param {string} folder @param {Record<string, string>} files @returns {Promise<string[]>} */
+async function addressesIn(folder, files) {
   const texts = await Promise.all(Object.keys(files).filter((path) => /\.(?:m?js|json)$/.test(path)).map((path) => readFile(join(folder, path), 'utf8')));
   return [...new Set(texts.flatMap((text) => text.match(ADDRESS) ?? []))].sort();
 }
@@ -60,10 +70,10 @@ function whyNot({ space, assets, permissions }, address) {
 /**
  * All of them or an error that names each that may not go along.
  * @param {readonly string[]} addresses @param {string} [folder]
- * @returns {Promise<{ kit: { contract: string, files: Array<Record<string, string | number>> }, files: Record<string, Uint8Array> } | null>} null for none
+ * @returns {Promise<{ named: Array<Record<string, string | number>>, files: Record<string, Uint8Array> }>}
  */
 export async function kitMedia(addresses, folder = KIT_MEDIA_FOLDER) {
-  if (!addresses.length) return null;
+  if (!addresses.length) return { named: [], files: {} };
   const library = await libraryIn(folder);
   const no = addresses.flatMap((address) => whyNot(library, address) ?? []);
   assert.equal(no.length, 0, `the kit cannot be sent: ${no.join('; ')}`);
@@ -77,7 +87,7 @@ export async function kitMedia(addresses, folder = KIT_MEDIA_FOLDER) {
     return { bytes, address, path: `kit/files/${id}`, type, size, sha256, name, alt, terms: /** @type {Permission} */ (library.permissions[id]).terms.trim() };
   }));
   // In the order of their names and not of reading, as the same commit has to give the same package.
-  return { kit: { contract: WEX_KIT_MEDIA_CONTRACT, files: taken.map(({ bytes: _, ...named }) => named) }, files: Object.fromEntries(taken.map(({ path, bytes }) => [path, bytes])) };
+  return { named: taken.map(({ bytes: _, ...named }) => named), files: Object.fromEntries(taken.map(({ path, bytes }) => [path, bytes])) };
 }
 
 /** A person's word, for these very contents. @param {string} id @param {{ terms: string, by: string, on?: string }} word @param {string} [folder] */
@@ -101,7 +111,8 @@ async function main() {
     return;
   }
   assert.match(given('release'), /^wex-studio-v1-[0-9a-f]{40}$/, 'name the Studio release: --release wex-studio-v1-<sha>');
-  const addresses = await kitAddresses(join(root, 'apps/web-runtime/public/studio-releases', given('release')));
+  const kit = await kitIn(join(root, 'apps/web-runtime/public/studio-releases', given('release')));
+  const addresses = [...new Set(kit?.parts.flatMap(({ media }) => media))].sort();
   if (!addresses.length) { console.log('The kit of this release has no files of the media library.'); return; }
   const library = await libraryIn(KIT_MEDIA_FOLDER);
   for (const address of addresses) console.log(whyNot(library, address) ?? `${library.assets[wexMediaIn(address)?.id ?? '']?.name} goes along`);

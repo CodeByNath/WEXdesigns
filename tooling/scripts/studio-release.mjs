@@ -67,6 +67,13 @@ export async function verifyReleaseDirectory(directory, expected = {}) {
     for (const script of website.scripts ?? []) assert.ok(safeRelativePath(script) && Object.hasOwn(manifest.files, script) && script !== manifest.entry);
   }
 
+  // The kit that is in it (ADR 0052); releases before 2 January 2027 do not list it.
+  if (Object.hasOwn(manifest.files, 'kit.json')) {
+    const kit = JSON.parse(await readFile(join(directory, 'kit.json'), 'utf8'));
+    assert.equal(kit.contract, 'wex-kit@1');
+    assert.ok(Array.isArray(kit.parts) && kit.parts.every(({ id, digest }) => typeof id === 'string' && /^sha256-[0-9a-f]{64}$/.test(digest)));
+  }
+
   for (const path of delivered) {
     assert.ok(safeRelativePath(path));
     assert.equal(manifest.files[path], sha384(await readFile(join(directory, path))));

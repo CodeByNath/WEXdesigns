@@ -43,7 +43,7 @@ final class MediaPlace
     /** Why the kit's files cannot be taken in here, or null. Asked before anything is changed: a kit does not arrive without them. */
     public function whyNotKit(Package $package): ?string
     {
-        if (!isset($package->manifest['kit'])) {
+        if (($package->manifest['kit']['files'] ?? []) === []) {
             return null;
         }
         // A template stores https addresses only. To try a website out without, its Studio says what it cannot show.
@@ -58,13 +58,13 @@ final class MediaPlace
     /** All of them in the business's library, or none. They stay whatever is taken back later: nothing shows them until the business publishes something with them. */
     public function bringKit(Package $package): void
     {
-        $kit = $package->manifest['kit'] ?? null;
-        if ($kit === null) {
+        $files = $package->manifest['kit']['files'] ?? [];
+        if ($files === []) {
             return;
         }
         $this->loadFrom($package);
-        \WEX\Media\Website::library()->kit()->bring($kit['files'], $package->bring(...));
-        $this->kit = count($kit['files']);
+        \WEX\Media\Website::library()->kit()->bring($files, $package->bring(...));
+        $this->kit = count($files);
     }
 
     public function place(Package $package): void

@@ -82,6 +82,28 @@ Every business on the Studio's release would be sent this one kit. That is right
 To tell an untouched copy from a changed one, `kits/scuba/versions` keeps the digest of every version ever published in the WEX Studio, and the
 Studio is built with them. A published template that is not in its list stops the build. The lists are never shortened.
 
+### The master and its copies (Owner-approved, 2 January 2027)
+
+WEX has the masters and their versions. A business gets its own copy of the kit chosen for it, and works on without WEX. A later version never changes that copy by itself, and what a business changes never goes back to WEX.
+
+**Built now: everything is kept that a later update needs, and nothing is updated by it.**
+
+| What | Its identity, which never changes |
+| --- | --- |
+| A kit | Its id: `scuba`, its folder |
+| A part | Its template id. Each element in it has its own id too |
+| A file | Its id in the WEX Studio's library, with its SHA-256 |
+| A version of a part, the Foundation or the kit | The digest of its contents, as in `kits/scuba/versions`. There is no second count |
+
+- A Studio release lists its kit in `kit.json` (`wex-kit@1`): each part whole, with its digest and the files it needs, and the Foundation. It is made from what the Studio shows, and is no more public than that.
+- The deployment package takes it over, and the installer keeps it in the website's option `wex_kits` (`wex-kits-installed@1`): every version of each part that ever came, as it was. Nothing in it is changed or removed, by an update or a rollback. The first of a part is what the business began with.
+- The business's library says which of its files is which of WEX's ([ADR 0067](0067-media-library.md)). So its copy can be read with WEX's addresses again, and compared.
+- **How to compare:** a copy that is the same as one of the kept versions, with WEX's addresses, began with that one and is unchanged. One that is not has changes of the business: its base is the first version that came. An older base than the true one only makes more of it count as the business's own, and so never less is kept. What cannot be told is the business's.
+
+**The copy is there from the first day, and is in use when the business says so.** The installer does not write templates into the host's storage: rules 5 and 6 stay, and explicit Publish stays the only way to visitors. Today the Studio offers the version of its release as a draft; once saved it is the business's alone.
+
+**Not built, for later:** the library service of WEX, the notification, and the Owner's three ways to update: replace what is the kit's, take only WEX's changes, or choose parts. Each with a preview, conflicts shown, the Owner's yes and a way back, and none touches data, credentials, connections, the business's files or its bindings. Before the updater the Studio should also note which version a copy was saved from; that needs a place at the host and can be added without changing any of this. What WEX suggests for Display Conditions is not kept: those are the business's.
+
 ## Options
 
 | | Where kits are kept | Verdict |

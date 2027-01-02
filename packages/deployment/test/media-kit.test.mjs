@@ -9,7 +9,10 @@ import { fileURLToPath } from 'node:url';
 
 import { WexDeploymentSchema } from '@weerax/schemas';
 import { sha384 } from '../../../tooling/scripts/studio-release.mjs';
-import { allowKitMedia, kitAddresses, kitMedia } from '../scripts/kit-media.mjs';
+import { sentMediaFrom } from '../../../apps/web-runtime/src/admin-station-template-sent-media.js';
+import { sameTemplate, templateDigest } from '../../../apps/web-runtime/src/admin-station-template-versions.js';
+import { kitRelease } from '../../../apps/web-runtime/studio-workspace/kit-release.mjs';
+import { allowKitMedia, kitIn, kitMedia } from '../scripts/kit-media.mjs';
 import { mediaOf, png } from './media-client.mjs';
 import { openPackages, pointer } from './packages.mjs';
 import { openSite, refused } from './reference-host.mjs';
@@ -34,12 +37,23 @@ async function studio(change = {}) {
   for (const letter of ['a', 'b', 'c']) await allowKitMedia(id(letter), { terms: 'Own photo, for every WEX business', by: 'The Owner' }, folder);
   return folder;
 }
-/** A Studio release whose kit names these files. */
-async function releaseWith(root, letters) {
+const el = (kind, at) => `el-${kind}${'2'.repeat(15 - kind.length)}${at + 2}`;
+/** A part as the WEX Studio publishes it: a text, a colour, and a picture with a link to itself for each letter. */
+const part = (kind, text, colour, letters = []) => ({
+  schema: 'wex-template-configuration@2', id: kind, kind, roots: [{ id: el(kind, 4), type: 'div', settings: {}, children: [
+    { id: el(kind, 3), type: 'text', content: { kind: 'static', text }, settings: { all: { 'text-colour': colour } }, children: [] },
+    ...letters.map((letter, at) => ({ id: el(kind, at), type: 'image', content: { kind: 'static', image: { src: addressOf(letter), alt: `Ray ${letter}` } }, link: addressOf(letter), settings: {}, children: [] })),
+  ] }],
+});
+/** A Studio release with such a kit. `named` is what its script names, where that is something else. */
+async function releaseWith(root, parts, named = parts) {
   const folder = join(root, pointer.releaseId);
   await cp(join(releases, pointer.releaseId), folder, { recursive: true });
   const manifest = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8'));
-  const text = `${await readFile(join(folder, manifest.entry), 'utf8')}\n//${JSON.stringify(letters.map((letter) => ({ src: addressOf(letter) })))}`;
+  const text = `${await readFile(join(folder, manifest.entry), 'utf8')}\n//${JSON.stringify(named)}`;
+  const kit = JSON.stringify(await kitRelease('scuba', parts, { colours: {}, custom: [], settings: {} }));
+  await writeFile(join(folder, 'kit.json'), kit);
+  manifest.files['kit.json'] = sha384(kit);
   await writeFile(join(folder, manifest.entry), text);
   manifest.files[manifest.entry] = sha384(text);
   await writeFile(join(folder, 'manifest.json'), JSON.stringify(manifest));
@@ -47,27 +61,40 @@ async function releaseWith(root, letters) {
 }
 const parts = async (site) => (await readdir(site.privately, { recursive: true })).filter((name) => /aside-|ready-|\/files\/md-/.test(name));
 
+const first = [part('header', 'Dive with us', 'navy', ['a', 'b', 'a']), part('footer', 'Since 1987', 'navy')];
+const second = [part('header', 'Dive with us', 'teal', ['a', 'b', 'c']), part('footer', 'Since 1987', 'teal')];
 let one; let kitted; let more; let make; let done; let root; let kitFolder;
 before(async () => {
   ({ one, make, done } = await openPackages());
   root = await mkdtemp(join(tmpdir(), 'wex-releases-'));
   kitFolder = await studio();
-  kitted = await make('kitted', { releaseRoot: await releaseWith(join(root, '1'), ['a', 'b', 'a']), kitFolder, version: '1.1.0' });
-  more = await make('more', { releaseRoot: await releaseWith(join(root, '2'), ['a', 'b', 'c']), kitFolder, version: '1.2.0' });
+  kitted = await make('kitted', { releaseRoot: await releaseWith(join(root, '1'), first), kitFolder, version: '1.1.0' });
+  more = await make('more', { releaseRoot: await releaseWith(join(root, '2'), second), kitFolder, version: '1.2.0' });
 });
 after(async () => { await done(); await rm(root, { recursive: true, force: true }); await rm(kitFolder, { recursive: true, force: true }); });
 const pages = { options: { test_pages: {} } };
 
 describe('a kit with its files', { concurrency: 4 }, () => {
 test('a package has exactly the files that its Studio release names, with what allows them, and nothing else of the WEX Studio', async () => {
-  assert.deepEqual(await kitAddresses(join(root, '1', pointer.releaseId)), [addressOf('a'), addressOf('b')]);
+  assert.deepEqual((await kitIn(join(root, '1', pointer.releaseId))).parts.map(({ id: name, media }) => [name, media]), [['header', [addressOf('a'), addressOf('b')]], ['footer', []]]);
   assert.equal(WexDeploymentSchema.safeParse(kitted.manifest).success, true);
   assert.deepEqual(kitted.manifest.kit.files[0], { address: addressOf('a'), path: `kit/files/${id('a')}`, type: 'image/png', size: pictures.a.length, sha256: createHash('sha256').update(pictures.a).digest('hex'), name: 'Ray a.png', alt: 'Ray a', terms: 'Own photo, for every WEX business' });
-  assert.deepEqual(Object.keys(kitted.files).filter((path) => path.startsWith('kit/')), [`kit/files/${id('a')}`, `kit/files/${id('b')}`]);
+  assert.deepEqual(Object.keys(kitted.files).filter((path) => path.startsWith('kit/')), [`kit/files/${id('a')}`, `kit/files/${id('b')}`, 'kit/parts/header.json', 'kit/parts/footer.json', 'kit/foundation.json']);
   assert.doesNotMatch(kitted.files['manifest.json'], /Only for WEX|owner@wex|The Owner/);
   assert.equal(one.manifest.kit, undefined);
   // The same once more is the same package.
   assert.equal((await make('again', { releaseRoot: join(root, '1'), kitFolder, version: '1.1.0' })).digest, kitted.digest);
+});
+
+test('no package is made of a release whose kit is not what it lists, and none of a part without a file it needs', async () => {
+  const other = await releaseWith(join(root, '3'), first, second);
+  await assert.rejects(make('other', { releaseRoot: other, kitFolder }), /are not those of the kit it lists/);
+  const file = join(await releaseWith(join(root, '4'), first), pointer.releaseId, 'kit.json');
+  await writeFile(file, (await readFile(file, 'utf8')).replace('Since 1987', 'Since 1988'));
+  await assert.rejects(kitIn(join(root, '4', pointer.releaseId)), /is not what it says/);
+  const less = structuredClone(kitted.manifest);
+  less.kit.files.pop();
+  assert.equal(WexDeploymentSchema.safeParse(less).success, false);
 });
 
 test('no package is made with a file that is private, binned, of another library, changed, or that nobody allowed', async (t) => {
@@ -141,6 +168,57 @@ test('again and later only what is new comes, and what the business did with the
   assert.equal(Object.keys((await media.get('')).kit).length, 3);
 });
 
+test('what came first stays on the website, so that later WEX\'s changes and the business\'s can be told apart', async (t) => {
+  const site = await openSite(t, pages);
+  await site.run(kitted, 'new');
+  const record = async () => JSON.parse((await site.options()).wex_kits).kits.scuba;
+  const media = mediaOf(site.address);
+  const sent = async () => sentMediaFrom(Object.fromEntries(Object.entries((await media.get('')).kit).map(([address, own]) => [address, own.replace('http:', 'https:')])));
+  const then = await record();
+  assert.deepEqual([then.versions.length, then.versions[0].version, then.versions[0].studio], [1, kitted.manifest.kit.version, pointer.releaseId]);
+  for (const each of first) {
+    const [only] = then.parts[each.id];
+    assert.deepEqual(JSON.parse(only.template), each);
+    assert.equal(await templateDigest(JSON.parse(only.template)), only.digest);
+  }
+  // The business takes both and changes a word of its Header; its copy has its own files and the kit's identities.
+  const [header, footer] = first.map((await sent()).arrived);
+  header.roots[0].children[0].content.text = 'Dive with Nath';
+  assert.doesNotMatch(JSON.stringify(header), /invalid|md-aaaa/);
+  // The same again, and a later kit: nothing that is there changes.
+  const text = (await site.options()).wex_kits;
+  await site.run(kitted, 'new');
+  assert.equal((await site.options()).wex_kits, text);
+  await site.run(more, 'update');
+  const now = await record();
+  assert.deepEqual([now.versions.length, now.versions[0], now.parts.header[0], now.parts.footer[0]], [2, then.versions[0], then.parts.header[0], then.parts.footer[0]]);
+  // All three of each part, with nothing asked of WEX.
+  const [base, upstream] = now.parts.header.map(({ template }) => JSON.parse(template));
+  const local = (await sent()).asSent(header);
+  const at = (template) => [template.roots[0].children[0].content.text, template.roots[0].children[0].settings.all['text-colour']];
+  assert.deepEqual([at(base), at(local), at(upstream)], [['Dive with us', 'navy'], ['Dive with Nath', 'navy'], ['Dive with us', 'teal']]);
+  assert.deepEqual(local.roots[0].children.slice(1), base.roots[0].children.slice(1));
+  assert.equal(sameTemplate((await sent()).asSent(footer), JSON.parse(now.parts.footer[0].template)), true);
+  // One part by itself has all that it needs here.
+  const { kit } = await media.get('');
+  assert.ok(now.parts.header[1].media.every((address) => kit[address]));
+  await site.run(more, 'rollback');
+  assert.deepEqual(await record(), now);
+  // Another business begins with the same versions, and files of its own.
+  const other = await openSite(t, pages);
+  await other.run(kitted, 'new');
+  assert.deepEqual(JSON.parse((await other.options()).wex_kits).kits.scuba.parts, then.parts);
+  assert.ok(Object.values((await mediaOf(other.address).get('')).kit).every((own) => !Object.values(kit).includes(own)));
+});
+
+test('a record that cannot be read is not written over', async (t) => {
+  const site = await openSite(t, pages);
+  await site.run(kitted, 'new');
+  await site.set({ wex_kits: '{"half":' });
+  await refused(site, () => site.run(more, 'update'), /record of the kits.*cannot be read.*Nothing was changed/);
+  assert.equal((await site.options()).wex_kits, '{"half":');
+});
+
 test('a file that is missing, changed or added on the way stops the order before anything is changed', async (t) => {
   const site = await openSite(t, pages);
   const file = join(kitted.folder.replace(/kitted$/, 'touched'), 'kit/files', id('b'));
@@ -198,6 +276,9 @@ test('without a safe place for its files a kit is not put there at all', async (
   assert.match((await site.ask(kitted, ['describe'])).refusals.join(), /Its kit has pictures/);
   await refused(site, () => site.run(kitted, 'new'), /Its kit has pictures.*WEX_MEDIA_PRIVATE.*Nothing was changed/);
   assert.equal((await site.options()).wex_media_code, undefined);
-  assert.equal((await site.run(one, 'new')).outcome, 'successful');
+  // One whose templates need no file goes there all the same.
+  const bare = await make('bare kit', { releaseRoot: await releaseWith(join(root, '5'), [part('footer', 'Since 1987', 'navy')]), kitFolder: join(root, 'nothing') });
+  assert.equal((await site.run(bare, 'new')).outcome, 'successful');
+  assert.deepEqual(Object.keys(JSON.parse((await site.options()).wex_kits).kits.scuba.parts), ['footer']);
 });
 });
