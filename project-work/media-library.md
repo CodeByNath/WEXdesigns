@@ -1,58 +1,25 @@
-# WEX Media Library — staging delivered, awaiting final verification
+# WEX Media Library — installation kit isolation correction
 
-Status: AWAITING REVIEWER REVIEW
-Phase: Final delivery verification
-Actor: REVIEWER
-Main: `59bb59b8d436cf432da10f208d070ab914f549c8`, a fast-forward from `8772776b0118eb57e0c4364e56b699d6a9b67b56` that changes `staging-pointer.json` only. Topic `media-library` is kept at `8772776b`.
-QSD: ON HOLD. No source read or changed, nothing installed, saved or published there.
+Status: BUILDER ACTION REQUIRED
+Phase: Correct deployment kit selection/isolation and deterministic tests
+Actor: BUILDER:CODER
+Reviewer verdict: **Proceed with safeguards**; Owner approved this correction package, 2 January 2027.
+QSD: ON HOLD. Staging stays at 541. No QSD reads, writes, adapter work, deployment or runtime changes.
 
-[The authorisation this follows](https://github.com/CodeByNath/WEXdesigns/blob/8ad3536faf12b43eff92660455cfbfddd3789c26/project-work/media-library.md); [release, package and earlier evidence](https://github.com/CodeByNath/WEXdesigns/blob/7b4a4dc877187af9134c778fa8a49ea11be41339/project-work/media-library.md).
+## Baseline and authority
 
-## Pointer
+- Verified WEX main `59bb59b8d436cf432da10f208d070ab914f549c8`; existing topic `media-library` at `8772776b0118eb57e0c4364e56b699d6a9b67b56` is its ancestor. The intervening commit changes only staging-pointer.json. Pages run [53279930133](https://github.com/CodeByNath/WEXdesigns/actions/runs/53279930133) succeeded.
+- [Staging delivery and open test evidence](https://github.com/CodeByNath/WEXdesigns/blob/1895ce172110a878344b2838f86b9dd72de00d4c/project-work/media-library.md). Builder reported unchanged Header, data, Settings and Connections on staging; Reviewer verified Git/pointer/workflow, not live interactions independently.
+- ADR 0052 (master kit, explicit selection, draft copies, provenance, no business overwrite), ADR 0067 (private media and licensed kit delivery), existing deployment contract and relevant Code Maps on main govern. Read them before implementing. No new commercial identity, licensing, kit updater or speculative platform contract.
+- Actual source: `packages/deployment/scripts/deployment-package.mjs` automatically takes the release's embedded kit via `kitIn`; `packages/deployment/test/packages.mjs` takes mutable staging pointer. `media-kit.test.mjs:84` assumes no kit; `deployment.test.mjs:26` expects no business data. The immutable 541 kit contains static QSDC/QUEENSLAND SCUBA DIVE COMPANY branding. Do not erase it from the Owner's design to make a test pass.
 
-```json
-{ "schema": "wex-studio-staging-pointer@1", "contract": "wex-studio-host@1", "change": "advance", "sequence": 541,
-  "releaseId": "wex-studio-v1-f98d7a352349166872649d0a4677be3f55408fef",
-  "manifestPath": "wex-studio-v1-f98d7a352349166872649d0a4677be3f55408fef/manifest.json",
-  "manifestDigest": "sha384-w0TolgvfFvx4iut8V/d5CuUumJBoXae2avLRQKlNiBqwQBeQtS5G0MZD8dH5B/Na",
-  "previous": { "sequence": 540, "releaseId": "wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490",
-    "manifestDigest": "sha384-4hCTcbh8fgdi+qVtQbyTBzXU1mc2f0RyPyZhfFuqmgh7L7V1eg/jz8rABwzap1Oq" } }
-```
+## Builder — one bounded package
 
-Made and checked with the existing tools; all retained releases verify. [Pages run 53279930133](https://github.com/CodeByNath/WEXdesigns/actions/runs/53279930133): success. Live: pointer and manifest are the same bytes, 79 of 79 files match their digests, release 540 is still there. No rollback was needed.
+1. Verify remote heads and reuse `media-library`, fast-forward to current main without force-push, in an isolated clean worktree. Never switch, stash, reset, copy, merge or publish the Owner's in-progress Header/design checkout (`website-delivery`, last reported `1ac3a669`). Preserve its tracked/untracked changes, master kit content, template/element IDs and version history. Record before/after evidence.
+2. Separate business installation kit selection from the shared Studio release. Require an explicit approved kit identity/version or explicit no-kit choice; do not silently inherit the pointer's kit. Reject missing, unauthorised, mismatched or unavailable selection, including incompatible Studio builds; cover both package construction and installation/runtime handoff as necessary. Do not deliver a different business's kit or its content, media, Foundation or bindings. Inspect the Studio's embedded/default kit path as well as package files: omitting kit/parts alone is insufficient if the Studio still offers the unrelated kit. Fail closed if isolation cannot be established; do not invent a new contract or alter branding without Owner approval. Preserve existing selected-kit digest, licence, private-media, draft/publication, identity and rollback safeguards.
+3. Make deployment tests deterministic using fixed no-kit and explicit-kit release fixtures, independent of the mutable staging pointer. Retain substantive isolation checks; do not merely remove assertions or blacklist industry words. Prove two unrelated business selections, no-kit, missing/mismatched selection and tampered package refusal, no cross-business content in delivered or offered kit, repeatability, existing customer data preservation and rollback. Test actual package builder and installer on PHP 8.2, and exercise Studio default/offer behaviour on stand-in host. Run complete repository tests/type-check and release validation. Report known Foundation radius-token audit separately; no unrelated fixes.
+4. Push correction candidate only, report exact branch/SHA, changed files, test counts, evidence and limitations in this same work file; set AWAITING REVIEWER REVIEW and stop.
 
-## QSD staging, before (540) and after (541)
+## Hard gates
 
-In the built-in browser, in the Owner's existing session, reads only (every recorded request a GET).
-
-| Checked | Result |
-| --- | --- |
-| Studio | Runs 541, opens, no error; same menu; **no Media page** |
-| Dashboard, Foundation, Templates, Pages, Services, Keywords, Connections | Same amount of text as before. Templates has 19 more elements: the hidden, empty notes this release adds |
-| Header in the editor | Opens as before, Publish off as nothing differs; closed without saving |
-| Stored templates, Foundation, overview | Same digests |
-| Settings | Same values, revision 9 |
-| Connections | "Moving Header and full screen menu" still active, same approval and offer |
-| Website | Home page is the same HTML but for the release id. Its CSS, fonts CSS and script, served by QSD, are the release's bytes |
-| Header on scroll, 1440 and 375 | Same at every stop, in flow, at the bottom and back at the top. One stop differed by 2px while still moving; it settles |
-
-**Save and Publish** were tried on a stand-in host with throwaway records, not at QSD: a Header published by 540 opens in 541 as unchanged, a change saves as a draft only, Publish then updates the record and the website version, and 540 opens what 541 stored.
-
-## For the Reviewer: two deployment tests now fail on main
-
-On the pointer commit web-runtime is 502 of 502 and its type-check passes; `@weerax/deployment` is **108 of 110** (110 of 110 at 540). Pages CI does not run that package. Both tests take the release that the pointer names and expect it to have no kit:
-
-1. `media-kit.test.mjs:84` expects a package without a kit. The test's own assumption.
-2. `deployment.test.mjs:26` expects nothing of a business in a package. **This is real:** the scuba kit's Header has QSDC's own name and words, so `kit/parts/header.json` of package 1.1.0 would take them to another business. It was so in the package reported before; the tests then used release 540 and did not show it. The same Header has been in every Studio release's public script before.
-
-Neither reaches staging, and no business has a package. Not corrected, as no implementation change was authorised. Suggested: placeholders for the business's name in the master kit (an Owner design decision), and a fixed release in both tests. Until then, give package 1.1.0 to nobody.
-
-## Not verified
-
-Saving, publishing, changing Settings or deciding Connections at QSD itself: not tried, as they would write. The signed-in person there may not change Settings or decide Connections. Safari, Firefox, real-host media storage. The Foundation audit still fails as before ("Button radius token is missing").
-
-Owner's checkout (`website-delivery`, `1ac3a669`): status and diff have the same digests as before.
-
-## Next
-
-REVIEWER: verify, then say what happens with the two tests. The topic branch may be retired after that.
+No merge to main, release, pointer movement, deployment, published kit change or business package distribution until independent review and subsequent Owner approval. Package 1.1.0 remains blocked. No edits to immutable releases or Owner design. QSD media adapter, actual hosting/storage acceptance, kit marketplace/update UI/provenance and platform identity implementation remain on hold/outside scope. Retain topic branch until final reviewed closeout.
