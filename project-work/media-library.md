@@ -1,58 +1,27 @@
-# WEX Media Library — installation kit isolation correction
+# WEX Media Library — final isolation corrections
 
-Status: AWAITING REVIEWER REVIEW
-Phase: Correct deployment kit selection/isolation and deterministic tests
-Actor: REVIEWER
-QSD: ON HOLD. Staging stays at 541. Nothing of QSD read, written or deployed.
+Status: BUILDER ACTION REQUIRED
+Phase: Studio host service fallback and exact offered-kit verification
+Actor: BUILDER:CODER
+Reviewer verdict: **Stop — architectural risk** for candidate below; Owner approved both bounded corrections, 3 January 2027.
+QSD: ON HOLD. Staging remains 541; no QSD reads, writes, adapter work or deployment.
 
-## Candidate
+## Evidence and authority
 
-`media-library` at `e45b7fd0f91436c7a95540a5ec77ec4a40572286`, two commits on `main` `59bb59b8d436cf432da10f208d070ab914f549c8` (fast-forward, no force). Not merged, released or deployed. [Compare](https://github.com/CodeByNath/WEXdesigns/compare/59bb59b8d436cf432da10f208d070ab914f549c8...e45b7fd0f91436c7a95540a5ec77ec4a40572286).
+- Verified `main` at `59bb59b8d436cf432da10f208d070ab914f549c8`; existing `media-library` candidate `e45b7fd0f91436c7a95540a5ec77ec4a40572286` (two commits ahead). No merge or release.
+- [Previous authorisation](https://github.com/CodeByNath/WEXdesigns/blob/c969b38c1497206c37741cb31c1fff52e94321ae/project-work/media-library.md); [Builder candidate and reported 737 tests / 116 WordPress checks](https://github.com/CodeByNath/WEXdesigns/blob/348e14911197899aa60fbac46c4fb7a8d966b9fc/project-work/media-library.md). Reviewer independently inspected source/ancestry, not reran tests.
+- Explicit kit selection, approval for exact version/site, deterministic fixtures and pre-change installer refusal are retained. Follow ADR 0052, ADR 0067, existing deployment/Studio contracts, relevant Code Maps, root AGENTS and Service layout lock.
 
-## What was wrong
+## One correction package
 
-- The package took over whatever kit its Studio release had, with QSDC's name and Header.
-- Leaving it out of the package is not enough: **every Studio release has the kit built in and offers it.** Also 540 and earlier, which do not list it, so package 1.0.0 is affected too. Neither went to a business.
+1. **No business sample fallback in deployed Studio.** `apps/web-runtime/src/studio-host.js` currently passes optional `servicesSnapshot` through unchanged, allowing missing host data to show QSDC sample courses, codes/prices. At the existing host boundary, normalise missing/unavailable/malformed input to a valid empty snapshot or safe existing unavailable state, never samples. Preserve correctly supplied business snapshots and authorised local design preview fixtures. Do not edit any locked Service file or change Service UI/layout, business IDs, forms or API. Add tests for absent, empty, invalid, unavailable and valid snapshots, plus deployed-host browser proof showing no QSDC sample services when no kit or an unrelated kit is selected. No QSD adapter changes.
 
-## What it does now (ADR 0052, "Chosen for each business")
+2. **Exact offered-kit proof.** `packages/deployment/scripts/kit-selection.mjs` `offeredIn` compares element-ID sets and searches script text for digest strings. This does not bind the actual offered content or Foundation to the approved kit. Replace the heuristic with a deterministic, verifiable producer/consumer proof binding the actual offered template records, Foundation and relevant kit-bearing runtime inputs (including conditions/version metadata where applicable) to the declared immutable release and selected kit/version. Use existing kit and digest authority; avoid parallel identity/version systems. The package verifier must reject a listed no-kit with embedded kit content, hidden/mismatched records, same element IDs with changed content and retained digest strings, altered or unlisted Foundation, incompatible/missing proof, or incorrect release/selection. No proof based only on text presence or self-reported digest. Maintain exact media permission and target checks, fail closed before new/connect/update changes, preserve recovery/rollback and all previously accepted compatibility safeguards. If fulfilling this needs a new public contract or locked files, stop for Owner/Reviewer decision before widening scope. Prove using actual built variants and negative fixtures, not synthetic happy paths alone.
 
-1. `--kit <id>@<version>` or `--no-kit`; no default. `scripts/kit-selection.mjs`
-2. The Studio release must offer exactly that. Its `kit.json` is compared with its script, both ways. Unlisted, hidden, other, older, or colours only: refused.
-3. A kit needs a person's word in `kit-approvals.json`, per version, for one website or for every business. **The list is empty**: no kit can go to anyone.
-4. The package says the choice (`selection`, an optional field of `wex-deployment@1`). `host/KitChoice.php` compares it, and the website, before any change. Rollback and recover are never refused for it. `wex-deploy.php`, `Host` and the order are unchanged.
-5. A Studio without a kit: `WEX_STUDIO_KIT=none`, released with `--kit none`. Default as before: scuba.
-6. Version 1.2.0. 1.1.0 stays blocked.
+## Verification and handover
 
-Files: `packages/deployment`, `packages/schemas` (deployment, kit), `vite.studio-host.config.ts`, `studio-release.mjs`, tests, four documents. Nothing in `kits/`, the Studio's source, releases or the pointer.
+Reuse `media-library` in an isolated clean worktree. Never switch, stash, reset, merge or publish Owner's `website-delivery` checkout; preserve exact Header, branding, master kit files/versions, local changes and tracked/untracked status/diff evidence. No new branch beyond capacity.
 
-## The two tests
+Run full suite, type-check, PHP 8.2 deployment and real throwaway WordPress regression (selection, refuse-before-write, no-kit, update/rollback, media and existing data). Preserve prior deterministic tests and isolation assertions; record pre-existing Foundation radius-token audit. Document any limits. Push candidate only, exact SHA and evidence here; status AWAITING REVIEWER REVIEW; stop.
 
-Both use fixed releases (`test/releases.mjs`); no deployment test reads the pointer. The check for business words in a package stays word for word, and `kit-selection.test.mjs` adds ten tests.
-
-## Evidence
-
-| | |
-| --- | --- |
-| Tests | 737 pass: web-runtime 504, deployment 120, schemas 43, wex 42, identity 14, adapters 8, ui 6. Type-check all |
-| PHP 8.2.37 | Deployment 120 of 120 |
-| Real WordPress 7.2, PHP 8.5.8 and 8.2.37 | 116 checks: the 102 from before, and 14 new: kit for another website refused with the database the same, none, own kit, rollback with the business's page kept |
-| Two unrelated businesses | Each package, website and Studio has only its own words and colours; same bytes twice |
-| Refused | Nothing said, wrong kit or version, no approval, other website, seven changed manifests with an approved digest, changed bytes |
-| Real 541 and 540 | 541 refused without a kit and without approval; 540 refused |
-| Whole way, throwaway copy, not pushed | No-kit Studio released, packaged twice with the same bytes, installed, connected, rolled back, both PHP versions |
-| Studio on a stand-in host | Without a kit: WEX colours and empty sketches, nothing of QSDC's kit. Default build: the scuba Header, as before |
-| Releases, pointer | Verified. Foundation audit fails as before (Button radius token) |
-
-Owner's checkout before and after: `1ac3a669`, same status and diff digests (`3056e6e9`, `608cd112`).
-
-## Open
-
-1. **Sample services, not fixed.** The Studio shows six QSDC courses with codes and prices where a host gives no `servicesSnapshot`; with an empty one it shows none. They are in the locked Service files. The runbook now requires the host to give it; the installer does not check that. Owner: is that enough, or replace the samples?
-2. No release without a kit exists, so no package can be made for a business yet. It needs the release approval.
-3. Scuba kit for another dive business: needs placeholders, Owner's design.
-4. An approval is a reviewed line in git; that a kit for "every business" is neutral is a person's word, not checked by machine.
-5. A host that changes its Studio release by itself could bring in another kit. Runbook: keep to the package's.
-
-Not tried: real hosting, Safari, Firefox, MySQL.
-
-Next: REVIEWER. Topic branch kept. Package distribution stays blocked.
+**Do not merge, release, advance pointer, distribute any package or change immutable releases until next independent review and Owner approval.** All previous packages remain blocked. No-kit release, reusable scuba placeholders, master library/update controls, real-host acceptance and QSD media integration remain separate gated work. Do not edit design to pass tests.
