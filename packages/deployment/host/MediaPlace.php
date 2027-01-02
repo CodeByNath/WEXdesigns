@@ -14,6 +14,8 @@ final class MediaPlace
 {
     private const OPTION = 'wex_media_code';
     private const LOADER = 'wex-media.php';
+    /** How many files of its kit are in the library, once they are. */
+    private ?int $kit = null;
 
     /** The version's folder, or null. */
     public function inUse(): ?string
@@ -36,6 +38,33 @@ final class MediaPlace
         // Without a safe place it is there and closed, says what to do, and makes its folders as soon as there is one.
         $storage::whyClosed() === null && $storage::makeForWebsite();
         $this->use($media['folder']);
+    }
+
+    /** Why the kit's files cannot be taken in here, or null. Asked before anything is changed: a kit does not arrive without them. */
+    public function whyNotKit(Package $package): ?string
+    {
+        if (!isset($package->manifest['kit'])) {
+            return null;
+        }
+        // A template stores https addresses only. To try a website out without, its Studio says what it cannot show.
+        if (!str_starts_with(wp_upload_dir(null, false)['baseurl'], 'https://') && !in_array(wp_get_environment_type(), ['local', 'development'], true)) {
+            return 'Its kit has pictures, and templates can have them only from an https address. This website gives out its files without.';
+        }
+        $why = $this->storageOf($package)::whyClosed();
+
+        return $why === null ? null : "Its kit has pictures, and this website has no safe place for them yet. {$why}";
+    }
+
+    /** All of them in the business's library, or none. They stay whatever is taken back later: nothing shows them until the business publishes something with them. */
+    public function bringKit(Package $package): void
+    {
+        $kit = $package->manifest['kit'] ?? null;
+        if ($kit === null) {
+            return;
+        }
+        $this->loadFrom($package);
+        \WEX\Media\Website::library()->kit()->bring($kit['files'], $package->bring(...));
+        $this->kit = count($kit['files']);
     }
 
     public function place(Package $package): void
@@ -78,7 +107,7 @@ final class MediaPlace
         }
     }
 
-    /** What to do before files can be added, or null. It is no reason to take WEX back. @return array{version: string, closed: string|null}|null */
+    /** What to do before files can be added, or null. It is no reason to take WEX back. @return array{version: string, closed: string|null, kit?: int}|null */
     public function report(): ?array
     {
         $folder = $this->inUse();
@@ -91,7 +120,24 @@ final class MediaPlace
             $closed = $problem->getMessage();
         }
 
-        return ['version' => $folder, 'closed' => $closed];
+        return ['version' => $folder, 'closed' => $closed] + ($this->kit === null ? [] : ['kit' => $this->kit]);
+    }
+
+    /** The whole library, from the package too. An interface before its classes. */
+    private function loadFrom(Package $package): void
+    {
+        if (class_exists(\WEX\Media\Library::class, false) && !class_exists(\WEX\Media\KitMedia::class, false)) {
+            throw new \RuntimeException('Another version of the media library is at work in this very run. Run this again.');
+        }
+        $files = $package->folder('media');
+        // In whatever order the server lists them.
+        uasort($files, static fn(string $one, string $other): int => str_contains($other, "\ninterface ") <=> str_contains($one, "\ninterface "));
+        foreach ($files as $name => $text) {
+            $class = 'WEX\\Media\\' . basename($name, '.php');
+            if (!class_exists($class, false) && !interface_exists($class, false)) {
+                eval(substr($text, 5));
+            }
+        }
     }
 
     /** From the package, as it was checked, and not from the folder. @return class-string<\WEX\Media\Storage> */

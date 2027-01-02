@@ -15,6 +15,7 @@ import { holdsLink, storableLink, TEMPLATE_LINK } from './admin-station-template
 import { countsOnDevice, holdsText, TEMPLATE_TEXT, TEMPLATE_TEXT_HOVER } from './admin-station-template-text.js';
 import { KIT_TEMPLATES, KIT_VERSIONS } from './admin-station-template-kit.js';
 import { keepSentColours } from './admin-station-template-sent-colours.js';
+import { kitAddressesIn, sentMediaFrom, sentMediaOf } from './admin-station-template-sent-media.js';
 import { isEarlierVersion, sameTemplate } from './admin-station-template-versions.js';
 import { lacksPart, publishTemplate, WEBSITE_LACKS } from './admin-station-website-parts.js';
 
@@ -135,8 +136,13 @@ export function isTemplateAdapter(value) {
  * none, or has one of WEX's `versions` before it and nothing of the business's own, and stored only by Save or Publish (ADR 0052).
  * `keepColours` stores what the template needs before it, false when it could not (ADR 0054).
  * @param {Element} editor @param {TemplateAdapter | null} adapter @param {Template | null} [sent] @param {readonly string[]} [versions]
- * @param {(action: 'save' | 'publish', template: Template) => Promise<boolean>} [keepColours] */
-export function createTemplateStore(editor, adapter, sent = null, versions = [], keepColours = async () => true) {
+ * `media` tells which files of what WEX sent are here (ADR 0067); it is asked only for one that has some.
+ * @param {(action: 'save' | 'publish', template: Template) => Promise<boolean>} [keepColours]
+ * @param {() => Promise<import('./admin-station-template-sent-media.js').SentMedia>} [media] */
+export function createTemplateStore(editor, adapter, sent = null, versions = [], keepColours = async () => true, media = async () => sentMediaFrom({})) {
+  const needsFiles = sent !== null && kitAddressesIn(sent).length > 0;
+  /** What WEX sent, as it can be shown here; null while its files are not. */
+  let here = needsFiles ? null : sent;
   /** As it opens with nothing stored. */
   const blank = readTemplate(editor);
   const called = editor.getAttribute('data-admin-template-name') ?? '';
@@ -166,7 +172,7 @@ export function createTemplateStore(editor, adapter, sent = null, versions = [],
    */
   function load() {
     if (loaded || !adapter) return Promise.resolve(true);
-    loading ??= Promise.resolve().then(() => Promise.all([adapter.load(blank.id), lacksPart(adapter, blank.id)])).then(async ([result, lacks]) => {
+    loading ??= Promise.resolve().then(() => Promise.all([adapter.load(blank.id), lacksPart(adapter, blank.id), needsFiles ? media() : null])).then(async ([result, lacks, files]) => {
       const stored = WexTemplateLoadResultSchema.parse(result);
       for (const template of [stored.template, stored.published]) {
         if (!template) continue;
@@ -175,13 +181,14 @@ export function createTemplateStore(editor, adapter, sent = null, versions = [],
         if (unknown.length) throw new Error(`The template has what is not registered: ${unknown.join('; ')}`);
       }
       const own = stored.template ?? stored.published;
-      const newer = own !== null && await isEarlierVersion(own, sent, versions);
+      if (files && sent) here = files.arrived(sent);
+      const newer = own !== null && here !== null && await isEarlierVersion(files ? files.asSent(own) : own, sent, versions);
       if (own && templateChangeCount(editor) > 0) return false;
       saved = newer ? null : stored.template;
       published = stored.published;
       republish = lacks && published !== null;
       // Changed here already, it stays as it is: there is nothing stored to protect.
-      if ((!own || newer) && sent && templateChangeCount(editor) === 0) draft = sent;
+      if ((!own || newer) && here && templateChangeCount(editor) === 0) draft = here;
       const opened = draft ?? own;
       if (opened) show(opened);
       loaded = true;
@@ -237,9 +244,9 @@ export function createTemplateStore(editor, adapter, sent = null, versions = [],
     },
     /** Shows what WEX sent in place of the business's own, as a change not saved yet: Discard goes back. */
     takeSent() {
-      if (!loaded || busy || !sent) return;
+      if (!loaded || busy || !here) return;
       undoAllTemplateChanges(editor);
-      show(sent);
+      show(here);
     },
     /** Back to what was last saved; with nothing saved, to how it opened. */
     discard() {
@@ -266,7 +273,7 @@ export function openTemplateStore(shell, editor) {
   if (!templateWrappersIn(editor).length) return null;
   const id = editor.getAttribute('data-template-id') ?? '';
   const store = createTemplateStore(editor, adapters.get(shell) ?? null, KIT_TEMPLATES.find((template) => template.id === id) ?? null, KIT_VERSIONS[id],
-    (action, template) => keepSentColours(shell, action, template));
+    (action, template) => keepSentColours(shell, action, template), () => sentMediaOf(shell));
   stores.set(editor, store);
   return store;
 }

@@ -9,9 +9,11 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { WEX_KIT_MEDIA_ADDRESS } from '@weerax/schemas';
+
 export const MEDIA_PATH = '/__wex-media';
 /** Where a template says that such a file is. There is no such website: on this computer the Studio shows it from the kit's own folder. */
-export const MEDIA_ADDRESS = 'https://media.wex.invalid';
+export const MEDIA_ADDRESS = WEX_KIT_MEDIA_ADDRESS;
 const TYPES = { jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', mp4: 'video/mp4', webm: 'video/webm', pdf: 'application/pdf' };
 
 const freePort = () => new Promise((resolve, reject) => {

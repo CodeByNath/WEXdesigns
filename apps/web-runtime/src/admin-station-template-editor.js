@@ -57,9 +57,9 @@ function templateEditor(document, kindName, { path, id: ownId, title } = {}) {
 /**
  * One section per navigation entry: its heading with the step count, then its cards, drawn again whenever a template is saved.
  * @param {Document} document @param {string} title @param {number} place @param {number} total @param {() => Element[]} cards @param {boolean} rows each card is a row
- * @param {() => boolean} loaded nothing is said to be missing before the saved ones are read
+ * @param {() => boolean} loaded nothing is said to be missing before the saved ones are read @param {() => string[]} withheld names of what WEX sent without its files
  */
-function templateSection(document, title, place, total, cards, rows, loaded) {
+function templateSection(document, title, place, total, cards, rows, loaded, withheld) {
   const unit = document.createElement('section');
   unit.className = 'wex-admin-drawer-section';
   unit.dataset.adminTemplateUnit = templateId(title);
@@ -67,7 +67,8 @@ function templateSection(document, title, place, total, cards, rows, loaded) {
   const list = document.createElement('ul');
   list.className = 'wex-admin-template-cards';
   const note = createShelfNote(document, 'No components yet. In a template, open the three dots of a Div and choose Save as Template.');
-  unit.append(createSectionHead(document, title, place, total), list, note);
+  const missing = createShelfNote(document, '');
+  unit.append(createSectionHead(document, title, place, total), missing, list, note);
   const draw = () => {
     // The cards are new ones, so the focus stays at its place among them.
     const held = [...list.querySelectorAll('button')].findIndex((button) => button === document.activeElement);
@@ -76,6 +77,9 @@ function templateSection(document, title, place, total, cards, rows, loaded) {
     // A wireframe of what is missing keeps a card's width.
     list.classList.toggle('wex-admin-template-cards--rows', rows && !list.querySelector('[data-admin-template-create]'));
     note.hidden = !loaded() || list.children.length > 0;
+    const names = withheld();
+    missing.hidden = !names.length;
+    missing.textContent = names.length ? `${names.join(', ')} from WEX cannot be shown yet: its pictures are not in your media library, or your website has no https address. Ask WEX for help.` : '';
   };
   draw();
   return { unit, draw };
@@ -211,7 +215,8 @@ export function openTemplateEditor(shell, groups, trigger) {
   ];
   const drawn = sections.map(({ title, names, under, place, total }) => {
     const rows = Boolean(under) && conditions.has(templateId(title));
-    return templateSection(document, title, place, total, () => cardsOf(names, rows), rows, () => loaded);
+    return templateSection(document, title, place, total, () => cardsOf(names, rows), rows, () => loaded,
+      () => library.withheld().filter(({ kind }) => names.some((name) => templateId(name) === kind)).map(nameOf));
   });
   const units = drawn.map(({ unit }) => unit);
   for (const { onChange } of [library, conditions]) onChange(() => drawn.forEach(({ draw }) => draw()));
@@ -305,7 +310,8 @@ export function openTemplateEditor(shell, groups, trigger) {
   /** @param {string} id */
   const navButton = (id) => /** @type {HTMLButtonElement | null} */ (nav.querySelector(`[data-template-section="${id}"]`));
   const allTemplates = templateId(ALL_TEMPLATES);
-  const isEmpty = () => ![...kinds, component].some((name) => library.templates(templateId(name)).length);
+  // What cannot be shown yet is said there, so it is not nothing.
+  const isEmpty = () => !library.withheld().length && ![...kinds, component].some((name) => library.templates(templateId(name)).length);
   selectedSection = () => nav.querySelector('[aria-pressed="true"]')?.getAttribute('data-template-section') ?? allTemplates;
   /** The wireframes in place of the templates; no section is selected then, and pointing at one previews nothing. */
   const startAdding = () => {

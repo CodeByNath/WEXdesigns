@@ -63,6 +63,7 @@ This is the most important choice in the plan, as it decides where a business's 
 9. **An example is never public.** What was not filled in is left out of the published website. Publish says how many are left and where.
 10. **Nothing private in a kit.** Publishing one is refused if it has a business's own web, email or telephone address, a picture from a business's
     media, or a colour its Foundation does not have. Example pictures are a neutral shape drawn by WEX, so there are no photo rights to clear.
+    Since [ADR 0067](0067-media-library.md) also a file of the WEX Studio's own library that a person allowed to be given away; it goes in the business's private package.
 11. **New kits are offered, never put in.** A kit WEX publishes later, a whole website or only a few Headers, appears in the library in every
     business's Studio by itself, without a new Studio release. The business sees it, looks at it and adds it, or leaves it. What it uses stays as it is.
 12. **A default kit.** The host names the kit its business starts with. A new site is offered it first; it is added by rule 5 and 6, as drafts.
@@ -73,7 +74,7 @@ This is the most important choice in the plan, as it decides where a business's 
 Initial delivery, built 27 December 2026 (historical; ADR 0054 subsequently added kit colours). In the WEX Studio, **Save** keeps work in WEX and **Publish** marks it ready to send. A Studio release puts what is published
 in `kits/scuba` inside the Studio itself, so it has the release's digest and needs nothing new from the host. The build stops if a
 template is not valid, not registered, or uses an added colour that is not published. The Foundation is sent too ([ADR 0054](0054-kit-colours.md)). A picture
-has to be a placeholder: WEX stores no files, but for drawings of its own in a kit ([ADR 0059](0059-picture-menu.md)). A business's files are in its own [media library](0067-media-library.md), and a kit is sent without them: such an Image arrives empty.
+has to be a placeholder: WEX stores no files, but for drawings of its own in a kit ([ADR 0059](0059-picture-menu.md)). A business's files are in its own [media library](0067-media-library.md), and the files that a kit's templates show go to it in its private deployment package, never in a release.
 
 Every business on the Studio's release would be sent this one kit. That is right while there is one business; the library and the default kit (rules
 11 and 12) come before the second.

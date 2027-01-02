@@ -54,7 +54,7 @@ final class Deployment
             'media'     => $this->media->inUse(),
             'isNew'     => $why === null,
             'whyNotNew' => $why,
-            'refusals'  => $this->refusals('new'),
+            'refusals'  => [...$this->refusals('new'), ...array_filter([$this->media->whyNotKit($this->package)])],
         ];
     }
 
@@ -221,6 +221,9 @@ final class Deployment
             return $this->again($done, $theme);
         }
         $this->refuse($order, $note, $theme);
+        if (($why = $this->media->whyNotKit($this->package)) !== null) {
+            throw new \RuntimeException("{$why} Nothing was changed.");
+        }
         // The only three ways to the theme in use, each one allowed above.
         $shows = match ($action) {
             'new'     => true,
@@ -234,6 +237,8 @@ final class Deployment
         try {
             $this->site->placeTheme($shell['folder'], $this->package->folder('shell'));
             $this->media->put($this->package);
+            // Before the Studio that shows the kit's templates.
+            $this->media->bringKit($this->package);
             $release = $this->package->manifest['studio'];
             if (!self::isSameRelease($before['studio'], $release)) {
                 $this->connect($release);
@@ -310,7 +315,7 @@ final class Deployment
         }
     }
 
-    /** The same order once more: a lost shell folder comes back, and nothing else changes. @param array<string, mixed> $done @return array<string, mixed> */
+    /** The same order once more: a lost shell folder and files of the kit that are gone come back, and nothing else changes. @param array<string, mixed> $done @return array<string, mixed> */
     private function again(array $done, string $theme): array
     {
         if ($done['shows'] && $theme !== $done['shell']) {
@@ -318,6 +323,7 @@ final class Deployment
         }
         $this->site->placeTheme($done['shell'], $this->package->folder('shell'));
         $this->media->place($this->package);
+        $this->media->whyNotKit($this->package) === null && $this->media->bringKit($this->package);
         // What is published since may be less, so an empty page is no longer wrong by itself.
         $page = $this->seeDone(['ifEmpty' => $done['ifEmpty'] === 'right' ? 'right' : 'unseen'] + $done);
         if ($page['is'] === 'wrong') {

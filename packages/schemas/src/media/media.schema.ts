@@ -7,6 +7,9 @@ import { z } from 'zod';
  */
 export const WEX_MEDIA_CONTRACT = 'wex-media@1';
 
+/** Where a template made in the WEX Studio says that a file of WEX's own library is. There is no such website: a business gets the file with its kit, and the address of its own. */
+export const WEX_KIT_MEDIA_ADDRESS = 'https://media.wex.invalid';
+
 export const WexMediaIdSchema = z.string().regex(/^md-[a-z2-7]{16}$/);
 export const WexMediaFolderIdSchema = z.string().regex(/^mf-[a-z2-7]{16}$/);
 export const WexMediaUploadIdSchema = z.string().regex(/^mu-[a-z2-7]{16}$/);
@@ -65,6 +68,8 @@ export const WexMediaLibrarySchema = z.object({
   /** The most bytes of each kind. */
   most: z.object({ image: z.number().int().positive(), video: z.number().int().positive(), document: z.number().int().positive() }),
   folders: z.array(WexMediaFolderSchema),
+  /** The files that came with a kit: what a record stores of each here, by the address that the kit's templates have. */
+  kit: z.record(WebAddressSchema, WebAddressSchema).default({}),
 });
 export const WexMediaPageSchema = z.object({ assets: z.array(WexMediaAssetSchema), total: z.number().int().nonnegative() });
 export const WexMediaUploadSchema = z.object({ id: WexMediaUploadIdSchema, size: z.number().int().positive(), received: z.number().int().nonnegative(), part: z.number().int().positive() });

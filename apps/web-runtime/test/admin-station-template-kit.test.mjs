@@ -4,10 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { setMediaAdapter } from '../src/admin-station-media-state.js';
 import { createTemplateStore, readTemplate, setTemplateAdapter } from '../src/admin-station-template-configuration.js';
 import { addTemplateElement, createTemplateWrapper } from '../src/admin-station-template-elements.js';
 import { KIT_TEMPLATES } from '../src/admin-station-template-kit.js';
 import { createTemplateLibrary } from '../src/admin-station-template-library.js';
+import { sentMediaOf } from '../src/admin-station-template-sent-media.js';
 import { templateDigest } from '../src/admin-station-template-versions.js';
 import { createTestTemplateAdapter } from '../studio-host/template-test-adapter.js';
 import { createKitFiles } from '../studio-workspace/kit-files.mjs';
@@ -238,4 +240,69 @@ test('the kit keeps every version published, once each, also when the template i
   await files.write(ID, 'published', first);
   await writeFile(join(folder, `templates/${ID}.published.json`), JSON.stringify(template(ID, 'By hand')));
   await assert.rejects(kitPlugin(folder).load('/x/src/admin-station-template-kit.js'), /was not published in the WEX Studio/);
+});
+
+/** As the kit names a file, and as a business has it. */
+const kitFile = `https://media.wex.invalid/wex-media/ms-${'a'.repeat(16)}/md-${'b'.repeat(16)}.webp`;
+const ownFile = `https://business.example/wp-content/uploads/wex-media/ms-${'c'.repeat(16)}/md-${'d'.repeat(16)}.webp`;
+const pictured = (src, text) => {
+  const made = template(ID, text);
+  made.roots[0].children[0] = { ...made.roots[0].children[0], content: { kind: 'static', image: { src, alt: 'A manta ray' } }, link: src };
+  return made;
+};
+/** A business whose media library says this of the files that came with a kit. */
+function business(adapter, open) {
+  const shell = { ownerDocument: { baseURI: 'https://business.example/studio/' } };
+  setTemplateAdapter(shell, adapter);
+  const none = async () => { throw new Error('not asked'); };
+  setMediaAdapter(shell, { ...Object.fromEntries(['find', 'get', 'upload', 'change', 'bin', 'restore', 'remove', 'publish', 'unpublish', 'addFolder', 'changeFolder', 'removeFolder'].map((name) => [name, none])), open });
+  return shell;
+}
+const answer = (kit) => async () => ({ contract: 'wex-media@1', may: ['look'], stores: true, most: { image: 1, video: 1, document: 1 }, folders: [], ...(kit ? { kit } : {}) });
+
+test('what WEX sent with pictures arrives with the business\'s own, links too, and is known again there', async () => {
+  const adapter = createTestTemplateAdapter(storage());
+  const [old, now] = [pictured(kitFile, 'First'), pictured(kitFile, 'Second')];
+  const versions = { [ID]: [await templateDigest(old), await templateDigest(now)] };
+  const shell = business(adapter, answer({ [kitFile]: ownFile }));
+  const open = async () => { const library = createTemplateLibrary(shell, [now], versions); await library.load(); return library; };
+  const library = await open();
+  assert.deepEqual([library.find(ID), library.withheld()], [pictured(ownFile, 'Second'), []]);
+  const editor = opened();
+  const store = createTemplateStore(editor, adapter, now, versions[ID], undefined, () => sentMediaOf(shell));
+  await store.load();
+  assert.deepEqual(readTemplate(editor), pictured(ownFile, 'Second'));
+  assert.equal((await store.persist('publish')).ok, true);
+  assert.deepEqual(await adapter.load(ID), { template: pictured(ownFile, 'Second'), published: pictured(ownFile, 'Second') });
+  // The version before, stored with the business's own addresses, is still WEX's and not a change of the business.
+  await adapter.save(pictured(ownFile, 'First'));
+  assert.deepEqual((await open()).find(ID), pictured(ownFile, 'Second'));
+  // Another picture is the business's choice, and stays.
+  const chosen = pictured(ownFile.replace('md-dd', 'md-ee'), 'First');
+  await adapter.save(chosen);
+  assert.deepEqual((await open()).find(ID), chosen);
+  assert.equal((await open()).differsFromSent(ID), true);
+});
+
+test('without its files what WEX sent is not shown and is named; the business\'s own always is', async () => {
+  const sent = pictured(kitFile, 'Second');
+  const versions = { [ID]: [await templateDigest(pictured(kitFile, 'First')), await templateDigest(sent)] };
+  for (const open of [answer(null), answer({}), answer({ [kitFile]: ownFile.replace('https:', 'http:') }), async () => { throw new Error('closed'); }]) {
+    const adapter = createTestTemplateAdapter(storage());
+    const shell = business(adapter, open);
+    const library = createTemplateLibrary(shell, [sent, template('header', 'No picture')], versions);
+    await library.load();
+    assert.deepEqual([library.find(ID), library.withheld().map(({ id }) => id), library.find('header')], [null, [ID], template('header', 'No picture')]);
+    const editor = opened();
+    const store = createTemplateStore(editor, adapter, sent, versions[ID], undefined, () => sentMediaOf(shell));
+    assert.equal(await store.load(), true);
+    store.takeSent();
+    assert.doesNotMatch(JSON.stringify(readTemplate(editor)), /invalid/);
+    await adapter.save(pictured(ownFile, 'First'));
+    await library.load();
+    assert.deepEqual(library.find(ID), pictured(ownFile, 'First'));
+  }
+  const bare = createTemplateLibrary(shellWith(createTestTemplateAdapter(storage())), [sent], versions);
+  await bare.load();
+  assert.equal(bare.withheld().length, 1);
 });

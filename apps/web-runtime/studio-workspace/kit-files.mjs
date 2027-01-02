@@ -22,13 +22,6 @@ export function mediaIn(record) {
   return typeof record === 'object' && record !== null ? Object.values(record).flatMap(mediaIn) : [];
 }
 
-/** A template as a kit sends it (ADR 0067): an Image with a picture of the WEX Studio's own library has none, so a business chooses its own there. No file
- * goes along, and no address that would lead nowhere. Any other template is the same. @template {{ roots: any[] }} T @param {T} template @returns {T} */
-export function asSent(template) {
-  const sent = ({ content, ...element }) => ({ ...element, ...(content && !(content.image && wexMediaIn(content.image.src)) ? { content } : {}), children: element.children.map(sent) });
-  return mediaIn(template).length ? { ...template, roots: template.roots.map(sent) } : template;
-}
-
 /** A refused request. */
 class Refused extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -126,7 +119,7 @@ export function createKitFiles(folder, store = null) {
       const receipt = await write(file(id, state), template);
       if (state === 'published') {
         const versions = await read(history(id)) ?? [];
-        const digest = await templateDigest(asSent(template));
+        const digest = await templateDigest(template);
         if (!versions.includes(digest)) await write(history(id), [...versions, digest]);
       }
       return receipt;

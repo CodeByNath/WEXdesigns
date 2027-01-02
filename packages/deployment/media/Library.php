@@ -218,6 +218,18 @@ final class Library
         });
     }
 
+    /** The files that came with a kit. */
+    public function kit(): KitMedia
+    {
+        return new KitMedia($this->registry, $this->files, $this->uploads, $this->careful);
+    }
+
+    /** What a record stores of each of them, by the address that the kit's templates have. @return array<string, string> */
+    public function kitReferences(): array
+    {
+        return array_map(fn(array $asset): string => $this->files->address(Types::publicName($asset)), $this->kit()->here());
+    }
+
     /** Whether the host stores its records through `Records`, and says where a file is used. */
     public function knowsUses(): bool
     {

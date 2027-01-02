@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { WEX_MEDIA_CONTRACT } from '../media/media.schema.js';
+import { WEX_KIT_MEDIA_ADDRESS, WEX_MEDIA_CONTRACT, WEX_MEDIA_LIMITS, WEX_MEDIA_TYPES, wexMediaIn } from '../media/media.schema.js';
 import { WEX_WEBSITE_SETTINGS, type WexWebsiteSettingId } from '../settings/website-settings.schema.js';
 
 /**
@@ -9,6 +9,8 @@ import { WEX_WEBSITE_SETTINGS, type WexWebsiteSettingId } from '../settings/webs
  */
 export const WEX_DEPLOYMENT_SCHEMA = 'wex-deployment@1';
 export const WEX_DEPLOYMENT_ORDER_SCHEMA = 'wex-deployment-order@1';
+/** The files that go with a kit (ADR 0067). They are only ever in a package, which is given to the business and never published. */
+export const WEX_KIT_MEDIA_CONTRACT = 'wex-kit-media@1';
 export const WEX_SHELL_CONTRACT = 'wex-shell@1';
 
 /** What a new website starts with (Owner, 1 January 2027). Never applied to one that exists: that one keeps what it has. */
@@ -51,6 +53,22 @@ export const WexDeploymentSchema = z.object({
     version: VersionSchema,
     folder: z.string().regex(/^wex-media-\d+-\d+-\d+$/),
   }).strict().refine(({ version, folder }) => folder === `wex-media-${version.replaceAll('.', '-')}`, 'The folder does not name the version.').optional(),
+  /** What the templates of that Studio release show from the WEX Studio's own library, each with the word that WEX may give it away. */
+  kit: z.object({
+    contract: z.literal(WEX_KIT_MEDIA_CONTRACT),
+    files: z.array(z.object({
+      /** As the templates name it. */
+      address: z.string().max(200).refine((address) => address.startsWith(`${WEX_KIT_MEDIA_ADDRESS}/`) && wexMediaIn(address) !== null, 'Not a file of the WEX Studio.'),
+      path: PathSchema.regex(/^kit\/files\//),
+      type: z.enum(WEX_MEDIA_TYPES),
+      size: z.number().int().positive(),
+      sha256: z.string().regex(/^[0-9a-f]{64}$/),
+      name: z.string().min(1).max(WEX_MEDIA_LIMITS.name),
+      alt: z.string().max(WEX_MEDIA_LIMITS.alt),
+      /** What allows a business to have and show it, in words. */
+      terms: z.string().max(1000).regex(/\S/),
+    }).strict()).min(1),
+  }).strict().optional(),
   /** For a new website only: what it starts with. */
   starts: z.object({
     foundation: z.object({ record: PathSchema, website: PathSchema }).strict(),
@@ -59,7 +77,9 @@ export const WexDeploymentSchema = z.object({
   needs: z.object({ php: VersionSchema, wordpress: VersionSchema, contracts: z.array(ContractSchema).min(1) }).strict(),
   /** The digest of each file of the package but this one. */
   files: z.record(PathSchema, DigestSchema),
-}).strict();
+}).strict()
+  .refine(({ kit, media }) => !kit || media, 'The files of a kit need the media library.')
+  .refine(({ kit, files }) => (kit?.files ?? []).every(({ path }) => path in files), 'A file of the kit is not in the package.');
 
 /** Written by who may put WEX on that one website, and good for no other. `describe` on the website gives its `target`. */
 export const WexDeploymentOrderSchema = z.object({

@@ -15,7 +15,8 @@ import { foldersFor, foldersInOrder, mediaAdapterFrom, mediaProblem, setMediaAda
 import { folderChoices } from '../src/admin-station-media-parts.js';
 import { isOffered, sidebarTabInputs } from '../src/admin-station-navigation.js';
 import { createMediaServer, MEDIA_ADDRESS, MEDIA_PATH } from '../studio-workspace/media-server.mjs';
-import { asSent, createKitFiles, mediaIn } from '../studio-workspace/kit-files.mjs';
+import { kitAddressesIn } from '../src/admin-station-template-sent-media.js';
+import { createKitFiles } from '../studio-workspace/kit-files.mjs';
 import { kitTemplates, kitVersions } from '../studio-workspace/kit-plugin.mjs';
 import { createStoredMedia } from '../src/admin-station-media-shown.js';
 import { png } from '../../../packages/deployment/test/media-client.mjs';
@@ -164,22 +165,21 @@ test('saving in the WEX Studio keeps a file private, publishing makes it public,
   assert.equal((await fetch(`${origin}${MEDIA_PATH}/store`, { method: 'POST', body: '{}' })).status, 403);
 });
 
-test('a kit is sent without the pictures of the WEX Studio\'s library, each as an empty Image, and is known again there', { skip: noPhp }, async (t) => {
+test('a release names the files of its kit and has none of them, and a name that could not be exchanged stops it', { skip: noPhp }, async (t) => {
   const { kit, store, adapter } = await library(t);
   const files = createKitFiles(kit, store);
   const asset = await adapter().upload(new File([png(9, 9)], 'ray.png'), { folder: null });
-  await files.write('header', 'published', header(asset.reference));
+  await files.write('header', 'published', header(asset.reference, { link: asset.reference }));
   const said = [];
   const [sent] = await kitTemplates(kit, (words) => said.push(words));
-  assert.deepEqual(mediaIn(sent), []);
-  assert.equal('content' in sent.roots[0].children[0], false);
-  assert.match(said.join(), /header is sent without 1 of its pictures/);
+  assert.deepEqual(kitAddressesIn(sent), [asset.reference, asset.reference]);
+  assert.match(said.join(), /header needs 1 of the WEX Studio's media library/);
   assert.equal((await kitVersions(kit, [sent])).header.length, 1);
-  // What has none is sent as it is, to the byte.
-  const own = header('https://codebynath.github.io/WEXdesigns/kits/scuba/a.svg');
-  assert.equal(asSent(own), own);
-  await files.write('header', 'published', header(asset.reference, { link: asset.reference }));
-  await assert.rejects(kitTemplates(kit, () => {}), /has a link to a file/);
+  for (const link of [`${asset.reference}#page=2`, `${asset.reference}?a`, asset.reference.replace('media.wex.invalid', 'business.example')]) {
+    await files.write('header', 'published', header(asset.reference, { link })).catch(() => {});
+    await writeFile(join(kit, 'templates/header.published.json'), JSON.stringify(header(asset.reference, { link })));
+    await assert.rejects(kitTemplates(kit, () => {}), /in a way that cannot be sent/, link);
+  }
 });
 
 test('the Studio shows a private file from its address for the person, asks once, and knows one that is not there', async () => {

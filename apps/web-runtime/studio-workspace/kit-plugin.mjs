@@ -4,7 +4,8 @@ import { unregisteredInFoundation, unregisteredInTemplate } from '@weerax/schema
 import { elementRegistration } from '../src/admin-station-element-registration.js';
 import { templateDigest } from '../src/admin-station-template-versions.js';
 import { addedColoursIn } from '../src/admin-station-template-sent-colours.js';
-import { asSent, createKitFiles, hasVersion, mediaIn } from './kit-files.mjs';
+import { kitAddressesIn } from '../src/admin-station-template-sent-media.js';
+import { createKitFiles, hasVersion } from './kit-files.mjs';
 
 /** The Foundation to send, with every version of each of its records (ADR 0054). A changed colour or a setting that was published before and is not now
  * keeps its versions, so that a website still on one goes back to the WEX value; a colour the kit no longer adds is just not sent, as a website
@@ -23,20 +24,21 @@ export async function kitFoundation(folder) {
   return { foundation: { colours, custom, settings }, versions: { ...all, custom: Object.fromEntries(custom.map(({ id }) => [id, all.custom[id]])) } };
 }
 
-/** The templates to send, each checked: a wrong one stops the build. `say` hears of each whose pictures a business chooses itself.
+/** The templates to send, each checked: a wrong one stops the build. `say` hears of each that needs files of the WEX Studio's media library:
+ * those are never in a release, and go in the business's private package (ADR 0067).
  * @param {string} folder @param {(words: string) => void} [say] */
 export async function kitTemplates(folder, say = console.warn) {
-  const published = await createKitFiles(folder).published();
-  const templates = published.map(asSent);
+  const templates = await createKitFiles(folder).published();
   const sent = new Set((await kitFoundation(folder)).foundation.custom.map(({ id }) => id));
   for (const template of templates) {
     const name = template.name ?? template.id;
     const unknown = unregisteredInTemplate(template, elementRegistration);
     if (unknown.length) throw new Error(`The kit's ${name} has what is not registered: ${unknown.join('; ')}`);
-    // A kit takes no files along (ADR 0067). A link to one would lead nowhere, and is nothing that can be left empty without a word.
-    if (mediaIn(template).length) throw new Error(`The kit's ${name} has a link to a file of the WEX Studio's media library, which is not on a business's website.`);
-    const left = new Set(mediaIn(published.find(({ id }) => id === template.id)).map(({ id }) => id)).size;
-    if (left) say(`The kit's ${name} is sent without ${left} of its pictures: they are in the WEX Studio's media library. The business chooses its own there.`);
+    const files = kitAddressesIn(template);
+    // The Studio of the business changes whole addresses for its own; any other mention would stay and lead nowhere.
+    const mentions = JSON.stringify(template).match(/\/wex-media\/|media\.wex\.invalid/g)?.length ?? 0;
+    if (mentions !== files.length * 2) throw new Error(`The kit's ${name} names a file of a media library in a way that cannot be sent.`);
+    if (files.length) say(`The kit's ${name} needs ${new Set(files).size} of the WEX Studio's media library: put them in the business's package with kit-media.`);
     if (addedColoursIn(template).some((id) => !sent.has(id))) throw new Error(`The kit's ${name} uses an added colour that is not published in the WEX Studio's Foundation.`);
   }
   return templates;

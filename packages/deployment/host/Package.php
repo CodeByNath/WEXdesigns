@@ -6,12 +6,25 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/** Package — what `wex-deploy.php` checked against the approved digest, held in memory. Nothing of it is read from its folder again. */
+/** Package — what `wex-deploy.php` checked against the approved digest, held in memory. Nothing of it is read from its folder again, but for the files of a kit (`bring`). */
 final class Package
 {
-    /** @param array<string, mixed> $manifest @param array<string, string> $files contents by path, each one named in the manifest */
-    public function __construct(public readonly string $digest, public readonly array $manifest, private readonly array $files)
+    /** @param array<string, mixed> $manifest @param array<string, string> $files contents by path, each one named in the manifest @param string $root its folder */
+    public function __construct(public readonly string $digest, public readonly array $manifest, private readonly array $files, private readonly string $root = '')
     {
+    }
+
+    /**
+     * One that is too big to hold, such as a picture of the kit, put at a place of the website's own. What is there then is what the manifest names,
+     * whatever happened to the package's folder since it was checked.
+     */
+    public function bring(string $path, string $to): void
+    {
+        $isThere = isset($this->files[$path]) ? file_put_contents($to, $this->files[$path]) !== false : $this->root !== '' && !is_link("{$this->root}/{$path}") && @copy("{$this->root}/{$path}", $to);
+        $named   = $this->manifest['files'][$path] ?? '';
+        if (!$isThere || !hash_equals($named, 'sha384-' . base64_encode((string) hash_file('sha384', $to, true)))) {
+            throw new \RuntimeException("{$path} of this package is not what its manifest says any more. Get it again.");
+        }
     }
 
     public function text(string $path): string

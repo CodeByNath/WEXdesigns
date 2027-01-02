@@ -227,6 +227,7 @@ export {
   WEX_DEPLOYMENT_HOST_CONTRACTS,
   WEX_DEPLOYMENT_ORDER_SCHEMA,
   WEX_DEPLOYMENT_SCHEMA,
+  WEX_KIT_MEDIA_CONTRACT,
   WEX_NEW_WEBSITE_SETTINGS,
   WEX_SHELL_CONTRACT,
   WexDeploymentOrderSchema,
@@ -235,6 +236,7 @@ export {
   type WexDeploymentOrder,
 } from './deployment/deployment.schema.js';
 export {
+  WEX_KIT_MEDIA_ADDRESS,
   WEX_MEDIA_CONTRACT,
   WEX_MEDIA_ENDINGS,
   WEX_MEDIA_LIMITS,

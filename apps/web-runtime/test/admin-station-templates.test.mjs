@@ -55,7 +55,8 @@ test('Templates navigation opens the template editor in the Modal Editor on the 
   // Each section's kinds are a list under it (Owner-directed); the navigation is the service Drawer's own.
   assert.match(editor, /names\.map\(\(name, at\) => \(\{ title: name, names: \[name\], under: templateId\(title\),/);
   assert.match(editor, /const nav = createSectionNav\(content, entries, \{ label: 'Template sections', onShow \}\);\s*nestSections\(nav, entries\);/);
-  assert.match(editor, /unit\.append\(createSectionHead\(document, title, place, total\), list, note\);/);
+  assert.match(editor, /unit\.append\(createSectionHead\(document, title, place, total\), missing, list, note\);/);
+  assert.match(editor, /const isEmpty = \(\) => !library\.withheld\(\)\.length/);
   // Each card: title with the three dots menu and Delete at the top end, then its picture as the shortcut.
   const card = await readFile(new URL('../src/admin-station-template-card.js', import.meta.url), 'utf8');
   assert.match(card, /head\.append\(about, actions\);/);

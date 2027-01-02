@@ -79,7 +79,7 @@ final class Api
     private function look(Library $library, string $path, array $query, Access $access): ?array
     {
         if ($path === '') {
-            return ['contract' => self::CONTRACT, 'may' => $access->all(), 'stores' => $library->knowsUses(), 'most' => Types::MOST, 'folders' => $library->folders()];
+            return ['contract' => self::CONTRACT, 'may' => $access->all(), 'stores' => $library->knowsUses(), 'most' => Types::MOST, 'folders' => $library->folders(), 'kit' => (object) $library->kitReferences()];
         }
         if ($path === 'assets') {
             return $library->find(self::filters($query));

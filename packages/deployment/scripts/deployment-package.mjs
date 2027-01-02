@@ -4,7 +4,8 @@
  *
  *   pnpm --filter @weerax/deployment package --release wex-studio-v1-<sha> [--trial]
  *
- * It is written to `dist/`, which is not in git. Making one releases nothing.
+ * It is written to `dist/`, which is not in git. Making one releases nothing. With the files of a kit in it (`kit-media.mjs`) it is for the business alone: it
+ * is never put where others can get it.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -17,6 +18,7 @@ import {
   WexDeploymentSchema, WexFoundationProfileSchema,
 } from '@weerax/schemas';
 import { foundationForWebsite } from '../../../apps/web-runtime/src/website/website-version.js';
+import { kitAddresses, kitMedia } from './kit-media.mjs';
 import { sha384, verifyReleaseDirectory } from '../../../tooling/scripts/studio-release.mjs';
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,10 +50,10 @@ async function textsIn(folder) {
 }
 
 /**
- * @param {{ releaseId: string, sourceSha: string, trial: boolean, releaseRoot?: string, version?: string, shell?: Record<string, string>, media?: string }} from
- * @returns {Promise<Record<string, string>>} every file of the package, by path
+ * @param {{ releaseId: string, sourceSha: string, trial: boolean, releaseRoot?: string, version?: string, shell?: Record<string, string>, media?: string, kitFolder?: string }} from
+ * @returns {Promise<Record<string, string | Uint8Array>>} every file of the package, by path
  */
-export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = releases, version, shell, media }) {
+export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = releases, version, shell, media, kitFolder }) {
   const release = await verifyReleaseDirectory(join(releaseRoot, releaseId), { releaseId });
   assert.ok(Object.hasOwn(release.files, 'website.json'), 'that Studio release has nothing for websites');
 
@@ -64,8 +66,9 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
   const profile = WexFoundationProfileSchema.parse({ schema: WEX_FOUNDATION_PROFILE_SCHEMA, colours: {} });
   const { record, foundation } = await foundationForWebsite(profile);
 
-  /** @type {Record<string, string>} */
-  const files = { 'foundation/record.json': record, 'foundation/website.json': JSON.stringify(foundation) };
+  const kit = await kitMedia(await kitAddresses(join(releaseRoot, releaseId)), kitFolder);
+  /** @type {Record<string, string | Uint8Array>} */
+  const files = { ...kit?.files, 'foundation/record.json': record, 'foundation/website.json': JSON.stringify(foundation) };
   for (const [name, text] of Object.entries(theme)) files[`shell/${name}`] = text;
   for (const folder of ['host', 'media', 'loader']) for (const [name, text] of Object.entries(await textsIn(join(here, folder)))) files[`${folder}/${name}`] = text;
   const library = media ?? MEDIA_VERSION;
@@ -82,6 +85,7 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
     },
     shell: { contract: WEX_SHELL_CONTRACT, version: shellVersion, folder: `wex-shell-${shellVersion.replaceAll('.', '-')}` },
     media: { contract: WEX_MEDIA_CONTRACT, version: library, folder: `wex-media-${library.replaceAll('.', '-')}` },
+    ...(kit ? { kit: kit.kit } : {}),
     starts: { foundation: { record: 'foundation/record.json', website: 'foundation/website.json' }, settings: WEX_NEW_WEBSITE_SETTINGS },
     needs: { php: '8.2.0', wordpress: '6.1.0', contracts: [...WEX_DEPLOYMENT_HOST_CONTRACTS] },
     files: Object.fromEntries(Object.keys(files).sort().map((path) => [path, sha384(files[path])])),
@@ -89,7 +93,7 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
   return { ...files, 'manifest.json': `${JSON.stringify(manifest, null, 2)}\n` };
 }
 
-/** Writes them as a new folder, all or nothing. @param {string} folder @param {Record<string, string>} files */
+/** Writes them as a new folder, all or nothing. @param {string} folder @param {Record<string, string | Uint8Array>} files */
 export async function writePackage(folder, files) {
   const making = `${folder}.making-${process.pid}`;
   try {
@@ -117,7 +121,7 @@ async function main() {
     }
   }
   const files = await packageFiles({ releaseId, sourceSha: git('rev-parse', 'HEAD'), trial });
-  const manifest = files['manifest.json'] ?? '';
+  const manifest = String(files['manifest.json']);
   const digest = sha384(manifest);
   const { version } = JSON.parse(manifest);
   const folder = join(here, 'dist', `wex-${version}-${createName(digest)}`);

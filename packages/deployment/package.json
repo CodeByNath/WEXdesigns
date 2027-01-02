@@ -6,6 +6,7 @@
   "scripts": {
     "type-check": "pnpm --filter @weerax/schemas build && tsc -p tsconfig.json",
     "package": "pnpm --filter @weerax/schemas build && node scripts/deployment-package.mjs",
+    "kit-media": "pnpm --filter @weerax/schemas build && node scripts/kit-media.mjs",
     "test": "pnpm --filter @weerax/schemas build && node --test test/*.test.mjs"
   },
   "dependencies": {

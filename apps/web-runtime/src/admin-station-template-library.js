@@ -4,6 +4,7 @@ import { buildElement, createElementFrom, readElement, templateAdapterFor } from
 import { createTemplateElementId, createTemplateWrapper, isMainWrapper } from './admin-station-template-elements.js';
 import { KIT_TEMPLATES, KIT_VERSIONS } from './admin-station-template-kit.js';
 import { keepSentColours } from './admin-station-template-sent-colours.js';
+import { kitAddressesIn, sentMediaOf } from './admin-station-template-sent-media.js';
 import { isEarlierVersion, sameTemplate } from './admin-station-template-versions.js';
 
 /**
@@ -66,7 +67,11 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
   const adapter = templateAdapterFor(shell);
   /** @type {Map<string, Template>} */
   const held = new Map();
-  const sent = new Map((adapter ? kit : []).map((template) => [template.id, template]));
+  /** As WEX sent them, and those of them that can be shown here. One with files has to wait for what the media library says (ADR 0067). */
+  const given = new Map((adapter ? kit : []).map((template) => [template.id, template]));
+  const sent = new Map([...given].filter(([, template]) => !kitAddressesIn(template).length));
+  /** Those that came without their files. @type {Template[]} */
+  let withheld = [];
   /** Those the business stored as WEX sent them before. @type {Set<string>} */
   const earlier = new Set();
   /** @param {string} id */
@@ -98,11 +103,17 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
   return {
     /** Reads the host's list. One that is not valid, or has what is not registered, is left out. */
     async load() {
+      const files = sent.size < given.size ? await sentMediaOf(shell) : null;
+      withheld = [];
+      for (const [id, template] of files ? given : []) {
+        const here = files?.arrived(template);
+        if (here) sent.set(id, here); else withheld.push(template);
+      }
       const listed = await Promise.resolve().then(() => adapter?.list?.() ?? []).catch(() => []);
       for (const record of Array.isArray(listed) ? listed : []) {
         const { success, data } = WexTemplateConfigurationSchema.safeParse(record);
         if (!success || unregisteredInTemplate(data, elementRegistration).length) continue;
-        const before = await isEarlierVersion(data, sent.get(data.id) ?? null, versions[data.id] ?? []);
+        const before = sent.has(data.id) && await isEarlierVersion(files ? files.asSent(data) : data, given.get(data.id) ?? null, versions[data.id] ?? []);
         // One saved since then is newer than the list.
         if (held.has(data.id)) continue;
         hold(data);
@@ -112,6 +123,8 @@ export function createTemplateLibrary(shell, kit = KIT_TEMPLATES, versions = KIT
     },
     /** @param {string} [kind] */
     templates: (kind) => [...new Set([...held.keys(), ...sent.keys()])].flatMap((id) => shown(id) ?? []).filter((template) => !kind || template.kind === kind),
+    /** What WEX sent and cannot be shown, as files of it are not in this business's media library. */
+    withheld: () => withheld,
     /** @param {string} id */
     find: shown,
     /** Whether the business has it, not only WEX. @param {string} id */
