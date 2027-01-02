@@ -1,40 +1,21 @@
-# WEX Media Library
+# WEX Media Library — corrective package
 
-Status: AWAITING REVIEWER REVIEW
-Actor: REVIEWER. No merge, release or deployment without the Owner's word
-Candidate: branch `media-library`, `f07042727057d13cd08a6b40325ca6552d5463ae`, from `main` `fa87d3b4`. Pushed 2 January 2027 on the Owner's word, for review only
-QSD integration: ON HOLD — OWNER APPROVAL REQUIRED. Nothing was changed there
+Status: BUILDER ACTION REQUIRED
+Phase: Media foundation — three Reviewer corrections
+Actor: BUILDER
+Candidate: `media-library` at `f07042727057d13cd08a6b40325ca6552d5463ae`; main `fa87d3b40834c74d42bd99a1fd9d421c3a332856`.
+QSD: ON HOLD. No merge, release or deployment until independent review and explicit Owner approval.
 
-## Scope
+**Reviewer verdict: Stop — architectural risk.** Owner approved all three corrections in one package, 2 January 2027. [Prior scope, candidate and Builder evidence](https://github.com/CodeByNath/WEXdesigns/blob/82db1d7cfd59efa847b88362435e045d64adc18c/project-work/media-library.md). Reviewer verified pushed refs/source/diff; no topic CI run; PHP unavailable to Reviewer, so Builder's 693 tests and PHP 8.2/8.5 runtime checks are reported, not independently rerun.
 
-Owner-approved work package "WEX Media Library", 2 January 2027. One bounded package: a library for a business's own files, put there by the deployment package; Site → Media; one picker for the image fields that exist.
-Deferred by the Owner: video conversion, image optimisation, cloud storage, statistics, kit media export and import, QSD and moving existing media.
+## Required corrections
 
-Decision: ADR 0067 (`docs/decisions/0067-media-library.md`). Contract: `docs/integration/wex-media.md`. QSD brief, not to be started: `docs/integration/qsd-media-library-brief.md`. Map: `docs/code-map/media-library.md`.
+1. **Draft privacy:** `admin-station-media-picker.js` calls `publish` before `choose` succeeds. Selection, preview, cancelled/failed edits and Save must not expose private files. Preserve stable references, use authenticated private previews and resolve public delivery only on successful explicit publication or separate deliberate Make public action. Coordinate publish failures, retries and concurrent uses; never unpublish media still used by another published record. Protect preview delivery against signed-out/unauthorised access and unsafe caching. Clearly distinguish Bin from Make private, including publicly reachable binned assets.
 
-## Commits
+2. **Storage and reference safety:** `Storage::whyNotPrivate` accepts any probe response without the marker, follows redirects, disables TLS checks and caches success; it runs only at upload start. Require canonical, verified non-web-accessible storage or a positively established effective deny boundary; fail closed on uncertain paths, redirects/challenges/errors, unsafe configuration changes or unavailable verification. Protect registry, upload parts and existing private originals, not only new uploads. Do not weaken TLS or rely on a cached probe. In `Library::bin/delete/unpublish`, reference checks precede the registry lock and do not coordinate with host writes. Establish an enforceable host contract for reference creation and destructive changes (shared serialization, reservation or equivalent), fail closed when unavailable, preserve registry/files consistency across errors/interruption; a second unlocked check is insufficient. Prevent breaking saved/published references, including versions, and prove races and recovery.
 
-1. `a12c53a4` the library, its records and the deployment
-2. `993f1ead` the Studio's page and picker
-3. `f0704272` documents only: the PHP 8.2 run
+3. **Template delivery:** `kit-plugin.mjs::kitTemplates` refuses any managed media reference; local Studio uses non-resolvable `media.wex.invalid` addresses. Deliver a minimal compatible path for ordinary website/template publishing with authorised assets, resolving stable references on the receiving business and preserving existing configurations. No private, unlicensed or customer media in Git/public artifacts. If a safe delivery path requires an expanded contract, stop for Owner decision; no bypass or silent broken images. Full portable kit export/import remains deferred.
 
-## Evidence
+## Boundaries and evidence
 
-- Tests: 693 pass, 0 fail (web-runtime 498, deployment 83, schemas 42, wex 42, identity 14, adapters 8, ui 6); type-check 10/10. `audit:foundation` fails with "Button radius token is missing", as on `main`.
-- **PHP 8.2.37** (built from php.net's source, checksum compared): deployment 83/83 and the Studio's library test 8/8.
-- Throwaway WordPress 7.2, PHP 8.5.8 and 8.2.37, MariaDB 11.8: new and existing website, rights, upload, public and private, move, rename, in use, update, rollback. Files the same before and after.
-- Browser: the WEX Studio on a copy of the kit, at 1280, 1024 and 375, light and dark.
-- The Owner's uncommitted Header work in the main checkout: checksums the same before and after.
-
-## For the Reviewer
-
-- The server's `wex-deploy.php` changes by one argument, so its copy must be exchanged with package 1.1.0.
-- No Background, Gallery or Video element exists, so none is connected.
-- A public file in the Bin keeps its address until it is made private or deleted.
-- A kit that shows a file of the library is refused by the build until kits can take files along.
-- `website-delivery` has four later local commits that are not in this candidate.
-
-## Open
-
-- Not tried: nginx, a real host, a real video, Safari, Firefox, WordPress 6.1 with the library.
-- Merging and releasing wait for the Owner: releases are on hold until the QSD builder is done.
+Use the existing topic only, isolated from Header work and later local website-delivery commits. Do not stash/reset/overwrite the Owner's checkout, change locked files/tokens, migrate existing records, or alter QSD. Update ADR 0067, media contract, Code Map, deferred QSD brief and handover; preserve existing installer integrity and rollback. Test draft/cancel/save/publish failures, unauthorised previews, unsafe storage responses/configurations, concurrent reference/delete/unpublish, registry/file failure recovery, existing templates and real media delivery, new/existing installation/update/rollback. Run full tests/type-check, Foundation audit (distinguish baseline), PHP 8.2, real WordPress and relevant browser checks; use a real video and representative nginx boundary test where feasible. Record exact evidence, limitations and Header-work preservation. Push only corrected topic and this handover; set AWAITING REVIEWER REVIEW. No new release or deployment.
