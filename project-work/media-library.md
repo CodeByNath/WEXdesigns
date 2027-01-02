@@ -1,43 +1,22 @@
-# WEX Media Library — final corrective package
+# WEX Media Library — authorised closeout and release
 
-Status: AWAITING REVIEWER REVIEW
-Phase: Publication privacy, kit media delivery, kit provenance
-Actor: REVIEWER
-Candidate: `media-library` at `9e439a433a8c2bb75a8132e2bd6f903c84e8e53a`, five commits on `41bd3063`; main `fa87d3b40834c74d42bd99a1fd9d421c3a332856`.
-QSD: ON HOLD. Nothing read, changed or deployed there. No merge, release or deployment until accepted by the Reviewer and approved by the Owner.
+Status: BUILDER ACTION REQUIRED
+Phase: Accepted foundation — merge, release and delivery verification
+Actor: BUILDER
+Accepted candidate: `media-library` `9e439a433a8c2bb75a8132e2bd6f903c84e8e53a`; main `fa87d3b40834c74d42bd99a1fd9d421c3a332856` at review.
+QSD: ON HOLD until WEX delivery independently verified and Owner separately authorises QSD work.
 
-[This assignment, with section 3](https://github.com/CodeByNath/WEXdesigns/blob/c01b852d95e99bd34c248892ae06395157847282/project-work/media-library.md); [previous candidate](https://github.com/CodeByNath/WEXdesigns/blob/de70a968a83a7365aea7e49dc1695b1bb27a6f38/project-work/media-library.md). Authority: ADR 0067, 0052 (The master and its copies), 0066; contracts `docs/integration/wex-media.md`, `wex-deployment.md`; QSD brief.
+**Reviewer verdict: Proceed with safeguards.** Owner approved closeout, merge and WEX release. Publication privacy, private storage, reference protection, authorised kit delivery and version history accepted at this boundary. [Candidate, Builder checks and limitations](https://github.com/CodeByNath/WEXdesigns/blob/3cff2b349915b80d8a1badf4c4e0969309d17307/project-work/media-library.md); [approved master-kit architecture](https://github.com/CodeByNath/WEXdesigns/blob/c01b852d95e99bd34c248892ae06395157847282/project-work/media-library.md). Reviewer verified source, exact refs and test coverage; no topic CI; PHP tests reported by Builder, not independently rerun.
 
-## 1. Publication privacy (`2c01c8af`)
+## Safeguards carried forward
 
-- `store`: a copy is made ready in the private folder, the host's `$write` ends its transaction, only then the copy goes public. Before that the public folder has nothing (`media/Careful.php`).
-- A server that stops leaves a note. The next request for that address, or for any page, ends it from what the host has stored; no Studio request. Not known: 404, `no-store`.
-- For a minute after a stop that file cannot be binned, made private or deleted.
+- **Kit update gate:** receiving version history is not proof of the actual baseline of a customised local part. Remove the incorrect claim in ADR 0052 that using the first received version always protects more local work; unknown provenance must fail closed. Record actual applied per-part baseline/identity when the future updater is authorised, before any three-way update or automatic conflict resolution. Keep the updater/UI deferred. Explicit business approval, local data and overrides remain protected; no automatic publish.
+- **Real hosting gate:** before QSD Media Library activation, independently prove canonical private storage and server aliases, correct missing-file routing and no cached negative responses, public asset cache invalidation/revocation and interrupted publication recovery on SiteGround. Preserve PHP 8.2, reference lock/committed-state contract, and existing production safeguards. No QSD work in this package.
 
-## 2. Kit media (`9bb88b65`)
+## Authorised Builder closeout
 
-- `asSent` is gone. A release names files at `https://media.wex.invalid/` and has none.
-- The private package takes exactly those the kit needs. Each must be published in the WEX Studio, unchanged, and have a person's recorded permission for those contents; otherwise no package.
-- The installer checks each and adds all or none to the business's library: private, own ids. The Studio exchanges image and link addresses before showing or storing. A template with a missing file is withheld and named on the Templates page.
+1. Fetch latest coordination and exact remote refs; preserve unrelated work. Correct only the accepted baseline safeguard documentation and closeout metadata; if additional source changes or main divergence are needed, stop for review. Use isolated checkout; do not stash/reset/overwrite the Owner's Header/design checkout, absorb unrelated local commits, change kit designs or locked files/tokens.
+2. Revalidate the release candidate: full tests/type-check, PHP 8.2 and relevant real WordPress/media and kit checks, release/package integrity; distinguish the existing Foundation audit failure and any new failures. Stop on new regressions. Record exact SHA, diff and evidence. Fast-forward merge accepted source plus authorised closeout documentation to WEX main only; no force-push.
+3. Use existing immutable Studio release and deployment package tooling. Verify release source ancestry, manifest/digest, retained versions, authorised private kit files (never public Git/Pages), package compatibility and Pages CI/publication. No deployment to a business. Keep the QSD-consumed pointer unchanged until immutable WEX delivery is verified; inspect pointer/automatic-adoption boundary and prove any authorised WEX pointer advancement is backward-compatible with existing hosts and does not overwrite design or activate the new QSD adapters. If that cannot be established, stop and request Owner decision before advancing it. No new QSD release dependency or forced application of kit changes.
+4. Update existing WEX handover and this work file with exact main/release/package/pointer SHA, CI and published artifact verification, remaining limitations, and evidence Owner design unchanged. Mark AWAITING REVIEWER REVIEW for final delivery verification. Retain topic until independently verified; only then retire completed topic under normal governance. Keep QSD on hold; no new work package or business activation.
 
-## 3. Master kit compatibility (`1a3995b4`)
-
-- Releases list their kit in `kit.json` (`wex-kit@1`): parts, digests, files needed, Foundation. The installer keeps every version that came in the option `wex_kits`, adding only. The library maps each WEX file to the local one.
-- No updater, interface, template write or new host function.
-- **For the Reviewer and Owner:** the installed copy is a kept record; templates still reach the host's storage only by Save or Publish (ADR 0052, rules 5 and 6). Which version a changed copy was saved from is not recorded, as that needs a place at the host: the first version that came is its base, which can only keep more of the business's work.
-
-## Evidence
-
-- On the candidate: 724 tests (web-runtime 502, deployment 110, schemas 42, wex 42, identity 14, adapters 8, ui 6); type-check 10/10. Deployment 110/110 also on PHP 8.2.37, before committing the same source. Foundation audit fails as on main: "Button radius token is missing".
-- WordPress 7.2, MariaDB, PHP 8.5.8 and 8.2.37, before committing the same source: 102 checks. Visitors polled WordPress and a plain web server during slow, rolled back and killed publishes: never a file before its commit.
-- Browser, before section 3: release, package, new business, Studio, Publish; the picture is 404 before, 200 after. Withheld notice at 1258 and 375.
-- Found and corrected on the way: a picture silently lost on Save without https (now withheld, and refused on staging and live); package order not reproducible.
-
-## Limits
-
-- nginx, a real host, Safari, Firefox and WordPress 6.1 with the library not tried; no topic CI. The lock serves one server or a shared disk.
-- After commit a file is 404 for milliseconds, or after a stop until the next request. A web server that does not pass missing files to WordPress needs a page view.
-- The host must answer references only from what is stored for good.
-- Kit files need an open library and https.
-
-Owner's Header checkout: HEAD and uncommitted changes identical by checksum. No token, locked file or kit design changed.
