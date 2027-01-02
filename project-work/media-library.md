@@ -1,22 +1,52 @@
-# WEX Media Library — authorised closeout and release
+# WEX Media Library — released, awaiting delivery verification
 
-Status: BUILDER ACTION REQUIRED
-Phase: Accepted foundation — merge, release and delivery verification
-Actor: BUILDER
-Accepted candidate: `media-library` `9e439a433a8c2bb75a8132e2bd6f903c84e8e53a`; main `fa87d3b40834c74d42bd99a1fd9d421c3a332856` at review.
-QSD: ON HOLD until WEX delivery independently verified and Owner separately authorises QSD work.
+Status: AWAITING REVIEWER REVIEW
+Phase: Final delivery verification
+Actor: REVIEWER
+Main: `8772776b0118eb57e0c4364e56b699d6a9b67b56` (fast-forward from `fa87d3b40834c74d42bd99a1fd9d421c3a332856`); `media-library` is the same commit, kept until verified.
+QSD: ON HOLD. Nothing of it was read or changed. Owner decision needed on the staging pointer, below.
 
-**Reviewer verdict: Proceed with safeguards.** Owner approved closeout, merge and WEX release. Publication privacy, private storage, reference protection, authorised kit delivery and version history accepted at this boundary. [Candidate, Builder checks and limitations](https://github.com/CodeByNath/WEXdesigns/blob/3cff2b349915b80d8a1badf4c4e0969309d17307/project-work/media-library.md); [approved master-kit architecture](https://github.com/CodeByNath/WEXdesigns/blob/c01b852d95e99bd34c248892ae06395157847282/project-work/media-library.md). Reviewer verified source, exact refs and test coverage; no topic CI; PHP tests reported by Builder, not independently rerun.
+[The authorisation this follows](https://github.com/CodeByNath/WEXdesigns/blob/adcde731db991fc7da19a75c9569db5613245b15/project-work/media-library.md); [candidate, earlier checks and limitations](https://github.com/CodeByNath/WEXdesigns/blob/3cff2b349915b80d8a1badf4c4e0969309d17307/project-work/media-library.md); [approved master-kit architecture](https://github.com/CodeByNath/WEXdesigns/blob/c01b852d95e99bd34c248892ae06395157847282/project-work/media-library.md).
 
-## Safeguards carried forward
+## Delivered
 
-- **Kit update gate:** receiving version history is not proof of the actual baseline of a customised local part. Remove the incorrect claim in ADR 0052 that using the first received version always protects more local work; unknown provenance must fail closed. Record actual applied per-part baseline/identity when the future updater is authorised, before any three-way update or automatic conflict resolution. Keep the updater/UI deferred. Explicit business approval, local data and overrides remain protected; no automatic publish.
-- **Real hosting gate:** before QSD Media Library activation, independently prove canonical private storage and server aliases, correct missing-file routing and no cached negative responses, public asset cache invalidation/revocation and interrupted publication recovery on SiteGround. Preserve PHP 8.2, reference lock/committed-state contract, and existing production safeguards. No QSD work in this package.
+| What | Exact |
+| --- | --- |
+| Accepted source | `9e439a433a8c2bb75a8132e2bd6f903c84e8e53a` |
+| Closeout documents only (5 files, 8 lines added, 7 removed) | `f98d7a352349166872649d0a4677be3f55408fef` |
+| Studio release commit, its 80 files only | `8772776b0118eb57e0c4364e56b699d6a9b67b56` |
+| Release | `wex-studio-v1-f98d7a352349166872649d0a4677be3f55408fef` |
+| Its manifest digest | `sha384-w0TolgvfFvx4iut8V/d5CuUumJBoXae2avLRQKlNiBqwQBeQtS5G0MZD8dH5B/Na` |
+| Package 1.1.0, not a trial, in `packages/deployment/dist/` of the Builder's checkout, not in git, given to nobody | `sha384-h7Tim5ZttlMRTJhQ7iXKG7YF0rKoEp5tsN0n6fvTmUVvxwLwr2i+xnRNKbDcgOKU` |
+| Staging pointer, **unchanged** | 540, `wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490` |
+| Pages run | [53272029076](https://github.com/CodeByNath/WEXdesigns/actions/runs/53272029076), success at `8772776b` (type-check, tests, releases, pointer, deploy). The run of `f98d7a35` was cancelled by it, as the workflow does |
 
-## Authorised Builder closeout
+ADR 0052 no longer says that the first received version protects local work: that a version came does not show that it was used, unknown stays unknown, such a part is not compared three ways or settled by itself, and the version a part was really taken from must be recorded before any updater.
 
-1. Fetch latest coordination and exact remote refs; preserve unrelated work. Correct only the accepted baseline safeguard documentation and closeout metadata; if additional source changes or main divergence are needed, stop for review. Use isolated checkout; do not stash/reset/overwrite the Owner's Header/design checkout, absorb unrelated local commits, change kit designs or locked files/tokens.
-2. Revalidate the release candidate: full tests/type-check, PHP 8.2 and relevant real WordPress/media and kit checks, release/package integrity; distinguish the existing Foundation audit failure and any new failures. Stop on new regressions. Record exact SHA, diff and evidence. Fast-forward merge accepted source plus authorised closeout documentation to WEX main only; no force-push.
-3. Use existing immutable Studio release and deployment package tooling. Verify release source ancestry, manifest/digest, retained versions, authorised private kit files (never public Git/Pages), package compatibility and Pages CI/publication. No deployment to a business. Keep the QSD-consumed pointer unchanged until immutable WEX delivery is verified; inspect pointer/automatic-adoption boundary and prove any authorised WEX pointer advancement is backward-compatible with existing hosts and does not overwrite design or activate the new QSD adapters. If that cannot be established, stop and request Owner decision before advancing it. No new QSD release dependency or forced application of kit changes.
-4. Update existing WEX handover and this work file with exact main/release/package/pointer SHA, CI and published artifact verification, remaining limitations, and evidence Owner design unchanged. Mark AWAITING REVIEWER REVIEW for final delivery verification. Retain topic until independently verified; only then retire completed topic under normal governance. Keep QSD on hold; no new work package or business activation.
+## Evidence
 
+- On `f98d7a35`: 724 tests pass (web-runtime 502, deployment 110, schemas 42, wex 42, identity 14, adapters 8, ui 6); deployment 110 of 110 on PHP 8.2.37 too; type-check 10 of 10. Real WordPress 7.2 with MariaDB on PHP 8.5.8 and 8.2.37: 102 checks. No new failure.
+- Foundation audit FAILS as on main before: "Button radius token is missing".
+- Every retained release and the pointer verify against the earlier main. No retained release changed.
+- Live: all 79 files of the release fetched from Pages, each with its digest; the manifest is the same bytes; the live pointer is still 540 and its release is still there.
+- The package, made twice from the release, is the same byte for byte. Put on throwaway hosts on both PHP versions: new, the same again, beside an existing theme, and back.
+- The public kit has one part, the Header, and names no file. No private file is in git, the release or the package.
+- Owner's checkout (`website-delivery`, `1ac3a669`): status and diff have the same digests as before the work. None of its commits are in main.
+
+## Staging pointer: Owner decision needed
+
+QSD's staging takes the release the pointer names by itself. Shown here:
+
+- The website's CSS, fonts, script and `website.json` are the same bytes as in release 540. Of the 78 earlier files, 76 are the same; only the Studio's own JS and CSS differ.
+- With no `mediaAdapter`, as now, both releases open with the same menu, no Media page and no error (checked in a browser with an empty host).
+
+**Not shown:** whether QSD's reader accepts the one new file, `kit.json`. That is in QSD's code, which is not to be read now. So the pointer was not moved, as instructed. Until it moves, staging shows the Studio of 540.
+
+## Not verified
+
+nginx, SiteGround or any real host, Safari, Firefox, WordPress 6.1 with the library, a kit with files in a published release. The real hosting gate and the kit update gate of the authorisation stay open. No business has the package. The updater and its UI are not built.
+
+## Next
+
+1. REVIEWER: verify this delivery independently; then the topic branch may be retired.
+2. OWNER: decide on the pointer. It needs someone allowed to check QSD's reader, or the Owner's word.
