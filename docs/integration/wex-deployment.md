@@ -20,6 +20,9 @@ Accepted at `768af747`, 1 January 2027. QSD's part, in section 6, is **on hold: 
 | `shell/` | The theme `wex-shell-<version>` |
 | `foundation/` | The first Foundation, which changes nothing of the WEX values, and its website version |
 | `host/` | The installer and the interface the host answers |
+| `media/`, `loader/` | From 1.1.0: the [media library](wex-media.md), `wex-media-<version>`, and what WordPress loads it with |
+
+**1.1.0 is not reviewed, made or released.** It needs the `wex-deploy.php` of its own commit: the server's copy has to be exchanged before it is run. The one of 1.0.0 fails on it before anything is changed.
 
 **Not in it:** `packages/deployment/server/wex-deploy.php`, the one way in. It checks a package before any of it runs, so it may not come with one. Whoever manages the server takes it from the approved commit of this repository, compares
 it with `git show <commit>:packages/deployment/server/wex-deploy.php`, and keeps it outside the public files and outside any package. It changes only when the format of a package does.
@@ -44,6 +47,8 @@ It answers the filter `wex_deployment_host` with an object of `WEX\Deployment\Ho
 | `studio()`, `connectStudio()` | The release in use; changes to another, or to none. It checks the digest first, and refuses a release that cannot draw what is published |
 | `hasFoundation()`, `storeFirstFoundation()` | Saves and publishes the two texts as they are, together, by the rules of [website delivery](qsd-website-delivery.md), only where there is none |
 | `hasSettings()`, `storeFirstSettings()` | Stores all of them at once, only where there are none; then [the settings](qsd-website-settings.md) give these back |
+
+For the media library it answers two more filters, `wex_media_access` and `wex_media_references` ([contract](wex-media.md), section 1). Without them the library is there and closed to everyone.
 
 Tables of its own it names through the filter `wex_deployment_host_tables`, a list with their prefix. One that nobody names makes a website not new.
 

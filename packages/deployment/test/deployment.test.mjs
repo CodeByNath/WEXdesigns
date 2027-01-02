@@ -17,7 +17,7 @@ after(() => done());
 // Each has a website of its own, so several run at a time.
 describe('deployment', { concurrency: 4 }, () => {
 test('a package is the same each time, whole, and holds nothing of a business', async () => {
-  assert.deepEqual(await packageFiles({ releaseId: pointer.releaseId, sourceSha, trial: true }), one.files);
+  assert.deepEqual(await packageFiles({ releaseId: pointer.releaseId, sourceSha, trial: true, version: '1.0.0' }), one.files);
   assert.equal(WexDeploymentSchema.safeParse(one.manifest).success, true);
   assert.equal(one.manifest.studio.manifestDigest, pointer.manifestDigest);
   assert.deepEqual(one.manifest.starts.settings, { 'admin-bar': false, 'page-title': false, 'exit-link': true });

@@ -91,7 +91,8 @@ if (!defined('ABSPATH') || !defined('WP_CLI') || !WP_CLI) {
             new \WEX\Deployment\Package($package['digest'], $package['manifest'], $package['files']),
             new \WEX\Deployment\WordPressSite(),
             new \WEX\Deployment\HomePage(),
-            $host instanceof \WEX\Deployment\Host ? $host : null
+            $host instanceof \WEX\Deployment\Host ? $host : null,
+            new \WEX\Deployment\MediaPlace()
         );
         $answer = $order === null ? $work->describe() : $work->run($order);
         fwrite(STDOUT, json_encode($answer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");

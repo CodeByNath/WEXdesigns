@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * WordPressSite — the part of a deployment that is the same on every WordPress: which website this is, its themes, and the note of what was
- * deployed. It changes the theme in use, one folder of its own beside the other themes, and one option. Nothing else.
+ * deployed. It changes the theme in use, one folder of its own beside the other themes, and one option. Nothing else; `MediaPlace` has the media library.
  */
 final class WordPressSite
 {
@@ -155,38 +155,43 @@ final class WordPressSite
      */
     public function placeTheme(string $folder, array $files): void
     {
-        $root  = get_theme_root();
+        $this->placeFolder(get_theme_root(), $folder, $files, 'shell');
+        wp_clean_themes_cache();
+    }
+
+    /** As `placeTheme()`, in any folder of the website. @param array<string, string> $files contents by name @param string $what in the package it is */
+    public function placeFolder(string $root, string $folder, array $files, string $what): void
+    {
         $place = "{$root}/{$folder}";
         if (file_exists($place)) {
             if (!Package::isSame(Package::filesIn($place), array_map([Package::class, 'digest'], $files))) {
-                throw new \RuntimeException("The theme folder {$folder} is there already with other files. Nothing was written over it.");
+                throw new \RuntimeException("The folder {$folder} is there already with other files. Nothing was written over it.");
             }
 
             return;
         }
         if (!wp_is_file_mod_allowed('wex_deployment')) {
-            throw new \RuntimeException("This website does not let its files be changed. Put the package's shell folder there as {$folder} the way its files are deployed, then run this again.");
+            throw new \RuntimeException("This website does not let its files be changed. Put the package's {$what} folder at {$place} the way its files are deployed, then run this again.");
         }
-        // WordPress does not see a theme whose folder begins with a full stop.
+        // Neither WordPress nor the media library sees a folder that begins with a full stop.
         $making = "{$root}/.{$folder}-" . bin2hex(random_bytes(6));
         try {
             foreach ($files as $path => $contents) {
                 if (!wp_mkdir_p(dirname("{$making}/{$path}")) || file_put_contents("{$making}/{$path}", $contents) !== strlen($contents)) {
-                    throw new \RuntimeException("The shell could not be written to {$root}.");
+                    throw new \RuntimeException("The {$what} could not be written to {$root}.");
                 }
             }
             if (!rename($making, $place)) {
-                throw new \RuntimeException("The shell could not be put in {$place}.");
+                throw new \RuntimeException("The {$what} could not be put in {$place}.");
             }
         } catch (\Throwable $problem) {
             foreach (array_keys($files) as $path) {
                 is_file("{$making}/{$path}") && unlink("{$making}/{$path}");
             }
-            // Only an empty folder goes; the shell has no folders within it.
+            // Only an empty folder goes; neither the shell nor the media library has folders within it.
             is_dir($making) && rmdir($making);
             throw $problem;
         }
-        wp_clean_themes_cache();
     }
 
     public function useTheme(string $folder): void

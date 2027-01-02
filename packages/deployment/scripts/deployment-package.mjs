@@ -13,7 +13,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  WEX_DEPLOYMENT_HOST_CONTRACTS, WEX_DEPLOYMENT_SCHEMA, WEX_FOUNDATION_PROFILE_SCHEMA, WEX_NEW_WEBSITE_SETTINGS, WEX_SHELL_CONTRACT,
+  WEX_DEPLOYMENT_HOST_CONTRACTS, WEX_DEPLOYMENT_SCHEMA, WEX_FOUNDATION_PROFILE_SCHEMA, WEX_MEDIA_CONTRACT, WEX_NEW_WEBSITE_SETTINGS, WEX_SHELL_CONTRACT,
   WexDeploymentSchema, WexFoundationProfileSchema,
 } from '@weerax/schemas';
 import { foundationForWebsite } from '../../../apps/web-runtime/src/website/website-version.js';
@@ -23,6 +23,8 @@ const here = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const root = resolve(here, '../..');
 const releases = join(root, 'apps/web-runtime/public/studio-releases');
 const ADDRESS = 'https://codebynath.github.io/WEXdesigns/studio-releases';
+/** Of the media library (ADR 0067): a new one whenever a file in `media/` changes after a release, as its folder on a website is never written over. */
+const MEDIA_VERSION = '1.0.0';
 /** The first file of the website settings (ADR 0065): a Studio made without it has no switches for what a new website starts with. */
 const SETTINGS = 'packages/schemas/src/settings/website-settings.schema.ts';
 
@@ -46,10 +48,10 @@ async function textsIn(folder) {
 }
 
 /**
- * @param {{ releaseId: string, sourceSha: string, trial: boolean, releaseRoot?: string, version?: string, shell?: Record<string, string> }} from
+ * @param {{ releaseId: string, sourceSha: string, trial: boolean, releaseRoot?: string, version?: string, shell?: Record<string, string>, media?: string }} from
  * @returns {Promise<Record<string, string>>} every file of the package, by path
  */
-export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = releases, version, shell }) {
+export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = releases, version, shell, media }) {
   const release = await verifyReleaseDirectory(join(releaseRoot, releaseId), { releaseId });
   assert.ok(Object.hasOwn(release.files, 'website.json'), 'that Studio release has nothing for websites');
 
@@ -65,7 +67,8 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
   /** @type {Record<string, string>} */
   const files = { 'foundation/record.json': record, 'foundation/website.json': JSON.stringify(foundation) };
   for (const [name, text] of Object.entries(theme)) files[`shell/${name}`] = text;
-  for (const [name, text] of Object.entries(await textsIn(join(here, 'host')))) files[`host/${name}`] = text;
+  for (const folder of ['host', 'media', 'loader']) for (const [name, text] of Object.entries(await textsIn(join(here, folder)))) files[`${folder}/${name}`] = text;
+  const library = media ?? MEDIA_VERSION;
 
   const manifest = WexDeploymentSchema.parse({
     schema: WEX_DEPLOYMENT_SCHEMA,
@@ -78,6 +81,7 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
       manifestDigest: sha384(await readFile(join(releaseRoot, releaseId, 'manifest.json'))),
     },
     shell: { contract: WEX_SHELL_CONTRACT, version: shellVersion, folder: `wex-shell-${shellVersion.replaceAll('.', '-')}` },
+    media: { contract: WEX_MEDIA_CONTRACT, version: library, folder: `wex-media-${library.replaceAll('.', '-')}` },
     starts: { foundation: { record: 'foundation/record.json', website: 'foundation/website.json' }, settings: WEX_NEW_WEBSITE_SETTINGS },
     needs: { php: '8.2.0', wordpress: '6.1.0', contracts: [...WEX_DEPLOYMENT_HOST_CONTRACTS] },
     files: Object.fromEntries(Object.keys(files).sort().map((path) => [path, sha384(files[path])])),

@@ -30,7 +30,7 @@ final class Deployment
     private const TRIES   = 20;
     private const ACTIONS = ['new', 'connect', 'update', 'rollback', 'confirm', 'recover'];
 
-    public function __construct(private Package $package, private WordPressSite $site, private HomePage $page, private ?Host $host)
+    public function __construct(private Package $package, private WordPressSite $site, private HomePage $page, private ?Host $host, private MediaPlace $media)
     {
     }
 
@@ -51,6 +51,7 @@ final class Deployment
             'isOverdue' => $this->isOverdue($note),
             'cutOff'    => isset($note['running']),
             'studio'    => $this->host?->studio(),
+            'media'     => $this->media->inUse(),
             'isNew'     => $why === null,
             'whyNotNew' => $why,
             'refusals'  => $this->refusals('new'),
@@ -228,10 +229,11 @@ final class Deployment
         };
 
         $seen   = $this->page->look();
-        $before = ['theme' => $theme, 'studio' => $this->host->studio()];
+        $before = ['theme' => $theme, 'studio' => $this->host->studio(), 'media' => $this->media->inUse()];
         $this->site->write(['running' => $before + ['to' => $shell['folder']], 'starting' => $action === 'new'] + $note);
         try {
-            $this->site->placeTheme($shell['folder'], $this->package->shell());
+            $this->site->placeTheme($shell['folder'], $this->package->folder('shell'));
+            $this->media->put($this->package);
             $release = $this->package->manifest['studio'];
             if (!self::isSameRelease($before['studio'], $release)) {
                 $this->connect($release);
@@ -314,7 +316,8 @@ final class Deployment
         if ($done['shows'] && $theme !== $done['shell']) {
             throw new \RuntimeException("The theme was changed to {$theme} since. Nothing was changed: to have the shell again, choose its theme in WordPress.");
         }
-        $this->site->placeTheme($done['shell'], $this->package->shell());
+        $this->site->placeTheme($done['shell'], $this->package->folder('shell'));
+        $this->media->place($this->package);
         // What is published since may be less, so an empty page is no longer wrong by itself.
         $page = $this->seeDone(['ifEmpty' => $done['ifEmpty'] === 'right' ? 'right' : 'unseen'] + $done);
         if ($page['is'] === 'wrong') {
@@ -340,7 +343,8 @@ final class Deployment
         if ($done['shows'] && $theme !== $done['shell']) {
             throw new \RuntimeException("The theme was changed to {$theme} since. Roll this package back: the theme stays. Nothing was changed.");
         }
-        $this->site->placeTheme($done['shell'], $this->package->shell());
+        $this->site->placeTheme($done['shell'], $this->package->folder('shell'));
+        $this->media->place($this->package);
         $page = $this->seeDone($done);
         if ($page['is'] === 'wrong') {
             throw $this->takenBack($page['because']);
@@ -359,7 +363,7 @@ final class Deployment
         $note = $this->site->note();
         ['done' => $done, 'before' => $before] = $note['waiting'];
         unset($note['waiting']);
-        $this->site->write(['running' => ['theme' => $before['theme'], 'studio' => $before['studio'], 'to' => $done['shows'] ? $done['shell'] : '']] + $note);
+        $this->site->write(['running' => ['to' => $done['shows'] ? $done['shell'] : ''] + array_diff_key($before, ['done' => 0])] + $note);
 
         return $this->undone(new \RuntimeException($why));
     }
@@ -401,9 +405,9 @@ final class Deployment
         }
         $to   = $isShown ? $before['theme'] : $theme;
         $seen = $this->page->look();
-        $this->site->write(['running' => ['theme' => $theme, 'studio' => $this->host->studio(), 'to' => $to, 'isBack' => true]] + $note);
+        $this->site->write(['running' => ['theme' => $theme, 'studio' => $this->host->studio(), 'media' => $this->media->inUse(), 'to' => $to, 'isBack' => true]] + $note);
         try {
-            $this->putBack(['theme' => $to, 'studio' => $before['studio'], 'to' => $theme]);
+            $this->putBack(['theme' => $to, 'to' => $theme] + $before);
             $page = $this->page->look();
             if ($seen['is'] === 'right' && $page['is'] === 'wrong') {
                 throw new \RuntimeException("{$page['because']} That was with the theme and Studio from before.");
@@ -448,8 +452,8 @@ final class Deployment
         $now  = $this->site->theme();
         $left = $running !== null ? array_diff_key($note, ['running' => 0]) : array_filter(['done' => $back['done'] ?? null, 'starting' => $note['starting'] ?? false]);
         if ($back !== null) {
-            // The theme is right already, so for the next run only the Studio is left of this.
-            $this->site->write(['running' => ['theme' => $now, 'studio' => $back['studio'], 'to' => '']] + $left);
+            // The theme is right already, so for the next run only the Studio and the media library are left of this.
+            $this->site->write(['running' => ['theme' => $now, 'to' => ''] + array_diff_key($back, ['done' => 0])] + $left);
             if ($this->host !== null) {
                 try {
                     $this->cleanUp();
@@ -488,7 +492,7 @@ final class Deployment
         }
     }
 
-    /** `to` is the theme it goes back from: one that someone chose since is theirs, and stays. @param array{theme: string, studio: array<string, string>|null, to: string} $before */
+    /** `to` is the theme it goes back from: one that someone chose since is theirs, and stays. A note from before there was a media library has no `media`, and leaves it. @param array{theme: string, studio: array<string, string>|null, media?: string|null, to: string} $before */
     private function putBack(array $before): void
     {
         // What visitors see first, whatever the Studio then says.
@@ -497,6 +501,10 @@ final class Deployment
         }
         if (!self::isSameRelease($this->host->studio(), $before['studio'])) {
             $this->connect($before['studio']);
+        }
+        // Only which version of it is used. What the business has in it stays, whatever is taken back.
+        if (array_key_exists('media', $before)) {
+            $this->media->use($before['media']);
         }
     }
 
@@ -533,7 +541,7 @@ final class Deployment
     {
         return [
             'outcome' => $outcome, 'result' => $result, 'version' => $done['version'], 'theme' => $this->site->theme(), 'studio' => $this->host->studio()['releaseId'] ?? null,
-            'homePage' => ['is' => $page['is'], 'because' => $page['because']],
+            'homePage' => ['is' => $page['is'], 'because' => $page['because']], 'media' => $this->media->report(),
         ];
     }
 

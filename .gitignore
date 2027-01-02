@@ -1,6 +1,8 @@
 node_modules/
 .turbo/
 dist/
+# A kit's media library on this computer: this repository is public, and the pictures are not all ours to give away (ADR 0067).
+kits/*/.media/
 apps/web-runtime/studio-host-dist/
 coverage/
 *.tsbuildinfo

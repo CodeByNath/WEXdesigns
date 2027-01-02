@@ -1,6 +1,32 @@
 <?php
 /** The website of the reference host, for PHP's own server: the theme in use, and the Header that the host has as published. */
 require __DIR__ . '/wordpress.php';
+// Files, as the web server in front of WordPress gives them out: not where a `.htaccess` above says no, if it is one that reads those.
+$asked = realpath(ABSPATH . ltrim(rawurldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)), '/'));
+if ($asked !== false && is_file($asked) && str_starts_with($asked, realpath(WP_CONTENT_DIR) . '/')) {
+    for ($above = dirname($asked); strlen($above) > strlen(realpath(ABSPATH)); $above = dirname($above)) {
+        if (is_file("{$above}/.htaccess") && !get_option('test_no_htaccess')) {
+            http_response_code(403);
+            exit('Forbidden');
+        }
+    }
+    header('Content-Type: ' . (['webp' => 'image/webp', 'png' => 'image/png', 'pdf' => 'application/pdf'][pathinfo($asked, PATHINFO_EXTENSION)] ?? 'text/plain'));
+    readfile($asked);
+    exit;
+}
+// The host's two answers for the media library: who signed in, as a test says it, and where something is used.
+add_filter('wex_media_access', static function (): ?array {
+    $who = $_COOKIE['who'] ?? '';
+    return ['owner' => ['who' => 'owner', 'may' => ['look', 'change', 'delete']], 'editor' => ['who' => 'editor', 'may' => ['look', 'change']], 'guest' => ['who' => 'guest', 'may' => ['look']]][$who] ?? null;
+});
+add_filter('wex_media_references', static function ($none, array $ids): ?array {
+    $pages = get_option('test_pages', null);
+    return $pages === null ? null : array_combine($ids, array_map(static fn(string $id): array => array_keys(array_filter($pages, static fn(string $page): bool => str_contains($page, $id))), $ids));
+});
+foreach (glob(WPMU_PLUGIN_DIR . '/*.php') ?: [] as $plugin) {
+    require $plugin;
+}
+do_action('wp_loaded');
 header('Content-Type: text/html; charset=utf-8');
 /** What a test has in front of the website or wrong with it: always, or only with the theme it names. */
 $is = static fn(string $what): bool => in_array(get_option("test_{$what}"), [true, get_stylesheet()], true);

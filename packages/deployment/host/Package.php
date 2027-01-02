@@ -19,13 +19,13 @@ final class Package
         return $this->files[$path] ?? throw new \RuntimeException("This package has no {$path}.");
     }
 
-    /** The shell's files. @return array<string, string> contents by path */
-    public function shell(): array
+    /** The files of one of its folders, such as `shell`. @return array<string, string> contents by path in it */
+    public function folder(string $name): array
     {
         $files = [];
         foreach ($this->files as $path => $contents) {
-            if (str_starts_with($path, 'shell/')) {
-                $files[substr($path, 6)] = $contents;
+            if (str_starts_with($path, "{$name}/")) {
+                $files[substr($path, strlen($name) + 1)] = $contents;
             }
         }
 

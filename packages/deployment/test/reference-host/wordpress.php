@@ -7,6 +7,12 @@ define('ABSPATH', getenv('WEX_TEST_SITE') . '/');
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'reference');
 define('ARRAY_A', 'ARRAY_A');
+define('DAY_IN_SECONDS', 86400);
+define('WP_CONTENT_DIR', ABSPATH . 'wp-content');
+define('WPMU_PLUGIN_DIR', WP_CONTENT_DIR . '/mu-plugins');
+if (getenv('WEX_TEST_PRIVATE')) {
+    define('WEX_MEDIA_PRIVATE', getenv('WEX_TEST_PRIVATE'));
+}
 
 final class WP_Error
 {
@@ -142,11 +148,11 @@ function add_action(string $name, callable $does, int $priority = 10): bool
 {
     return add_filter($name, $does, $priority);
 }
-function apply_filters(string $name, mixed $value): mixed
+function apply_filters(string $name, mixed $value, mixed ...$more): mixed
 {
     global $test_hooks;
     foreach (array_merge(...($test_hooks[$name] ?? [])) as $does) {
-        $value = $does($value);
+        $value = $does($value, ...$more);
     }
 
     return $value;
@@ -159,6 +165,13 @@ function do_action(string $name): void
     }
 }
 
+function site_url(string $path = ''): string { return home_url($path); }
+function content_url(string $path = ''): string { return home_url("/wp-content/{$path}"); }
+function wp_upload_dir(?string $time, bool $make): array { return ['basedir' => WP_CONTENT_DIR . '/uploads', 'baseurl' => home_url('/wp-content/uploads')]; }
+function wp_salt(string $which): string { return 'the secret of this website ' . getenv('WEX_TEST_SITE'); }
+function wp_unslash(array $values): array { return array_map('stripslashes', $values); }
+function get_transient(string $name): mixed { return get_option("_transient_{$name}"); }
+function set_transient(string $name, mixed $value, int $seconds): bool { return update_option("_transient_{$name}", $value); }
 function home_url(string $path = ''): string { return getenv('WEX_TEST_ADDRESS') . $path; }
 function untrailingslashit(string $text): string { return rtrim($text, '/'); }
 function add_query_arg(string $name, string $value, string $address): string { return "{$address}?{$name}={$value}"; }

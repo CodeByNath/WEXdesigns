@@ -55,6 +55,8 @@ If source moves or a map becomes stale, source and governing authority win. Corr
   Single sections, content provenance, styling audit and released preview evidence.
 - [Deployment](deployment.md) — the WEX Shell, the package that puts WEX on a
   website, its installer and the reference host.
+- [Media library](media-library.md) — a business's files: the library on its
+  website, Site → Media and the picker.
 - [Identity Station](identity-station.md) — navigation to the WEX UI
   allocation Authority runtime and durable ledger boundary.
 - [Actions and interaction](interaction-focus.md)

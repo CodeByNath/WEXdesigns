@@ -20,13 +20,14 @@ const freePort = () => new Promise((resolve, reject) => {
 });
 
 /** A new website in a folder of its own, with a server of its own, both gone after the test. */
-export async function openSite(t, { theme = 'twentytwentyfive', options = {}, environment = 'local' } = {}) {
+export async function openSite(t, { theme = 'twentytwentyfive', options = {}, environment = 'local', env: more = {} } = {}) {
   const folder = await mkdtemp(join(tmpdir(), 'wex-site-'));
   const address = `http://127.0.0.1:${await freePort()}`;
-  const env = { ...process.env, WEX_TEST_SITE: folder, WEX_TEST_ADDRESS: address, WEX_TEST_ENVIRONMENT: environment };
+  const env = { ...process.env, WEX_TEST_SITE: folder, WEX_TEST_ADDRESS: address, WEX_TEST_ENVIRONMENT: environment, ...more };
   // Without its memory of files, as tests change a theme's.
-  const server = spawn('php', ['-d', 'opcache.enable=0', '-S', address.slice(7), at('site.php')], { env, stdio: 'ignore' });
-  t.after(async () => { server.kill(); await rm(folder, { recursive: true, force: true }); });
+  const server = spawn('php', ['-d', 'opcache.enable=0', '-S', address.slice(7), at('site.php')], { env, stdio: 'ignore', detached: true });
+  // With its workers, where it has some.
+  t.after(async () => { process.kill(-server.pid); await rm(folder, { recursive: true, force: true }); });
 
   await mkdir(join(folder, 'themes', theme), { recursive: true });
   await writeFile(join(folder, 'themes', theme, 'style.css'), `/* Theme Name: ${theme} */`);

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { WEX_MEDIA_CONTRACT } from '../media/media.schema.js';
 import { WEX_WEBSITE_SETTINGS, type WexWebsiteSettingId } from '../settings/website-settings.schema.js';
 
 /**
@@ -44,6 +45,12 @@ export const WexDeploymentSchema = z.object({
     /** Its folder on the website has the version in its name, so no version is ever written over another. */
     folder: z.string().regex(/^wex-shell-\d+-\d+-\d+$/),
   }).strict().refine(({ version, folder }) => folder === `wex-shell-${version.replaceAll('.', '-')}`, 'The folder does not name the version.'),
+  /** The media library (ADR 0067). A package without one leaves the library of the website as it is. */
+  media: z.object({
+    contract: z.literal(WEX_MEDIA_CONTRACT),
+    version: VersionSchema,
+    folder: z.string().regex(/^wex-media-\d+-\d+-\d+$/),
+  }).strict().refine(({ version, folder }) => folder === `wex-media-${version.replaceAll('.', '-')}`, 'The folder does not name the version.').optional(),
   /** For a new website only: what it starts with. */
   starts: z.object({
     foundation: z.object({ record: PathSchema, website: PathSchema }).strict(),

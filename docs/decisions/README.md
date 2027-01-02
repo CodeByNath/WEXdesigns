@@ -61,6 +61,7 @@ presentation authority and explicit domain ownership.
 - [0064: Connections, and approving them in the Studio](0064-studio-connections.md)
 - [0065: Website settings in the Studio](0065-website-settings.md)
 - [0066: The WEX Shell, and putting WEX on a website](0066-wex-shell-and-deployment.md)
+- [0067: The Media Library](0067-media-library.md)
 
 ## Superseded
 

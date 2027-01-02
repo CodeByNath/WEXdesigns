@@ -12,7 +12,7 @@ export const sourceSha = 'a'.repeat(40);
 export async function openPackages() {
   const folder = await mkdtemp(join(tmpdir(), 'wex-package-'));
   const make = async (name, from) => {
-    const files = await packageFiles({ releaseId: pointer.releaseId, sourceSha, trial: true, ...from });
+    const files = await packageFiles({ releaseId: pointer.releaseId, sourceSha, trial: true, version: '1.0.0', ...from });
     await writePackage(join(folder, name), files);
     return { folder: join(folder, name), files, manifest: JSON.parse(files['manifest.json']), digest: sha384(files['manifest.json']) };
   };
