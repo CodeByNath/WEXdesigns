@@ -1,40 +1,29 @@
-# WEX Media Library — corrective package
+# WEX Media Library — final corrective package
 
-Status: AWAITING REVIEWER REVIEW
-Phase: Media foundation — three corrections built
-Actor: REVIEWER
-Candidate: `media-library` at `41bd3063e8a7873437e90302df2ba40b463c18d7` (corrections: three commits over the reviewed `f07042727057d13cd08a6b40325ca6552d5463ae`); main `fa87d3b40834c74d42bd99a1fd9d421c3a332856`, unchanged.
-QSD: ON HOLD; nothing read or changed. No merge, release or deployment until independent review and explicit Owner approval.
+Status: BUILDER ACTION REQUIRED
+Phase: Publication privacy and minimal kit media delivery
+Actor: BUILDER
+Candidate: `media-library` at `41bd3063e8a7873437e90302df2ba40b463c18d7`; main `fa87d3b40834c74d42bd99a1fd9d421c3a332856`.
+QSD: ON HOLD. No merge, release or deployment until the next independent Reviewer cycle and explicit Owner approval.
 
-[Assignment with the Reviewer's findings](https://github.com/CodeByNath/WEXdesigns/blob/3592ec92855a80b030e0c4d6cedfa43ba5d55bfa/project-work/media-library.md). Decision: ADR 0067. Contract: `docs/integration/wex-media.md`.
+**Reviewer verdict: Stop — architectural risk.** Owner approved both corrections in one package. Preserve the corrected draft/preview privacy, private storage and concurrency contract. [Second candidate and evidence](https://github.com/CodeByNath/WEXdesigns/blob/de70a968a83a7365aea7e49dc1695b1bb27a6f38/project-work/media-library.md); [previous assignment](https://github.com/CodeByNath/WEXdesigns/blob/3592ec92855a80b030e0c4d6cedfa43ba5d55bfa/project-work/media-library.md). Reviewer verified exact remote candidate, source and test assertions; no topic CI run; PHP unavailable to Reviewer.
 
-## What changed
+## 1. Close publication privacy gap
 
-1. **Draft privacy.** The picker publishes nothing; the record gets the file's stable address, which leads nowhere until it is public. Public only by the host's successful publish or Make public. The Studio shows private files through previews that check sign-in and right at every request, are bound to one person and are `no-store`. The Bin asks first for a public file, marks it "Still public", and offers Make private there.
-2. **Storage.** The web probe and its cache are gone. Private files are only kept outside the website: real path, links followed, checked at every request before anything is read. Inside or around the website, its uploads or document root, in a folder that looks like a website, or not to be told: the whole library is closed.
-3. **References.** `wex-media-records@1`: the host stores every record through `Records::store`, under the lock that Bin, Make private and Delete also hold while they ask the host. Not known is a no, now for the Bin too. Interrupted work is noted and put right from the registry and the published records.
-4. **Delivery.** On a business's own website its files resolve and are published with the record. A kit is sent without files: an Image with a WEX Studio picture arrives empty and the build says so; a link to such a file stops the build. A file of another business is refused at publish. No contract for carrying files was added.
+`Library::store` (lines 183–215) calls `LocalFiles::publish` before the host transaction commits. `media-records.test.mjs` explicitly expects the public copy to exist after an interrupted, uncommitted publish until a library request repairs it. This violates private-until-successful-publication.
 
-## Evidence, 2 January 2027
+- Stage bytes privately; make public delivery conditional on durable successful publication or explicit Make public. An unauthenticated public request must never receive an uncommitted asset, even during a slow transaction or after process death, without requiring a later Studio request. No temporarily accessible static copy, guessed URL, cached response or cleanup-only substitute.
+- Coordinate durable host commit, delivery, retry and recovery; avoid broken committed references and preserve other published uses. Fail closed where publication state is uncertain. Do not compromise stable IDs, authenticated previews, explicit public state, Bin semantics or post-revocation cache safety.
+- Reuse the reference lock/contract; host retains record ownership, transactions, validation and lifecycle. WEX does not take over QSD persistence. Specify general adapter requirements, not QSD implementation.
 
-- 707 tests, 0 failed (web-runtime 500, deployment 95, schemas 42, wex 42, identity 14, adapters 8, ui 6). Type-check 10/10. Deployment 95/95 on PHP 8.5.8 and 8.2.37; the Studio's library tests on both.
-- `media-records.test.mjs`: drafts; publishes that fail or are killed before and after storing; saving against taking away at the same moment; failing steps; unsafe folders. It found one real race (reading a note just removed), corrected.
-- WordPress 7.2, MariaDB 11.8, both PHP versions, new and existing website: rolled-back publish, previews by role, a real H.264 video, update, rollback, files identical.
-- Boundary: Apache 2.4 with `AllowOverride None` (reads no `.htaccess`, as nginx) gives nothing private out.
-- Browser, copy of the kit, 1280 and 375: 404 for others after choosing, preview and Save; 200 after Publish. A service field too.
-- `audit:foundation` fails on "Button radius token is missing", as on main.
-- No token, locked file, kit record or Owner work changed: main checkout's status and diff checksums are the same as before.
+## 2. Minimal authorised kit media delivery
 
-## For the Reviewer to weigh
+`kit-files.mjs::asSent` currently removes managed Image content. Owner approved minimal transfer instead: a completed design must arrive with authorised media intact.
 
-- Emptying a kit's Image is the minimal path chosen. Carrying files needs a larger contract and an Owner decision.
-- Hosts must be able to write beside the website or set `WEX_MEDIA_PRIVATE`; otherwise the library stays closed.
-- PHP cannot see a server `alias` to the outside folder. The lock serves one server or one shared disk with such locks.
-- A file stays public after its last published record goes, until Make private.
-- QSD's part grows: all its records have to be stored through the library.
+- Collect dependencies from the selected published kit, with explicit redistribution permission and manifest identities, type, size and digest. Transport by a private, integrity-verified deployment/import channel; never commit business files to Git or public Studio release artifacts. No draft/private/unlicensed or cross-business media leakage.
+- Import through the receiving business's library; assign its own stable IDs and remap all supported media references, including links, before template storage. Preserve layout, alt text, identity, saved/published boundaries and existing external references. No silent stripping, placeholder URLs or source-business hotlinks.
+- Make retries idempotent; validate all dependencies before committing the kit; handle missing, unauthorised, tampered and interrupted transfers without broken templates, partial public exposure or destructive rollback. Preserve existing business assets, Owner overrides and kit version/revision rules. Full general-purpose kit manager, cloud providers, optimisation and migration remain deferred.
 
-Not tried: nginx itself (not on this computer), a real host, Safari, Firefox, WordPress 6.1 with the library, topic CI.
+## Evidence and boundaries
 
-## Next
-
-Independent review of the candidate. Nothing else is started.
+Use existing isolated topic; never stash/reset or overwrite the Owner's design/Header checkout or absorb unrelated local commits. No QSD reads/writes, source migration, token/locked-file changes or release. Update ADR 0067, relevant kit/deployment authority, contracts, Code Maps and deferred QSD brief. Test concurrent unauthenticated reads before/during/after successful, failed and killed publications (including cache and recovery); authorised kit transfer to an independent business, remapping, retries, tampering, missing media, rollback and override preservation. Run full regression/type-check, Foundation audit, PHP 8.2 and real WordPress/browser tests; report limitations. Verify Header work unchanged, push corrected topic, update this handover to AWAITING REVIEWER REVIEW and stop.
