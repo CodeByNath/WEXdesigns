@@ -9,7 +9,7 @@
 
 ### Recent work (newest first)
 
-- 2027-01-02: the media library in the package, branch `media-library`, not reviewed ([map](media-library.md)). `MediaPlace` puts it there and back; `wex-deploy.php` gives it to the installer.
+- 2027-01-02: the media library in the package, branch `media-library`, not reviewed ([map](media-library.md)). `MediaPlace` puts it there and back, and the files of a kit into it; `wex-deploy.php` gives it to the installer.
 
 - 2027-01-01: accepted, on `main`; package 1.0.0 made from `68e85499` with the Studio release of `768af747`, and the shell 1.0.0 recorded.
 - 2027-01-01: corrected after the second review: an error beside the theme, empty pages, how long one may stay unverified (`Window`), PHP 8.2.
