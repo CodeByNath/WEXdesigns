@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { deflateSync } from 'node:zlib';
 
 /** A picture that is one, in a size. */
@@ -21,7 +22,7 @@ export function png(width = 2, height = 2, more = 0) {
 /** Asks the library of a website as the Studio on it does. */
 export function mediaOf(address, who = 'owner') {
   const headers = { 'x-wex-media': '1', cookie: `who=${who}` };
-  const answer = async (response) => ({ status: response.status, ...await response.json() });
+  const answer = async (response) => { const text = await response.text(); assert.match(text, /^\{/, text); return { status: response.status, ...JSON.parse(text) }; };
   const media = {
     get: async (path, query = {}) => answer(await fetch(`${address}/?${new URLSearchParams({ 'wex-media': path, ...query })}`, { headers })),
     post: async (path, body, more = {}) => answer(await fetch(`${address}/?${new URLSearchParams({ 'wex-media': path })}`, { method: 'POST', headers: { ...headers, ...more }, body: body instanceof Uint8Array ? body : JSON.stringify(body ?? {}) })),

@@ -22,7 +22,7 @@ final class LocalFiles implements Files
         if (is_file($place)) {
             return;
         }
-        if (!is_dir(dirname($place)) || !rename($from, $place)) {
+        if (!is_dir(dirname($place)) || !@rename($from, $place)) {
             throw new \RuntimeException('The file could not be put in the library.');
         }
         chmod($place, 0640);
@@ -35,7 +35,7 @@ final class LocalFiles implements Files
 
     public function read(string $id, int $at, int $length, callable $to): void
     {
-        $file = fopen($this->place($id), 'rb');
+        $file = @fopen($this->place($id), 'rb');
         if ($file === false || fseek($file, $at) !== 0) {
             throw new \RuntimeException('The file could not be read.');
         }
@@ -65,11 +65,11 @@ final class LocalFiles implements Files
             return;
         }
         // Gone after a backup without the public copies.
-        is_dir($this->public) || mkdir($this->public, 0755, true);
+        is_dir($this->public) || @mkdir($this->public, 0755, true);
         // Whole or not at all: a visitor never gets half of it.
         $making = "{$this->public}/.{$id}-" . bin2hex(random_bytes(6));
         try {
-            if (!copy($this->place($id), $making) || !chmod($making, 0644) || !rename($making, $place)) {
+            if (!@copy($this->place($id), $making) || !@chmod($making, 0644) || !@rename($making, $place)) {
                 throw new \RuntimeException('The file could not be made public.');
             }
         } finally {
@@ -107,7 +107,7 @@ final class LocalFiles implements Files
 
     private static function delete(string $place): void
     {
-        if (is_file($place) && !unlink($place)) {
+        if (is_file($place) && !@unlink($place)) {
             throw new \RuntimeException('The file could not be deleted.');
         }
     }

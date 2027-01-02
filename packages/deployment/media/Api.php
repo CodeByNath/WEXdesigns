@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
  * Api — the library over HTTP, `wex-media@1` (docs/integration/wex-media.md). It knows no WordPress: who asks comes from `$access`, and where it is from
  * who calls `serve()`. Reading is GET and everything else POST, as some servers let nothing else through.
  *
- * Nothing is open: only `file/`, and that only with an address that was given to someone who may look. Another website can never ask in a person's
+ * Nothing is open. `file/` needs both an address that was given to the very person who asks, and that this person may still look. Another website can never ask in a person's
  * name, as a browser does not send our header from there.
  */
 final class Api
@@ -30,7 +30,13 @@ final class Api
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         try {
             if (preg_match('~^file/(md-[a-z2-7]{16})/(\d{10})/([0-9a-f]{64})\z~', $path, $at) === 1 && in_array($method, ['GET', 'HEAD'], true)) {
-                $this->file($at[1], $at[2], $at[3], $method === 'HEAD');
+                // A picture of a page cannot send our header; its address stands for that, and another website cannot show it.
+                if (!in_array($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin', ['same-origin', 'none'], true)) {
+                    throw new Refused(403, 'This can only be looked at in the Studio of this website.');
+                }
+                $access = ($this->access)() ?? throw new Refused(401, 'Sign in to use the media library.');
+                $access->need('look');
+                $this->file($this->library->for($access->who), $at[1], $at[2], $at[3], $method === 'HEAD');
 
                 return;
             }
@@ -54,7 +60,10 @@ final class Api
         $access = ($this->access)() ?? throw new Refused(401, 'Sign in to use the media library.');
         $access->need($method === 'GET' ? 'look' : 'change');
 
-        return ($method === 'GET' ? $this->look($path, $query, $access) : $this->work($path, $access)) ?? throw new Refused(404, 'This is not in the media library.');
+        $library = $this->library->for($access->who);
+        $library->settle();
+
+        return ($method === 'GET' ? $this->look($library, $path, $query, $access) : $this->work($library, $path, $access)) ?? throw new Refused(404, 'This is not in the media library.');
     }
 
     /** From the Studio on this website, and from nowhere else. */
@@ -67,25 +76,24 @@ final class Api
     }
 
     /** @param array<string, mixed> $query @return array<string, mixed>|null */
-    private function look(string $path, array $query, Access $access): ?array
+    private function look(Library $library, string $path, array $query, Access $access): ?array
     {
         if ($path === '') {
-            return ['contract' => self::CONTRACT, 'may' => $access->all(), 'most' => Types::MOST, 'folders' => $this->library->folders()];
+            return ['contract' => self::CONTRACT, 'may' => $access->all(), 'stores' => $library->knowsUses(), 'most' => Types::MOST, 'folders' => $library->folders()];
         }
         if ($path === 'assets') {
-            return $this->library->find(self::filters($query));
+            return $library->find(self::filters($query));
         }
         if (preg_match('~^(assets|uploads)/' . self::ID . '\z~', $path, $at) === 1) {
-            return $at[1] === 'assets' ? ['asset' => $this->library->asset($at[2])] : ['upload' => $this->library->uploadOf($at[2], $access->who)];
+            return $at[1] === 'assets' ? ['asset' => $library->asset($at[2])] : ['upload' => $library->uploadOf($at[2], $access->who)];
         }
 
         return null;
     }
 
     /** @return array<string, mixed>|null */
-    private function work(string $path, Access $access): ?array
+    private function work(Library $library, string $path, Access $access): ?array
     {
-        $library = $this->library;
         if (preg_match('~^uploads/' . self::ID . '/part/(0|[1-9]\d{0,9})\z~', $path, $at) === 1) {
             return ['upload' => $library->addPart($at[1], $access->who, (int) $at[2], self::body(Uploads::PART))];
         }
@@ -121,9 +129,9 @@ final class Api
     }
 
     /** A private file to look at, whole or in part, as a video is asked for. */
-    private function file(string $id, string $until, string $seal, bool $isOnlyAsked): void
+    private function file(Library $library, string $id, string $until, string $seal, bool $isOnlyAsked): void
     {
-        $asset = $this->library->look($id, $until, $seal);
+        $asset = $library->look($id, $until, $seal);
         $size  = $asset['size'];
         [$from, $to, $status] = [0, $size - 1, 200];
         if (preg_match('/^bytes=(\d{0,12})-(\d{0,12})\z/', $_SERVER['HTTP_RANGE'] ?? '', $range) === 1 && $range[0] !== 'bytes=-') {
@@ -141,7 +149,10 @@ final class Api
         header('Content-Length: ' . ($to - $from + 1));
         header('Accept-Ranges: bytes');
         header('X-Content-Type-Options: nosniff');
-        header('Cache-Control: private, max-age=3600');
+        // Gone from the browser with the sign-in.
+        header('Cache-Control: private, no-store');
+        header('Vary: Cookie');
+        header('Cross-Origin-Resource-Policy: same-origin');
         header('Referrer-Policy: no-referrer');
         header('X-Robots-Tag: noindex');
         header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($asset['name']));
@@ -155,7 +166,7 @@ final class Api
         function_exists('set_time_limit') && set_time_limit(0);
         while (ob_get_level() > 0 && ob_end_clean()) {
         }
-        $this->library->read($id, $from, $to - $from + 1, static function (string $part): void {
+        $library->read($id, $from, $to - $from + 1, static function (string $part): void {
             echo $part;
             flush();
         });

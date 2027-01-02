@@ -20,21 +20,25 @@ const freePort = () => new Promise((resolve, reject) => {
 });
 
 /** A new website in a folder of its own, with a server of its own, both gone after the test. */
-export async function openSite(t, { theme = 'twentytwentyfive', options = {}, environment = 'local', env: more = {} } = {}) {
+export async function openSite(t, { theme = 'twentytwentyfive', options = {}, environment = 'local', env: more = {}, privately } = {}) {
   const folder = await mkdtemp(join(tmpdir(), 'wex-site-'));
   const address = `http://127.0.0.1:${await freePort()}`;
-  const env = { ...process.env, WEX_TEST_SITE: folder, WEX_TEST_ADDRESS: address, WEX_TEST_ENVIRONMENT: environment, ...more };
+  // Beside the website, as a server should have it.
+  const own = await mkdtemp(join(tmpdir(), 'wex-private-'));
+  const env = { ...process.env, WEX_TEST_PRIVATE: privately?.(folder) ?? join(own, 'files'), WEX_TEST_SITE: folder, WEX_TEST_ADDRESS: address, WEX_TEST_ENVIRONMENT: environment, ...more };
   // Without its memory of files, as tests change a theme's.
-  const server = spawn('php', ['-d', 'opcache.enable=0', '-S', address.slice(7), at('site.php')], { env, stdio: 'ignore', detached: true });
+  const server = spawn('php', ['-d', 'opcache.enable=0', '-S', address.slice(7), at('site.php')], { env, cwd: folder, stdio: 'ignore', detached: true });
   // With its workers, where it has some.
-  t.after(async () => { process.kill(-server.pid); await rm(folder, { recursive: true, force: true }); });
+  t.after(async () => { process.kill(-server.pid); await rm(folder, { recursive: true, force: true }); await rm(own, { recursive: true, force: true }); });
 
   await mkdir(join(folder, 'themes', theme), { recursive: true });
   await writeFile(join(folder, 'themes', theme, 'style.css'), `/* Theme Name: ${theme} */`);
   await writeFile(join(folder, 'themes', theme, 'index.php'), `<!DOCTYPE html><html><head><title>x</title></head><body>The ${theme} theme</body></html>`);
   let target;
   const site = {
-    folder, address,
+    folder, address, privately: env.WEX_TEST_PRIVATE,
+    /** As the host stores a record of its own. */
+    store: async (name, text, more = {}) => { try { const answer = await fetch(`${address}/?store`, { method: 'POST', body: JSON.stringify({ name, text, ...more }) }); return { status: answer.status, ...await answer.json() }; } catch { return { status: 0 }; } },
     options: async () => JSON.parse(await readFile(join(folder, 'options.json'), 'utf8')),
     set: async (more) => writeFile(join(folder, 'options.json'), JSON.stringify({ ...await site.options(), ...more })),
     page: async () => { const answer = await fetch(address); return { status: answer.status, text: await answer.text() }; },

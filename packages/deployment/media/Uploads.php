@@ -23,18 +23,23 @@ final class Uploads
     {
     }
 
+    /** Those that nobody went on with. @param callable(array<string, mixed>): void $forget */
+    public function old(callable $forget): void
+    {
+        foreach (glob("{$this->folder}/uploads/mu-*.json") ?: [] as $file) {
+            // Another request may have taken it away since.
+            $last = @filemtime($file);
+            if ($last !== false && $last < time() - self::KEPT) {
+                $upload = json_decode((string) @file_get_contents($file), true);
+                is_array($upload) && isset($upload['id'], $upload['asset']) ? $forget($upload) : $this->drop(basename($file, '.json'));
+            }
+        }
+    }
+
     /** @param array{name: string, kind: string, size: int, folder: string|null, by: string} $about @return array<string, mixed> */
     public function start(array $about): array
     {
-        $open = 0;
-        foreach (glob("{$this->folder}/uploads/mu-*.json") ?: [] as $file) {
-            if (filemtime($file) < time() - self::KEPT) {
-                $this->drop(basename($file, '.json'));
-            } else {
-                $open++;
-            }
-        }
-        if ($open >= self::AT_ONCE) {
+        if (count(glob("{$this->folder}/uploads/mu-*.json") ?: []) >= self::AT_ONCE) {
             throw new Refused(429, 'Too many files are being added at once. Wait for some of them, and try again.');
         }
         // It has its id in the library from the start, so that doing the last step twice adds it once.
@@ -50,7 +55,7 @@ final class Uploads
     /** @return array<string, mixed> with what it is about, and `received` */
     public function find(string $id, string $by): array
     {
-        $text   = preg_match(self::ID, $id) === 1 && is_file($this->path($id, 'json')) ? file_get_contents($this->path($id, 'json')) : false;
+        $text   = preg_match(self::ID, $id) === 1 ? @file_get_contents($this->path($id, 'json')) : false;
         $upload = $text === false ? null : json_decode($text, true);
         // Someone else's is as good as none.
         if (!is_array($upload) || $upload['by'] !== $by) {
@@ -58,7 +63,7 @@ final class Uploads
         }
         clearstatcache();
 
-        return $upload + ['received' => is_file($this->path($id, 'part')) ? (int) filesize($this->path($id, 'part')) : 0];
+        return $upload + ['received' => (int) @filesize($this->path($id, 'part'))];
     }
 
     /** Adds one part at the end. A part that is there already, or that leaves a gap, is refused with where to go on. @return int bytes received */
@@ -111,7 +116,7 @@ final class Uploads
     {
         foreach (['part', 'json'] as $ending) {
             $file = $this->path($id, $ending);
-            is_file($file) && unlink($file);
+            is_file($file) && @unlink($file);
         }
     }
 

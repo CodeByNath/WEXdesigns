@@ -19,6 +19,12 @@ final class Registry
     public const ASSET  = '/^md-[a-z2-7]{16}\z/';
     public const FOLDER = '/^mf-[a-z2-7]{16}\z/';
 
+    /** Seconds that one waits for another. */
+    private const WAIT = 20;
+    /** Whether this process is changing one now. */
+    private static bool $isBusy = false;
+    private bool $isMine = false;
+
     /** @param string $folder the library's own @param string $space the one that this business's library has */
     public function __construct(private readonly string $folder, private readonly string $space)
     {
@@ -46,18 +52,14 @@ final class Registry
     }
 
     /**
-     * Changes it, alone. What `$work` throws changes nothing.
+     * Changes it, alone. What `$work` throws changes nothing in it.
      *
      * @template T
      * @param callable(All): array{0: All, 1: T} $work @return T
      */
     public function change(callable $work): mixed
     {
-        $lock = fopen("{$this->folder}/registry.lock", 'c');
-        if ($lock === false || !flock($lock, LOCK_EX)) {
-            throw new Refused(503, 'The media library is busy. Try again.');
-        }
-        try {
+        return $this->alone(function () use ($work): mixed {
             $was = $this->read();
             [$all, $answer] = $work($was);
             if ($all !== $was) {
@@ -65,21 +67,89 @@ final class Registry
             }
 
             return $answer;
+        });
+    }
+
+    /**
+     * Nobody else changes the library, and no record that names a file of it is stored, until `$work` is done.
+     *
+     * @template T
+     * @param callable(): T $work @return T
+     */
+    public function alone(callable $work): mixed
+    {
+        if ($this->isMine) {
+            return $work();
+        }
+        if (self::$isBusy) {
+            // Waiting for itself would never end.
+            throw new \LogicException('The media library cannot be changed while a record is being stored.');
+        }
+        $lock = fopen("{$this->folder}/registry.lock", 'c');
+        for ($until = microtime(true) + self::WAIT; $lock !== false && !flock($lock, LOCK_EX | LOCK_NB);) {
+            if (microtime(true) > $until) {
+                fclose($lock);
+                $lock = false;
+                break;
+            }
+            usleep(50_000);
+        }
+        if ($lock === false) {
+            throw new Refused(503, 'The media library is busy. Nothing was changed. Try again.');
+        }
+        // Someone who closes the page does not stop it in the middle.
+        ignore_user_abort(true);
+        self::$isBusy = $this->isMine = true;
+        try {
+            return $work();
         } finally {
+            self::$isBusy = $this->isMine = false;
             flock($lock, LOCK_UN);
             fclose($lock);
         }
+    }
+
+    /** What is being made public, private or deleted right now, or was when the server stopped. @return array<string, array{name: string, isStored: bool}> by id */
+    public function unfinished(): array
+    {
+        $file = "{$this->folder}/unfinished.json";
+        // Someone else may end it between looking and reading; one that is there and cannot be read is another thing.
+        $text = @file_get_contents($file);
+        clearstatcache(true, $file);
+        $ids  = $text === false && !file_exists($file) ? [] : json_decode((string) $text, true);
+
+        return is_array($ids) ? $ids : throw new Refused(503, 'The media library could not be read. Nothing was changed.');
+    }
+
+    /** @param array<string, array{name: string, isStored: bool}> $ids */
+    public function note(array $ids): void
+    {
+        $file = "{$this->folder}/unfinished.json";
+        if ($ids === []) {
+            is_file($file) && @unlink($file);
+
+            return;
+        }
+        $this->put($file, json_encode($ids, JSON_THROW_ON_ERROR));
     }
 
     /** @param All $all */
     private function write(array $all): void
     {
         $text   = json_encode(['folders' => (object) $all['folders'], 'assets' => (object) $all['assets']] + $all, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $making = "{$this->folder}/registry.making.json";
-        $file   = fopen($making, 'wb');
+        $this->put("{$this->folder}/registry.previous.json", (string) file_get_contents("{$this->folder}/registry.json"));
+        $this->put("{$this->folder}/registry.json", $text);
+    }
+
+    /** Whole or not at all. */
+    private function put(string $place, string $text): void
+    {
+        $making = "{$place}.making";
+        // PHP's own words of a failure would get into the answer; ours are thrown.
+        $file   = @fopen($making, 'wb');
         $isDone = $file !== false && fwrite($file, $text) === strlen($text) && fflush($file) && fsync($file);
         $file !== false && fclose($file);
-        if (!$isDone || !copy("{$this->folder}/registry.json", "{$this->folder}/registry.previous.json") || !rename($making, "{$this->folder}/registry.json")) {
+        if (!$isDone || !@rename($making, $place)) {
             throw new \RuntimeException('The media library could not be written. Nothing was changed.');
         }
     }

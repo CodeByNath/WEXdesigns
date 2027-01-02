@@ -20,8 +20,7 @@ const inUse = async (site) => (await site.options()).wex_media_code;
 const plugins = (site) => join(site.folder, 'wp-content/mu-plugins');
 /** Everything that the business has in its library, byte for byte. */
 async function kept(site) {
-  const folder = join(site.folder, 'wp-content');
-  const files = (await readdir(folder, { recursive: true, withFileTypes: true })).filter((each) => each.isFile() && /wex-media-private|uploads/.test(each.parentPath)).map((each) => join(each.parentPath, each.name)).sort();
+  const files = (await Promise.all([site.privately, join(site.folder, 'wp-content/uploads')].map((folder) => readdir(folder, { recursive: true, withFileTypes: true })))).flat().filter((each) => each.isFile()).map((each) => join(each.parentPath, each.name)).sort();
   return Object.fromEntries(await Promise.all(files.map(async (file) => [file, (await readFile(file)).toString('base64')])));
 }
 async function withOne(site) {
@@ -150,7 +149,7 @@ test('the installer writes nothing of the business, and a backup of one folder a
   await site.run(one, 'new');
   const { asset, media } = await withOne(site);
   const held = ofHost(await site.options());
-  const folder = join(site.folder, 'wp-content/wex-media-private');
+  const folder = site.privately;
   await rename(folder, `${folder}-backup`);
   await rm(join(site.folder, 'wp-content/uploads'), { recursive: true });
   assert.equal((await media.get('assets')).status, 503);

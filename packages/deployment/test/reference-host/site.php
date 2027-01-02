@@ -21,8 +21,47 @@ add_filter('wex_media_access', static function (): ?array {
 });
 add_filter('wex_media_references', static function ($none, array $ids): ?array {
     $pages = get_option('test_pages', null);
-    return $pages === null ? null : array_combine($ids, array_map(static fn(string $id): array => array_keys(array_filter($pages, static fn(string $page): bool => str_contains($page, $id))), $ids));
+    if ($pages === null) {
+        return null;
+    }
+    $uses = array_fill_keys($ids, []);
+    foreach ($ids as $id) {
+        foreach ($pages as $name => $text) {
+            if (str_contains($text, $id)) {
+                $uses[$id][] = ['place' => $name, 'published' => !str_ends_with($name, '(saved)')];
+            }
+        }
+    }
+    return ['contract' => get_option('test_contract', 'wex-media-records@1'), 'uses' => $uses];
 });
+// How a host stores a record (`?store`), and what may go wrong with that: `before` and `after` it is stored, as an error or, with `!`, as a server that stops.
+add_action('wp_loaded', static function (): void {
+    if (!isset($_GET['store'])) {
+        return;
+    }
+    ['name' => $name, 'text' => $text] = $said = json_decode(file_get_contents('php://input'), true) + ['fails' => ''];
+    $fail = static function (string $at) use ($said): void {
+        $said['fails'] === "{$at}!" && posix_kill(getmypid(), SIGKILL);
+        $said['fails'] === $at && throw new RuntimeException('The database had an error.');
+    };
+    try {
+        $media = apply_filters('wex_media', null);
+        $media === null && str_contains($text, '/wex-media/ms-') && throw new RuntimeException('There is no library.');
+        $write = static function () use ($name, $text, $fail, $said): void {
+            file_put_contents(ABSPATH . 'storing', '1');
+            usleep(1000 * ($said['slow'] ?? 0));
+            $fail('before');
+            update_option('test_pages', [$name => $text] + get_option('test_pages', []));
+            $fail('after');
+        };
+        $media === null ? $write() : $media->store([$text], !str_ends_with($name, '(saved)'), $write);
+        echo '{"done":true}';
+    } catch (Throwable $problem) {
+        http_response_code($problem instanceof WEX\Media\Refused ? $problem->status : 500);
+        echo json_encode(['error' => $problem->getMessage()]);
+    }
+    exit;
+}, 20);
 foreach (glob(WPMU_PLUGIN_DIR . '/*.php') ?: [] as $plugin) {
     require $plugin;
 }

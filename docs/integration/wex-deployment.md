@@ -48,7 +48,7 @@ It answers the filter `wex_deployment_host` with an object of `WEX\Deployment\Ho
 | `hasFoundation()`, `storeFirstFoundation()` | Saves and publishes the two texts as they are, together, by the rules of [website delivery](qsd-website-delivery.md), only where there is none |
 | `hasSettings()`, `storeFirstSettings()` | Stores all of them at once, only where there are none; then [the settings](qsd-website-settings.md) give these back |
 
-For the media library it answers two more filters, `wex_media_access` and `wex_media_references` ([contract](wex-media.md), section 1). Without them the library is there and closed to everyone.
+For the media library it answers two more filters, `wex_media_access` and `wex_media_references`, and stores its records through `wex_media` ([contract](wex-media.md), section 1). Without them the library is there and closed to everyone. Its private files go beside the website's folder; where that cannot be, it stays closed and `media.closed` says so, and the installation counts.
 
 Tables of its own it names through the filter `wex_deployment_host_tables`, a list with their prefix. One that nobody names makes a website not new.
 

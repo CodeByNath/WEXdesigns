@@ -47,9 +47,11 @@ export const WexMediaAssetSchema = z.object({
   by: z.string().min(1).max(200),
   /** Since when it is in the Bin. */
   binned: WhenSchema.nullable(),
+  /** What a record stores: the address that it has, or will have, for anyone. Nobody gets anything there until it is public. */
+  reference: WebAddressSchema,
   /** Where anyone gets it, while it is public. */
   address: WebAddressSchema.nullable(),
-  /** Where the person signed in gets it for a short while. Never to be stored. */
+  /** Where the very person who asked gets it for a short while, signed in. Never to be stored. */
   preview: WebAddressSchema,
 }).refine(({ public: isPublic, address }) => isPublic === (address !== null), 'Only a public asset has an address.');
 
@@ -58,6 +60,8 @@ export const WexMediaFolderSchema = z.object({ id: WexMediaFolderIdSchema, name:
 export const WexMediaLibrarySchema = z.object({
   contract: z.literal(WEX_MEDIA_CONTRACT),
   may: z.array(WexMediaRightSchema),
+  /** Whether the host stores its records the way the library needs (`wex-media-records@1`). Without it no record can have a file of it. */
+  stores: z.boolean(),
   /** The most bytes of each kind. */
   most: z.object({ image: z.number().int().positive(), video: z.number().int().positive(), document: z.number().int().positive() }),
   folders: z.array(WexMediaFolderSchema),
@@ -106,7 +110,7 @@ export interface WexMediaAdapter {
   restore(id: string): Promise<WexMediaAsset>;
   /** For good: only from the Bin, and only when nothing uses it. */
   remove(id: string): Promise<void>;
-  /** Anyone can see it from then on. Done when it is chosen for the website. */
+  /** Someone's own decision: anyone can see it from then on. Choosing it does not do this; the host does, when it publishes a record with it. */
   publish(id: string): Promise<WexMediaAsset>;
   unpublish(id: string): Promise<WexMediaAsset>;
   addFolder(name: string, parent: string | null): Promise<WexMediaFolder>;

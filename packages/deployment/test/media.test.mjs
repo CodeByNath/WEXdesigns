@@ -17,7 +17,7 @@ async function open(t, more = {}) {
   const site = await openSite(t, { ...more, options: { test_pages: {}, ...more.options } });
   const said = await site.run(one, 'new');
   const space = (await site.options()).wex_media_space;
-  const folder = join(more.env?.WEX_TEST_PRIVATE ?? join(site.folder, 'wp-content/wex-media-private'), space);
+  const folder = join(site.privately, space);
   return { site, said, space, folder, shared: join(site.folder, 'wp-content/uploads/wex-media', space), media: mediaOf(site.address) };
 }
 const no = (answer, status, words) => { assert.equal(answer.status, status, JSON.stringify(answer)); assert.match(answer.error, words); };
@@ -85,16 +85,20 @@ test('what is used is not binned or deleted, and not knowing is a no', async (t)
   await site.set({ test_pages: { Header: `<img src="${address}">`, Footer: 'nothing' } });
   for (const does of ['bin', 'unpublish', 'delete']) no(await media.post(`assets/${asset.id}/${does}`), 409, /in use: Header\. Take it out/);
 
-  // The host cannot tell: it may be put in the Bin, where it does no harm, and goes no further.
-  await site.set({ test_pages: null });
-  assert.notEqual((await media.post(`assets/${asset.id}/bin`)).asset.binned, null);
-  assert.equal((await fetch(address)).status, 200);
-  no(await media.post(`assets/${asset.id}/delete`), 409, /not known where this is used/);
+  // The host cannot tell, or stores its records some other way: nothing is taken away.
+  for (const unknown of [{ test_pages: null }, { test_pages: {}, test_contract: 'another' }]) {
+    await site.set(unknown);
+    for (const does of ['bin', 'unpublish', 'delete']) no(await media.post(`assets/${asset.id}/${does}`), 409, /not known where this is used/);
+  }
+  await site.set({ test_pages: {}, test_contract: 'wex-media-records@1' });
+  // The Bin is not private: it says so by staying public, and it can be made private from there.
+  const { asset: binned } = await media.post(`assets/${asset.id}/bin`);
+  assert.deepEqual([binned.public, binned.address, (await fetch(address)).status], [true, address, 200]);
   no(await media.post(`assets/${asset.id}/publish`), 409, /in the Bin/);
-
-  await site.set({ test_pages: {} });
+  const { asset: hidden } = await media.post(`assets/${asset.id}/unpublish`);
+  assert.deepEqual([hidden.public, hidden.address, hidden.binned, (await readdir(shared)).length], [false, null, binned.binned, 1]);
   const { asset: back } = await media.post(`assets/${asset.id}/restore`);
-  assert.deepEqual([back.binned, back.address], [null, address]);
+  assert.deepEqual([back.binned, back.address, back.reference], [null, null, address]);
   no(await media.post(`assets/${asset.id}/delete`), 409, /Only what is in the Bin/);
   await media.post(`assets/${asset.id}/bin`);
   assert.equal((await media.post(`assets/${asset.id}/delete`)).done, true);
@@ -102,27 +106,36 @@ test('what is used is not binned or deleted, and not knowing is a no', async (t)
   assert.deepEqual([await readdir(join(folder, 'files')), await readdir(shared)], [[], ['index.html']]);
 });
 
-test('a private file is only for who was given its address, and for a while', async (t) => {
+test('a private file is only for the person who was given its address, signed in, and for a while', async (t) => {
   const { media, site, space, shared } = await open(t);
   const bytes = png(20, 20);
   const { asset } = await media.add('a.png', bytes);
   assert.equal(asset.address, null);
   assert.deepEqual(await readdir(shared), ['index.html']);
-  // Not by its place on the server, by any way to write that.
-  for (const path of [`${space}/files/${asset.id}`, `${space}/registry.json`, `${space}/./files/../registry.json`, `${space}/%66iles/${asset.id}`]) assert.equal((await fetch(`${site.address}/wp-content/wex-media-private/${path}`)).status, 403, path);
+  // Nothing of it is anywhere in the website's own folder.
+  assert.equal((await readdir(site.folder, { recursive: true })).some((name) => name.includes(asset.id) || /registry|wex-media-private/.test(name)), false);
+  assert.notEqual((await fetch(asset.reference)).headers.get('content-type'), 'image/png');
 
-  const seen = await fetch(asset.preview);
+  const look = (address, { who = 'owner', headers = {}, ...more } = {}) => fetch(address, { headers: { cookie: `who=${who}`, ...headers }, ...more });
+  const seen = await look(asset.preview);
   assert.deepEqual(Buffer.from(await seen.arrayBuffer()), bytes);
-  assert.deepEqual(['content-type', 'x-content-type-options', 'cache-control', 'content-security-policy'].map((name) => seen.headers.get(name)), ['image/png', 'nosniff', 'private, max-age=3600', "default-src 'none'; sandbox"]);
-  const part = await fetch(asset.preview, { headers: { range: 'bytes=8-15' } });
+  assert.deepEqual(['content-type', 'x-content-type-options', 'cache-control', 'content-security-policy'].map((name) => seen.headers.get(name)), ['image/png', 'nosniff', 'private, no-store', "default-src 'none'; sandbox"]);
+  const part = await look(asset.preview, { headers: { range: 'bytes=8-15' } });
   assert.deepEqual([part.status, part.headers.get('content-range'), Buffer.from(await part.arrayBuffer())], [206, `bytes 8-15/${bytes.length}`, bytes.subarray(8, 16)]);
-  const end = await fetch(asset.preview, { headers: { range: 'bytes=-4' } });
+  const end = await look(asset.preview, { headers: { range: 'bytes=-4' } });
   assert.deepEqual(Buffer.from(await end.arrayBuffer()), bytes.subarray(-4));
-  assert.equal((await fetch(asset.preview, { headers: { range: `bytes=${bytes.length}-` } })).status, 416);
+  assert.equal((await look(asset.preview, { headers: { range: `bytes=${bytes.length}-` } })).status, 416);
 
   const [, until, seal] = /file\/md-\w+\/(\d+)\/(\w+)$/.exec(asset.preview);
   const { asset: other } = await media.add('b.png', png());
-  for (const bad of [asset.preview.replace(until, String(Number(until) + 3600)), asset.preview.replace(seal, '0'.repeat(64)), asset.preview.replace(asset.id, other.id), `${asset.preview}0`]) assert.equal((await fetch(bad)).ok, false, bad);
+  for (const bad of [asset.preview.replace(until, String(Number(until) + 3600)), asset.preview.replace(seal, '0'.repeat(64)), asset.preview.replace(asset.id, other.id), `${asset.preview}0`]) assert.equal((await look(bad)).ok, false, bad);
+  // Its address alone is nothing: not signed out, not for another person who may look too, and not on another website's page.
+  assert.equal((await fetch(asset.preview)).status, 401);
+  assert.equal((await look(asset.preview, { who: 'nobody' })).status, 401);
+  assert.equal((await look(asset.preview, { who: 'editor' })).status, 403);
+  const own = (await mediaOf(site.address, 'editor').get(`assets/${asset.id}`)).asset.preview;
+  assert.equal((await look(own, { who: 'editor' })).status, 200);
+  for (const from of ['cross-site', 'same-site']) assert.equal((await look(asset.preview, { headers: { 'sec-fetch-site': from } })).status, 403);
 });
 
 test('only who the host names gets in, only as far as it says, and only from this website', async (t) => {
@@ -213,15 +226,6 @@ test('uploads that nobody goes on with are cleaned up, and there are only so man
   await assert.rejects(access(join(folder, 'uploads', `${ids[0]}.part`)), { code: 'ENOENT' });
 });
 
-test('on a server that gives private files out, none is taken', async (t) => {
-  const { media, said, site } = await open(t, { options: { test_no_htaccess: true }, env: { PHP_CLI_SERVER_WORKERS: '3' } });
-  assert.equal(said.outcome, 'successful');
-  assert.match(said.media.closed, /gives private files to anyone.*WEX_MEDIA_PRIVATE/);
-  no(await media.start('a.png', png()), 503, /No files can be added yet.*WEX_MEDIA_PRIVATE/);
-  await site.set({ test_no_htaccess: false });
-  assert.equal((await media.add('a.png', png())).status, 200);
-});
-
 test('two businesses in one folder of a server never see each other', async (t) => {
   const first = await open(t);
   const root = join(first.site.folder, 'outside');
@@ -234,7 +238,7 @@ test('two businesses in one folder of a server never see each other', async (t) 
   no(await two2.media.get(`assets/${asset.id}`), 404, /no longer there/);
   no(await two2.media.post(`assets/${asset.id}/publish`), 404, /no longer there/);
   // Its address for a while is of its own website only.
-  assert.equal((await fetch(asset.preview.replace(one1.site.address, two2.site.address))).status, 403);
+  assert.equal((await fetch(asset.preview.replace(one1.site.address, two2.site.address), { headers: { cookie: 'who=owner' } })).status, 403);
   // Also when someone puts one's folder where the other's was.
   await rename(two2.folder, `${two2.folder}-was`);
   await rename(one1.folder, two2.folder);
@@ -251,6 +255,10 @@ test('a registry that is damaged or gone is never begun again, and comes back fr
   no(await media.start('b.png', png()), 503, /could not be read/);
   await rm(file);
   await assert.rejects(site.run(two, 'update'), /its registry is gone.*from registry\.previous\.json/s);
+  // Also when the whole folder is: a library is begun once.
+  await rename(folder, `${folder}-was`);
+  no(await media.get('assets'), 503, /could not be opened/);
+  await rename(`${folder}-was`, folder);
   await rename(join(folder, 'registry.previous.json'), file);
   assert.equal((await media.get('assets')).assets[0].id, asset.id);
 });

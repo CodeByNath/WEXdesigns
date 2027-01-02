@@ -31,7 +31,10 @@ final class MediaPlace
             return;
         }
         $this->place($package);
-        $this->storageOf($package)::makeForWebsite();
+        $storage = $this->storageOf($package);
+        $storage::name();
+        // Without a safe place it is there and closed, says what to do, and makes its folders as soon as there is one.
+        $storage::whyClosed() === null && $storage::makeForWebsite();
         $this->use($media['folder']);
     }
 
@@ -83,7 +86,7 @@ final class MediaPlace
             return $folder === null ? null : ['version' => $folder, 'closed' => null];
         }
         try {
-            $closed = \WEX\Media\Storage::ofWebsite()?->whyNotPrivate();
+            $closed = \WEX\Media\Storage::whyClosed();
         } catch (\Throwable $problem) {
             $closed = $problem->getMessage();
         }
