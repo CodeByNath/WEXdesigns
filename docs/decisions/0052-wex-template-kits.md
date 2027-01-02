@@ -78,12 +78,17 @@ has to be a placeholder: WEX stores no files, but for drawings of its own in a k
 
 Every business on the Studio's release is sent this one kit. That is right for staging, which is one business. What any other website gets is chosen for it:
 
-### Chosen for each business (correction approved by the Owner, 2 January 2027; awaiting review)
+### Chosen for each business (corrections approved by the Owner, 2 and 3 January 2027; awaiting review)
 
 A Studio has its kit built in and offers it to whoever opens it. Until this correction a deployment package took over whatever kit its Studio release had, so a second business would have been given QSDC's name and Header.
 
 - **A package is made with a kit that was named, or with the words that there is none.** Nothing is taken over, and there is no default. The kit is named by its id and version, as `kit.json` has it.
-- **The Studio release has to offer exactly that.** To leave a kit out of the package does not take it out of the Studio, so without a kit only a release without one will do. What a release offers is read from its `kit.json` and compared with its script; one that lists nothing (every release before 2 January 2027) is refused, as its Studio has a kit all the same.
+- **The Studio release has to offer exactly that.** To leave a kit out of the package does not take it out of the Studio, so without a kit only a release without one will do. One that lists nothing in `kit.json` (every release before 2 January 2027) is refused, as its Studio has a kit all the same.
+- **What a release offers is proven, in two ways, and not taken from what it says of itself.** Neither a name nor a digest that is found in a script proves what goes with it.
+  1. *From the script.* A build gives the Studio its kit as one text: the templates, the Foundation, where to show them, the versions of each, and the id and version of `kit.json`. The Studio reads its kit from that text, so what is there is what it offers. The proof takes it out of the script, makes every digest again from the contents, and compares the whole with `kit.json`. There is exactly one, in the script that the host starts, with no template beside it.
+  2. *From the commit.* The release is built again from the commit it is named after, with that kit, and has to be the same byte for byte. So nothing can be in it that the source does not have.
+  A release that has no such text (all up to 541) is refused, with a kit or without.
+- **Without services from the host the Studio shows none.** WEX's samples are QSDC's courses. What a host leaves out, cannot give or gives in another shape becomes an empty list where the host's values come in, and a section that a product leaves out is empty. Only the pages for designing ask for the samples.
 - **A kit needs a person's word,** in `packages/deployment/kit-approvals.json`, for that version and either for one website or for every business. The second says that the kit has nothing of a single business in it. A new version needs a new word. The list is empty: **no kit may go to any business yet.**
 - **The package says what was chosen** (`selection`), and the installer compares it before anything is changed: nothing said, another kit, files that nobody named, or a kit that is for another website. Going back is never refused for it.
 - A Studio without a kit is built with `WEX_STUDIO_KIT=none`, and released with `--kit none`, from a commit of its own, as a release is named by its commit. None is released yet. Without that the scuba kit is built in, as before.

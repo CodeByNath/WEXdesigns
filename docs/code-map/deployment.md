@@ -2,13 +2,14 @@
 
 ## Current operating status
 
-- Last visited: 2027-01-02
-- Last updated: 2027-01-02
+- Last visited: 2027-01-03
+- Last updated: 2027-01-03
 - Verified against: `main` at `68e85499`. Accepted at `768af747`. Package 1.0.0 is made and checked, not published anywhere; no website has it.
 - Scope: the theme that draws a website made in WEX, and the package and installer that put WEX on a website.
 
 ### Recent work (newest first)
 
+- 2027-01-03: what a Studio release offers is proven from its script and from its commit; a host without services shows none (`src/studio-host-services.js`). Awaiting review.
 - 2027-01-02: the kit is chosen for each package and never taken over from its Studio release; the tests have releases of their own. Awaiting review.
 - 2027-01-02: the media library in the package, accepted at `9e439a43` ([map](media-library.md)). `MediaPlace` puts it there and back, and the files of a kit into it; `wex-deploy.php` gives it to the installer.
 
@@ -32,6 +33,8 @@
 | `packages/deployment/host/MediaPlace.php`, `media/`, `loader/` | The [media library](media-library.md) |
 | `packages/deployment/host/KitRecord.php` | Keeps every version of a kit's parts that came, in `wex_kits`. Only ever adds (ADR 0052) |
 | `apps/web-runtime/studio-workspace/kit-release.mjs` | `kit.json` of a Studio release: made, and read back with every digest checked. Records: `packages/schemas/src/deployment/kit.schema.ts` |
+| `apps/web-runtime/studio-workspace/kit-proof.mjs` | What the Studio of a release really offers, read from its script and compared with `kit.json`. `kitModule` in `kit-release.mjs` writes what it reads |
+| `tooling/scripts/studio-release.mjs` | Releases; `proveStudioRelease` builds one again from its commit and compares every file |
 | `packages/deployment/server/wex-deploy.php` | The command. Checks a package before any of it runs; never in a package |
 | `packages/deployment/scripts/deployment-package.mjs` | Makes the package |
 | `packages/deployment/scripts/kit-selection.mjs`, `kit-approvals.json` | Which kit, or none: what was said, what the Studio release really offers, and a person's word for it. `host/KitChoice.php` asks again on the website |
@@ -54,5 +57,6 @@
 - Only `whyNotWait()` lets one stay unverified, and only `settle()` with `confirm` ends that as done. A new kind of `unseen` goes through both.
 - PHP 8.2 is the earliest: run the tests with it as well as with a current one.
 - Nothing here may name a business; a test looks for it.
+- What the Studio takes from a kit goes through `kitModule`, as one text. A second way in would not be proven.
 - A kit comes only from `chosenKit()`. What cannot be established there is refused, never guessed.
 - The installer writes only the theme folder, the theme in use, its own note, the kit that came, and the media library's code, empty storage and options. Everything else is asked of `Host`.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cp, access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -81,7 +82,7 @@ export async function verifyReleaseDirectory(directory, expected = {}) {
   return manifest;
 }
 
-async function hydrateReleaseManifest(directory, { releaseId, sourceSha }) {
+export async function hydrateReleaseManifest(directory, { releaseId, sourceSha }) {
   const manifestPath = join(directory, 'manifest.json');
   const buildManifest = JSON.parse(await readFile(manifestPath, 'utf8'));
   assert.ok(safeRelativePath(buildManifest.entry));
@@ -155,6 +156,37 @@ export async function buildStudioRelease(kit = 'scuba') {
   await cp(buildRoot, destination, { recursive: true, errorOnExist: true, force: false });
   await verifyReleaseDirectory(destination, { releaseId, sourceSha });
   return { releaseId, sourceSha, destination, created: true };
+}
+
+/** The manifest of a release as its commit makes it: built anew from that commit alone, in a folder of its own. @param {string} sourceSha @param {string} kit */
+export async function rebuildStudioRelease(sourceSha, kit) {
+  assert.match(sourceSha, shaPattern);
+  const releaseId = `${releasePrefix}${sourceSha}`;
+  const folder = await mkdtemp(join(tmpdir(), 'wex-release-'));
+  const source = join(folder, 'source');
+  // Not on standard output: a command that prints its result uses this.
+  const quiet = { stdio: ['ignore', 2, 2] };
+  try {
+    await run('git', ['worktree', 'add', '--detach', '--quiet', source, sourceSha], quiet);
+    await run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline', '--silent'], { ...quiet, cwd: source });
+    await run('pnpm', ['--silent', '--filter', '@weerax/web-runtime', 'build:studio-host', '--logLevel', 'error'], { ...quiet, cwd: source, env: { ...process.env, WEX_STUDIO_ASSET_VERSION: releaseId, WEX_STUDIO_KIT: kit } });
+    const built = join(source, 'apps/web-runtime/studio-host-dist');
+    await hydrateReleaseManifest(built, { releaseId, sourceSha });
+    return await verifyReleaseDirectory(built, { releaseId, sourceSha });
+  } finally {
+    await run('git', ['worktree', 'remove', '--force', source], quiet).catch(() => {});
+    await rm(folder, { recursive: true, force: true });
+  }
+}
+
+/** That a release is, file for file, what its commit makes with this kit. Its own digests say only that it was not changed since they were written.
+ * @param {string} directory @param {string} kit the folder in `kits`, or `none` */
+export async function proveStudioRelease(directory, kit, rebuild = rebuildStudioRelease) {
+  const release = await verifyReleaseDirectory(directory);
+  const again = await rebuild(release.sourceSha, kit);
+  const other = [...new Set([...Object.keys(release.files), ...Object.keys(again.files)])].filter((path) => release.files[path] !== again.files[path]).sort();
+  const same = !other.length && JSON.stringify({ ...release, files: {} }) === JSON.stringify({ ...again, files: {} });
+  assert.ok(same, `${release.releaseId} is not what its commit makes with ${kit === 'none' ? 'no kit' : `the kit ${kit}`}: ${other.join(', ') || 'its manifest'}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

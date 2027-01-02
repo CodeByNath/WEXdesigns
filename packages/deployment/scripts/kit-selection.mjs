@@ -3,13 +3,14 @@
  * Which kit a business gets is said for each package, and never taken over from the Studio release (ADR 0052, "Chosen for each business").
  *
  * A Studio has its kit built in and offers it to whoever opens it. So a kit, or none, can only be chosen with a release that offers exactly that; to leave
- * the kit out of the package would not take it out of the Studio. What cannot be established is refused.
+ * the kit out of the package would not take it out of the Studio. What it offers is read from its script, and what cannot be proven is refused.
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { proveKit } from '../../../apps/web-runtime/studio-workspace/kit-proof.mjs';
 import { kitIn } from './kit-media.mjs';
 
 const APPROVALS = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'kit-approvals.json');
@@ -38,9 +39,6 @@ export function choiceFrom(args) {
   return { id, version, installation };
 }
 
-/** @param {string} text @returns {string[]} the elements of templates that are named in it */
-const elementsIn = (text) => [...new Set(text.match(/\bel-[a-z2-7]{16}\b/g))].sort();
-
 /**
  * What the Studio of a release offers to who opens it, or an error when that is not certain.
  * @param {string} folder @returns {Promise<Kit>} without parts and with an empty Foundation where it offers none
@@ -49,11 +47,7 @@ async function offeredIn(folder) {
   const kit = await kitIn(folder);
   // A release from before 2 January 2027 has a kit built in as well, and says nothing of it.
   assert.ok(kit, 'this Studio release does not list which kit its Studio offers: use one that does');
-  const { files } = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8'));
-  const scripts = (await Promise.all(Object.keys(files).filter((path) => /\.m?js$/.test(path)).map((path) => readFile(join(folder, path), 'utf8')))).join('\n');
-  assert.deepEqual(elementsIn(scripts), elementsIn(JSON.stringify(kit.parts)), 'the templates that this Studio has built in are not those of the kit that its release lists');
-  for (const { id, digest } of kit.parts) assert.ok(scripts.includes(digest), `this Studio does not have the version of ${id} that its release lists`);
-  assert.ok(kit.parts.length || !/sha256-[0-9a-f]{64}/.test(scripts), 'this Studio knows templates of a kit, and its release lists none');
+  await proveKit(folder, kit);
   return kit;
 }
 

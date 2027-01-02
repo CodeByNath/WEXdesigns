@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { sha384 } from '../../../tooling/scripts/studio-release.mjs';
 import { packageFiles, writePackage } from '../scripts/deployment-package.mjs';
-import { EARLIER, makeRelease, RELEASE } from './releases.mjs';
+import { asMade, EARLIER, makeRelease, RELEASE } from './releases.mjs';
 
 export const sourceSha = 'a'.repeat(40);
 
@@ -14,7 +14,7 @@ export async function openPackages() {
   const releaseRoot = join(folder, 'releases');
   for (const releaseId of [RELEASE, EARLIER]) await makeRelease(releaseRoot, releaseId);
   const make = async (name, from) => {
-    const files = await packageFiles({ releaseRoot, releaseId: RELEASE, sourceSha, trial: true, version: '1.0.0', choice: null, approvals: [], ...from });
+    const files = await packageFiles({ releaseRoot, releaseId: RELEASE, sourceSha, trial: true, version: '1.0.0', choice: null, approvals: [], prove: asMade, ...from });
     await writePackage(join(folder, name), files);
     return { folder: join(folder, name), files, manifest: JSON.parse(files['manifest.json']), digest: sha384(files['manifest.json']) };
   };

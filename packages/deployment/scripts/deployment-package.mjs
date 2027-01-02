@@ -20,7 +20,7 @@ import {
 import { foundationForWebsite } from '../../../apps/web-runtime/src/website/website-version.js';
 import { kitMedia } from './kit-media.mjs';
 import { choiceFrom, chosenKit, kitApprovals } from './kit-selection.mjs';
-import { sha384, verifyReleaseDirectory } from '../../../tooling/scripts/studio-release.mjs';
+import { proveStudioRelease, sha384, verifyReleaseDirectory } from '../../../tooling/scripts/studio-release.mjs';
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const root = resolve(here, '../..');
@@ -52,10 +52,11 @@ async function textsIn(folder) {
 
 /**
  * @param {{ releaseId: string, sourceSha: string, trial: boolean, releaseRoot?: string, version?: string, shell?: Record<string, string>, media?: string, kitFolder?: string,
- *   choice: import('./kit-selection.mjs').Choice | null, approvals?: readonly import('./kit-selection.mjs').Approval[] }} from `choice`: the kit for this business, or null for none
+ *   choice: import('./kit-selection.mjs').Choice | null, approvals?: readonly import('./kit-selection.mjs').Approval[],
+ *   prove?: typeof proveStudioRelease }} from `choice`: the kit for this business, or null for none; `prove` is another way only for releases that no commit has, in tests
  * @returns {Promise<Record<string, string | Uint8Array>>} every file of the package, by path
  */
-export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = releases, version, shell, media, kitFolder, choice, approvals }) {
+export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = releases, version, shell, media, kitFolder, choice, approvals, prove = proveStudioRelease }) {
   const release = await verifyReleaseDirectory(join(releaseRoot, releaseId), { releaseId });
   assert.ok(Object.hasOwn(release.files, 'website.json'), 'that Studio release has nothing for websites');
 
@@ -69,6 +70,8 @@ export async function packageFiles({ releaseId, sourceSha, trial, releaseRoot = 
   const { record, foundation } = await foundationForWebsite(profile);
 
   const kit = await chosenKit(join(releaseRoot, releaseId), choice, approvals ?? await kitApprovals());
+  // Last, as it takes the longest: nothing in the release is other than its commit makes with this kit.
+  await prove(join(releaseRoot, releaseId), kit?.id ?? 'none');
   // Of this kit's own library, and no other's.
   const taken = await kitMedia([...new Set(kit?.parts.flatMap(({ media }) => media))].sort(), kitFolder ?? (kit ? join(root, 'kits', kit.id, '.media') : undefined));
   /** @type {Record<string, string | Uint8Array>} */

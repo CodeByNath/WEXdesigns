@@ -133,8 +133,9 @@ test('the kit offers categories, tags, authors and children, and each code once'
 });
 
 test('the kit keeps where a template is shown, sends it with a published one, and drops it with the template', async (t) => {
-  const folder = await mkdtemp(join(tmpdir(), 'wex-kit-'));
-  t.after(() => rm(folder, { recursive: true, force: true }));
+  const root = await mkdtemp(join(tmpdir(), 'wex-kit-'));
+  const folder = join(root, 'test');
+  t.after(() => rm(root, { recursive: true, force: true }));
   const files = createKitFiles(folder);
   assert.deepEqual(await files.conditions(), []);
   await files.write('header', 'published', template());
@@ -145,8 +146,8 @@ test('the kit keeps where a template is shown, sends it with a published one, an
   await assert.rejects(files.writeConditions('../header', record([site])), /Not a template id|Not a valid record|another template/);
   assert.deepEqual((await files.overview()).map(({ id, published }) => [id, published]), [['header', true], [OTHER, false]]);
   assert.equal(WexTemplateOverviewSchema.safeParse(await files.overview()).success, true);
-  const built = await kitPlugin(folder).load('/x/src/admin-station-template-kit.js');
-  assert.match(built, new RegExp(`KIT_CONDITIONS = ${JSON.stringify({ header: [site] }).replace(/[{}[\]]/g, '\\$&')};`));
+  const { KIT_CONDITIONS } = await import(`data:text/javascript,${encodeURIComponent(await kitPlugin(folder).load('/x/src/admin-station-template-kit.js'))}`);
+  assert.deepEqual(KIT_CONDITIONS, { header: [site] });
   await files.remove('header');
   assert.deepEqual((await files.conditions()).map(({ template: id }) => id), [OTHER]);
   // What WEX sent is where a business starts, not what it has.

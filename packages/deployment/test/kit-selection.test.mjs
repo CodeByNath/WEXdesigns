@@ -96,9 +96,9 @@ test('a Studio of which it is not certain what it offers is for nobody', async (
   const { parts, foundation } = kitOf('dance');
   for (const [name, of, words] of [
     ['unlisted', { ...kitOf('dance'), lists: false }, /does not list which kit its Studio offers/],
-    ['hidden', { built: parts }, /built in are not those of the kit that its release lists/],
-    ['other', { ...kitOf('dance'), built: kitOf('bakery').parts }, /built in are not those/],
-    ['older', { ...kitOf('dance'), built: parts.map((part) => ({ ...part, name: 'Before' })) }, /does not have the version of header/],
+    ['hidden', { built: parts }, /built in is not the one that its release lists/],
+    ['other', { ...kitOf('dance'), built: kitOf('bakery').parts }, /built in is not the one/],
+    ['older', { ...kitOf('dance'), built: parts.map((part) => ({ ...part, name: 'Before' })) }, /built in is not the one/],
   ]) for (const choice of [null, dance.choice]) await assert.rejects(make(name, { ...await from(name, of), choice, approvals: [approved(dance.choice)] }), words, name);
   // Colours alone are of a business too.
   await assert.rejects(make('colours', { ...await from('colours', { kit: 'dance', foundation }), choice: null }), /no kit was chosen, but/);
@@ -195,20 +195,12 @@ test('going back is never refused for the kit', async (t) => {
   }
 });
 
-test('the scuba kit as it was released goes to nobody without a word for it, and the release before it to nobody', async (t) => {
+test('the releases there are go to nobody: none of them can prove which kit its Studio offers', async () => {
   const { id, version } = JSON.parse(await readFile(join(STUDIO, SCUBA, 'kit.json'), 'utf8'));
   const choice = { id, version, installation: null };
-  const scuba = { releaseRoot: STUDIO, releaseId: SCUBA };
-  await assert.rejects(make('scuba', { ...scuba, choice: null }), /no kit was chosen, but the Studio of this release offers scuba@/);
-  await assert.rejects(make('scuba', { ...scuba, choice, approvals: await kitApprovals() }), /is not approved for every business/);
+  for (const each of [null, choice]) await assert.rejects(make('scuba', { releaseRoot: STUDIO, releaseId: SCUBA, choice: each, approvals: [approved(choice)] }), /cannot prove which kit its Studio offers/);
   await assert.rejects(make('unlisted', { releaseRoot: STUDIO, releaseId: UNLISTED, choice: null }), /does not list which kit/);
-  // For the one business that it is of, it is whole, and refused everywhere else.
-  const [site, other] = [await openSite(t, pages), await openSite(t, pages)];
-  const own = { ...choice, installation: (await site.ask(one, ['describe'])).target.installation };
-  const pack = await make('scuba', { ...scuba, choice: own, approvals: [approved(own)] });
-  assert.match(pack.files['kit/parts/header.json'], /QUEENSLAND/);
-  await refused(other, () => other.run(pack, 'new'), /approved for another website/);
-  assert.equal((await site.run(pack, 'new')).outcome, 'successful');
+  assert.deepEqual(await kitApprovals(), []);
 });
 
 test('the command asks for one of the two', () => {

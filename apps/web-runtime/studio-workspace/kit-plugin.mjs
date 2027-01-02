@@ -8,7 +8,7 @@ import { templateDigest } from '../src/admin-station-template-versions.js';
 import { addedColoursIn } from '../src/admin-station-template-sent-colours.js';
 import { kitAddressesIn } from '../src/admin-station-template-sent-media.js';
 import { createKitFiles, hasVersion } from './kit-files.mjs';
-import { kitRelease } from './kit-release.mjs';
+import { kitModule, kitRelease } from './kit-release.mjs';
 
 /** The Foundation to send, with every version of each of its records (ADR 0054). A changed colour or a setting that was published before and is not now
  * keeps its versions, so that a website still on one goes back to the WEX value; a colour the kit no longer adds is just not sent, as a website
@@ -73,7 +73,8 @@ export const kitPlugin = (folder) => ({
     const { foundation, versions } = await kitFoundation(folder);
     const sent = new Set(templates.map(({ id }) => id));
     const conditions = (await createKitFiles(folder).conditions()).filter(({ template }) => sent.has(template)).map((record) => [record.template, record.conditions]);
-    return `export const KIT_TEMPLATES = ${JSON.stringify(templates)};\nexport const KIT_VERSIONS = ${JSON.stringify(await kitVersions(folder, templates))};\nexport const KIT_CONDITIONS = ${JSON.stringify(Object.fromEntries(conditions))};\n`
-      + `export const KIT_FOUNDATION = ${JSON.stringify(foundation)};\nexport const KIT_FOUNDATION_VERSIONS = ${JSON.stringify(versions)};\n`;
+    return kitModule(await kitRelease(basename(folder), templates, foundation), {
+      templates, versions: await kitVersions(folder, templates), conditions: Object.fromEntries(conditions), foundation, foundationVersions: versions,
+    });
   },
 });

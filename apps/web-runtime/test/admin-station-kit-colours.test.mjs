@@ -167,8 +167,9 @@ test('a newer base colour or setting takes the place of an untouched one only, a
 });
 
 test('a build sends the published Foundation with every version of it, and refuses one the WEX Studio did not publish', async (t) => {
-  const folder = await mkdtemp(join(tmpdir(), 'wex-kit-'));
-  t.after(() => rm(folder, { recursive: true, force: true }));
+  const root = await mkdtemp(join(tmpdir(), 'wex-kit-'));
+  const folder = join(root, 'test');
+  t.after(() => rm(root, { recursive: true, force: true }));
   const files = createKitFiles(folder);
   const none = { colours: {}, custom: [], settings: {} };
   assert.deepEqual(await kitFoundation(folder), { foundation: none, versions: { colours: {}, custom: {}, settings: {} } });

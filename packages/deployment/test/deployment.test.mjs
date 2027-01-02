@@ -10,7 +10,7 @@ import { sha384 } from '../../../tooling/scripts/studio-release.mjs';
 import { packageFiles } from '../scripts/deployment-package.mjs';
 import { openPackages, sourceSha } from './packages.mjs';
 import { ofHost, openSite, refused } from './reference-host.mjs';
-import { EARLIER, RELEASE } from './releases.mjs';
+import { asMade, EARLIER, RELEASE } from './releases.mjs';
 
 let one; let two; let real; let make; let done; let releaseRoot;
 before(async () => { ({ one, two, real, make, done, releaseRoot } = await openPackages()); });
@@ -19,7 +19,7 @@ after(() => done());
 // Each has a website of its own, so several run at a time.
 describe('deployment', { concurrency: 4 }, () => {
 test('a package is the same each time, whole, and holds nothing of a business', async () => {
-  assert.deepEqual(await packageFiles({ releaseRoot, releaseId: RELEASE, sourceSha, trial: true, version: '1.0.0', choice: null }), one.files);
+  assert.deepEqual(await packageFiles({ releaseRoot, releaseId: RELEASE, sourceSha, trial: true, version: '1.0.0', choice: null, prove: asMade }), one.files);
   assert.equal(WexDeploymentSchema.safeParse(one.manifest).success, true);
   assert.equal(one.manifest.studio.manifestDigest, sha384(await readFile(join(releaseRoot, RELEASE, 'manifest.json'))));
   assert.deepEqual(one.manifest.starts.settings, { 'admin-bar': false, 'page-title': false, 'exit-link': true });

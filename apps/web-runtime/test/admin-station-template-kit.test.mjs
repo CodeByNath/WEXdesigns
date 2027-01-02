@@ -104,8 +104,9 @@ test('a template that cannot be read is never replaced by the one sent', async (
 });
 
 test('a build sends what is published in the WEX Studio, checked, and nothing that is only saved', async (t) => {
-  const folder = await mkdtemp(join(tmpdir(), 'wex-kit-'));
-  t.after(() => rm(folder, { recursive: true, force: true }));
+  const root = await mkdtemp(join(tmpdir(), 'wex-kit-'));
+  const folder = join(root, 'test');
+  t.after(() => rm(root, { recursive: true, force: true }));
   assert.deepEqual(await kitTemplates(folder), []);
   const files = createKitFiles(folder);
   await files.write(ID, 'saved', template());
@@ -115,7 +116,9 @@ test('a build sends what is published in the WEX Studio, checked, and nothing th
   assert.deepEqual(await kitTemplates(folder), [template()]);
   const plugin = kitPlugin(folder);
   assert.equal(await plugin.load('/x/src/other.js'), null);
-  assert.equal(await plugin.load('/x/src/admin-station-template-kit.js'), `export const KIT_TEMPLATES = ${JSON.stringify([template()])};\nexport const KIT_VERSIONS = ${JSON.stringify({ [ID]: [await templateDigest(template())] })};\nexport const KIT_CONDITIONS = {};\nexport const KIT_FOUNDATION = {"colours":{},"custom":[],"settings":{}};\nexport const KIT_FOUNDATION_VERSIONS = {"colours":{},"settings":{},"custom":{}};\n`);
+  const built = await import(`data:text/javascript,${encodeURIComponent(await plugin.load('/x/src/admin-station-template-kit.js'))}`);
+  assert.deepEqual({ ...built }, { KIT_TEMPLATES: [template()], KIT_VERSIONS: { [ID]: [await templateDigest(template())] }, KIT_CONDITIONS: {},
+    KIT_FOUNDATION: { colours: {}, custom: [], settings: {} }, KIT_FOUNDATION_VERSIONS: { colours: {}, settings: {}, custom: {} } });
   // The source itself has none.
   assert.deepEqual(KIT_TEMPLATES, []);
 
@@ -227,8 +230,9 @@ test('a changed copy, even only its name, and one that cannot be told are the bu
 });
 
 test('the kit keeps every version published, once each, also when the template is deleted', async (t) => {
-  const folder = await mkdtemp(join(tmpdir(), 'wex-kit-'));
-  t.after(() => rm(folder, { recursive: true, force: true }));
+  const root = await mkdtemp(join(tmpdir(), 'wex-kit-'));
+  const folder = join(root, 'test');
+  t.after(() => rm(root, { recursive: true, force: true }));
   const files = createKitFiles(folder);
   await files.write(ID, 'saved', template(ID, 'Not published'));
   for (const each of [first, newer, first]) await files.write(ID, 'published', each);
