@@ -95,6 +95,7 @@ export function createMediaBrowser(document, adapter, { open, kinds = KINDS.map(
     if (asset.binned) {
       return [
         { text: 'Restore', run: () => { void change(() => adapter.restore(asset.id), `${asset.name} is restored.`); } },
+        ...(asset.public ? [{ text: 'Make private', run: () => { void change(() => adapter.unpublish(asset.id), `${asset.name} is private, and still in the Bin.`); } }] : []),
         { text: 'Delete for good', disabled: !library?.may.includes('delete'), run: () => askTemplateQuestion(heading, {
           title: `Delete ${asset.name}?`, text: 'It is deleted for good. This cannot be undone.', button: 'Delete',
           submit: async () => { try { await adapter.remove(asset.id); } catch (cause) { return mediaProblem(cause); } }, done: () => { heading.focus(); void refresh(`${asset.name} is deleted.`); },
@@ -106,7 +107,13 @@ export function createMediaBrowser(document, adapter, { open, kinds = KINDS.map(
       { text: 'Move', form: () => createMoveForm(document, folders(), asset.folder, (folder) => change(() => adapter.change(asset.id, asset.revision, { folder }))) },
       asset.public ? { text: 'Make private', run: () => { void change(() => adapter.unpublish(asset.id), `${asset.name} is private.`); } }
         : { text: 'Make public', run: () => { void change(() => adapter.publish(asset.id), `${asset.name} is public.`); } },
-      { text: 'Move to Bin', run: () => { void change(() => adapter.bin(asset.id), `${asset.name} is in the Bin.${asset.public ? ' Its public address works until it is made private or deleted for good.' : ''}`); } },
+      { text: 'Move to Bin', run: () => {
+        if (!asset.public) { void change(() => adapter.bin(asset.id), `${asset.name} is in the Bin.`); return; }
+        askTemplateQuestion(heading, {
+          title: `Move ${asset.name} to the Bin?`, text: 'It is public, and the Bin does not change that: anyone who has its address still gets it. To stop that, make it private, here or in the Bin.', button: 'Move to Bin',
+          submit: async () => { try { await adapter.bin(asset.id); } catch (cause) { return mediaProblem(cause); } }, done: () => { heading.focus(); void refresh(`${asset.name} is in the Bin, and still public.`); },
+        });
+      } },
     ];
   }
 
@@ -211,7 +218,8 @@ export function createMediaBrowser(document, adapter, { open, kinds = KINDS.map(
       const fits = page.assets.filter((asset) => kinds.includes(asset.kind));
       assets = onward ? [...assets, ...fits] : fits;
       total = page.assets.length ? page.total : assets.length;
-      const count = `${total} file${total === 1 ? '' : 's'}`;
+      const open = place === BIN ? assets.filter((asset) => asset.public).length : 0;
+      const count = `${total} file${total === 1 ? '' : 's'}${open ? `, ${open} still public` : ''}`;
       status.textContent = [said, total ? count : words || kind !== ALL ? 'Nothing fits this.' : place === BIN ? 'The Bin is empty.' : 'No files here yet.'].filter(Boolean).join(' ');
       drawAssets();
     } catch (cause) {

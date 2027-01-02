@@ -73,7 +73,7 @@ This is the most important choice in the plan, as it decides where a business's 
 Initial delivery, built 27 December 2026 (historical; ADR 0054 subsequently added kit colours). In the WEX Studio, **Save** keeps work in WEX and **Publish** marks it ready to send. A Studio release puts what is published
 in `kits/scuba` inside the Studio itself, so it has the release's digest and needs nothing new from the host. The build stops if a
 template is not valid, not registered, or uses an added colour that is not published. The Foundation is sent too ([ADR 0054](0054-kit-colours.md)). A picture
-has to be a placeholder: WEX stores no files, but for drawings of its own in a kit ([ADR 0059](0059-picture-menu.md)). A business's files are in its own [media library](0067-media-library.md), and a kit cannot take them along yet.
+has to be a placeholder: WEX stores no files, but for drawings of its own in a kit ([ADR 0059](0059-picture-menu.md)). A business's files are in its own [media library](0067-media-library.md), and a kit is sent without them: such an Image arrives empty.
 
 Every business on the Studio's release would be sent this one kit. That is right while there is one business; the library and the default kit (rules
 11 and 12) come before the second.

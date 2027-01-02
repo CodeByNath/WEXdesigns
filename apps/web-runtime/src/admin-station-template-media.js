@@ -1,4 +1,5 @@
-import { parsePropertySize, WEX_TEMPLATE_ALT_MAX, WexTemplateImageSchema } from '@weerax/schemas';
+import { parsePropertySize, WEX_TEMPLATE_ALT_MAX, wexMediaIn, WexTemplateImageSchema } from '@weerax/schemas';
+import { sourceOf, storedMediaOf } from './admin-station-media-shown.js';
 import { registeredElement } from './admin-station-element-registration.js';
 import { ADMIN_MEDIA_FILES_EVENT, ADMIN_MEDIA_PICK_EVENT, createImageField, imageFieldImages } from './admin-station-image-field.js';
 import { createTextBox } from './admin-station-property-controls.js';
@@ -78,6 +79,13 @@ export function createImageContent(document, field) {
       note.textContent = 'This image is only on this device. It is not saved until it is in the media library.';
       box.append(note);
     }
+    void storedMediaOf(document)?.find(picture.src).then((asset) => {
+      if (!wexMediaIn(picture.src) || (asset && !asset.binned) || !image.isConnected) return;
+      const note = document.createElement('p');
+      note.className = 'wex-admin-template-image-content__note wex-type-body-small-regular';
+      note.textContent = asset ? 'This image is in the Bin. Restore it in Media, or choose another one.' : 'This image is not in your media library. Choose another one before you publish.';
+      image.after(note);
+    }, () => {});
     const alt = createTextBox(document, {
       label: 'Alt text', value: picture.alt, maxLength: WEX_TEMPLATE_ALT_MAX,
       onType: (value) => {
@@ -143,7 +151,7 @@ export function showTemplateMedia(editor) {
         shown.setAttribute('draggable', 'false');
         field.append(shown);
       }
-      if (shown.getAttribute('src') !== picture.src) shown.setAttribute('src', picture.src);
+      if (sourceOf(shown) !== picture.src) shown.setAttribute('src', picture.src);
       shown.setAttribute('alt', picture.alt);
     } else if (templateElementType(field) === 'icon') {
       showSizes(field);

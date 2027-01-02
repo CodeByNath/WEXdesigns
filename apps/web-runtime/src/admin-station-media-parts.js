@@ -111,11 +111,11 @@ export function createMediaCard(document, asset, { actions, chosen, press }) {
   const state = element(document, 'span', 'wex-admin-template-card__state');
   state.toggleAttribute('data-published', asset.public);
   state.setAttribute('role', 'img');
-  state.title = asset.public ? 'Public' : 'Private';
+  state.title = asset.public ? (asset.binned ? 'Still public' : 'Public') : 'Private';
   state.setAttribute('aria-label', state.title);
   const name = element(document, 'span', 'wex-admin-template-card__title wex-admin-media-card__name wex-type-navigation-small-semibold', asset.name);
   name.title = asset.name;
-  const facts = element(document, 'span', 'wex-admin-template-card__fact wex-admin-media-card__facts wex-type-body-small-regular', factsOf(asset).join(', '));
+  const facts = element(document, 'span', 'wex-admin-template-card__fact wex-admin-media-card__facts wex-type-body-small-regular', [...(asset.binned && asset.public ? ['Still public'] : []), ...factsOf(asset)].join(', '));
   about.append(state, name, facts);
   head.append(about);
   if (actions.length) {

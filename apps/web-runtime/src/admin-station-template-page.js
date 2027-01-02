@@ -1,5 +1,6 @@
 import { TEMPLATE_TEXT_STAND_IN } from './admin-station-template-element-icons.js';
 import { createPlaceholderPicture } from './admin-station-template-placeholder-picture.js';
+import { storedMediaOf } from './admin-station-media-shown.js';
 import { businessLogo } from './business-logo.js';
 import { drawBusinessFoundation, drawTemplate, hasFullMenu, hasHover, hasSplitButton, scrolls } from './website/render-template.js';
 import { buttonBubbles, fullMenus } from './website/website-full-menu.js';
@@ -93,6 +94,7 @@ export function createTemplatePage(document, main) {
       return area;
     }));
     for (const empty of page.querySelectorAll('[data-wex-stand-in]')) empty.append(empty.hasAttribute('data-wex-words') ? TEMPLATE_TEXT_STAND_IN : createPlaceholderPicture(page));
+    const unwatch = storedMediaOf(document)?.watch(page) ?? (() => {});
     // Nothing in it leaves the Studio.
     page.addEventListener('click', (event) => { if (/** @type {Element | null} */ (event.target)?.closest?.('a')) event.preventDefault(); });
     // Escape closes an open menu first; only then does it leave Preview.
@@ -101,7 +103,7 @@ export function createTemplatePage(document, main) {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     }, true);
     main.setAttribute('data-template-page', '');
-    const stops = [scrollHeaders(view), fullMenus(view), buttonBubbles(view)];
+    const stops = [scrollHeaders(view), fullMenus(view), buttonBubbles(view), unwatch];
     stop = () => stops.forEach((each) => each());
   };
   return { show, hide };

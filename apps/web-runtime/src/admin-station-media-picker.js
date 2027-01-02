@@ -2,11 +2,12 @@ import { WEX_TEMPLATE_ALT_MAX } from '@weerax/schemas';
 import { ADMIN_MEDIA_PICK_EVENT, imageFieldImages, setImageFieldImages } from './admin-station-image-field.js';
 import { createMediaBrowser } from './admin-station-media-browser.js';
 import { button, element } from './admin-station-media-parts.js';
+import { showStoredMedia } from './admin-station-media-shown.js';
 import { mediaAdapterFor, mediaProblem } from './admin-station-media-state.js';
 
 /**
- * Chooses from the media library (ADR 0067): one picker for every field that shows a file. What is chosen is made public first, as it is for the
- * website, and is then known to whoever asked by its address, which stays the same for good.
+ * Chooses from the media library (ADR 0067): one picker for every field that shows a file. Choosing changes nothing in the library and shows nothing to
+ * anyone: whoever asked gets the address that the file has for good, and it is public once the host publishes a record with it.
  * @typedef {import('./admin-station-media-state.js').MediaAsset} MediaAsset
  * @typedef {{ id: string, src: string, alt: string, kind: import('./admin-station-media-state.js').MediaKind }} PickedMedia
  */
@@ -27,47 +28,37 @@ export function openMediaPicker(shell, { kinds = ['image'], multiple = false, fr
   dialog.setAttribute('aria-label', `Choose ${what}`);
   const body = element(document, 'div', 'wex-admin-media-picker__body');
   const title = element(document, 'h2', 'wex-admin-template-question__title wex-component-title', `Choose ${what}`);
-  const note = element(document, 'p', 'wex-admin-template-question__text wex-type-body-small-regular', 'What you choose can be seen by anyone on your website.');
+  const note = element(document, 'p', 'wex-admin-template-question__text wex-type-body-small-regular', 'What you choose stays private until you publish it.');
   note.setAttribute('role', 'status');
   const cancel = button(document, 'neutral', 'Cancel');
   const send = button(document, 'primary', 'Choose');
   send.disabled = true;
   /** @type {readonly MediaAsset[]} */
   let chosen = [];
-  const browser = createMediaBrowser(document, adapter, { kinds, pick: { multiple, changed: (now) => { chosen = now; send.disabled = !now.length; } } });
+  /** Until the host says that it can, nothing is chosen: it would never be there for visitors. */
+  let stores = false;
+  const draw = () => { send.disabled = !stores || !chosen.length; };
+  const browser = createMediaBrowser(document, adapter, { kinds, pick: { multiple, changed: (now) => { chosen = now; draw(); } } });
   const actions = element(document, 'div', 'wex-admin-template-question__actions wex-admin-media-picker__actions');
   actions.append(cancel, send);
   body.append(title, browser.element, note, actions);
   dialog.append(body);
 
-  let busy = false;
+  void adapter.open().then((library) => {
+    stores = library.stores;
+    if (!stores) note.textContent = 'This website cannot use files of the media library yet. Nothing can be chosen.';
+    draw();
+  }, (cause) => { note.textContent = mediaProblem(cause); });
+
   const close = () => { dialog.close(); dialog.remove(); if (from.isConnected) from.focus(); done?.(); };
-  const leave = () => { if (!busy) close(); };
-  cancel.addEventListener('click', leave);
+  cancel.addEventListener('click', close);
   // What is behind it closes at a click or Escape outside of it, and this is not outside.
   for (const name of ['click', 'pointerdown', 'keydown']) dialog.addEventListener(name, (event) => event.stopPropagation());
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) leave(); });
-  dialog.addEventListener('cancel', (event) => { if (event.target === dialog) { event.preventDefault(); leave(); } });
-  send.addEventListener('click', async () => {
-    if (busy || !chosen.length) return;
-    busy = true;
-    send.disabled = cancel.disabled = true;
-    note.textContent = 'One moment…';
-    /** @type {string | void} */
-    let problem;
-    try {
-      /** @type {PickedMedia[]} */
-      const picked = [];
-      for (const { id } of chosen) {
-        const { address, alt, kind } = await adapter.publish(id);
-        if (address) picked.push({ id, src: address, alt, kind });
-      }
-      problem = choose(picked);
-    } catch (cause) {
-      problem = mediaProblem(cause);
-    }
-    busy = false;
-    send.disabled = cancel.disabled = false;
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
+  dialog.addEventListener('cancel', (event) => { if (event.target === dialog) { event.preventDefault(); close(); } });
+  send.addEventListener('click', () => {
+    if (send.disabled) return;
+    const problem = choose(chosen.map(({ id, reference, alt, kind }) => ({ id, src: reference, alt, kind })));
     if (problem) { note.textContent = problem; cancel.focus(); return; }
     close();
   });
@@ -84,7 +75,9 @@ export function openMediaPicker(shell, { kinds = ['image'], multiple = false, fr
  * @param {HTMLElement} shell
  */
 export function answerMediaPicks(shell) {
-  if (!mediaAdapterFor(shell)) return;
+  const adapter = mediaAdapterFor(shell);
+  if (!adapter) return;
+  showStoredMedia(shell.ownerDocument, adapter);
   shell.addEventListener(ADMIN_MEDIA_PICK_EVENT, (event) => {
     const field = event.target;
     // A host that answered by itself has done so.

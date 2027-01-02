@@ -15,7 +15,9 @@ import { foldersFor, foldersInOrder, mediaAdapterFrom, mediaProblem, setMediaAda
 import { folderChoices } from '../src/admin-station-media-parts.js';
 import { isOffered, sidebarTabInputs } from '../src/admin-station-navigation.js';
 import { createMediaServer, MEDIA_ADDRESS, MEDIA_PATH } from '../studio-workspace/media-server.mjs';
-import { mediaIn } from '../studio-workspace/kit-plugin.mjs';
+import { asSent, createKitFiles, mediaIn } from '../studio-workspace/kit-files.mjs';
+import { kitTemplates, kitVersions } from '../studio-workspace/kit-plugin.mjs';
+import { createStoredMedia } from '../src/admin-station-media-shown.js';
 import { png } from '../../../packages/deployment/test/media-client.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -32,7 +34,7 @@ async function library(t) {
   t.after(async () => { await media.stop(); server.closeAllConnections(); server.close(); await rm(kit, { recursive: true, force: true }); });
   const origin = `http://127.0.0.1:${server.address().port}`;
   const address = `${origin}${MEDIA_PATH}?wex-media=`;
-  return { kit, origin, address, adapter: (request = fetch) => mediaAdapterFrom(createMediaClient(address, request, soon), origin) };
+  return { kit, origin, store: media.store, address, adapter: (request = fetch) => mediaAdapterFrom(createMediaClient(address, request, soon), origin) };
 }
 
 test('Media is only there with a host that has a library, and only one of its own website', () => {
@@ -138,17 +140,73 @@ test('the library of this computer answers this computer only, and shows nothing
   assert.match(read('../../../.gitignore'), /^kits\/\*\/\.media\/$/m);
 });
 
-test('a kit with a file of the library in it is not built, as the file would be nowhere', () => {
-  const address = `${MEDIA_ADDRESS}/wex-media/ms-${'a'.repeat(16)}/md-${'b'.repeat(16)}.webp`;
-  assert.deepEqual(mediaIn({ roots: [{ settings: { image: { src: address } }, children: [] }] }), [{ space: `ms-${'a'.repeat(16)}`, id: `md-${'b'.repeat(16)}` }]);
-  assert.deepEqual(mediaIn({ roots: [{ src: 'https://codebynath.github.io/WEXdesigns/kits/scuba/a.svg' }] }), []);
-  assert.match(read('../studio-workspace/kit-plugin.mjs'), /mediaIn\(template\)\.length\) throw/);
+/** A Header with one Image. */
+const header = (src, more = {}) => ({ schema: 'wex-template-configuration@2', id: 'header', kind: 'header', roots: [{ id: `el-${'r'.repeat(16)}`, type: 'div', settings: {}, children: [
+  { id: `el-${'i'.repeat(16)}`, type: 'image', content: { kind: 'static', image: { src, alt: 'A ray' } }, settings: {}, children: [], ...more }] }] });
+
+test('saving in the WEX Studio keeps a file private, publishing makes it public, and a record never names one that is gone', { skip: noPhp }, async (t) => {
+  const { kit, origin, store, adapter } = await library(t);
+  const [files, media] = [createKitFiles(kit, store), adapter()];
+  const asset = await media.upload(new File([png(9, 9)], 'ray.png'), { folder: null });
+  const there = () => fetch(asset.reference.replace(MEDIA_ADDRESS, `${origin}${MEDIA_PATH}/public`));
+  await files.write('header', 'saved', header(asset.reference));
+  assert.deepEqual([(await media.get(asset.id)).public, (await there()).status], [false, 404]);
+  await assert.rejects(media.bin(asset.id), /in use/);
+  await files.write('header', 'published', header(asset.reference));
+  assert.deepEqual([(await media.get(asset.id)).public, (await there()).status], [true, 200]);
+  await files.remove('header');
+  await media.bin(asset.id);
+  await media.remove(asset.id);
+  for (const state of ['saved', 'published']) await assert.rejects(files.write('header', state, header(asset.reference)), /no longer in the media library/);
+  await assert.rejects(createKitFiles(kit).write('header', 'saved', header(asset.reference)), /no media library here/);
+  assert.deepEqual(await files.list(), []);
+  // No page can store by itself what only the kit's files may.
+  assert.equal((await fetch(`${origin}${MEDIA_PATH}/store`, { method: 'POST', body: '{}' })).status, 403);
+});
+
+test('a kit is sent without the pictures of the WEX Studio\'s library, each as an empty Image, and is known again there', { skip: noPhp }, async (t) => {
+  const { kit, store, adapter } = await library(t);
+  const files = createKitFiles(kit, store);
+  const asset = await adapter().upload(new File([png(9, 9)], 'ray.png'), { folder: null });
+  await files.write('header', 'published', header(asset.reference));
+  const said = [];
+  const [sent] = await kitTemplates(kit, (words) => said.push(words));
+  assert.deepEqual(mediaIn(sent), []);
+  assert.equal('content' in sent.roots[0].children[0], false);
+  assert.match(said.join(), /header is sent without 1 of its pictures/);
+  assert.equal((await kitVersions(kit, [sent])).header.length, 1);
+  // What has none is sent as it is, to the byte.
+  const own = header('https://codebynath.github.io/WEXdesigns/kits/scuba/a.svg');
+  assert.equal(asSent(own), own);
+  await files.write('header', 'published', header(asset.reference, { link: asset.reference }));
+  await assert.rejects(kitTemplates(kit, () => {}), /has a link to a file/);
+});
+
+test('the Studio shows a private file from its address for the person, asks once, and knows one that is not there', async () => {
+  const reference = `https://a.example/wex-media/ms-${'a'.repeat(16)}/md-${'b'.repeat(16)}.png`;
+  let asked = 0; let now = 0; let answer = async () => ({ reference, preview: 'https://a.example/?wex-media=file/x' });
+  const stored = createStoredMedia({ get: async () => { asked += 1; return answer(); } }, () => now);
+  assert.equal((await stored.find(reference)).preview, 'https://a.example/?wex-media=file/x');
+  await stored.find(reference);
+  assert.equal(asked, 1);
+  assert.equal(await stored.find(reference.replace('ms-a', 'ms-c')), null);
+  assert.equal(await stored.find('https://a.example/b.png'), null);
+  now = 31 * 60 * 1000;
+  answer = async () => { throw Object.assign(new Error('offline'), { status: 0 }); };
+  await assert.rejects(stored.find(reference));
+  answer = async () => { throw Object.assign(new Error('gone'), { status: 404 }); };
+  assert.equal(await stored.find(reference), null);
 });
 
 test('the picker answers the fields as they are, and its look is made of registered values', () => {
   const [picker, runtime, host, css, all] = ['../src/admin-station-media-picker.js', '../src/admin-station-runtime.js', '../src/studio-host.js', '../src/admin-station-media.css', '../src/admin-station.css'].map(read);
   assert.match(picker, /event\.defaultPrevented/);
-  assert.match(picker, /adapter\.publish\(id\)/);
+  // Choosing makes nothing public, and nothing is chosen where the host could not publish it.
+  assert.doesNotMatch(picker, /publish\(/);
+  assert.match(picker, /src: reference/);
+  assert.match(picker, /disabled = !stores/);
+  // Nor does the Studio on this computer give the library's own files out by their path.
+  assert.match(read('../vite.workspace.config.ts'), /deny: \[[^\]]*'\*\*\/\.media\/\*\*'/);
   assert.match(runtime, /setMediaAdapter\(shell, options\.mediaAdapter\);\s+answerMediaPicks\(shell\);/);
   assert.match(host, /mediaAdapter: options\.mediaAdapter/);
   assert.match(all, /@import "\.\/admin-station-media\.css";/);

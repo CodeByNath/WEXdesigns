@@ -57,7 +57,7 @@ function openAsset(shell, first, from, browser, drafts) {
   function drawFacts() {
     /** @type {Array<[string, string | HTMLElement]>} */
     const said = [['Kind', [KIND_WORDS[asset.kind], ...factsOf(asset)].join(', ')],
-      ['Who can see it', asset.public ? 'Anyone, as it is on your website or was made public.' : 'Only who is signed in to this Studio.']];
+      ['Who can see it', asset.public ? (asset.binned ? 'Anyone who has its address, also while it is in the Bin. Make it private to stop that.' : 'Anyone, as it is on your website or was made public.') : 'Only who is signed in to this Studio.']];
     const link = document.createElement('a');
     link.href = asset.address ?? asset.preview;
     link.target = '_blank';
@@ -75,7 +75,8 @@ function openAsset(shell, first, from, browser, drafts) {
   function drawChoices() {
     const turn = button(document, 'neutral', asset.public ? 'Make private' : 'Make public');
     const save = button(document, 'primary', 'Save');
-    turn.disabled = busy || Boolean(asset.binned);
+    // From the Bin it can be made private, and not public.
+    turn.disabled = busy || Boolean(asset.binned && !asset.public);
     save.disabled = busy || !isChanged() || !words.name.trim();
     turn.addEventListener('click', () => { void run(() => (asset.public ? adapter?.unpublish(asset.id) : adapter?.publish(asset.id)), 'Done.'); });
     save.addEventListener('click', () => { void run(async () => { const saved = await adapter?.change(asset.id, asset.revision, words); drafts.delete(asset.id); return saved; }, 'Saved.', true); });

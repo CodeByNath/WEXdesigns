@@ -8,18 +8,13 @@
       // The kit's own pictures, from this computer; without it they are not shown until a release.
       navigator.serviceWorker?.register('./kit-pictures-worker.js').catch(() => {});
       // Preview's frame has no address of its own, so the worker does not serve it: its pictures are pointed at this computer.
-      // A file of the kit's media library is pointed there everywhere, as a browser may have no worker (ADR 0067): what is stored keeps its own address.
-      const MEDIA = 'https://media.wex.invalid/';
       new MutationObserver(() => {
-        for (const shown of [document, ...[...document.querySelectorAll('iframe.wex-admin-template-page')].map((frame) => frame.contentDocument)]) {
-          for (const file of shown?.querySelectorAll(`[src^="${MEDIA}"]`) ?? []) file.src = file.src.replace(MEDIA, `${location.origin}/__wex-media/public/`);
-        }
         for (const frame of document.querySelectorAll('iframe.wex-admin-template-page')) {
           for (const picture of frame.contentDocument?.querySelectorAll('img[src^="https://codebynath.github.io/WEXdesigns/kits/"]') ?? []) {
             picture.src = picture.src.replace('https://codebynath.github.io/WEXdesigns', location.origin);
           }
         }
-      }).observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['src'] });
+      }).observe(document.documentElement, { childList: true, subtree: true });
       globalThis.wexStudioHostOptions = {
         // The scuba profile's logo, as its own website gives it to the Studio there: for the templates only (ADR 0060).
         businessLogoBinding: { source: 'profile.logo', target: 'imageUrl' },

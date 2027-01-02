@@ -8,7 +8,7 @@ foreach (glob(dirname(__DIR__, 3) . '/packages/deployment/media/*.php') as $file
     require_once $file;
 }
 
-use WEX\Media\{Access, Api, Library, LocalFiles, Registry, Storage, Uploads};
+use WEX\Media\{Access, Api, Library, LocalFiles, Records, Refused, Registry, Storage, Uploads};
 
 (static function (string $kit, string $address, string $origin): void {
     $home = "{$kit}/.media";
@@ -33,18 +33,38 @@ use WEX\Media\{Access, Api, Library, LocalFiles, Registry, Storage, Uploads};
                     $text = (string) file_get_contents($record);
                     foreach ($ids as $id) {
                         if (str_contains($text, $id)) {
-                            $uses[$id][] = (json_decode($text, true)['name'] ?? ucfirst(strtok(basename($record), '.'))) . (str_contains($record, '.published.') ? ' (published)' : ' (saved)');
+                            $isPublished = str_contains($record, '.published.');
+                            $uses[$id][] = ['place' => (json_decode($text, true)['name'] ?? ucfirst(strtok(basename($record), '.'))) . ($isPublished ? ' (published)' : ' (saved)'), 'published' => $isPublished];
                         }
                     }
                 }
 
                 return $uses;
             },
-            static fn(): ?string => null,
         );
     } catch (Throwable $problem) {
         error_log("WEX Media: {$problem->getMessage()}");
         Api::say(503, ['error' => 'The media library of this kit could not be opened.']);
+
+        return;
+    }
+    // A record of the kit that names a file, from `kit-files.mjs` alone: no page knows the key (ADR 0067).
+    if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/store') {
+        hash_equals((string) getenv('WEX_MEDIA_KEY'), $_SERVER['HTTP_X_WEX_KEY'] ?? '') && $_SERVER['REQUEST_METHOD'] === 'POST' || exit(http_response_code(403));
+        $record = json_decode((string) file_get_contents('php://input'), true);
+        try {
+            (new Records(static fn(): Library => $library))->store([$record['text']], $record['isPublic'], static function () use ($record): void {
+                $making = "{$record['file']}.making";
+                if (file_put_contents($making, $record['text']) !== strlen($record['text']) || !rename($making, $record['file'])) {
+                    throw new RuntimeException('The record could not be written.');
+                }
+            });
+            Api::say(200, ['done' => true]);
+        } catch (Refused $no) {
+            Api::say($no->status, ['error' => $no->getMessage()]);
+        } catch (Throwable $problem) {
+            Api::say(500, ['error' => 'The record could not be stored.']);
+        }
 
         return;
     }

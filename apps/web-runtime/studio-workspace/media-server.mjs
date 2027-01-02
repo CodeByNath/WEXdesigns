@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { request as ask } from 'node:http';
+import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,10 +29,11 @@ export function createMediaServer(kit, { php = 'php' } = {}) {
   let running = null;
   /** @type {import('node:child_process').ChildProcess | undefined} */
   let child;
+  const key = randomBytes(32).toString('hex');
   const start = async () => {
     const port = await freePort();
     child = spawn(php, ['-d', 'display_errors=0', '-S', `127.0.0.1:${port}`, fileURLToPath(new URL('media-router.php', import.meta.url))], {
-      env: { ...process.env, WEX_KIT: kit, WEX_MEDIA_ADDRESS: MEDIA_ADDRESS }, stdio: 'ignore',
+      env: { ...process.env, WEX_KIT: kit, WEX_MEDIA_ADDRESS: MEDIA_ADDRESS, WEX_MEDIA_KEY: key }, stdio: 'ignore',
     });
     const ended = new Promise((resolve) => { child.once('error', () => resolve(true)); child.once('exit', () => { running = null; resolve(true); }); });
     for (let tries = 0; tries < 100; tries += 1) {
@@ -68,5 +70,14 @@ export function createMediaServer(kit, { php = 'php' } = {}) {
     response.on('close', () => on.destroy());
     request.pipe(on);
   }
-  return { handler, stopNow: () => { child?.kill(); }, stop: async () => { await running; child?.kill(); } };
+  /** Writes a record of the kit that names a file of the library, while nobody can take that file away. Rejects with why not, and then nothing was written.
+   * @param {string} file @param {string} text @param {boolean} isPublic */
+  async function store(file, text, isPublic) {
+    running ??= start();
+    const at = await running;
+    if (!at) { running = null; throw Object.assign(new Error('The media library needs PHP 8.2 or later on this computer.'), { status: 503 }); }
+    const answer = await fetch(`http://127.0.0.1:${at.port}/store`, { method: 'POST', headers: { 'x-wex-key': key }, body: JSON.stringify({ file, text, isPublic }) });
+    if (!answer.ok) throw Object.assign(new Error((await answer.json().catch(() => null))?.error ?? 'The record could not be stored.'), { status: answer.status });
+  }
+  return { handler, store, stopNow: () => { child?.kill(); }, stop: async () => { await running; child?.kill(); } };
 }

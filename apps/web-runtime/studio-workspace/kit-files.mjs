@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/p
 import { join } from 'node:path';
 
 import { sameTemplate, templateDigest } from '../src/admin-station-template-versions.js';
-import { WexFoundationProfileSchema, WexTemplateConditionsSchema, WexTemplateConfigurationSchema, WexTemplateIdSchema } from '@weerax/schemas';
+import { WexFoundationProfileSchema, WexTemplateConditionsSchema, WexTemplateConfigurationSchema, WexTemplateIdSchema, wexMediaIn } from '@weerax/schemas';
 
 export const KIT_PATH = '/__wex-kit';
 /** The most one record may be, as the website version of a template (ADR 0051). */
@@ -16,6 +16,19 @@ export const hasVersion = (versions, record) => Boolean(versions?.some((version)
 /** `all` with each of these records that is not in its versions yet. @param {Record<string, unknown[]>} all @param {Array<[string, unknown]>} records */
 const withVersions = (all, records) => ({ ...all, ...Object.fromEntries(records.filter(([name, record]) => !hasVersion(all[name], record)).map(([name, record]) => [name, [...all[name] ?? [], record]])) });
 
+/** Each file of a media library that is in a record, wherever it is in it. @param {unknown} record @returns {Array<{ space: string, id: string }>} */
+export function mediaIn(record) {
+  if (typeof record === 'string') return [wexMediaIn(record) ?? []].flat();
+  return typeof record === 'object' && record !== null ? Object.values(record).flatMap(mediaIn) : [];
+}
+
+/** A template as a kit sends it (ADR 0067): an Image with a picture of the WEX Studio's own library has none, so a business chooses its own there. No file
+ * goes along, and no address that would lead nowhere. Any other template is the same. @template {{ roots: any[] }} T @param {T} template @returns {T} */
+export function asSent(template) {
+  const sent = ({ content, ...element }) => ({ ...element, ...(content && !(content.image && wexMediaIn(content.image.src)) ? { content } : {}), children: element.children.map(sent) });
+  return mediaIn(template).length ? { ...template, roots: template.roots.map(sent) } : template;
+}
+
 /** A refused request. */
 class Refused extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -24,8 +37,10 @@ class Refused extends Error {
 /** The records of one kit, each a file: `templates/<id>.<state>.json` and `foundation.<state>.json`. `versions/<id>.json` has the digest of every
  * version ever published, so that a website still on one of them is known to have changed nothing. It is kept when the template is deleted.
  * `conditions/<id>.json` is where it is shown (ADR 0053). `versions/foundation.colours.json` has every published version of each added colour, and
- * `versions/foundation.defaults.json` of each changed base or system colour and each target's settings (ADR 0054); no template's id has a dot. @param {string} folder */
-export function createKitFiles(folder) {
+ * `versions/foundation.defaults.json` of each changed base or system colour and each target's settings (ADR 0054); no template's id has a dot.
+ * `store` writes a record that names a file of the media library (`media-server.mjs`); without it there is no such record. @param {string} folder
+ * @param {((file: string, text: string, isPublic: boolean) => Promise<void>) | null} [store] */
+export function createKitFiles(folder, store = null) {
   const templates = join(folder, 'templates');
   let revision = 0;
   const idOf = (id) => {
@@ -49,9 +64,15 @@ export function createKitFiles(folder) {
   const write = async (path, record) => {
     await mkdir(join(path, '..'), { recursive: true });
     revision += 1;
-    const beside = `${path}.${process.pid}-${revision}.tmp`;
-    await writeFile(beside, `${JSON.stringify(record, null, 2)}\n`);
-    await rename(beside, path);
+    const text = `${JSON.stringify(record, null, 2)}\n`;
+    if (mediaIn(record).length) {
+      if (!store) throw new Refused(503, 'There is no media library here.');
+      await store(path, text, path.endsWith('.published.json')).catch((error) => { throw new Refused(error.status ?? 500, error.message); });
+    } else {
+      const beside = `${path}.${process.pid}-${revision}.tmp`;
+      await writeFile(beside, text);
+      await rename(beside, path);
+    }
     return { persisted: true, revision };
   };
   const checked = (schema, record) => {
@@ -102,12 +123,13 @@ export function createKitFiles(folder) {
     write: async (id, state, record) => {
       const template = checked(WexTemplateConfigurationSchema, record);
       if (template.id !== id) throw new Refused(422, 'The record is another template.');
+      const receipt = await write(file(id, state), template);
       if (state === 'published') {
         const versions = await read(history(id)) ?? [];
-        const digest = await templateDigest(template);
+        const digest = await templateDigest(asSent(template));
         if (!versions.includes(digest)) await write(history(id), [...versions, digest]);
       }
-      return write(file(id, state), template);
+      return receipt;
     },
     remove: async (id) => {
       await Promise.all(STATES.map((state) => rm(file(id, state), { force: true })));
