@@ -11,7 +11,8 @@
   the existing section inputs and makes isolated blanks/copies. Local sample
   composition lives in `admin-station-product-preview.js` and list seed data in
   `admin-station-services-preview.js`. No fixture detail fallback for supplied feeds.
-- Host input: optional `servicesSnapshot` through `studio-host.js` → runtime →
+- Host input: optional `servicesSnapshot` through `studio-host.js` (`studio-host-services.js`: missing or
+  malformed is an empty list, never the samples; 3 January 2027) → runtime →
   navigation → Products; see [host README](../../apps/web-runtime/studio-host/README.md).
   Form scopes use station + service IDs; new drafts get distinct local scopes.
   Sample Promotions/Activity and pending notices appear only for the filled local

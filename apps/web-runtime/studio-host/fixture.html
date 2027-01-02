@@ -34,7 +34,11 @@
       // Fixture-only Form configuration storage: the test adapter over sessionStorage, so a published
       // configuration survives a refresh. ?formStorage=fail rejects Save/Publish; ?formStorage=off supplies none.
       import { serviceRecordTestSnapshot } from './service-record-test-snapshot.js';
-      if (new URLSearchParams(location.search).get('services') === 'host-test') globalThis.wexStudioHostOptions.servicesSnapshot = serviceRecordTestSnapshot();
+      // The samples are for looking at the design here, and only because this page gives them: ?services=none gives nothing, as a host that forgot.
+      import '../src/admin-station-shell.js';
+      import { productPreviewSnapshot } from '../src/admin-station-product-preview.js';
+      const services = new URLSearchParams(location.search).get('services');
+      if (services !== 'none') globalThis.wexStudioHostOptions.servicesSnapshot = services === 'host-test' ? serviceRecordTestSnapshot() : productPreviewSnapshot;
       import { createTestFormConfigurationAdapter } from './form-configuration-test-adapter.js';
       const formStorage = new URLSearchParams(location.search).get('formStorage');
       if (formStorage !== 'off') globalThis.wexStudioHostOptions.formConfigurationAdapter = createTestFormConfigurationAdapter(sessionStorage, { fail: formStorage === 'fail' });

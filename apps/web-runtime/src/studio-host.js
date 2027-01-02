@@ -6,6 +6,7 @@ import { isConnectionAdapter } from './admin-station-studio-connections-state.js
 import { setTemplatePageStyles } from './admin-station-template-page.js';
 import { resolveHeaderPrimaryActionProperties } from './header-primary-action-property-binding.js';
 import { resolveLogoImagePropertyBinding } from './logo-property-binding.js';
+import { servicesFromHost } from './studio-host-services.js';
 
 // Preview shows a Header that moves on scroll as the website does (ADR 0057).
 setTemplatePageStyles(websiteStyles);
@@ -64,7 +65,7 @@ export function mountStudioHost(options = {}) {
       options.primaryActionImageBinding,
       options.sourceValues,
     );
-    mountAdminStation(mount, { logoProperties, businessLogoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, connectionAdapter: options.connectionAdapter, websiteSettingsAdapter: options.websiteSettingsAdapter, mediaAdapter: options.mediaAdapter, servicesSnapshot: options.servicesSnapshot });
+    mountAdminStation(mount, { logoProperties, businessLogoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, connectionAdapter: options.connectionAdapter, websiteSettingsAdapter: options.websiteSettingsAdapter, mediaAdapter: options.mediaAdapter, servicesSnapshot: servicesFromHost(() => options.servicesSnapshot) });
     // Tells a host with a screen of its own for them that the Studio now has one (ADR 0064).
     if (isConnectionAdapter(options.connectionAdapter)) mount.dataset.wexStudioConnections = 'ready';
     mount.dataset.wexStudioHost = 'mounted';

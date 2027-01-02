@@ -147,6 +147,13 @@ can start with the shape from `createEmptyProduct()` and populate all supplied
 values. Never merge sample fixtures into missing live fields. The first local
 sample alone retains the previously filled demo; fixtures are not business data.
 
+Without `servicesSnapshot`, or when it cannot be read or any of it has another shape, the
+Studio shows no services and never the samples; the browser's console says why
+(`src/studio-host-services.js`, 3 January 2027). An item needs `id`, `name`, `category`,
+a number as `value` and a `status`. A section or field that a `product` leaves out is empty.
+Only `fixture.html` and the WEX Studio's own page ask for the samples, by giving them;
+`fixture.html?services=none` gives nothing.
+
 This is resolved presentation input at mount time. The host owns data resolution,
 record authorisation, field mapping, refresh/remount, and persistence. WEX does not
 fetch Scuba records or save product content to a backend. Existing Save/Publish
