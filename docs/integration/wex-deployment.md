@@ -20,6 +20,7 @@ Accepted at `768af747`, 1 January 2027. QSD's part, in section 6, is **on hold: 
 | `shell/` | The theme `wex-shell-<version>` |
 | `foundation/` | The first Foundation, which changes nothing of the WEX values, and its website version |
 | `host/` | The installer and the interface the host answers |
+| `kit/parts/`, `kit/foundation.json` | The kit of the Studio release as it lists it (`kit.json`, `wex-kit@1`), from releases that do. Kept on the website in the option `wex_kits`, every version of each part that came, for comparing later ([ADR 0052](../decisions/0052-wex-template-kits.md)). It puts no template in use. A record that cannot be read stops the order before anything is changed: put it back from a backup |
 | `kit/files/` | Only where the templates of the Studio release show files of the WEX Studio's library: [those files](wex-media.md), section 5. **Such a package is for the business alone.** It is not put in git, a release or any public place |
 | `media/`, `loader/` | From 1.1.0: the [media library](wex-media.md), `wex-media-<version>`, and what WordPress loads it with |
 

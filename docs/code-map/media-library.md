@@ -8,7 +8,7 @@
 
 ### Recent work (newest first)
 
-- 2027-01-02: corrected after the second review: a file is public only after its record is stored, and a kit's files go along in the package.
+- 2027-01-02: corrected after the second review: a file is public only after its record is stored, and a kit's files go along in the package, with the kit as it is for comparing later.
 - 2027-01-02: corrected after the first review: choosing publishes nothing, private files are outside the website, records are stored under the library's lock.
 - 2027-01-02: first version (ADR 0067).
 

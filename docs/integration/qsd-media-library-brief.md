@@ -15,6 +15,7 @@ It comes after WEX's review and release, and with the deployment package, whose 
 7. Find out whether the folder above the website is private and can be written to. If not, set `WEX_MEDIA_PRIVATE` to one that is, and check that no rule of the web server leads there.
 8. Let the web server hand an address under `uploads/wex-media/` that has no file to WordPress, and let no cache keep that 404.
 9. Receive a package with a kit's files as something private, outside the public folders.
+10. Accept a Studio release with one more file, `kit.json`, as it does `website.json`. Put the option `wex_kits` in the backup, and never write to it.
 
 ## What stays as it is
 

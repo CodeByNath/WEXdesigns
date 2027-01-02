@@ -29,6 +29,8 @@
 | `packages/deployment/shell/` | The theme. No look, business or setting of its own |
 | `packages/deployment/host/` | `Host` the interface, `Package` its checked files, `WordPressSite` theme, signs of use, note and lock, `HomePage` what a visitor gets, `Window` who watches a live one and until when, `Deployment` the steps |
 | `packages/deployment/host/MediaPlace.php`, `media/`, `loader/` | The [media library](media-library.md) |
+| `packages/deployment/host/KitRecord.php` | Keeps every version of a kit's parts that came, in `wex_kits`. Only ever adds (ADR 0052) |
+| `apps/web-runtime/studio-workspace/kit-release.mjs` | `kit.json` of a Studio release: made, and read back with every digest checked. Records: `packages/schemas/src/deployment/kit.schema.ts` |
 | `packages/deployment/server/wex-deploy.php` | The command. Checks a package before any of it runs; never in a package |
 | `packages/deployment/scripts/deployment-package.mjs` | Makes the package |
 | `packages/deployment/shell-versions.json` | Digest of each released shell: 1.0.0. Never shortened |
@@ -49,4 +51,4 @@
 - Only `whyNotWait()` lets one stay unverified, and only `settle()` with `confirm` ends that as done. A new kind of `unseen` goes through both.
 - PHP 8.2 is the earliest: run the tests with it as well as with a current one.
 - Nothing here may name a business; a test looks for it.
-- The installer writes only the theme folder, the theme in use, its own note, and the media library's code, empty storage and options. Everything else is asked of `Host`.
+- The installer writes only the theme folder, the theme in use, its own note, the kit that came, and the media library's code, empty storage and options. Everything else is asked of `Host`.
