@@ -7,11 +7,12 @@ It comes after WEX's review and release, and with the deployment package, whose 
 ## What QSD would do
 
 1. Answer `wex_media_access` from its own roles. Whoever may publish templates may `change`; only an administrator `delete`.
-2. Answer `wex_media_references` from **all** its records: saved and published templates and their versions, services, profile and settings. If one of them cannot be searched, answer `null`.
-3. Give the Studio `mediaAdapter: '/?wex-media='` once 1 and 2 work.
-4. Allow two more places in its deploy: `wp-content/mu-plugins/wex-media*` by the package only, and the private folder, which no deploy may ever clean.
-5. Put the private folder and `uploads/wex-media` in its backup.
-6. Find out which web server it has, and set `WEX_MEDIA_PRIVATE` if that does not read `.htaccess`.
+2. Store **every** record that can have a picture through `store` of the library, with its own database transaction inside: saving, publishing, bringing back an earlier version; templates, services, profile and settings. This is the largest part, and the library cannot be used before it is whole.
+3. Answer `wex_media_references` from all those records and every version that can be brought back, each with whether visitors see it. Say `wex-media-records@1` in it only once 2 is done everywhere. If something cannot be searched, answer `null`.
+4. Give the Studio `mediaAdapter: '/?wex-media='` once 1, 2 and 3 work.
+5. Allow two more places in its deploy: `wp-content/mu-plugins/wex-media*` by the package only, and the private folder, which no deploy may ever clean.
+6. Put the private folder and `uploads/wex-media` in its backup.
+7. Find out whether the folder above the website is private and can be written to. If not, set `WEX_MEDIA_PRIVATE` to one that is, and check that no rule of the web server leads there.
 
 ## What stays as it is
 
@@ -19,7 +20,9 @@ Pictures that are in use today keep their addresses. Nothing is moved: pictures 
 
 ## Done when
 
-- Signed out and without the right, every request is refused.
+- Signed out and without the right, every request is refused, previews too.
+- A picture that is chosen and saved cannot be reached by anyone else; once published it can. A publish that fails leaves it private.
+- Saving a record and deleting its picture at the same moment never ends with both done.
 - A picture used in a service or a template cannot be deleted, and the place is named.
 - A template from before opens, saves and publishes unchanged.
 - An update and a rollback leave every file as it was.
