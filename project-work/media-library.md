@@ -1,52 +1,25 @@
-# WEX Media Library — released, awaiting delivery verification
+# WEX Media Library — staging adoption and delivery verification
 
-Status: AWAITING REVIEWER REVIEW
-Phase: Final delivery verification
-Actor: REVIEWER
-Main: `8772776b0118eb57e0c4364e56b699d6a9b67b56` (fast-forward from `fa87d3b40834c74d42bd99a1fd9d421c3a332856`); `media-library` is the same commit, kept until verified.
-QSD: ON HOLD. Nothing of it was read or changed. Owner decision needed on the staging pointer, below.
+Status: BUILDER ACTION REQUIRED
+Phase: Staging pointer advance and guarded delivery verification
+Actor: BUILDER
+Reviewer verdict: **Proceed with safeguards** — Owner approved 2 January 2027.
+QSD: ON HOLD for all implementation/deployment work. Only verification of consuming staging runtime is authorised; no QSD source, branch, backend, adapter, storage or production changes.
 
-[The authorisation this follows](https://github.com/CodeByNath/WEXdesigns/blob/adcde731db991fc7da19a75c9569db5613245b15/project-work/media-library.md); [candidate, earlier checks and limitations](https://github.com/CodeByNath/WEXdesigns/blob/3cff2b349915b80d8a1badf4c4e0969309d17307/project-work/media-library.md); [approved master-kit architecture](https://github.com/CodeByNath/WEXdesigns/blob/c01b852d95e99bd34c248892ae06395157847282/project-work/media-library.md).
+## Baseline and evidence
 
-## Delivered
+- WEX `main` and `media-library` both verified at `8772776b0118eb57e0c4364e56b699d6a9b67b56`. Accepted implementation: `9e439a433a8c2bb75a8132e2bd6f903c84e8e53a`; closeout source: `f98d7a352349166872649d0a4677be3f55408fef`.
+- Target immutable release: `wex-studio-v1-f98d7a352349166872649d0a4677be3f55408fef`; manifest digest `sha384-w0TolgvfFvx4iut8V/d5CuUumJBoXae2avLRQKlNiBqwQBeQtS5G0MZD8dH5B/Na`.
+- Current pointer 540: `wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490`. Reviewer checked actual QSD staging StudioManifestVerifier, StudioAssetPath, StudioAssetGateway, StudioStagingPointer and WebsiteRelease source: the additional `kit.json` entry meets the generic inventory checks; only selected Studio and website assets are consumed. No QSD correction required on this evidence. Old/new manifest inventories compared: 76 unchanged entries, replaced Studio JS/CSS, one new kit.json; website assets unchanged. Source compatibility, not live adoption proof.
+- [Pages workflow 53272029076](https://github.com/CodeByNath/WEXdesigns/actions/runs/53272029076) independently confirmed successful. Builder's prior live digest checks, 724 tests, PHP 8.2/8.5 and 102 WordPress checks, package 1.1.0 and limitations are recorded in [delivery handover](https://github.com/CodeByNath/WEXdesigns/blob/7b4a4dc877187af9134c778fa8a49ea11be41339/project-work/media-library.md). Foundation radius-token failure pre-existing, not authorised for correction.
 
-| What | Exact |
-| --- | --- |
-| Accepted source | `9e439a433a8c2bb75a8132e2bd6f903c84e8e53a` |
-| Closeout documents only (5 files, 8 lines added, 7 removed) | `f98d7a352349166872649d0a4677be3f55408fef` |
-| Studio release commit, its 80 files only | `8772776b0118eb57e0c4364e56b699d6a9b67b56` |
-| Release | `wex-studio-v1-f98d7a352349166872649d0a4677be3f55408fef` |
-| Its manifest digest | `sha384-w0TolgvfFvx4iut8V/d5CuUumJBoXae2avLRQKlNiBqwQBeQtS5G0MZD8dH5B/Na` |
-| Package 1.1.0, not a trial, in `packages/deployment/dist/` of the Builder's checkout, not in git, given to nobody | `sha384-h7Tim5ZttlMRTJhQ7iXKG7YF0rKoEp5tsN0n6fvTmUVvxwLwr2i+xnRNKbDcgOKU` |
-| Staging pointer, **unchanged** | 540, `wex-studio-v1-768af7473d5c42bc0c5eaf82c39c0622afc1a490` |
-| Pages run | [53272029076](https://github.com/CodeByNath/WEXdesigns/actions/runs/53272029076), success at `8772776b` (type-check, tests, releases, pointer, deploy). The run of `f98d7a35` was cancelled by it, as the workflow does |
+## Builder — one bounded package
 
-ADR 0052 no longer says that the first received version protects local work: that a version came does not show that it was used, unknown stays unknown, such a part is not compared three ways or settled by itself, and the version a part was really taken from must be recorded before any updater.
+1. Sync/verify remote heads, exact baseline, target manifest/digest and existing pointer producer/validation authority. Use separate clean worktree from verified main, retaining existing topic branch; never touch, stash, reset, merge, publish or use the Owner's ongoing Header/design checkout (`website-delivery`). Preserve all uncommitted changes and record preservation evidence.
+2. Use existing WEX pointer tooling to advance 540 to 541 targeting the exact immutable release above. Preserve previous-release chain and retained files. Verify pointer and release validation, exact diff (pointer only), required checks, remote ancestry and successful Pages deployment. Owner authorises this bounded WEX-only fast-forward promotion; do not rebuild/release unrelated design or change any implementation.
+3. Verify live Pages pointer, manifest and asset digests; separately check QSD staging actually adopts 541, Studio opens without errors, existing Header/layout and scroll/display behaviour remain intact, Settings/Connections and existing template save/publish compatibility remain intact, no unexpected Media UI without the new adapter. Use non-mutating checks and isolated test records/stand-in host for writes; never publish or overwrite Owner design or real records. If authenticated staging checks require Owner action, record precisely what is unverified and ask; do not claim runtime acceptance.
+4. If pointer delivery or runtime regresses, use existing monotonic rollback tooling to select the known-good release 540 targeted (higher sequence, not decrement); verify rollback and stop. No bypass, force push, QSD deployment, or production changes.
 
-## Evidence
+## Gates and handover
 
-- On `f98d7a35`: 724 tests pass (web-runtime 502, deployment 110, schemas 42, wex 42, identity 14, adapters 8, ui 6); deployment 110 of 110 on PHP 8.2.37 too; type-check 10 of 10. Real WordPress 7.2 with MariaDB on PHP 8.5.8 and 8.2.37: 102 checks. No new failure.
-- Foundation audit FAILS as on main before: "Button radius token is missing".
-- Every retained release and the pointer verify against the earlier main. No retained release changed.
-- Live: all 79 files of the release fetched from Pages, each with its digest; the manifest is the same bytes; the live pointer is still 540 and its release is still there.
-- The package, made twice from the release, is the same byte for byte. Put on throwaway hosts on both PHP versions: new, the same again, beside an existing theme, and back.
-- The public kit has one part, the Header, and names no file. No private file is in git, the release or the package.
-- Owner's checkout (`website-delivery`, `1ac3a669`): status and diff have the same digests as before the work. None of its commits are in main.
-
-## Staging pointer: Owner decision needed
-
-QSD's staging takes the release the pointer names by itself. Shown here:
-
-- The website's CSS, fonts, script and `website.json` are the same bytes as in release 540. Of the 78 earlier files, 76 are the same; only the Studio's own JS and CSS differ.
-- With no `mediaAdapter`, as now, both releases open with the same menu, no Media page and no error (checked in a browser with an empty host).
-
-**Not shown:** whether QSD's reader accepts the one new file, `kit.json`. That is in QSD's code, which is not to be read now. So the pointer was not moved, as instructed. Until it moves, staging shows the Studio of 540.
-
-## Not verified
-
-nginx, SiteGround or any real host, Safari, Firefox, WordPress 6.1 with the library, a kit with files in a published release. The real hosting gate and the kit update gate of the authorisation stay open. No business has the package. The updater and its UI are not built.
-
-## Next
-
-1. REVIEWER: verify this delivery independently; then the topic branch may be retired.
-2. OWNER: decide on the pointer. It needs someone allowed to check QSD's reader, or the Owner's word.
+Media backend integration, private hosting/storage gate, kit updater/provenance, real-host acceptance and identity architecture remain outside scope. No package installation on any business. Return exact pushed SHA, pointer JSON, CI/live evidence and any limitations to REVIEWER; update this same work file to AWAITING REVIEWER REVIEW. Retain topic branch until independent final verification; do not start another package.
