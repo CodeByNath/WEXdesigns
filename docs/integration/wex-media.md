@@ -78,9 +78,10 @@ Not built. The contract has it all:
 ## 6. What was tried
 
 - **Automatic:** `media.test.mjs` (types, limits, paths, rights, other businesses, uploads cut off, the Bin, in use), `media-deployment.test.mjs` (new, existing, update, rollback, failures at each step), `admin-station-media.test.mjs` (the Studio's side, over the real PHP).
-- **On a throwaway WordPress 7.2,** PHP 8.5.8, MariaDB 11.8, 2 January 2027: a new website and one that exists; an administrator, a subscriber and someone signed out; upload, public, move, rename, in use, update, rollback. Every file the same before and after. Nothing in WordPress's own Media Library.
+- **On a throwaway WordPress 7.2,** PHP 8.5.8 and 8.2.37, MariaDB 11.8, 2 January 2027: a new website and one that exists; an administrator, a subscriber and someone signed out; upload, public, move, rename, in use, update, rollback. Every file the same before and after. Nothing in WordPress's own Media Library.
 - **By hand,** in the WEX Studio in the built-in browser at 1280, 1024 and 375, light and dark: adding, folders, list, details, the Bin, choosing a picture in the Header's editor and saving it, on a copy of the kit.
-- **Not tried: PHP 8.2** (the code uses nothing later, by search only), nginx, a real host, a real video, Safari, Firefox, WordPress 6.1 with the library.
+- The automatic tests of the library and the deployment pass on PHP 8.5.8 and 8.2.37.
+- **Not tried:** nginx, a real host, a real video, Safari, Firefox, WordPress 6.1 with the library.
 
 ## 7. The WEX Studio on this computer
 
