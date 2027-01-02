@@ -1,0 +1,190 @@
+/* The media library (ADR 0067): the folders at the start, the tools and the files beside them. Only registered values: the cards, the rows, the fields, the
+ * menus and the buttons have their own styles. */
+.wex-admin-media {
+  container: wex-admin-media / inline-size;
+  display: grid;
+  grid-template-columns: calc(var(--wex-space-64) * 3) minmax(0, 1fr);
+  gap: var(--wex-space-16);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.wex-admin-media__folders {
+  display: grid;
+  gap: var(--wex-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The chosen one looks as a chosen filter of the Search does, whose button it is. */
+.wex-button.wex-admin-media__place {
+  justify-content: flex-start;
+  inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wex-admin-media__place[data-media-deep="1"] { padding-inline-start: var(--wex-space-24); }
+.wex-admin-media__place[data-media-deep="2"] { padding-inline-start: var(--wex-space-40); }
+.wex-admin-media__place[data-media-deep="3"] { padding-inline-start: var(--wex-space-48); }
+
+.wex-admin-media__content {
+  display: grid;
+  align-content: start;
+  gap: var(--wex-space-16);
+  min-inline-size: 0;
+}
+
+.wex-admin-media__head,
+.wex-admin-media__end,
+.wex-admin-media__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--wex-space-8);
+  min-inline-size: 0;
+}
+
+.wex-admin-media__head { justify-content: space-between; }
+.wex-admin-media__tools { flex-wrap: wrap; }
+.wex-admin-media__search { flex: 1 1 calc(var(--wex-space-64) * 3); }
+.wex-admin-media__tools > .wex-admin-property-select { flex: 0 1 calc(var(--wex-space-64) * 2 + var(--wex-space-24)); }
+
+.wex-admin-media__title,
+.wex-admin-media__words {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.wex-admin-media__words { color: var(--wex-color-text-secondary); }
+.wex-admin-media__more { justify-self: center; }
+
+.wex-admin-media__uploads[hidden],
+.wex-admin-media__more[hidden],
+.wex-admin-media__end > [hidden] {
+  display: none;
+}
+
+.wex-admin-media__upload { gap: var(--wex-space-16); }
+
+/* A file's name is often long, and its card keeps one line. */
+.wex-admin-media-card .wex-admin-template-card__about { flex-wrap: nowrap; }
+.wex-admin-media-card .wex-admin-template-card__actions { flex: none; }
+
+.wex-admin-media-card__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wex-admin-template-cards:not(.wex-admin-template-cards--rows) > .wex-admin-media-card .wex-admin-media-card__facts { display: none; }
+
+.wex-admin-media-card__open {
+  display: grid;
+  place-items: center;
+  block-size: calc(var(--wex-space-64) * 2 + var(--wex-space-32));
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-media-card__open > :is(img, video) {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.wex-admin-media-card__open > svg {
+  inline-size: var(--wex-space-40);
+  block-size: var(--wex-space-40);
+}
+
+.wex-admin-media-card__open:focus-visible,
+.wex-admin-media-card__open[aria-pressed="true"] {
+  outline: var(--wex-outer-ring-width) solid var(--wex-outer-ring-color);
+  outline-offset: calc(-1 * var(--wex-outer-ring-width));
+}
+
+/* As a list the same card lies on its side, its picture small and first. */
+.wex-admin-template-cards--rows > .wex-admin-media-card {
+  grid-template-columns: var(--wex-space-64) minmax(0, 1fr);
+}
+
+.wex-admin-template-cards--rows > .wex-admin-media-card > .wex-admin-template-card__head {
+  grid-area: 1 / 2;
+  border-block-end: 0;
+}
+
+.wex-admin-template-cards--rows > .wex-admin-media-card > .wex-admin-media-card__open {
+  grid-area: 1 / 1;
+  block-size: var(--wex-space-48);
+  border-radius: var(--wex-radius-large) 0 0 var(--wex-radius-large);
+}
+
+.wex-admin-template-cards--rows > .wex-admin-media-card svg { max-block-size: var(--wex-space-24); }
+
+/* One file in full. */
+.wex-admin-media-asset__preview {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: var(--wex-border-width-default) solid var(--wex-color-border-subtle);
+  border-radius: var(--wex-radius-large);
+  color: var(--wex-color-text-secondary);
+}
+
+.wex-admin-media-asset__preview > :is(img, video) {
+  max-inline-size: 100%;
+  max-block-size: calc(var(--wex-space-64) * 5);
+}
+
+.wex-admin-media-asset__preview > svg {
+  inline-size: var(--wex-space-64);
+  block-size: var(--wex-space-64);
+  margin: var(--wex-space-24);
+}
+
+/* The picker is the question's frame, as large as the library needs. */
+.wex-admin-media-picker {
+  inline-size: min(calc(var(--wex-space-64) * 16), calc(100% - var(--wex-space-32)));
+  block-size: min(calc(var(--wex-space-64) * 11), calc(100dvh - var(--wex-space-32)));
+}
+
+.wex-admin-media-picker__body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: var(--wex-space-16);
+  box-sizing: border-box;
+  block-size: 100%;
+  padding: var(--wex-space-24);
+}
+
+.wex-admin-media-picker__body > .wex-admin-media {
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.wex-admin-media-picker__actions { margin-block-start: 0; }
+
+/* Narrow, the folders are a row above the files. */
+@container wex-admin-media (width < 640px) {
+  .wex-admin-media__folders {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .wex-admin-media__folders > li { flex: none; }
+
+  .wex-button.wex-admin-media__place {
+    inline-size: auto;
+    padding-inline: var(--wex-space-12);
+  }
+}
+
+@media (max-width: 767px) {
+  .wex-admin-media { grid-template-columns: minmax(0, 1fr); }
+}

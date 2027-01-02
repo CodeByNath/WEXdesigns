@@ -1,5 +1,5 @@
 // Puts the kit's published templates into a Studio build (ADR 0052): what is only saved in the WEX Studio is not sent.
-import { unregisteredInFoundation, unregisteredInTemplate } from '@weerax/schemas';
+import { unregisteredInFoundation, unregisteredInTemplate, wexMediaIn } from '@weerax/schemas';
 
 import { elementRegistration } from '../src/admin-station-element-registration.js';
 import { templateDigest } from '../src/admin-station-template-versions.js';
@@ -23,6 +23,12 @@ export async function kitFoundation(folder) {
   return { foundation: { colours, custom, settings }, versions: { ...all, custom: Object.fromEntries(custom.map(({ id }) => [id, all.custom[id]])) } };
 }
 
+/** Each file of a media library that is in a record, wherever it is in it. @param {unknown} record @returns {Array<{ space: string, id: string }>} */
+export function mediaIn(record) {
+  if (typeof record === 'string') return [wexMediaIn(record) ?? []].flat();
+  return typeof record === 'object' && record !== null ? Object.values(record).flatMap(mediaIn) : [];
+}
+
 /** The templates to send, each checked: a wrong one stops the build. @param {string} folder */
 export async function kitTemplates(folder) {
   const templates = await createKitFiles(folder).published();
@@ -31,6 +37,8 @@ export async function kitTemplates(folder) {
     const name = template.name ?? template.id;
     const unknown = unregisteredInTemplate(template, elementRegistration);
     if (unknown.length) throw new Error(`The kit's ${name} has what is not registered: ${unknown.join('; ')}`);
+    // Until a kit can take its files along, they would be nowhere on the business's website (ADR 0067).
+    if (mediaIn(template).length) throw new Error(`The kit's ${name} shows a file of the media library, which cannot be sent with a kit yet.`);
     if (addedColoursIn(template).some((id) => !sent.has(id))) throw new Error(`The kit's ${name} uses an added colour that is not published in the WEX Studio's Foundation.`);
   }
   return templates;

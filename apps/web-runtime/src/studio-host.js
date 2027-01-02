@@ -38,6 +38,7 @@ function readStudioHostOptions() {
  *   templateAdapter?: unknown,
  *   connectionAdapter?: unknown,
  *   websiteSettingsAdapter?: unknown,
+ *   mediaAdapter?: unknown,
  *   servicesSnapshot?: import('./admin-station-services.js').ServiceStationSnapshot,
  * }} [options]
  */
@@ -63,7 +64,7 @@ export function mountStudioHost(options = {}) {
       options.primaryActionImageBinding,
       options.sourceValues,
     );
-    mountAdminStation(mount, { logoProperties, businessLogoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, connectionAdapter: options.connectionAdapter, websiteSettingsAdapter: options.websiteSettingsAdapter, servicesSnapshot: options.servicesSnapshot });
+    mountAdminStation(mount, { logoProperties, businessLogoProperties, primaryActionProperties, formConfigurationAdapter: options.formConfigurationAdapter, foundationProfileAdapter: options.foundationProfileAdapter, templateAdapter: options.templateAdapter, connectionAdapter: options.connectionAdapter, websiteSettingsAdapter: options.websiteSettingsAdapter, mediaAdapter: options.mediaAdapter, servicesSnapshot: options.servicesSnapshot });
     // Tells a host with a screen of its own for them that the Studio now has one (ADR 0064).
     if (isConnectionAdapter(options.connectionAdapter)) mount.dataset.wexStudioConnections = 'ready';
     mount.dataset.wexStudioHost = 'mounted';

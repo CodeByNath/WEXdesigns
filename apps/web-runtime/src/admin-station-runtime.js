@@ -6,6 +6,8 @@ import { mountAdminDrawerShell } from './admin-station-drawer.js';
 import { setFormConfigurationAdapter } from './admin-station-form-configuration.js';
 import { setFoundationProfileAdapter } from './admin-station-foundation-profile.js';
 import { askAboutConnections } from './admin-station-studio-connections.js';
+import { answerMediaPicks } from './admin-station-media-picker.js';
+import { setMediaAdapter } from './admin-station-media-state.js';
 import { setConnectionAdapter } from './admin-station-studio-connections-state.js';
 import { setWebsiteSettingsAdapter, websiteSettingsFor } from './admin-station-website-settings-state.js';
 import { setTemplateAdapter } from './admin-station-template-configuration.js';
@@ -34,6 +36,7 @@ const logoFixture = { label: 'Logo' };
  *   templateAdapter?: unknown,
  *   connectionAdapter?: unknown,
  *   websiteSettingsAdapter?: unknown,
+ *   mediaAdapter?: unknown,
  *   servicesSnapshot?: import('./admin-station-services.js').ServiceStationSnapshot,
  * }} [options]
  */
@@ -43,6 +46,8 @@ export function initialiseAdminStation(shell, options = {}) {
   setTemplateAdapter(shell, options.templateAdapter);
   setConnectionAdapter(shell, options.connectionAdapter);
   setWebsiteSettingsAdapter(shell, options.websiteSettingsAdapter);
+  setMediaAdapter(shell, options.mediaAdapter);
+  answerMediaPicks(shell);
   setBusinessLogo(options.businessLogoProperties);
   const documentRoot = shell.ownerDocument.documentElement;
   const view = shell.ownerDocument.defaultView;

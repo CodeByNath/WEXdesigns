@@ -11,6 +11,7 @@
   [Drawer product preview Code Map](admin-drawer-product-preview.md).
 
 ### Recent work (newest first)
+- 2027-01-02: Site, Media, and the picker for every image field (ADR 0067), with a host that gives `mediaAdapter`: [map](media-library.md).
 - 2027-01-01: Account, Settings, Website (ADR 0065). `admin-station-website-settings-state.js` has the settings' words and the adapter's answer,
   `admin-station-website-settings.js`/`.css` the Modal; `admin-station-profile.js` follows `exit-link`. `admin-station-host-state.js` is shared with Connections.
   Contract: `packages/schemas/src/settings/`. Stand-in host: `studio-host/website-settings-test-adapter.js` (`fixture.html?settings=ready`). Test: `admin-station-website-settings.test.mjs`.
