@@ -112,6 +112,16 @@ final class Uploads
         return $this->path($id, 'part');
     }
 
+    /** A place for a file that comes another way. Those that were left there by one that was cut off go. */
+    public function aside(): string
+    {
+        foreach (glob("{$this->folder}/uploads/aside-*") ?: [] as $file) {
+            (int) @filemtime($file) < time() - self::KEPT && @unlink($file);
+        }
+
+        return "{$this->folder}/uploads/aside-" . bin2hex(random_bytes(8));
+    }
+
     public function drop(string $id): void
     {
         foreach (['part', 'json'] as $ending) {

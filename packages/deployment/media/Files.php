@@ -26,9 +26,13 @@ interface Files
 
     public function remove(string $id): void;
 
-    /** @param string $name the asset's id and the ending of its type */
+    /** Does all of `publish` that can fail or take long, with nothing that anyone could reach yet. @param string $name the asset's id and the ending of its type */
+    public function prepare(string $id, string $name): void;
+
+    /** At once, where it was prepared. */
     public function publish(string $id, string $name): void;
 
+    /** Also what was only prepared. */
     public function unpublish(string $name): void;
 
     /** Where anyone gets the public copy. It stays the same for as long as the asset is there. */

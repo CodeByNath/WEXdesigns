@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
  * Records — how the host stores anything that may name a file of the library (ADR 0067). It gets this from `apply_filters('wex_media', null)`.
  *
  * Every save, publish and return to an earlier version goes through `store()`. So a file cannot be taken away while a record that names it is being
- * stored, and is public for exactly as long as the publishing that needs it was done.
+ * stored, and is public only once the record that shows it is stored.
  */
 final class Records
 {

@@ -132,44 +132,13 @@ final class Api
     private function file(Library $library, string $id, string $until, string $seal, bool $isOnlyAsked): void
     {
         $asset = $library->look($id, $until, $seal);
-        $size  = $asset['size'];
-        [$from, $to, $status] = [0, $size - 1, 200];
-        if (preg_match('/^bytes=(\d{0,12})-(\d{0,12})\z/', $_SERVER['HTTP_RANGE'] ?? '', $range) === 1 && $range[0] !== 'bytes=-') {
-            [$from, $to] = $range[1] === '' ? [max(0, $size - (int) $range[2]), $size - 1] : [(int) $range[1], $range[2] === '' ? $size - 1 : min((int) $range[2], $size - 1)];
-            $status = 206;
-            if ($from > $to) {
-                header("Content-Range: bytes */{$size}", true, 416);
-
-                return;
-            }
-            header("Content-Range: bytes {$from}-{$to}/{$size}");
-        }
-        http_response_code($status);
-        header("Content-Type: {$asset['type']}");
-        header('Content-Length: ' . ($to - $from + 1));
-        header('Accept-Ranges: bytes');
-        header('X-Content-Type-Options: nosniff');
         // Gone from the browser with the sign-in.
         header('Cache-Control: private, no-store');
         header('Vary: Cookie');
         header('Cross-Origin-Resource-Policy: same-origin');
         header('Referrer-Policy: no-referrer');
         header('X-Robots-Tag: noindex');
-        header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($asset['name']));
-        if ($asset['kind'] !== 'document') {
-            header("Content-Security-Policy: default-src 'none'; sandbox");
-        }
-        if ($isOnlyAsked) {
-            return;
-        }
-        // A big video takes longer than a page may, and goes out as it is read.
-        function_exists('set_time_limit') && set_time_limit(0);
-        while (ob_get_level() > 0 && ob_end_clean()) {
-        }
-        $library->read($id, $from, $to - $from + 1, static function (string $part): void {
-            echo $part;
-            flush();
-        });
+        Sending::send($asset, static fn(int $at, int $length, callable $to) => $library->read($id, $at, $length, $to), $isOnlyAsked);
     }
 
     /** @param array<string, mixed> $query @return array<string, mixed> */

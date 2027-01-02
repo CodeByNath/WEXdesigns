@@ -24,6 +24,8 @@ add_filter('wex_media_references', static function ($none, array $ids): ?array {
     if ($pages === null) {
         return null;
     }
+    // What this very request wrote and did not end, as a database shows it to the one who did.
+    $pages = ($GLOBALS['test_open'] ?? []) + $pages;
     $uses = array_fill_keys($ids, []);
     foreach ($ids as $id) {
         foreach ($pages as $name => $text) {
@@ -41,7 +43,7 @@ add_action('wp_loaded', static function (): void {
     }
     ['name' => $name, 'text' => $text] = $said = json_decode(file_get_contents('php://input'), true) + ['fails' => ''];
     $fail = static function (string $at) use ($said): void {
-        $said['fails'] === "{$at}!" && posix_kill(getmypid(), SIGKILL);
+        $said['fails'] === "{$at}!" && posix_kill(getmypid(), SIGKILL) && sleep(9);
         $said['fails'] === $at && throw new RuntimeException('The database had an error.');
     };
     try {
@@ -50,6 +52,8 @@ add_action('wp_loaded', static function (): void {
         $write = static function () use ($name, $text, $fail, $said): void {
             file_put_contents(ABSPATH . 'storing', '1');
             usleep(1000 * ($said['slow'] ?? 0));
+            $said['fails'] === 'open' && $GLOBALS['test_open'] = [$name => $text];
+            $fail('open');
             $fail('before');
             update_option('test_pages', [$name => $text] + get_option('test_pages', []));
             $fail('after');

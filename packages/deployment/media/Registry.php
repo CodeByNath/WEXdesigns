@@ -25,8 +25,11 @@ final class Registry
     private static bool $isBusy = false;
     private bool $isMine = false;
 
-    /** @param string $folder the library's own @param string $space the one that this business's library has */
-    public function __construct(private readonly string $folder, private readonly string $space)
+    /**
+     * @param string $folder the library's own @param string $space the one that this business's library has
+     * @param (callable(bool): void)|null $mark told whether something is unfinished, for who must know it without opening the library
+     */
+    public function __construct(private readonly string $folder, private readonly string $space, private $mark = null)
     {
     }
 
@@ -74,9 +77,9 @@ final class Registry
      * Nobody else changes the library, and no record that names a file of it is stored, until `$work` is done.
      *
      * @template T
-     * @param callable(): T $work @return T
+     * @param callable(): T $work @param int $wait seconds @return T
      */
-    public function alone(callable $work): mixed
+    public function alone(callable $work, int $wait = self::WAIT): mixed
     {
         if ($this->isMine) {
             return $work();
@@ -86,7 +89,7 @@ final class Registry
             throw new \LogicException('The media library cannot be changed while a record is being stored.');
         }
         $lock = fopen("{$this->folder}/registry.lock", 'c');
-        for ($until = microtime(true) + self::WAIT; $lock !== false && !flock($lock, LOCK_EX | LOCK_NB);) {
+        for ($until = microtime(true) + $wait; $lock !== false && !flock($lock, LOCK_EX | LOCK_NB);) {
             if (microtime(true) > $until) {
                 fclose($lock);
                 $lock = false;
@@ -109,7 +112,7 @@ final class Registry
         }
     }
 
-    /** What is being made public, private or deleted right now, or was when the server stopped. @return array<string, array{name: string, isStored: bool}> by id */
+    /** What is being made public, private, deleted or stored in a record right now, or was when the server stopped. @return array<string, array{name: string, isStored: bool, since?: int, isOver?: bool}> by id */
     public function unfinished(): array
     {
         $file = "{$this->folder}/unfinished.json";
@@ -121,28 +124,44 @@ final class Registry
         return is_array($ids) ? $ids : throw new Refused(503, 'The media library could not be read. Nothing was changed.');
     }
 
-    /** @param array<string, array{name: string, isStored: bool}> $ids */
+    /** @param array<string, array{name: string, isStored: bool, since?: int, isOver?: bool}> $ids */
     public function note(array $ids): void
     {
         $file = "{$this->folder}/unfinished.json";
         if ($ids === []) {
             is_file($file) && @unlink($file);
+            $this->mark === null || ($this->mark)(false);
 
             return;
         }
-        $this->put($file, json_encode($ids, JSON_THROW_ON_ERROR));
+        $this->mark === null || ($this->mark)(true);
+        $this->replace($file, json_encode($ids, JSON_THROW_ON_ERROR));
+    }
+
+    /** With one asset as it is now. @param array<string, mixed> $all @param array<string, mixed> $asset @return array{0: array<string, mixed>, 1: array<string, mixed>} */
+    public static function put(array $all, array $asset): array
+    {
+        $asset = ['revision' => $asset['revision'] + 1, 'changed' => self::now()] + $asset;
+        $all['assets'][$asset['id']] = $asset;
+
+        return [$all, $asset];
+    }
+
+    public static function now(): string
+    {
+        return gmdate('Y-m-d\TH:i:s\Z');
     }
 
     /** @param All $all */
     private function write(array $all): void
     {
         $text   = json_encode(['folders' => (object) $all['folders'], 'assets' => (object) $all['assets']] + $all, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $this->put("{$this->folder}/registry.previous.json", (string) file_get_contents("{$this->folder}/registry.json"));
-        $this->put("{$this->folder}/registry.json", $text);
+        $this->replace("{$this->folder}/registry.previous.json", (string) file_get_contents("{$this->folder}/registry.json"));
+        $this->replace("{$this->folder}/registry.json", $text);
     }
 
     /** Whole or not at all. */
-    private function put(string $place, string $text): void
+    private function replace(string $place, string $text): void
     {
         $making = "{$place}.making";
         // PHP's own words of a failure would get into the answer; ours are thrown.

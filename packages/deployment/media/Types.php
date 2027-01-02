@@ -42,6 +42,17 @@ final class Types
         return self::ALL[$type][1];
     }
 
+    public static function kindOfType(string $type): string
+    {
+        return self::ALL[$type][0] ?? throw new Refused(400, 'This type of file cannot be in the media library.');
+    }
+
+    /** What an asset is called where anyone gets it. @param array<string, mixed> $asset */
+    public static function publicName(array $asset): string
+    {
+        return "{$asset['id']}." . self::ending($asset['type']);
+    }
+
     /** The kind that a file with this name can be. The ending has to be one of these, whatever is in the file. */
     public static function kindOfName(string $name): string
     {

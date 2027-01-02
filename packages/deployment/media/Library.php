@@ -21,13 +21,15 @@ final class Library
     private const MOST_ASSETS  = 10_000;
 
     private string $who = '';
+    private readonly Careful $careful;
 
     /**
      * @param string $secret for addresses to look at private files @param string $looks the address of `file/`, without a slash at the end
      * @param callable(string[]): ?array<string, list<array{place: string, published: bool}>> $uses where each of these ids is used, or null when nobody can tell
      */
-    public function __construct(private readonly Registry $registry, private readonly Files $files, private readonly Uploads $uploads, private readonly string $secret, private readonly string $looks, private $uses)
+    public function __construct(private readonly Registry $registry, private readonly Files $files, private readonly Uploads $uploads, private readonly string $secret, private readonly string $looks, callable $uses)
     {
+        $this->careful = new Careful($registry, $files, $uses);
     }
 
     /** One page of what fits, the newest first. @param array{folder?: string, kind?: string, words?: string, bin?: bool, sort?: string, from?: int} $with @return array<string, mixed> */
@@ -107,7 +109,7 @@ final class Library
                 $now['folder'] = Folders::find($all, $words['folder']);
             }
 
-            return self::put($all, $now + $asset);
+            return Registry::put($all, $now + $asset);
         }));
     }
 
@@ -119,7 +121,7 @@ final class Library
      */
     public function bin(string $id): array
     {
-        return $this->shown($this->unused($id, static fn(array $all): array => self::put($all, ['binned' => self::now()] + self::held($all, $id))));
+        return $this->shown($this->careful->unused($id, static fn(array $all): array => Registry::put($all, ['binned' => Registry::now()] + self::held($all, $id))));
     }
 
     /** To its folder, or to the top when that is gone. @return array<string, mixed> */
@@ -128,20 +130,20 @@ final class Library
         return $this->shown($this->registry->change(static function (array $all) use ($id): array {
             $asset = self::held($all, $id);
 
-            return self::put($all, ['binned' => null, 'folder' => isset($all['folders'][$asset['folder'] ?? '']) ? $asset['folder'] : null] + $asset);
+            return Registry::put($all, ['binned' => null, 'folder' => isset($all['folders'][$asset['folder'] ?? '']) ? $asset['folder'] : null] + $asset);
         }));
     }
 
     /** For good. Only from the Bin, and only when nothing uses it. */
     public function delete(string $id): void
     {
-        $this->unused($id, function (array $all) use ($id): array {
+        $this->careful->unused($id, function (array $all) use ($id): array {
             $asset = self::held($all, $id);
             if ($asset['binned'] === null) {
                 throw new Refused(409, 'Only what is in the Bin can be deleted for good.');
             }
             // First what anyone can reach. The private file goes in `settle()`, once the registry does not have it.
-            $this->files->unpublish(self::publicName($asset));
+            $this->files->unpublish(Types::publicName($asset));
             unset($all['assets'][$id]);
 
             return [$all, null];
@@ -151,42 +153,52 @@ final class Library
     /** Someone's own decision: anyone can see it from now on. Publishing a record that names it does it too, in `store()`. @return array<string, mixed> */
     public function publish(string $id): array
     {
-        return $this->shown($this->carefully([$id], false, fn(): array => $this->registry->change(function (array $all) use ($id): array {
-            $asset = self::held($all, $id);
+        return $this->shown($this->careful->with($id, function () use ($id): array {
+            $asset = self::held($this->registry->read(), $id);
             if ($asset['binned'] !== null) {
                 throw self::binned();
             }
-            $this->files->publish($id, self::publicName($asset));
+            $name = Types::publicName($asset);
+            $this->files->prepare($id, $name);
+            // Decided once this is written. What is then missing of it is done by `settle()`.
+            $asset = $asset['public'] ? $asset : $this->registry->change(static fn(array $all): array => Registry::put($all, ['public' => true] + $asset));
+            try {
+                $this->files->publish($id, $name);
+            } catch (\Throwable $problem) {
+                error_log("WEX Media: {$problem->getMessage()}");
+            }
 
-            return $asset['public'] ? [$all, $asset] : self::put($all, ['public' => true] + $asset);
-        })));
+            return $asset;
+        }));
     }
 
     /** Also from the Bin. @return array<string, mixed> */
     public function unpublish(string $id): array
     {
-        return $this->shown($this->unused($id, function (array $all) use ($id): array {
+        return $this->shown($this->careful->unused($id, function (array $all) use ($id): array {
             $asset = self::held($all, $id);
-            $this->files->unpublish(self::publicName($asset));
+            $this->files->unpublish(Types::publicName($asset));
 
-            return $asset['public'] ? self::put($all, ['public' => false] + $asset) : [$all, $asset];
+            return $asset['public'] ? Registry::put($all, ['public' => false] + $asset) : [$all, $asset];
         }));
     }
 
     /**
      * Stores a record of the host that names these files: see `Records`. Nobody can take one of them away in between. For a record that visitors see, each
-     * file is public before `$write`, and what was private before is private again when nothing was published.
+     * file is public once `$write` has stored it, and not a moment before.
      *
      * @template T
      * @param array<string, string> $named the space of each, by id @param callable(): T $write @return T
      */
     public function store(array $named, bool $isPublic, callable $write): mixed
     {
-        return $this->carefully($isPublic ? array_keys($named) : [], true, function () use ($named, $isPublic, $write): mixed {
+        return $this->registry->alone(function () use ($named, $isPublic, $write): mixed {
+            $this->careful->settle();
             if (!$this->knowsUses()) {
                 throw new Refused(503, 'This website cannot use files of the media library yet.');
             }
-            $all = $this->registry->read();
+            $all   = $this->registry->read();
+            $names = [];
             foreach ($named as $id => $space) {
                 if ($space !== $this->registry->space()) {
                     // Saved it does no harm; visitors would get a picture that is not this business's, or none.
@@ -199,132 +211,44 @@ final class Library
                 if ($asset['binned'] !== null) {
                     throw new Refused(409, "{$asset['name']} is in the Bin. Restore it first, or choose another one.");
                 }
-                $isPublic && $this->files->publish($id, self::publicName($asset));
-            }
-            $answer = $write();
-            if ($isPublic) {
-                try {
-                    $this->allPublic(array_keys($named));
-                } catch (\Throwable $problem) {
-                    // It is published, and that is what counts: `settle()` does this part again.
-                    error_log("WEX Media: {$problem->getMessage()}");
-                }
+                $names[$id] = Types::publicName($asset);
             }
 
-            return $answer;
+            return $this->careful->storing($names, $isPublic, $write);
         });
     }
 
     /** Whether the host stores its records through `Records`, and says where a file is used. */
     public function knowsUses(): bool
     {
-        return ($this->uses)([]) !== null;
+        return $this->careful->knowsUses();
     }
 
     /** Ends what was cut off. Done before every change, and before looking when there is something. */
     public function settle(): void
     {
-        if ($this->registry->unfinished() === []) {
-            return;
-        }
-        $this->registry->alone(function (): void {
-            $left = [];
-            foreach ($this->registry->unfinished() as $id => $one) {
-                try {
-                    $this->end($id, $one['name'], $one['isStored']) || $left[$id] = $one;
-                } catch (\Throwable $problem) {
-                    error_log("WEX Media: {$problem->getMessage()}");
-                    $left[$id] = $one;
-                }
-            }
-            $this->registry->note($left);
-        });
+        $this->careful->settle();
     }
 
-    /** Makes the files what the registry says, or for a record what the host published. @return bool whether that is known */
-    private function end(string $id, string $name, bool $isStored): bool
+    /** The same with a visitor's request, which waits for nobody. */
+    public function settleNow(): void
     {
-        $asset = $this->registry->read()['assets'][$id] ?? null;
-        if ($asset === null) {
-            $this->files->unpublish($name);
-            $this->files->remove($id);
-
-            return true;
-        }
-        if (!$asset['public'] && $isStored) {
-            $places = $this->usesOf($id);
-            if ($places === null) {
-                return false;
-            }
-            if (in_array(true, array_column($places, 'published'), true)) {
-                $this->allPublic([$id]);
-                $asset['public'] = true;
-            }
-        }
-        $asset['public'] ? $this->files->publish($id, $name) : $this->files->unpublish($name);
-
-        return true;
+        $this->careful->settleNow();
     }
 
     /**
-     * Alone, with a note of what is being done to these files, so that whatever stops it is put right after it.
+     * What anyone gets at a public address where the web server found no file: one whose last step of becoming public is missing. Null for anything that
+     * is not public for good, also while the record that will show it is still being stored.
      *
-     * @param string[] $ids
+     * @return array{id: string, type: string, size: int, name: null, kind: string}|null
      */
-    private function carefully(array $ids, bool $isStored, callable $work): mixed
+    public function shared(string $name): ?array
     {
-        return $this->registry->alone(function () use ($ids, $isStored, $work): mixed {
-            $this->settle();
-            $all  = $this->registry->read()['assets'];
-            $left = $this->registry->unfinished();
-            $note = [];
-            foreach ($ids as $id) {
-                if (isset($all[$id])) {
-                    $note[$id] = ['name' => self::publicName($all[$id]), 'isStored' => $isStored || ($left[$id]['isStored'] ?? false)];
-                }
-            }
-            $note === [] || $this->registry->note($note + $left);
-            try {
-                return $work();
-            } finally {
-                try {
-                    $this->settle();
-                } catch (\Throwable $problem) {
-                    // What was done is done; this part is done again next time.
-                    error_log("WEX Media: {$problem->getMessage()}");
-                }
-            }
-        });
-    }
+        $this->careful->settleNow();
+        $asset = $this->registry->read()['assets'][explode('.', $name)[0]] ?? null;
 
-    /** Changes one that nothing uses. The host is asked while nobody can store a record that names it. Not knowing is a no. */
-    private function unused(string $id, callable $work): mixed
-    {
-        return $this->carefully([$id], false, function () use ($id, $work): mixed {
-            $places = $this->usesOf($id);
-            if ($places === null) {
-                throw new Refused(409, 'It is not known where this is used, so it stays as it is.');
-            }
-            if ($places !== []) {
-                throw self::used(array_column($places, 'place'));
-            }
-
-            return $this->registry->change($work);
-        });
-    }
-
-    /** @param string[] $ids */
-    private function allPublic(array $ids): void
-    {
-        $this->registry->change(static function (array $all) use ($ids): array {
-            foreach ($ids as $id) {
-                if (isset($all['assets'][$id]) && !$all['assets'][$id]['public']) {
-                    [$all] = self::put($all, ['public' => true] + $all['assets'][$id]);
-                }
-            }
-
-            return [$all, null];
-        });
+        return $asset === null || Types::publicName($asset) !== $name || !$this->careful->isPublic($asset) ? null
+            : ['id' => $asset['id'], 'type' => $asset['type'], 'size' => $asset['size'], 'name' => null, 'kind' => $asset['kind']];
     }
 
     /** @return array<string, mixed> */
@@ -425,7 +349,7 @@ final class Library
                     return [$all, $all['assets'][$upload['asset']]];
                 }
                 $file === null || $this->files->keep($upload['asset'], $file);
-                $now   = self::now();
+                $now   = Registry::now();
                 $about = $upload['about'];
                 $asset = [
                     'id' => $upload['asset'], 'name' => Words::withEnding($upload['name'], Types::ending($about['type'])), 'size' => $upload['size'],
@@ -433,7 +357,7 @@ final class Library
                     'revision' => 0, 'added' => $now, 'by' => $upload['by'], 'binned' => null,
                 ] + $about;
 
-                return self::put($all, $asset);
+                return Registry::put($all, $asset);
             });
         }
         $this->uploads->drop($id);
@@ -467,8 +391,8 @@ final class Library
         return $asset + [
             'space'   => $this->registry->space(),
             // What a record stores. Nobody gets anything there until the asset is public.
-            'reference' => $this->files->address(self::publicName($asset)),
-            'address' => $asset['public'] ? $this->files->address(self::publicName($asset)) : null,
+            'reference' => $this->files->address(Types::publicName($asset)),
+            'address' => $asset['public'] ? $this->files->address(Types::publicName($asset)) : null,
             'preview' => "{$this->looks}/{$asset['id']}/{$until}/" . $this->seal($asset['id'], $until),
         ];
     }
@@ -476,34 +400,6 @@ final class Library
     private function seal(string $id, string $until): string
     {
         return hash_hmac('sha256', "{$this->registry->space()}|{$id}|{$until}|{$this->who}", $this->secret);
-    }
-
-    /** @return list<array{place: string, published: bool}>|null where it is used, or null when nobody can tell */
-    private function usesOf(string $id): ?array
-    {
-        $places = ($this->uses)([$id])[$id] ?? null;
-        foreach (is_array($places) ? $places : [] as $one) {
-            if (!is_array($one) || !is_string($one['place'] ?? null) || !is_bool($one['published'] ?? null)) {
-                return null;
-            }
-        }
-
-        // An id that was left out is not an answer.
-        return is_array($places) ? array_values($places) : null;
-    }
-
-    /** @param string[] $places */
-    private static function used(array $places): Refused
-    {
-        $more = count($places) > 3 ? ' and ' . (count($places) - 3) . ' more' : '';
-
-        return new Refused(409, 'This is in use: ' . implode(', ', array_slice($places, 0, 3)) . "{$more}. Take it out there first.", ['uses' => $places]);
-    }
-
-    /** @param array<string, mixed> $asset */
-    private static function publicName(array $asset): string
-    {
-        return "{$asset['id']}." . Types::ending($asset['type']);
     }
 
     /** @param array<string, mixed> $upload @return array<string, mixed> what the Studio needs of it */
@@ -518,15 +414,6 @@ final class Library
         return $all['assets'][$id] ?? throw self::gone();
     }
 
-    /** @param array<string, mixed> $all @param array<string, mixed> $asset @return array{0: array<string, mixed>, 1: array<string, mixed>} */
-    private static function put(array $all, array $asset): array
-    {
-        $asset = ['revision' => $asset['revision'] + 1, 'changed' => self::now()] + $asset;
-        $all['assets'][$asset['id']] = $asset;
-
-        return [$all, $asset];
-    }
-
     private static function binned(): Refused
     {
         return new Refused(409, 'This is in the Bin. Restore it first.');
@@ -535,10 +422,5 @@ final class Library
     private static function gone(): Refused
     {
         return new Refused(404, 'This is no longer there.');
-    }
-
-    private static function now(): string
-    {
-        return gmdate('Y-m-d\TH:i:s\Z');
     }
 }

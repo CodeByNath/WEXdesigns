@@ -26,6 +26,14 @@ async function open(t, more = {}) {
 }
 const no = (answer, status, words) => { assert.equal(answer.status, status, JSON.stringify(answer)); assert.match(answer.error, words); };
 const until = async (is) => { for (let tries = 0; !await is(); tries += 1) { assert.ok(tries < 200); await new Promise((next) => { setTimeout(next, 25); }); } };
+/** A visitor, signed in nowhere, gets nothing there, and nobody keeps that answer. */
+const nobody = async (address) => { const answer = await fetch(address); assert.deepEqual([answer.status, answer.headers.get('cache-control')], [404, 'no-store'], address); };
+/** As a while after a server stopped. */
+const aged = async (folder) => {
+  const file = join(folder, 'unfinished.json');
+  const all = JSON.parse(await readFile(file, 'utf8'));
+  await writeFile(file, JSON.stringify(Object.fromEntries(Object.entries(all).map(([id, one]) => [id, { ...one, since: 1 }]))));
+};
 const settled = async (folder) => assert.equal((await readdir(folder)).includes('unfinished.json'), false);
 
 describe('records with files of the library', { concurrency: 4 }, () => {
@@ -58,16 +66,95 @@ test('a publish that fails leaves what was private private, and what others use 
   await settled(folder);
 });
 
-test('a server that stops in the middle of a publish is put right with the next request', async (t) => {
+test('a server that stops before the record is stored leaves the file private, with no request in between', async (t) => {
   const { site, asset, at, isThere, folder, media } = await open(t, { env: { PHP_CLI_SERVER_WORKERS: '3' } });
   assert.equal((await site.store('Header', asset.reference, { fails: 'before!' })).status, 0);
-  assert.equal(await isThere(), true);
+  assert.equal(await isThere(), false);
+  await nobody(asset.reference);
   assert.deepEqual([(await at()).public, await isThere()], [false, false]);
-  const { asset: second } = await media.add('b.png', png(4, 4));
-  assert.equal((await site.store('Header', second.reference, { fails: 'after!' })).status, 0);
-  assert.equal((await at(second.id)).public, true);
-  assert.equal((await fetch(second.reference)).status, 200);
+  // The database may still be ending what it was told, so nobody takes the file away yet.
+  for (const does of ['bin', 'unpublish']) no(await media.post(`assets/${asset.id}/${does}`), 409, /Try again in a minute/);
+  await aged(folder);
+  assert.equal((await media.post(`assets/${asset.id}/bin`)).status, 200);
+  assert.deepEqual((await readdir(join(folder, 'uploads'))), []);
   await settled(folder);
+});
+
+test('a server that stops once the record is stored breaks nothing: the file itself, or any page, ends it', async (t) => {
+  const { site, asset, isThere, folder, media, bytes, shared } = await open(t, { env: { PHP_CLI_SERVER_WORKERS: '3' } });
+  assert.equal((await site.store('Header', asset.reference, { fails: 'after!' })).status, 0);
+  assert.equal(await isThere(), false);
+  const first = await fetch(asset.reference);
+  assert.deepEqual([first.status, first.headers.get('content-type'), Buffer.from(await first.arrayBuffer())], [200, 'image/png', bytes]);
+  assert.equal(await isThere(), true);
+  // A web server that does not ask WordPress for a file it does not have: the page that shows it comes first.
+  const { asset: second } = await media.add('b.png', png(4, 4));
+  assert.equal((await site.store('Footer', second.reference, { fails: 'after!' })).status, 0);
+  assert.equal((await site.options()).wex_media_unfinished, '1');
+  await site.page();
+  await access(join(shared, `${second.id}.png`));
+  await settled(folder);
+  assert.equal((await site.options()).wex_media_unfinished, '');
+  // The last step cannot be done: visitors get the file all the same, and nobody keeps that answer.
+  const { asset: third } = await media.add('c.png', png(5, 5));
+  assert.equal((await site.store('Page', third.reference, { fails: 'after!' })).status, 0);
+  const copy = join(shared, `${third.id}.png`);
+  await mkdir(join(copy, 'x'), { recursive: true });
+  const given = await fetch(third.reference, { headers: { range: 'bytes=0-7' } });
+  assert.deepEqual([given.status, given.headers.get('cache-control'), (await given.arrayBuffer()).byteLength], [206, 'no-store', 8]);
+  await rm(copy, { recursive: true });
+  await site.page();
+  assert.equal((await readFile(copy)).length, third.size);
+  // For a while the note stays, as the database may not have ended everything.
+  await aged(folder);
+  await site.page();
+  await settled(folder);
+});
+
+test('a visitor who keeps asking never gets a file before its record is stored, and never waits for it', async (t) => {
+  const { site, media, folder } = await open(t, { env: { PHP_CLI_SERVER_WORKERS: '8' } });
+  for (const [name, fails] of [['Good', ''], ['Bad', 'before'], ['Open', 'open'], ['Stopped', 'before!'], ['Late', 'after'], ['Cut', 'after!']]) {
+    const { asset } = await media.add(`${name}.png`, png(7, 7));
+    await rm(join(site.folder, 'storing'), { force: true });
+    const seen = [];
+    let isOn = true;
+    const asking = Promise.all([1, 2].map(async () => {
+      while (isOn) {
+        const answer = await fetch(asset.reference);
+        await answer.arrayBuffer();
+        // Looked at after the answer, so a record that is there was there for it, or came within it.
+        seen.push({ status: answer.status, cache: answer.headers.get('cache-control'), isStored: (await site.options()).test_pages[name] !== undefined });
+      }
+    }));
+    await site.store(name, asset.reference, { fails, slow: 900 });
+    await new Promise((next) => { setTimeout(next, 150); });
+    isOn = false;
+    await asking;
+    const isStored = ['Good', 'Late', 'Cut'].includes(name);
+    // Each of the two that ask would have had one answer, had it waited.
+    assert.ok(seen.filter(({ status }) => status === 404).length > 4, name);
+    assert.deepEqual(seen.filter(({ status, isStored: is, cache }) => (status === 200 ? !is : status !== 404 || cache !== 'no-store')), [], name);
+    assert.equal(seen.at(-1).status, isStored ? 200 : 404, name);
+    assert.equal((await media.get(`assets/${asset.id}`)).asset.public, isStored, name);
+  }
+  await aged(folder);
+  await media.get('assets');
+  await settled(folder);
+});
+
+test('a host that cannot say what is published, or an address that is not quite one, gives nobody anything', async (t) => {
+  const { site, asset, media } = await open(t, { env: { PHP_CLI_SERVER_WORKERS: '3' } });
+  await site.store('Header', asset.reference, { fails: 'after!' });
+  const pages = (await site.options()).test_pages;
+  await site.set({ test_pages: null });
+  await nobody(asset.reference);
+  await site.set({ test_pages: pages });
+  for (const address of [asset.reference.replace('.png', '.jpg'), asset.reference.replace(/ms-\w+/, `ms-${'a'.repeat(16)}`), asset.reference.replace('/uploads', ''), asset.reference.replace(asset.id, `md-${'a'.repeat(16)}`)]) await nobody(address);
+  assert.equal((await fetch(asset.reference)).status, 200);
+  // Taken back, it is gone at once, also where the web server asks WordPress.
+  await site.set({ test_pages: {} });
+  assert.equal((await media.post(`assets/${asset.id}/unpublish`)).status, 200);
+  await nobody(asset.reference);
 });
 
 test('while a record is being stored its file cannot be taken away, by anyone', async (t) => {

@@ -111,11 +111,16 @@ $wpdb = new class {
     public function tables(string $which): array { return ['wp_posts', 'wp_users']; }
 };
 
-function test_options(?array $options = null): array
+function test_options(?array $more = null): array
 {
     $file = ABSPATH . 'options.json';
-    if ($options !== null) {
-        file_put_contents($file, json_encode($options));
+    if ($more !== null) {
+        // One at a time and whole, as a database does.
+        $lock = fopen(ABSPATH . 'options.lock', 'c');
+        flock($lock, LOCK_EX);
+        file_put_contents("{$file}.making", json_encode($more + test_options()));
+        rename("{$file}.making", $file);
+        fclose($lock);
     }
 
     return is_file($file) ? json_decode(file_get_contents($file), true) : [];
@@ -126,7 +131,7 @@ function get_option(string $name, mixed $without = false): mixed
 }
 function update_option(string $name, mixed $value, ?bool $autoload = null): bool
 {
-    test_options([$name => $value] + test_options());
+    test_options([$name => $value]);
 
     return true;
 }

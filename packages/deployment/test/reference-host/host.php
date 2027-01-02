@@ -26,7 +26,8 @@ final class ReferenceHost implements Host
 
     public function studio(): ?array
     {
-        return get_option('host_studio', null);
+        // WordPress gives back an empty text for a null it stored.
+        return get_option('host_studio', null) ?: null;
     }
 
     public function connectStudio(?array $release): void
@@ -68,7 +69,7 @@ final class ReferenceHost implements Host
     {
         $at = getenv('WEX_TEST_FAILS');
         if ($at === "{$step}!") {
-            posix_kill(getmypid(), SIGKILL);
+            posix_kill(getmypid(), SIGKILL) && sleep(9);
         }
         if ($at === $step) {
             throw new RuntimeException("The host failed at {$step}.");

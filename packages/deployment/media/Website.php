@@ -13,11 +13,14 @@ if (!defined('ABSPATH')) {
  * - `wex_media_access`: who asks, and what they may do: `['who' => 'an id of the person', 'may' => ['look', 'change', 'delete']]`.
  * - `wex_media_references`: where each of these ids is used, from what is stored right now:
  *   `['contract' => 'wex-media-records@1', 'uses' => ['md-…' => [['place' => 'Header', 'published' => true], …], …]]`, with every id that was asked. The contract
- *   is the host's word that it stores every record that names a file through `Records`.
+ *   is the host's word that it stores every record that names a file through `Records`. Only what is stored for good is in the answer, never what a
+ *   transaction that is still open has written.
  */
 final class Website
 {
     public const RECORDS = 'wex-media-records@1';
+    /** Read with every page, so that the next one ends what was cut off. */
+    private const UNFINISHED = 'wex_media_unfinished';
 
     /** Opened only where its folder is safe, looked at each time: neither the registry nor any file is touched before. */
     public static function library(): Library
@@ -28,7 +31,7 @@ final class Website
         $storage = Storage::makeForWebsite();
 
         return new Library(
-            new Registry($storage->private, $storage->space),
+            new Registry($storage->private, $storage->space, static function (bool $is): void { update_option(self::UNFINISHED, $is ? '1' : '', true); }),
             new LocalFiles($storage->private, $storage->public, $storage->address),
             new Uploads($storage->private),
             hash('sha256', 'wex-media|' . wp_salt('auth')),
@@ -45,6 +48,28 @@ final class Website
     public static function records(): Records
     {
         return new Records(self::library(...));
+    }
+
+    /** Ends what was cut off, before a page is made that may show it. */
+    public static function settle(): void
+    {
+        self::library()->settleNow();
+    }
+
+    /** A public address where the web server has no file. Nothing of an answer is kept by anyone: a moment later there may be one, or none any more. */
+    public static function give(string $path): void
+    {
+        header('Cache-Control: no-store');
+        $library = self::library();
+        $asset   = $path === (string) parse_url((string) Storage::ofWebsite()?->address, PHP_URL_PATH) . '/' . basename($path) ? $library->shared(basename($path)) : null;
+        if ($asset === null) {
+            http_response_code(404);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Not found.';
+
+            return;
+        }
+        Sending::send($asset, static fn(int $at, int $length, callable $to) => $library->read($asset['id'], $at, $length, $to), ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD');
     }
 
     /** Answers what the loader was asked. */
