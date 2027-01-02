@@ -2,7 +2,7 @@
 
 ## Status
 
-Owner-approved as a work package, 2 January 2027 ("WEX Media Library"). Built and tested; corrected twice the same day, after the first review (privacy of drafts, where private files are, records and files together) and the second (public only after the record is stored, kits with their files). **Not accepted, merged or released.** Contract: [the media library](../integration/wex-media.md).
+Owner-approved as a work package, 2 January 2027 ("WEX Media Library"). Built and tested; corrected twice the same day, after the first review (privacy of drafts, where private files are, records and files together) and the second (public only after the record is stored, kits with their files). **Accepted by the Reviewer at `9e439a43` with safeguards, and merge and release approved by the Owner, the same day.** Not in use at any business: a real host has to be proven first. Contract: [the media library](../integration/wex-media.md).
 It changes two sentences elsewhere: "WEX stores no files" in [ADR 0052](0052-wex-template-kits.md), and what the installer writes in [ADR 0066](0066-wex-shell-and-deployment.md).
 
 ## Context

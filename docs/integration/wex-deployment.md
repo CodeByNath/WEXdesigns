@@ -24,7 +24,7 @@ Accepted at `768af747`, 1 January 2027. QSD's part, in section 6, is **on hold: 
 | `kit/files/` | Only where the templates of the Studio release show files of the WEX Studio's library: [those files](wex-media.md), section 5. **Such a package is for the business alone.** It is not put in git, a release or any public place |
 | `media/`, `loader/` | From 1.1.0: the [media library](wex-media.md), `wex-media-<version>`, and what WordPress loads it with |
 
-**1.1.0 is not reviewed, made or released.** It needs the `wex-deploy.php` of its own commit: the server's copy has to be exchanged before it is run. The one of 1.0.0 fails on it before anything is changed.
+**1.1.0 is accepted, and given to no business.** It needs the `wex-deploy.php` of its own commit: the server's copy has to be exchanged before it is run. The one of 1.0.0 fails on it before anything is changed.
 
 **Not in it:** `packages/deployment/server/wex-deploy.php`, the one way in. It checks a package before any of it runs, so it may not come with one. Whoever manages the server takes it from the approved commit of this repository, compares
 it with `git show <commit>:packages/deployment/server/wex-deploy.php`, and keeps it outside the public files and outside any package. It changes only when the format of a package does.

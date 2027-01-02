@@ -3,11 +3,12 @@
 ## Current operating status
 
 - Last visited / updated: 2027-01-02
-- Verified against: branch `media-library`, from `main` at `fa87d3b4`. Not reviewed, merged or released.
+- Verified against: branch `media-library`, from `main` at `fa87d3b4`. Accepted at `9e439a43`, 2 January 2027; merge and release approved by the Owner. In use at no business.
 - Scope: the files of a business: the library on its website, Site → Media, and the picker of every image field.
 
 ### Recent work (newest first)
 
+- 2027-01-02: accepted with safeguards. ADR 0052 no longer takes the first version that came for the base of a changed copy: unknown stays unknown.
 - 2027-01-02: corrected after the second review: a file is public only after its record is stored, and a kit's files go along in the package, with the kit as it is for comparing later.
 - 2027-01-02: corrected after the first review: choosing publishes nothing, private files are outside the website, records are stored under the library's lock.
 - 2027-01-02: first version (ADR 0067).
