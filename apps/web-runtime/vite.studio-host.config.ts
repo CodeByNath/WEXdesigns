@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 import { defineConfig, type Plugin } from 'vite';
@@ -10,6 +10,13 @@ import { websiteRelease } from './src/website/website-release.js';
 import { kitPlugin } from './studio-workspace/kit-plugin.mjs';
 
 const version = process.env.WEX_STUDIO_ASSET_VERSION ?? '0.0.0';
+
+/** The kit that is built in and offered (ADR 0052). With `none` the Studio has no kit, and its `kit.json` lists that. */
+function kitFolder(kit = process.env.WEX_STUDIO_KIT ?? 'scuba') {
+  const folder = fileURLToPath(new URL(`../../kits/${kit}`, import.meta.url));
+  if (!/^[a-z][a-z0-9-]*$/.test(kit) || existsSync(folder) === (kit === 'none')) throw new Error(`There is no kit ${kit}.`);
+  return folder;
+}
 
 function studioHostManifest(): Plugin {
   return {
@@ -45,7 +52,7 @@ function studioHostManifest(): Plugin {
 export default defineConfig({
   base: './',
   publicDir: false,
-  plugins: [studioHostManifest(), kitPlugin(fileURLToPath(new URL('../../kits/scuba', import.meta.url)))],
+  plugins: [studioHostManifest(), kitPlugin(kitFolder())],
   build: {
     outDir: 'studio-host-dist',
     emptyOutDir: true,

@@ -130,7 +130,8 @@ async function pathExists(path) {
   }
 }
 
-export async function buildStudioRelease() {
+/** @param {string} kit the folder in `kits`, or `none`. Always said to the build, so that nothing around it decides what a release offers. */
+export async function buildStudioRelease(kit = 'scuba') {
   const sourceSha = await git('rev-parse', 'HEAD');
   assert.match(sourceSha, shaPattern);
   const releaseId = `${releasePrefix}${sourceSha}`;
@@ -139,7 +140,7 @@ export async function buildStudioRelease() {
   assert.equal(status, '', 'release builds require a clean tracked worktree');
 
   await run('pnpm', ['--filter', '@weerax/web-runtime', 'build:studio-host'], {
-    env: { ...process.env, WEX_STUDIO_ASSET_VERSION: releaseId },
+    env: { ...process.env, WEX_STUDIO_ASSET_VERSION: releaseId, WEX_STUDIO_KIT: kit },
   });
   await hydrateReleaseManifest(buildRoot, { releaseId, sourceSha });
   const built = await verifyReleaseDirectory(buildRoot, { releaseId, sourceSha });
@@ -157,7 +158,8 @@ export async function buildStudioRelease() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  buildStudioRelease()
+  const at = process.argv.indexOf('--kit');
+  buildStudioRelease(at < 0 ? undefined : process.argv[at + 1] ?? '')
     .then(({ releaseId, created }) => console.log(`${created ? 'created' : 'verified'} ${releaseId}`))
     .catch(async (error) => {
       await rm(buildRoot, { recursive: true, force: true });
